@@ -1,7 +1,8 @@
 <script setup>
 import { inject, computed } from 'vue'
+import { gameIconUrl } from '../game-icon.mjs'
 import CrateCount from './CrateCount.vue'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 
 const props = defineProps(['name', 'type']);
 const name = props.name;
@@ -59,7 +60,7 @@ function resourceCount(crates) {
 
 <template>
   <div class='line' :class="[type, { dimmed: settings.hiddenCrates.includes(name) }]" v-if="settings.configure || (!metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden)">
-    <img :src="`/icons/${name}.png`">
+    <img :src="gameIconUrl(name)">
     <span class='name' @click="processClick()">{{ metadata[name].displayName }}</span>
 
     <CrateCount :total='sourceTotal' :target='0' :needed='shoppingList[name]' class='source-count' :resources="resourceCount(sourceTotal)" />

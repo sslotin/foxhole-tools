@@ -35,6 +35,7 @@ export function powerByFacility (plan) {
         consumptionKw: 0,
         productionKw: 0,
         timeActive: 0,
+        secondsByKw: new Map(), // Mixed recipes need their own MW × time terms, not peak × total time.
       }
       map.set(key, e)
     }
@@ -44,6 +45,7 @@ export function powerByFacility (plan) {
     if (reqKw > e.consumptionKw) e.consumptionKw = reqKw
     if (prodKw > e.productionKw) e.productionKw = prodKw
     e.timeActive += p.time
+    e.secondsByKw.set(eff, (e.secondsByKw.get(eff) || 0) + p.time)
   }
   const arr = [...map.values()]
   arr.sort((a, b) => {

@@ -22,33 +22,8 @@ npm run dev
 npm run build
 ```
 
-### Regression check (after game updates)
+### Updating game data
 
-```sh
-npm run check-diff -- parser/examples/u64_stockpile.csv   # Compare CSV items vs metadata.json
-npm run generate-positions                                    # Rebuild position tables from reference CSVs
-```
+See [the extraction workflow](parser/scripts/README.md) to generate metadata, recipes, icons and CSV positions from the installed Steam build. The current CSV parser expects a full public Town Base or land Storage Depot export with **Export Empty Stockpile Entries** enabled.
 
-See `parser/scripts/README.md` for the full game-update workflow.
-
-### Game data extraction
-
-Provision ~10 gigs of space and ~20 minutes of time.
-
-Find `War-WindowsNoEditor.pak` in game files (Steam right click -> browse local files). It is a ~25 GB file. To save space, I usually symlink to it.
-
-Get FModel: https://fmodel.app/ and open the .pak file with it. For Linux/Mac, you need to use Wine and install some 64-bit libs, and then run:
-
-```
-DOTNET_BUNDLE_EXTRACT_BASE_DIR=. WINEPREFIX=~/.wine64 wine FModel.exe
-```
-
-You may need to open settings and point it to directory with .pak and specify UE version. The game is running UE 4.26 or at least something that seems compatible.
-
-Switch to "Folders", right click "War" and export all as json, repeat it for "Engine", and then export only textures from War/Content/Textures/UI.
-
-Run `process-game-data.js`, pointing it to correct directories. It will generate metadata, recipes and icons.
-
-Then get an English-language csv output of any base and any stockpile and feed it into `generate-positions.js`. It will generate a lookup table that works for any language (to avoid actually parsing CSVs at runtime, maybe some forwards-compatible fallback will be added in the future).
-
-I usually delegate running the scripts and checking diffs to an agent while pointing it to patch notes.
+The production site builds `main` on Netlify. The Able dashboard uses server-refreshed snapshots when running on Vite; when hosted as static files, it labels out-of-date snapshots and still offers the historical replay. See [the dashboard notes](TECH.md#front-page-forecasts-and-replay) for refreshing its feeds.

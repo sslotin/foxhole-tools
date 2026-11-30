@@ -1,0 +1,253 @@
+{
+  "ATRPGC": {
+    "multiAmmo": [
+      "ATRPGAmmo"
+    ]
+  },
+  "ATRPGHeavyC": {
+    "multiAmmo": [
+      "ATRPGAmmo"
+    ]
+  },
+  "ATRPGHeavyW": {
+    "multiAmmo": [
+      "ATRPGAmmo"
+    ]
+  },
+  "ATRPGW": {
+    "multiAmmo": [
+      "ATRPGIndirectAmmo"
+    ]
+  },
+  "ATRifleAssaultW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "burstShotsAmount": 2,
+    "burstFiringRate": 0.1
+  },
+  "ATRifleAutomaticW": {
+    "shootingAnimDuration": 0.45,
+    "coverMitigationType": "Assault"
+  },
+  "ATRifleLightC": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "burstShotsAmount": 3,
+    "burstFiringRate": 0.1,
+    "coverMitigationType": "Assault"
+  },
+  "ATRifleSniperC": {
+    "equipDuration": 2,
+    "unequipDuration": 2,
+    "shootingAnimDuration": 2,
+    "coverMitigationType": "Sniper"
+  },
+  "AssaultRifleHeavyC": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "coverMitigationType": "Assault"
+  },
+  "AssaultRifleHeavyW": {
+    "equipDuration": 1.4,
+    "unequipDuration": 1.4,
+    "burstShotsAmount": 3,
+    "burstFiringRate": 0.1,
+    "coverMitigationType": "Assault"
+  },
+  "AssaultRifleW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "coverMitigationType": "Assault"
+  },
+  "FlameTorchC": {
+    "equipDuration": 3.5
+  },
+  "FlameTorchW": {
+    "equipDuration": 3.5
+  },
+  "GrenadeLauncherC": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 0.8,
+    "multiAmmo": [
+      "GreenAsh",
+      "SmokeGrenade",
+      "HELaunchedGrenade"
+    ]
+  },
+  "MaceW": {
+    "equipDuration": 1.2,
+    "unequipDuration": 1.5
+  },
+  "Mortar": {
+    "multiAmmo": [
+      "MortarAmmo",
+      "MortarAmmoSH",
+      "MortarAmmoFL",
+      "MortarAmmoFlame"
+    ]
+  },
+  "PistolC": {
+    "equipDuration": 0.5,
+    "unequipDuration": 1,
+    "shootingAnimDuration": 0.7
+  },
+  "PistolLightW": {
+    "equipDuration": 0.5,
+    "unequipDuration": 1,
+    "shootingAnimDuration": 0.7,
+    "burstShotsAmount": 3,
+    "burstFiringRate": 0.1
+  },
+  "PistolW": {
+    "equipDuration": 0.5,
+    "unequipDuration": 1,
+    "shootingAnimDuration": 0.7
+  },
+  "Revolver": {
+    "equipDuration": 0.5,
+    "shootingAnimDuration": 0.9
+  },
+  "RifleAutomaticC": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5
+  },
+  "RifleAutomaticW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "coverMitigationType": "Rifle"
+  },
+  "RifleC": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 0.7,
+    "grenadeReloadDuration": 5,
+    "coverMitigationType": "Rifle"
+  },
+  "RifleHeavyC": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 1.4,
+    "grenadeReloadDuration": 5
+  },
+  "RifleHeavyW": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 1,
+    "grenadeAmmo": [
+      "GreenAsh",
+      "GrenadeW",
+      "ATLaunchedGrenadeW"
+    ],
+    "grenadeReloadDuration": 3.5
+  },
+  "RifleLightC": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "burstShotsAmount": 3,
+    "burstFiringRate": 0.1,
+    "grenadeReloadDuration": 5,
+    "coverMitigationType": "Rifle"
+  },
+  "RifleLightW": {
+    "equipDuration": 2,
+    "unequipDuration": 1.5,
+    "grenadeAmmo": [
+      "GreenAsh",
+      "GrenadeW",
+      "ATLaunchedGrenadeW"
+    ],
+    "grenadeReloadDuration": 3.5,
+    "coverMitigationType": "Carbine"
+  },
+  "RifleLongC": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 2,
+    "grenadeReloadDuration": 5
+  },
+  "RifleLongW": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 1.5,
+    "grenadeAmmo": [
+      "GreenAsh",
+      "GrenadeW",
+      "ATLaunchedGrenadeW"
+    ],
+    "grenadeReloadDuration": 3.5,
+    "coverMitigationType": "Rifle"
+  },
+  "RifleShortW": {
+    "equipDuration": 1,
+    "unequipDuration": 1,
+    "shootingAnimDuration": 1,
+    "coverMitigationType": "Rifle"
+  },
+  "RifleW": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "shootingAnimDuration": 1.1,
+    "grenadeAmmo": [
+      "GreenAsh",
+      "GrenadeW",
+      "ATLaunchedGrenadeW"
+    ],
+    "grenadeReloadDuration": 3.5,
+    "coverMitigationType": "Rifle"
+  },
+  "RpgW": {
+    "multiAmmo": [
+      "RPGAmmo"
+    ]
+  },
+  "SMGC": {
+    "equipDuration": 1,
+    "unequipDuration": 1
+  },
+  "SMGHeavyC": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5
+  },
+  "SMGHeavyW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5
+  },
+  "SMGW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5
+  },
+  "ShotgunC": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "shootingAnimDuration": 1.5
+  },
+  "ShotgunW": {
+    "equipDuration": 1.5,
+    "unequipDuration": 1.5,
+    "shootingAnimDuration": 0.5
+  },
+  "SniperRifleC": {
+    "equipDuration": 2,
+    "unequipDuration": 2,
+    "shootingAnimDuration": 2,
+    "coverMitigationType": "Sniper"
+  },
+  "SniperRifleW": {
+    "equipDuration": 2,
+    "unequipDuration": 2,
+    "shootingAnimDuration": 2,
+    "coverMitigationType": "Sniper"
+  },
+  "SwordC": {
+    "equipDuration": 1.2,
+    "unequipDuration": 1.5
+  },
+  "WaterBucket": {
+    "equipDuration": 1.7,
+    "unequipDuration": 1.7,
+    "multiAmmo": [
+      "Water"
+    ]
+  }
+}

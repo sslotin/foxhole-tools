@@ -89,6 +89,7 @@ function restoreState(jsonText) {
       throw new Error('Invalid or incompatible state file');
     }
 
+    // State exports already contain stable item codes, not CSV positions.
     // Replace all state
     submissions.value = state.submissions.map(s => ({
       report: s.report,
@@ -260,7 +261,7 @@ onMounted(async () => {
     </p>
     
     <p>
-      it might be that the game has updated (it should work for u64)
+      check that the export is from the current game and includes empty stockpile entries
     </p>
     
     <p>

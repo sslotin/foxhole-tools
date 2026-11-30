@@ -3,6 +3,7 @@
 // made or consumed as facility-calculator-style recipe rows (no active
 // highlighting, no time). Items are clickable to navigate to that item.
 import { computed } from 'vue'
+import { gameIconUrl } from '../game-icon.mjs'
 import FacItem from './FacItem.vue'
 import PowerChip from './PowerChip.vue'
 
@@ -25,7 +26,7 @@ const used = computed(() => props.recipes.filter(r => r.kind === 'facility-in'))
       <div class="infoclass">{{ title }}</div>
       <div v-for="(r, i) in made" :key="'m' + i" class="recipe-row">
         <span class="fac-info">
-          <img v-if="r.iconKey" :src="`/icons/${r.iconKey}.png`" class="fac-icon"
+          <img v-if="r.iconKey" :src="gameIconUrl(r.iconKey)" class="fac-icon"
                @error="$event.target.style.visibility = 'hidden'" />
           <span class="fac-label">{{ r.label }}</span>
         </span>
@@ -48,7 +49,7 @@ const used = computed(() => props.recipes.filter(r => r.kind === 'facility-in'))
       <div class="infoclass">Used in</div>
       <div v-for="(r, i) in used" :key="'u' + i" class="recipe-row">
         <span class="fac-info">
-          <img v-if="r.iconKey" :src="`/icons/${r.iconKey}.png`" class="fac-icon"
+          <img v-if="r.iconKey" :src="gameIconUrl(r.iconKey)" class="fac-icon"
                @error="$event.target.style.visibility = 'hidden'" />
           <span class="fac-label">{{ r.label }}</span>
         </span>

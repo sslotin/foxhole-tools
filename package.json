@@ -7,11 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run --exclude 'tmp/**'",
     "generate-positions": "node parser/scripts/generate-positions.js",
     "check-diff": "node parser/scripts/generate-positions.js --check",
     "check:wiki": "node tmp/wiki-check.mjs",
-    "build:data": "node parser/scripts/process-game-data.js"
+    "build:data": "node parser/scripts/process-game-data.js",
+    "war:refresh": "node parser/scripts/refresh-war.mjs",
+    "war:watch": "node parser/scripts/refresh-war.mjs --watch"
   },
   "dependencies": {
     "canvas": "^3.2.3",

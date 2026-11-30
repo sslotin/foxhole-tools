@@ -1,0 +1,19 @@
+codeName	wiki_title	revision	wiki_template	field	wiki_value	game_value	units	status	reason	wiki_version_tag
+AircraftPartSmallEngineC	Colonial Aircraft Engine (Small)	135925	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallEngineW	Warden Aircraft Engine (Small)	135926	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallEngineWreckedC	Damaged Colonial Aircraft Engine (Small)	135927	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallEngineWreckedW	Damaged Warden Aircraft Engine (Small)	135930	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallMechanicalC	Colonial Aircraft Mechanical Parts (Small)	135932	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallMechanicalW	Warden Aircraft Mechanical Parts (Small)	135928	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallMechanicalWreckedC	Damaged Colonial Aircraft Mechanical Parts (Small)	135931	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+AircraftPartSmallMechanicalWreckedW	Damaged Warden Aircraft Mechanical Parts (Small)	135929	item infobox	itemflags	Default,HeavyWeapon	Default, Material	item flags	classification drift	itemFlags.mask: complete EItemFlags set	
+ATRPGShortC	Bolt of Zeus	137899	item infobox	equipmentslot	Tertiary	Primary	enum	classification drift	equipmentSlot	devbranch
+BannerTC	Legion Vexillum	128859	item infobox	entity_class	item	structure	entity class	classification drift	infobox template family vs metadata itemType; remaining class-dependent fields skipped	
+BannerTW	War Ensign	128862	item infobox	entity_class	item	structure	entity class	classification drift	infobox template family vs metadata itemType; remaining class-dependent fields skipped	
+BattleTankAAAmmo	921 Ogre Rocket	137649	item infobox	entity_class	item	vehicle	entity class	classification drift	infobox template family vs metadata itemType; remaining class-dependent fields skipped	devbranch
+MortarAmmoAT	Manticore Ammo	136757	item infobox	damage_type	Armour Piercing	Anti-Tank Explosive	damage class	classification drift	ammoData.damageType.displayName	devbranch
+SmallTrainEngine	BMS Mineseeker	135769	vehicle infobox	shippable_size	Medium	Small	package size	classification drift	shippableType	
+SmallTrainLiquid	BMS Tinderbox	135773	vehicle infobox	shippable_size	Medium	Small	package size	classification drift	shippableType	
+SmallTrainMaterial	BMS Linerunner	135774	vehicle infobox	shippable_size	Medium	Small	package size	classification drift	shippableType	
+SmallTrainResource	BMS Railtruck	135771	vehicle infobox	shippable_size	Medium	Small	package size	classification drift	shippableType	
+SmallTrainShipping	BMS Stowheel	132367	vehicle infobox	shippable_size	Medium	Small	package size	classification drift	shippableType	

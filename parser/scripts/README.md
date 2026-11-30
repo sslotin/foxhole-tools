@@ -1,117 +1,44 @@
-# Game Update Workflow
+# Updating the Foxhole data
 
-## Quick Status (Jul 6, 2026)
+The app serves the installed Steam public **U68 1.68.13.0 (26986104)**. The prior [value](../../docs/audits/u68/values/summary.md) and [production](../../docs/audits/u68/production/summary.md) wiki comparisons are pinned to U68 devbranch, not the public release. The [stockpile position generator](stockpile-positions/README.md) independently verifies the current public clipboard layout. `npm run generate-positions` is for the older historical tables only.
 
-| Metric | Value |
-|---|---|
-| `metadata.json` | **666 items** (245 items, 176 vehicles, 245 structures) |
-| `generate-positions.js` | **424 stockpile** + **221 inventory** positions — **all mapped** ✅ |
-| Missing icons | **5** genuinely missing (event-only / typo in game data) |
+## From a local PAK
 
-**Quick commands:**
-- `npm run check-diff -- parser/examples/u65_stockpile.csv` — verify stockpile CSV vs metadata
-- `npm run check-diff -- parser/examples/u65_base.csv` — verify base/inventory CSV vs metadata
-- `npm run generate-positions` — rebuild position tables from the two canonical CSVs
-- `node parser/scripts/process-game-data.js` — extract icons, metadata, recipes from game exports (can take ~60s, needs `game_data/` exports)
-
----
-
-## Step-by-step
-
-### 1. Update reference CSVs
-
-Copy fresh CSVs from the game into `parser/examples/`. You need at least:
-
-- A **stockpile** CSV (seaport or storage depot, ~430 lines)
-- A **base/inventory** CSV (frontline bunker base, ~220 lines)
-
-Name them `u<version>_stockpile.csv` and `u<version>_base.csv` (e.g. `u65_stockpile.csv`, `u65_base.csv`).
-
-**Important:** Then update `generate-positions.js` (line ~130) to point to the new filenames, and update the `--check-diff` references in this doc. The goal is always 0 UNMAPPED after a fresh export + metadata extraction.
-
-### 2. Check diff against metadata
+Use the already installed PAK as read-only input. Put extraction, generator staging and build output on external storage; do not copy the full game or modify its installation. The Linux extractor uses .NET 10 and [FabianFG/CUE4Parse](https://github.com/FabianFG/CUE4Parse) (tested at `2115257`). The local checkout is `tmp/tsekho/CUE4Parse-Fabian`. Point `WORK` at external storage, `PAK` at the original `War-WindowsNoEditor.pak`, and `CUE` at the absolute path to CUE4Parse.
 
 ```sh
-npm run check-diff -- parser/examples/u64_stockpile.csv
+dotnet build parser/scripts/pak/FoxholeExtract.csproj -c Release -p:Cue4ParseRoot="$CUE" --artifacts-path "$WORK/artifacts"
+dotnet "$WORK/artifacts/bin/FoxholeExtract/release/FoxholeExtract.dll" "$PAK" "$WORK/exports"
 ```
 
-This lists any item display names in the CSV that aren't in `metadata.json`. Unknown items are likely new game additions or renames.
+A **new** output directory is required, with a 37 GiB free-space reserve on its filesystem. The extractor reads the UE4.24 blueprint packages, referenced icons and stockpile art, normalizes object paths, and records the adjacent Steam manifest's build/branch when available. U68 yielded 4,495 blueprint JSON files and 749 texture PNGs; the one absent icon reference was an unused prototype. It does not unpack the entire game. For fresh executable enums, run `python3 parser/scripts/read-game-enums.py <War-Win64-Shipping.exe> $(jq -r 'keys[]' parser/scripts/overrides/game-enums.json)` and review against the checked-in dictionary **before** replacing it.
 
-### 3. Rebuild position tables
+## Generate and verify
 
 ```sh
-npm run generate-positions
+FOXHOLE_EXPORTS="$WORK/exports" FOXHOLE_OUTPUT="$WORK/staged" FOXHOLE_ICON_AUDIT="$WORK/icons-audit.json" node parser/scripts/process-game-data.js
 ```
 
-This reads the current update's CSVs (configured at the bottom of the script), matches each line against `metadata.json` by display name, and writes `data/positions-*.js`.
+`FOXHOLE_EXPORTS` contains `War/Content/Blueprints`, **not** the Blueprints directory itself. With no override, the generator uses `game_data/active-exports` if available, then the legacy exports directory. `FOXHOLE_OUTPUT` defaults to the project. The generator gathers data and renders PNGs in a scratch directory before installing icons; review `parser/data/{metadata.json,recipes.json,damage-payloads.json,missing.txt}` and the icon coverage groups. Run `npm test` and `npm run build` against the updated data. Restart Vite if its watcher loses the swapped icon directory. When publishing, push the verified release to `origin/main` and confirm Netlify has published that exact commit.
 
-Any **UNMAPPED** items printed during this step are display names in the CSV that don't match anything in `metadata.json`. The fix is usually one of:
-1. **New game items** — the game added items that aren't in the blueprint export yet. Re-run `process-game-data.js`.
-2. **CodeName collision** — a vehicle and a structure share the same `CodeName` in the game data. The script processes `Vehicles/` before `Structures/`, so structures overwrite vehicles. See "VehicleProxy collision" below.
-3. **Item removed from game** — e.g. the Liaison Transmitter (`RadioAircraft`) was removed in Update 65. The CSV export is stale; re-export from the game.
+- Values come from cooked tables, component defaults and inheritance, or separately labeled derivations/fallbacks. Facility cost, repair cost and recipe I/O are different fields. Unreal FName joins are case-insensitive; structure placement proxies do not replace real vehicles. Aircraft frames are synthetic links, not operational planes.
+- [U68 projectile impact model](../../docs/audits/u68/projectile-damage.md): ammo `Damage` remains the configured value. The hit table uses a flat direct-impact estimate only for verified delivery paths in this build, applies target resistance before integer HP loss and counts whole hits. The impact-distance control models other contact geometries, not range from the shooter.
+- Compare public depot compatibility, not private admission; documented stations and gun mounts, not maximum crew; nominal movement values, not timed driving runs. Pallet and liquid units have source paths. Diesel's native canister size is not serialized; the calculator labels its historical fallback.
+- An icon is verified through a game reference, a documented alias or a historical CSV asset match. Missing damage art stays text-only. Catalog coverage does not imply every obsolete name referenced by an unrelated raw table still exists.
 
-### 4. Re-extract metadata (when game data changes)
+## Wiki audit (separate from generation)
 
-If the game updated and you have fresh exports in `game_data/`:
+Use the English MediaWiki API to capture a **new** snapshot with `requests` and `mwparserfromhell` installed. Keep the entire snapshot to rerun offline; `fields.tsv`, `matches.tsv`, `infoboxes.json` and the `pages/` revision cache are inputs. Same-named historical articles and uncertain title matches are not evidence of identity.
 
 ```sh
-node parser/scripts/process-game-data.js
+python3 parser/scripts/collect-wiki.py --output "$WORK/wiki-audit"
+python3 parser/scripts/compare-wiki.py --fields "$WORK/wiki-audit/fields.tsv" --matches "$WORK/wiki-audit/matches.tsv" --pages-dir "$WORK/wiki-audit/pages" --output "$WORK/values" --phase 'U68 devbranch 1.68.12.0'
+python3 parser/scripts/compare-wiki-production.py --audit-dir "$WORK/wiki-audit" --export-dir "$WORK/exports" --out-dir "$WORK/production"
+python3 parser/scripts/compare-wiki.test.py && python3 parser/scripts/compare-wiki-production.test.py
 ```
 
-This re-generates `metadata.json`, `recipes.json`, and all icons from the game export files.
+Production groups are matched independently of slot order and retain the raw crate/item/liquid channel. A mismatch is not automatically a wiki error. Page revisions, selected denominators and excluded fields are in the reports. Older community datamine tables (`tmp/datamine/u66json/json2`, `tmp/sheets_parsed`) and the local movement/enum research (`game_data/decompile`) are useful leads, not U68 ground truth. No wiki scrape is part of the site build.
 
-#### VehicleProxy codeName collision
+## CSV updates
 
-The game's build menu uses `*VehicleProxy.json` structure files for placement. These share `CodeName` values with real vehicle blueprints:
-
-| CodeName | Vehicle (real) | Structure Proxy (noise) |
-|---|---|---|
-| `Crane` | BMS - Class 2 Mobile Auto-Crane | "Crane" |
-| `Construction` | BMS - Universal Assembly Rig | "Construction Vehicle" |
-| `LargeCrane` | BMS - Overseer Sky-Hauler | (same name) |
-| `Motorboat` | BMS - Grouper | "Motorboat" |
-
-Since `Structures/` is scanned after `Vehicles/`, the proxy entries overwrite the real vehicle data. The parser now **skips any file containing `VehicleProxy` in its name** to prevent this. This was fixed Jul 6, 2026 — 4 vehicles were being silently lost.
-
-#### Facility modification display names
-
-In-game mod names live in sibling `Structures/Facilities/Modifications/Data/BP<FacilityKey>_UpgradeSlotComponent.json` files, NOT in the facility file itself (whose `Modifications[].Value.DisplayName` is null). The parser reads both: it builds a `modKey → DisplayName.SourceString` map from the UpgradeSlot file and uses it as each modification's `displayName` in `recipes.json` (falling back to the camelCase enum key). This is why enum key `Recycler` becomes in-game "Assembly Bay", `RocketFactory` becomes "Rocket Battery Workshop", `SpecialWeapons` becomes "Special-Issue Firearms Assembly", etc.
-
-#### Dev server caveat
-
-`process-game-data.js` deletes & recreates `public/icons/` (`rmSync` + `mkdirSync`). Vite's chokidar watcher (long-running dev server) can lose track of the recreated directory and start serving SPA-fallback HTML for icon requests (icons vanish app-wide). **Restart `npm run dev` after running the parser.**
-
-### 5. Iterative fixes
-
-After adding new items to `metadata.json`, re-run:
-
-```sh
-npm run check-diff -- parser/examples/u64_stockpile.csv
-npm run generate-positions
-```
-
-### 6. Finalize
-
-When `check-diff` exits with code 0 (all items known in metadata):
-
-```sh
-npm run build
-```
-
-## Script reference
-
-| Script | Purpose |
-|---|---|
-| `generate-positions.js` | Rebuild `data/positions-*.js` from example CSVs. With `--check <csv>`: compare CSV against metadata, show unknown items |
-| `process-game-data.js` | One-pass extraction: metadata + icons + recipes from game export files. Replaces old `enrich-metadata.mjs`, `generate-recipes.js`, `generate-catalog.mjs` |
-
-## Output files
-
-| File | Source |
-|---|---|
-| `parser/data/metadata.json`      | Generated by `process-game-data.js` — per-item catalog with all stats |
-| `parser/data/recipes.json`       | Generated by `process-game-data.js` — factory & facility recipes |
-| `parser/data/missing.txt`        | Generated by `process-game-data.js` — missing game icon files & inconsistencies |
-| `parser/data/positions-stockpile.js` | Generated by `generate-positions.js` |
-| `parser/data/positions-inventory.js`  | Generated by `generate-positions.js` |
-| `public/icons/*.png`             | Generated by `process-game-data.js` — 100×100 item icons (subtype overlay composited in). **Path fix (Jul 5):** Icon ObjectPaths now resolve via `EXPORTS_ROOT` instead of `Blueprints/` dir — went from 666 false missing to 6 genuinely missing (typos/event content). |
+Keep the existing `parser/data/positions-*.js` until actual new stockpile **and** base CSVs are available. Check each with `npm run check-diff -- <csv>`. After setting the canonical example paths in `generate-positions.js`, `npm run generate-positions` regenerates both position tables. Matching names alone does not verify a new export's row order.

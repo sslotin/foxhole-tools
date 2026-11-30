@@ -13,8 +13,7 @@
 // string override for the non-numeric MPF labels (e.g. "×9", "×5×3").
 
 import { recipesFor, recipesWithInput, modLabel, prettifyMod } from '../facility-calc/recipes.mjs'
-import recipesData from '../../parser/data/recipes.json' with { type: 'json' }
-import metadata from '../../parser/data/metadata.json' with { type: 'json' }
+import { recipes as recipesData, metadata } from '../game-data.mjs'
 
 const crateRecipes = recipesData.factory.crateRecipes
 

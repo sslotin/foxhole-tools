@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import ViteRestart from 'vite-plugin-restart';
+import { warFeedsPlugin } from './parser/scripts/refresh-war.mjs';
 
 export default defineConfig({
   plugins: [
     vue(),
+    warFeedsPlugin(),
     // Keep the browser in sync with generated / static artifacts so the user
     // never has to manually restart the dev server. Source edits in `src/`
     // still use normal Vite HMR.
@@ -33,10 +35,14 @@ export default defineConfig({
       restart: [
         'parser/data/metadata.json',
         'parser/data/recipes.json',
+        'parser/data/damage-payloads.json',
+        'parser/data/positions-u68.json',
+        'parser/data/positions-current.json',
         'parser/data/positions-stockpile.js',
         'parser/data/positions-inventory.js',
       ],
-      reload: ['public/**'],
+      // Dashboard feeds are polled; replacing a snapshot must not reset open reports.
+      reload: ['public/*.*', 'public/guide/**', 'public/icons/**'],
       contentCheck: false,
     }),
   ],

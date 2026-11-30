@@ -1,0 +1,365 @@
+{
+  "gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
+  "blastPayloads": {
+    "BattleTankAmmo": {
+      "baseDamage": 1750,
+      "radiusCm": 500
+    },
+    "LightTankAmmo": {
+      "baseDamage": 600,
+      "radiusCm": 200
+    },
+    "LRArtilleryAmmo": {
+      "baseDamage": 3000,
+      "radiusCm": 1500
+    },
+    "MortarAmmo": {
+      "baseDamage": 300,
+      "radiusCm": 500
+    },
+    "MortarAmmoSH": {
+      "baseDamage": 125,
+      "radiusCm": 750
+    },
+    "MortarTankAmmo": {
+      "baseDamage": 800,
+      "radiusCm": 500,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPFieldMortarCProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "TankMine": {
+      "baseDamage": 850,
+      "radiusCm": 400
+    },
+    "SatchelChargeW": {
+      "baseDamage": 550,
+      "radiusCm": 200
+    },
+    "UnexplodedOrdnance": {
+      "baseDamage": 1200,
+      "radiusCm": 700
+    },
+    "StickyBomb": {
+      "baseDamage": 450,
+      "radiusCm": 200
+    },
+    "GrenadeW": {
+      "baseDamage": 200,
+      "radiusCm": 550
+    },
+    "HEGrenade": {
+      "baseDamage": 240,
+      "radiusCm": 175,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPHEGrenade",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff.",
+          "Uses downward impact projection."
+        ]
+      }
+    },
+    "RpgAmmo": {
+      "baseDamage": 550,
+      "radiusCm": 175,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPRpgProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "LightArtilleryAmmo": {
+      "baseDamage": 400,
+      "radiusCm": 1125
+    },
+    "MiniTankAmmo": {
+      "baseDamage": 400,
+      "radiusCm": 200
+    },
+    "ATAmmo": {
+      "baseDamage": 600,
+      "radiusCm": 150
+    },
+    "GrenadeC": {
+      "baseDamage": 125,
+      "radiusCm": 650
+    },
+    "ATRPGAmmo": {
+      "baseDamage": 550,
+      "radiusCm": 200,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATRPGCProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "ATRPGLightCAmmo": {
+      "baseDamage": 375,
+      "radiusCm": 200,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATRPGLightCProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "HeavyArtilleryAmmo": {
+      "baseDamage": 900,
+      "radiusCm": 1125
+    },
+    "ATRPGIndirectAmmo": {
+      "baseDamage": 675,
+      "radiusCm": 200,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATRPGWProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "ExplosiveLightC": {
+      "baseDamage": 550,
+      "radiusCm": 200
+    },
+    "ATGrenadeW": {
+      "baseDamage": 300,
+      "radiusCm": 125,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATGrenadeW",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff.",
+          "Uses downward impact projection."
+        ]
+      }
+    },
+    "HELaunchedGrenade": {
+      "baseDamage": 400,
+      "radiusCm": 275
+    },
+    "ATLargeAmmo": {
+      "baseDamage": 1750,
+      "radiusCm": 150
+    },
+    "FireRocketAmmo": {
+      "baseDamage": 145,
+      "radiusCm": 550
+    },
+    "HERocketAmmo": {
+      "baseDamage": 700,
+      "radiusCm": 550
+    },
+    "FlameAmmo": {
+      "baseDamage": 25,
+      "radiusCm": 300
+    },
+    "WaterBucketfull": {
+      "baseDamage": 125,
+      "radiusCm": 350
+    },
+    "FlameBackpackAmmo": {
+      "baseDamage": 15,
+      "radiusCm": 200
+    },
+    "Water": {
+      "baseDamage": 30,
+      "radiusCm": 200
+    },
+    "SatchelChargeT": {
+      "baseDamage": 1950,
+      "radiusCm": 700
+    },
+    "DepthChargeAmmo": {
+      "baseDamage": 900,
+      "radiusCm": 750
+    },
+    "WaterMine": {
+      "baseDamage": 1350,
+      "radiusCm": 750
+    },
+    "TorpedoAmmo": {
+      "baseDamage": 3550,
+      "radiusCm": 750
+    },
+    "MortarAmmoFlame": {
+      "baseDamage": 55,
+      "radiusCm": 550
+    },
+    "ATLaunchedGrenadeW": {
+      "baseDamage": 425,
+      "radiusCm": 275
+    },
+    "InfantryMine": {
+      "baseDamage": 250,
+      "radiusCm": 300
+    },
+    "MortarTankAmmoBR": {
+      "baseDamage": 800,
+      "radiusCm": 500,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Vehicles/FieldWeapons/BPLargeFieldMortarCProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "DemolitionRocketAmmo": {
+      "baseDamage": 250,
+      "radiusCm": 550
+    },
+    "SurfaceWaterMine": {
+      "baseDamage": 650,
+      "radiusCm": 750
+    },
+    "BomberAmmo": {
+      "baseDamage": 1200,
+      "radiusCm": 1125,
+      "impact": {
+        "bumpCm": 8,
+        "root": "AirBombProjectile",
+        "path": "War/Content/Blueprints/Items/BPBomberProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": false,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff.",
+          "Optional ground contact only; not an estimate for bomb delivery in general."
+        ]
+      }
+    },
+    "DiveBomberAmmo": {
+      "baseDamage": 950,
+      "radiusCm": 600,
+      "impact": {
+        "bumpCm": 8,
+        "root": "AirBombProjectile",
+        "path": "War/Content/Blueprints/Items/BPDiveBomberProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": false,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff.",
+          "Optional ground contact only; not an estimate for bomb delivery in general."
+        ]
+      }
+    },
+    "AAAmmo": {
+      "baseDamage": 1200,
+      "radiusCm": 1150
+    },
+    "MiniTorpedoAmmo": {
+      "baseDamage": 500,
+      "radiusCm": 750
+    },
+    "LightAAAmmo": {
+      "baseDamage": 600,
+      "radiusCm": 600
+    },
+    "AircraftTorpedoAmmo": {
+      "baseDamage": 1500,
+      "radiusCm": 750
+    },
+    "BattleTankAAAmmo": {
+      "baseDamage": 800,
+      "radiusCm": 1200
+    },
+    "MiniDepthChargeAmmo": {
+      "baseDamage": 400,
+      "radiusCm": 550
+    },
+    "ATRocketAmmo": {
+      "baseDamage": 100,
+      "radiusCm": 400,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATRocketProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "ATRPGUtilityAmmo": {
+      "baseDamage": 550,
+      "radiusCm": 200
+    },
+    "MortarAmmoAT": {
+      "baseDamage": 50,
+      "radiusCm": 400
+    },
+    "ATRPGShortCAmmo": {
+      "baseDamage": 1000,
+      "radiusCm": 400,
+      "impact": {
+        "bumpCm": 8,
+        "root": "WarProjectile",
+        "path": "War/Content/Blueprints/Items/BPATRPGShortCProjectile",
+        "source": "AWarProjectile native constructor",
+        "automatic": true,
+        "assumptions": [
+          "Flat physical contact with a nonzero hit normal before timeout; not fuse or airburst.",
+          "Native contact wrapper uses zero minimum damage, zero inner radius and linear falloff."
+        ]
+      }
+    },
+    "AircraftRocketAmmo": {
+      "baseDamage": 220,
+      "radiusCm": 200
+    }
+  }
+}

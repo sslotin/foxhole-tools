@@ -8,22 +8,21 @@
 //
 // No +/- sign is shown — direction is conveyed by color: red = power consumed
 // (in), green = power produced (out). Matches the user's "no - / +" request.
-import { formatPower } from './powerFormat.mjs'
+import { formatPower, recipeTimingHelp } from './powerFormat.mjs'
+import { gameIconUrl } from '../game-icon.mjs'
 
 const props = defineProps({
   recipe: { type: Object, required: true },
 })
 
-const text = formatPower(props.recipe)
-// 'in' = consumer (powerDelta < 0), 'out' = producer (powerDelta > 0).
-const dir = props.recipe.powerDelta < 0 ? 'in' : (props.recipe.powerDelta > 0 ? 'out' : '')
+// Read recipe props in the template: ProductionBox reuses chips between items.
 </script>
 
 <template>
-  <span class="fac-item power-chip" :class="dir">
-    <img src="/icons/Energy.png" class="energy-icon"
+  <span class="fac-item power-chip" :class="{ in: props.recipe.powerDelta < 0, out: props.recipe.powerDelta > 0 }" :title="recipeTimingHelp(props.recipe)">
+    <img :src="gameIconUrl('Energy')" class="energy-icon"
          @error="$event.target.style.visibility = 'hidden'" />
-    <span class="qty">{{ text }}</span>
+    <span class="qty">{{ formatPower(props.recipe) }}</span>
   </span>
 </template>
 

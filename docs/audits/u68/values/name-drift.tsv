@@ -1,0 +1,23 @@
+codeName	wiki_title	revision	wiki_template	field	wiki_value	game_value	units	status	reason	wiki_version_tag
+AirSirenT	Air Raid Siren	135934	item infobox	chassisname	Mounted Equipment	Siren	name	name drift	chassisName	
+DeployedBannerTC	Legion Vexillum	128859	structure infobox	name	Deployed Legion Vexillum	Legion Vexillum	name	name drift	displayName	None
+DeployedBannerTW	War Ensign	128862	structure infobox	name	Deployed War Ensign	War Ensign	name	name drift	displayName	None
+DeployedGrenadeLauncherTC	Mounted Fissura gd.I	134832	structure infobox	name	Deployed Mounted Fissura gd.I	Fissura gd.I	name	name drift	displayName	None
+DeployedListeningKit	Listening Kit	128860	structure infobox	name	Deployed Listening Kit	Listening Kit	name	name drift	displayName	None
+DeployedWindsockT	Wind Sock	128863	structure infobox	name	Deployed Wind Sock	Wind Sock	name	name drift	displayName	None
+EmplacedAAC	DAE 5b “Zeal”	135857	structure infobox	chassisname	Emplaced Anti-Aircraft Cannon	Emplaced Anti-Air Cannon	name	name drift	chassisName	
+EmplacedAAW	Leary AA-70 Bolas	135858	structure infobox	chassisname	Emplaced Anti-Aircraft Cannon	Emplaced Anti-Air Cannon	name	name drift	chassisName	
+FacilityPipeTransfer	Pipe (Transfer Point)	137653	structure infobox	name	Pipe (Transfer Point)	Pipeline (Transfer Point)	name	name drift	displayName	
+FortBaseT1	Bunker Base	136135	structure infobox	name	Bunker Base (Tier 1)	Bunker Base	name	name drift	displayName	None
+FortBaseT2	Bunker Base	136135	structure infobox	name	Bunker Base (Tier 2)	Bunker Base	name	name drift	displayName	None
+FortBaseT3	Bunker Base	136135	structure infobox	name	Bunker Base (Tier 3)	Bunker Base	name	name drift	displayName	None
+FortISGAIT1	Infantry Support Gun Overwatch Garrison	137607	structure infobox	name	Infantry Support Gun Overwatch Garrison (Tier 1)	ISG Overwatch Garrison (Tier 1)	name	name drift	displayName	None
+FortISGAIT2	Infantry Support Gun Overwatch Garrison	137607	structure infobox	name	Infantry Support Gun Overwatch Garrison (Tier 2)	ISG Overwatch Garrison (Tier 2)	name	name drift	displayName	None
+FortISGAIT3	Infantry Support Gun Overwatch Garrison	137607	structure infobox	name	Infantry Support Gun Overwatch Garrison (Tier 3)	ISG Overwatch Garrison (Tier 3)	name	name drift	displayName	None
+In01KItem	Small key	132920	item infobox	name	Small key	Small key.	name	name drift	displayName	
+MagicBox	Magic Box	137022	structure infobox	chassisname	Utility Structure	Mysterious Structure	name	name drift	chassisName	
+RpgW	Cutler Launcher 4	134499	item infobox	chassisname	RPG Launcher	RPG	name	name drift	chassisName	
+SMGHeavyW	No.1 “The Liar” Submachine Gun	134314	item infobox	name	No.1 “The Liar” Submachine Gun	No.1 “The Liar” Submachinegun	name	name drift	displayName	
+StructureCrate	Shippable Crate	135451	structure infobox	name	Shippable Crate	Structure Crate	name	name drift	displayName	
+WoundedCarriedPlayer	Wounded Player	129904	item infobox	chassisname	Wounded Player	Wounded Soldier	name	name drift	chassisName	
+WoundedCarriedPlayer	Wounded Player	129904	item infobox	name	Wounded Player	Wounded Soldier	name	name drift	displayName	

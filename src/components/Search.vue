@@ -1,15 +1,19 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import metadata from '../../parser/data/metadata.json'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
+import { metadata, recipes as recipesData } from '../game-data.mjs'
 import { facilityProduced, displayName } from '../facility-calc/recipes.mjs'
 import { calc, addDesired } from '../facility-calc/store.mjs'
 import ItemDetail from './ItemDetail.vue'
 import FacilityCalc from './FacilityCalc.vue'
 import FacDesired from './FacDesired.vue'
+import { gameIconUrl } from '../game-icon.mjs'
 
+const WarDashboard = defineAsyncComponent(() => import('../war-dashboard/WarDashboard.vue'))
 const query = ref('')
-const selectedCodeName = ref(undefined)
+const initialCode = codeFromPath(location.pathname)
+const selectedCodeName = ref(initialCode && metadata[initialCode] ? initialCode : undefined)
 const detailEl = ref(null)
+const unavailableCode = ref('')
 
 // Flatten metadata into a list once for filtering. Members of an upgrade
 // family (T1/T2/T3) are hidden — the merged family entry is shown instead.
@@ -98,6 +102,7 @@ const pinnedMatches = computed(() => {
 })
 
 function select(codeName) {
+  unavailableCode.value = ''
   // Clicking the already-active row toggles it off (exits metadata view).
   selectedCodeName.value = selectedCodeName.value === codeName ? undefined : codeName
 }
@@ -117,11 +122,12 @@ function urlFor(codeName) {
 }
 function syncUrl() {
   const next = urlFor(selectedCodeName.value)
-  if (location.pathname !== next) history.pushState({ code: selectedCodeName.value }, '', next)
+  if (location.pathname !== next) history.pushState({ code: selectedCodeName.value }, '', next + location.search)
 }
 function onPopState(e) {
   const code = e.state?.code ?? codeFromPath(location.pathname)
   selectedCodeName.value = code && metadata[code] ? code : undefined
+  unavailableCode.value = code && !metadata[code] ? code : ''
 }
 function codeFromPath(path) {
   const m = path.match(/^\/data\/([^/]+)$/)
@@ -129,8 +135,7 @@ function codeFromPath(path) {
 }
 
 onMounted(() => {
-  const initial = codeFromPath(location.pathname)
-  if (initial && metadata[initial]) selectedCodeName.value = initial
+  onPopState({})
   window.addEventListener('popstate', onPopState)
 })
 onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
@@ -150,7 +155,7 @@ watch(query, q => {
 </script>
 
 <template>
-  <div class="ms">
+  <div class="ms" :class="{ frontpage: !selectedCodeName && !calc.active }">
     <div class="panel">
       <div class="search-wrap">
         <input
@@ -174,7 +179,7 @@ watch(query, q => {
           @click="select(e.codeName)"
         >
           <img
-            :src="`/icons/${e.codeName}.png`"
+            :src="gameIconUrl(e.codeName)"
             @error="$event.target.style.visibility = 'hidden'"
           />
           <span class="name" :class="{ warden: metadata[e.codeName]?.warden === true, collie: metadata[e.codeName]?.warden === false }">{{ e.displayName }}</span>
@@ -188,20 +193,27 @@ watch(query, q => {
         <p v-if="results.length === 0 && pinnedMatches === 0" class="no-results">no matches</p>
       </div>
     </div>
+    <main v-if="!selectedCodeName && !calc.active" class="stats-panel">
+      <WarDashboard />
+    </main>
     <div class="detail" ref="detailEl">
+      <header class="app-title" :class="{ landing: !selectedCodeName && !calc.active }">
+        s6's foxhole tools
+        <small v-if="recipesData._gameBuild">{{ recipesData._gameBuild.clientVersion }} · build {{ recipesData._gameBuild.steamBuildId }}</small>
+      </header>
       <ItemDetail v-if="selectedCodeName" :codeName="selectedCodeName" @select="select" />
       <div class="content fac-content" v-else-if="calc.active">
         <FacilityCalc />
       </div>
       <div class="content" v-else>
         <div class="empty">
-          <p class="app-title">s6's foxhole tools <span class="version-label">v2.2.2-u65</span></p>
+          <p v-if="unavailableCode"><strong>{{ unavailableCode }}</strong> is not in the current game catalog.</p>
           <p><strong>1. Inventory mode.</strong> Pin a base, update, copy csv data, ctrl+v. Track deltas, delivery times and burn rates. Click to change report, shift-click to set reference. Set shirts target with a slider, other color-coded targets are proportional. Click to dim tech-locked items. Click faction logo to filter warden/collie/all items.</p>
           <p><strong>2. Stockpile mode.</strong> Ctrl+v a stockpile, shift-click for source, click for target. Filter categories or click items. Auto-fill and edit a shopping list. Ctrl-click on arrow increments in steps of 15, shift-click adds all available. Export shopping list as text or export full state as json that can be imported with ctrl+v or drag-and-drop.</p>
           <p><strong>3. Metadata search.</strong> Look up items, vehicles and structures. Check stats, costs, recipes and "X to kill" tables. Machine- and human-readable. WIP</p>
-          <p><strong>4. Facility calculator.</strong> Click + on any facility-made item in search results and explore its supply chain. Choose what to what to produce in-house and import. Calculate inputs, intermediates and by-products. Track production times, power consumption and facility setup cost.</p>
+          <p><strong>4. Facility calculator.</strong> Click + on any facility-made item in search results and explore its supply chain. Choose what to produce in-house and what to import. Calculate inputs, intermediates and by-products. Track production times, power consumption and facility setup cost.</p>
           <p><strong>5. Logi guide.</strong> If you do not want to read, point your favorite LLM to <a href="/guide/index.html">foxhole-tools.netlify.app/guide</a> and it will tell you the optimal way to accomplish what you want.</p>
-          <p>The web app is fully local and does not collect any data. New features are added before update wars.
+          <p>Inventory and stockpile reports stay in your browser. The dashboard reads public Able war data; your reports are not uploaded.
           Persistent tracking (access management, notifications, specialized statistics, etc.) is omitted by design:
           <br>just use json exports and standard Discord features, or write a simple bot for your specific needs.
           </p>
@@ -231,6 +243,24 @@ watch(query, q => {
   flex-shrink: 0
   display: flex
   flex-direction: column
+
+.frontpage
+  display: grid
+  grid-template-columns: clamp(185px, 21vw, 330px) minmax(0, 3fr) minmax(0, 2fr)
+  .panel, .stats-panel
+    width: auto
+    overflow: auto
+  .stats-panel
+    padding-top: 16px
+  .links
+    position: static
+    margin: 24px 0
+  @media (max-width: 760px)
+    display: flex
+    flex-direction: column
+    height: auto
+    .detail, .panel, .stats-panel
+      overflow: visible
 
 .search-wrap
   position: relative
@@ -376,17 +406,24 @@ watch(query, q => {
     &:hover
       color: #ddd
 
-  .app-title
-    font-size: 28px
-    color: #bbb
-    margin: 0 0 18px 0
-    font-weight: 300
+.app-title
+  display: flex
+  align-items: center
+  flex-wrap: wrap
+  gap: 10px
+  margin-bottom: 16px
+  font-size: 22px
+  font-weight: 300
+  color: #bbb
 
-    .version-label
-      font-size: 16px
-      color: #777
-      margin-left: 10px
-      font-weight: 400
+  &.landing
+    max-width: 700px
+    margin-inline: auto
+    font-size: 28px
+
+  small
+    font-size: 14px
+    color: #999
 
 .links
   position: absolute

@@ -1,5 +1,6 @@
 game_data
 node_modules
+__pycache__/
 .vscode
 dist
 tmp/

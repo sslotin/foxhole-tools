@@ -1,24 +1,20 @@
 // Build cost of facility buildings (base + modifications) required by a resolved
 // plan.
 //
-// The game_data exports contain NO facility build cost (only recipe I/O and a
-// per-facility RepairCost), so costs are wiki-sourced (foxhole.wiki.gg, v1.65)
-// and stored in two override tables under parser/scripts/overrides/:
-//   - facility-base-costs.json : facilityKey -> { resourceCodeName: qty }
-//   - facility-mod-costs.json  : 'facilityKey|mod' -> { resourceCodeName: qty }
-// This module is pure and unit-tested (see mod-costs.test.mjs).
-import baseCosts from '../../parser/scripts/overrides/facility-base-costs.json' with { type: 'json' }
-import modCostTable from '../../parser/scripts/overrides/facility-mod-costs.json' with { type: 'json' }
+// The base comes from the structure table; the modification price is on its
+// upgrade-slot blueprint (not its conversion recipe or its repair price).
+import { recipes } from '../game-data.mjs'
 import { displayName } from './recipes.mjs'
 
 // Build cost of a single (facilityKey, mod) pair, or null if unknown.
 export function modBuildCost (facilityKey, mod) {
-  return modCostTable[facilityKey + '|' + mod] || null
+  return recipes.facilities[facilityKey]?.modifications?.[mod]?.buildCostsByTier?.T1 ?? null
 }
 
 // Base build cost of a facility (before any upgrades), or null if unknown.
 export function baseBuildCost (facilityKey) {
-  return baseCosts[facilityKey] || null
+  const cost = recipes.facilities[facilityKey]?.buildCost
+  return cost && Object.keys(cost).length ? cost : null
 }
 
 // Aggregate build cost over every modification a plan actually uses.

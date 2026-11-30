@@ -6,6 +6,11 @@ TODO:
 - Smart targets
 - Persistent history
 
+v.2.3.0 (30 November 2026):
+- Current with Steam Update 68; refreshed game data and CSV layouts
+- Able war dashboard: technology and rebuild forecasts, casualties, territory history and percentiles
+- Facility recipe timers show full cycles; hover for queues and energy estimates
+
 v.2.2.2 (July 17, 2026):
 - Facility build cost
 - Facility calculator UI improvements

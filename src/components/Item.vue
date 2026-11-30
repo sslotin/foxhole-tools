@@ -1,7 +1,8 @@
 <script setup>
 import { inject, computed } from 'vue'
+import { gameIconUrl } from '../game-icon.mjs'
 import { relevantItems, getTarget, isDisplayed } from './items.js'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 
 const props = defineProps(['name', 'stat']);
 const name = props.name;
@@ -94,7 +95,7 @@ function processClick() {
 
 <template>
   <div class="item" v-if="settings.configure || isDisplayed(name, data.count, settings)" :class='{ dimmed: settings.hiddenItems.includes(name), configurable: isConfigurable() }' @click="processClick()">
-    <img :src="`/icons/${name}.png`">
+    <img :src="gameIconUrl(name)">
     <span class='change' v-if="countChange != 0" :class="{ negative: countChange < 0 }">{{ formatChange(countChange) }}</span>
     <span class='name' :class='{ warden: (data.warden !== undefined) && data.warden && (!settings.warden || settings.configure), collie: (data.warden !== undefined) && !data.warden && (settings.warden || settings.configure) }'>{{ data.short }}</span>
     <span class='stat'>{{ props.stat }}</span>

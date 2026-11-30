@@ -87,17 +87,14 @@ describe('buildingCosts (base + modifications per used building)', () => {
   const planOf = (...recipes) => ({ processes: recipes.map(r => ({ recipe: r, time: 0, runs: 1 })) })
 
   it('base-only facility contributes its base build cost', () => {
-    // Oil Refinery base = 400 Construction Materials + 200 Basic Materials.
     const totals = buildingCosts(planOf(recipe('FacilityRefineryOil', null)))
-    expect(totals.get('FacilityMaterials1')).toBe(400)
-    expect(totals.get('Cloth')).toBe(200)
+    expect(Object.fromEntries(totals)).toEqual({ FacilityMaterials1: 50 })
   })
 
   it('modded facility contributes base + each modification (not mod-only)', () => {
-    // base (400 Cmats + 200 Bmats) PLUS Cracking Unit (20 Processed Cmats).
     const totals = buildingCosts(planOf(recipe('FacilityRefineryOil', 'CrackingUnit')))
-    expect(totals.get('FacilityMaterials1')).toBe(400)
-    expect(totals.get('Cloth')).toBe(200)
+    expect(totals.get('FacilityMaterials1')).toBe(50)
+    expect(totals.has('Cloth')).toBe(false)
     expect(totals.get('FacilityMaterials2')).toBe(20)
   })
 
@@ -108,8 +105,8 @@ describe('buildingCosts (base + modifications per used building)', () => {
       recipe('FacilityRefineryOil', null),
       recipe('FacilityRefineryOil', 'CrackingUnit'),
     ))
-    expect(totals.get('FacilityMaterials1')).toBe(400) // not 800
-    expect(totals.get('Cloth')).toBe(200)
+    expect(totals.get('FacilityMaterials1')).toBe(50) // not 100
+    expect(totals.has('Cloth')).toBe(false)
     expect(totals.get('FacilityMaterials2')).toBe(20)
   })
 
@@ -120,14 +117,14 @@ describe('buildingCosts (base + modifications per used building)', () => {
       recipe('FacilityRefineryOil', 'CrackingUnit'),
       recipe('FacilityRefineryOil', 'PetrochemicalPlant'),
     ))
-    expect(totals.get('FacilityMaterials1')).toBe(400)
-    expect(totals.get('Cloth')).toBe(200)
+    expect(totals.get('FacilityMaterials1')).toBe(50)
+    expect(totals.has('Cloth')).toBe(false)
     expect(totals.get('FacilityMaterials2')).toBe(20) // Cracking Unit
     expect(totals.get('FacilityMaterials3')).toBe(25) // Petrochemical Plant
   })
 
   it('unknown facility base cost is skipped (no crash, no zero entry)', () => {
-    expect(baseBuildCost('EngineRoomT2')).toBeNull()
+    expect(baseBuildCost('NoSuchFacility')).toBeNull()
     expect(() => buildingCosts(planOf(recipe('EngineRoomT2', null)))).not.toThrow()
   })
 })

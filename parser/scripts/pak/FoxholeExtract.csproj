@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Set Cue4ParseRoot to the FabianFG/CUE4Parse checkout, tested at 2115257. -->
+    <Cue4ParseRoot Condition="'$(Cue4ParseRoot)' == ''">$(MSBuildThisFileDirectory)../../../tmp/tsekho/CUE4Parse-Fabian</Cue4ParseRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Cue4ParseRoot)/CUE4Parse/CUE4Parse.csproj" />
+    <ProjectReference Include="$(Cue4ParseRoot)/CUE4Parse-Conversion/CUE4Parse-Conversion.csproj" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.9" />
+  </ItemGroup>
+</Project>

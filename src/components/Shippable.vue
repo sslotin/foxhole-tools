@@ -1,7 +1,8 @@
 <script setup>
 import { inject } from 'vue'
+import { gameIconUrl } from '../game-icon.mjs'
 import ShippableCount from './ShippableCount.vue'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 
 
 const props = defineProps(['name']);
@@ -21,7 +22,7 @@ const multiple = (name == 'MediumTankC' ? 5 : 3); // falchion
 
 <template>
   <div class="line">
-    <img :src="`/icons/${name}.png`">
+    <img :src="gameIconUrl(name)">
     <span class='name'>{{ metadata[name].displayName }}</span>
 
     <ShippableCount :singular="sourceSingular" :crated="sourceCrated" :multiple="multiple" class="source-count" />

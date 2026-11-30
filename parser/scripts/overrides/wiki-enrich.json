@@ -1322,5 +1322,8 @@
   },
   "FacilityOil2": {
     "volumeLiters": 30
+  },
+  "ATRPGLightC": {
+    "reload": 4
   }
 }

@@ -2,7 +2,8 @@
 // Small inline item chip: icon + "qty× name". Used throughout the calculator
 // for recipe inputs/outputs and aggregated totals.
 import { displayName, isLiquid, crateItems } from '../facility-calc/recipes.mjs'
-import metadata from '../../parser/data/metadata.json'
+import { gameIconUrl } from '../game-icon.mjs'
+import { metadata } from '../game-data.mjs'
 
 const props = defineProps({
   codeName: { type: String, required: true },
@@ -24,7 +25,7 @@ const factionClass = metadata[props.codeName]?.warden === true ? 'warden'
 
 <template>
   <span class="fac-item" :class="{ link: props.link }" @click="props.link && emit('select', codeName)">
-    <img :src="`/icons/${codeName}.png`" loading="lazy"
+    <img :src="gameIconUrl(codeName)" loading="lazy"
          @error="$event.target.style.visibility = 'hidden'" />
     <span v-if="disp !== null" class="qty">{{ disp }}</span>
     <span v-else-if="qty !== null" class="qty">{{ qty }}<span v-if="suffix" class="suffix">{{ suffix }}</span></span>

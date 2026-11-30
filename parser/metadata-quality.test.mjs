@@ -19,7 +19,7 @@ function walkNumbers(obj, path, bad) {
 
 describe('metadata.json structural integrity', () => {
   it('has the expected entry count and valid top-level fields', () => {
-    expect(Object.keys(metaRaw).length).toBe(724)
+    expect(Object.keys(metaRaw).length).toBe(760)
     for (const [code, v] of Object.entries(metaRaw)) {
       expect(typeof v.displayName).toBe('string')
       expect(v.displayName.length).toBeGreaterThan(0)
@@ -33,12 +33,17 @@ describe('metadata.json structural integrity', () => {
     expect(bad, bad.join(', ')).toEqual([])
   })
 
-  it('family bookkeeping is consistent (634 searchable, 90 hidden tier members)', () => {
+  it('Update 68 families contain exactly the hidden tier members', () => {
     const infam = Object.values(metaRaw).filter(v => v.inFamily).length
     const fams = Object.values(metaRaw).filter(v => v.isFamily).length
-    expect(infam).toBe(90)
-    expect(fams).toBe(31)
-    expect(Object.keys(metaRaw).length - infam).toBe(634)
+    expect(infam).toBe(96)
+    expect(fams).toBe(33)
+    for (const [code, entry] of Object.entries(metaRaw)) {
+      if (entry.inFamily) expect(metaRaw[entry.upgradeFamily]?.familyMembers, code).toContain(code)
+      for (const member of entry.familyMembers ?? []) {
+        expect(metaRaw[member], member).toMatchObject({ inFamily: true, upgradeFamily: code })
+      }
+    }
   })
 })
 
@@ -135,16 +140,32 @@ describe('internal consistency of game-extracted fields', () => {
 })
 
 describe('missing-field reporting reflects provenance (wiki-only fields reported missing on purpose)', () => {
-  it('RifleW omits wiki-only Fire rate / Reload / Firing mode and reports them as missing', () => {
+  it('RifleW reports its cooked reload activity without inventing a fire rate or action type', () => {
     const r = formatEntry('RifleW', metaRaw.RifleW)
     const labels = new Set(r.rows.map(x => x.label))
     expect(labels.has('Fire rate')).toBe(false)
-    expect(labels.has('Reload')).toBe(false)
+    expect(r.rows.find(x => x.label === 'Reload')?.value).toMatch(/^3\.5\s*s$/)
     expect(labels.has('Firing mode')).toBe(false)
     const missing = missingFields('Firearm', labels)
     expect(missing).toContain('Fire rate')
-    expect(missing).toContain('Reload')
+    expect(missing).not.toContain('Reload')
     expect(missing).toContain('Firing mode')
+  })
+})
+
+describe('U68 vehicle joins', () => {
+  it.each(['HalfTrackTwinW', 'HalftrackMultiW'])('%s joins case-insensitive dynamic data and costs', code => {
+    expect(metaRaw[code].vehicleData.maxHealth).toBe(1500)
+    expect(metaRaw[code].buildCost).toContainEqual(expect.objectContaining({ codeName: 'Wood', quantity: 60 }))
+  })
+  it('unfinished frames link to their plane but have no operational stats', () => {
+    const frames = Object.values(metaRaw).filter(v => v.frameOf)
+    expect(frames.length).toBeGreaterThan(0)
+    for (const v of frames) {
+      expect(metaRaw[v.frameOf].airData).toBeTruthy()
+      expect(Object.keys(v).every(k => ['frameOf', 'displayName', 'warden', 'itemType'].includes(k))).toBe(true)
+      expect(classify(v)).toBe('Aircraft frame')
+    }
   })
 })
 
@@ -152,20 +173,20 @@ describe('train coal consumption (replaces fuel cap)', () => {
   it('trains show Coal consumption (qty × icon), not a fuel-capacity figure', () => {
     const r = formatEntry('TrainEngine', metaRaw.TrainEngine)
     const labels = r.rows.map(x => x.label)
-    expect(labels).toContain('Coal')
-    expect(labels).not.toContain('Fuel cap')
-    const coal = r.rows.find(x => x.label === 'Coal')
+    expect(labels).toContain('Coal capacity')
+    expect(labels).not.toContain('Fuel capacity')
+    const coal = r.rows.find(x => x.label === 'Coal capacity')
     expect(coal.items).toEqual([{ qty: 100, code: 'Coal', name: 'Coal' }])
   })
   it('relic vehicles keep the Fuel cap row', () => {
     const r = formatEntry('RelicTruck', metaRaw.RelicTruck)
     const labels = r.rows.map(x => x.label)
-    expect(labels).toContain('Fuel cap')
-    expect(labels).not.toContain('Coal')
+    expect(labels).toContain('Fuel capacity')
+    expect(labels).not.toContain('Coal capacity')
   })
 })
 
-describe('palletAmount override surfaces as a "Per pallet" infobox row', () => {
+describe('pallet stockpile limit surfaces as a "Per pallet" infobox row', () => {
   it('150mm (HeavyArtilleryAmmo) shows Per pallet: 120', () => {
     const r = formatEntry('HeavyArtilleryAmmo', metaRaw.HeavyArtilleryAmmo)
     const row = r.rows.find(x => x.label === 'Per pallet')
@@ -194,7 +215,7 @@ describe('liquid volume (liters per unit) override', () => {
     const r = formatEntry('Diesel', metaRaw.Diesel)
     const row = r.rows.find(x => x.label === 'Volume')
     expect(row, 'Volume row').toBeTruthy()
-    expect(row.value).toBe('100 L')
+    expect(row.value).toBe('100 L (calculator fallback)')
   })
   it('Heavy Oil (FacilityOil1) shows Volume: 30 L', () => {
     const r = formatEntry('FacilityOil1', metaRaw.FacilityOil1)
@@ -204,5 +225,40 @@ describe('liquid volume (liters per unit) override', () => {
   it('non-liquid items (RifleW) have no Volume row', () => {
     const r = formatEntry('RifleW', metaRaw.RifleW)
     expect(r.rows.find(x => x.label === 'Volume')).toBeUndefined()
+  })
+})
+
+describe('structured fields previously known from community sheets', () => {
+  it('weaponData.movement has walk/crouch/prone/sprint stances (RifleW)', () => {
+    const mv = metaRaw.RifleW.weaponData?.movement
+    expect(mv).toBeTruthy()
+    for (const s of ['walk', 'crouch', 'prone', 'sprint']) {
+      expect(mv[s]).toBeTruthy()
+      expect(isFiniteNum(mv[s].turnRate)).toBe(true)
+      expect(isFiniteNum(mv[s].moveSpeed)).toBe(true)
+    }
+  })
+  it('resolves adapter ammunition and burst timing from current components', () => {
+    expect(metaRaw.RifleW.grenadeAdapterAmmo).toEqual(['GreenAsh', 'GrenadeW', 'ATLaunchedGrenadeW'])
+    const b = metaRaw.ATRifleAssaultW.itemTiming?.burstFiringRate
+    expect(isFiniteNum(b)).toBe(true)
+  })
+  it('mountData carries tracking/scope/damage fields (MGTC)', () => {
+    const md = metaRaw.MGTC.mountData
+    expect(md).toBeTruthy()
+    expect(isFiniteNum(md.trackingSpeed)).toBe(true)
+    expect(isFiniteNum(md.scopeRadius)).toBe(true)
+    expect(isFiniteNum(md.damageMultiplier)).toBe(true)
+    expect(isFiniteNum(md.maxYaw)).toBe(true)
+  })
+  it('vehicleMovementProfile carries towingResistance (RelicTruck)', () => {
+    const vmp = metaRaw.RelicTruck.vehicleMovementProfile
+    expect(vmp).toBeTruthy()
+    expect(isFiniteNum(vmp.towingResistance)).toBe(true)
+  })
+  it('cross-cutting techId / tier / mapIntelType present', () => {
+    expect(metaRaw.ATRPGC.techId).toBe('UnlockATRPG')
+    expect(metaRaw.ATGunAIT1.tier).toBe('T1')
+    expect(metaRaw.ATGunAIT1.mapIntelType).toBe('Defense')
   })
 })

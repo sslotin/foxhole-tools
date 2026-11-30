@@ -1,11 +1,19 @@
 {
-  "_generated": "2026-07-13T12:19:48.238Z",
+  "_gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
   "_sources": [
     "War/Content/Blueprints/Data/BPItemDynamicData.json — Factory/MPF crate recipes",
     "War/Content/Blueprints/Structures/ — facility conversion recipes"
   ],
   "_recipeCounts": {
-    "factoryMpfCrateRecipes": 131,
+    "factoryMpfCrateRecipes": 134,
     "facilityFiles": 22
   },
   "factory": {
@@ -1900,11 +1908,11 @@
         "inputs": [
           {
             "codeName": "Cloth",
-            "quantity": 50
+            "quantity": 100
           },
           {
             "codeName": "Wood",
-            "quantity": 15
+            "quantity": 35
           }
         ],
         "outputs": [
@@ -1913,9 +1921,9 @@
             "quantity": 5
           }
         ],
-        "duration": 100,
+        "duration": 50,
         "retrieveSingle": 10,
-        "retrieveCrate": 20,
+        "retrieveCrate": 16,
         "researchLevel": 0
       },
       "GrenadeAdapter": {
@@ -2561,1921 +2569,301 @@
         "retrieveSingle": 10,
         "retrieveCrate": 10,
         "researchLevel": 0
+      },
+      "MiniDepthChargeAmmo": {
+        "inputs": [
+          {
+            "codeName": "Cloth",
+            "quantity": 80
+          },
+          {
+            "codeName": "HeavyExplosive",
+            "quantity": 15
+          }
+        ],
+        "outputs": [
+          {
+            "codeName": "MiniDepthChargeAmmo",
+            "quantity": 5
+          }
+        ],
+        "duration": 100,
+        "retrieveSingle": 8,
+        "retrieveCrate": 8,
+        "researchLevel": 0
+      },
+      "ArmourMedicUniformC": {
+        "inputs": [
+          {
+            "codeName": "Cloth",
+            "quantity": 100
+          }
+        ],
+        "outputs": [
+          {
+            "codeName": "ArmourMedicUniformC",
+            "quantity": 5
+          }
+        ],
+        "duration": 90,
+        "retrieveSingle": 5,
+        "retrieveCrate": 16,
+        "researchLevel": 0
+      },
+      "ArmourMedicUniformW": {
+        "inputs": [
+          {
+            "codeName": "Cloth",
+            "quantity": 100
+          }
+        ],
+        "outputs": [
+          {
+            "codeName": "ArmourMedicUniformW",
+            "quantity": 5
+          }
+        ],
+        "duration": 90,
+        "retrieveSingle": 5,
+        "retrieveCrate": 16,
+        "researchLevel": 0
       }
     }
   },
   "facilities": {
-    "FacilityFactoryAmmo": {
-      "displayName": "Ammunition Factory",
-      "codeName": "FacilityFactoryAmmo",
+    "ConcreteMixer": {
+      "displayName": "Concrete Mixer",
+      "codeName": "ConcreteMixer",
+      "buildCost": {
+        "Wood": 75
+      },
       "baseRecipes": [
         {
           "inputs": [
             {
-              "codeName": "HeavyExplosive",
-              "quantity": 4,
-              "limit": 0
-            },
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 1,
-              "limit": 0
+              "codeName": "Components",
+              "quantity": 20,
+              "limit": 2400
             }
           ],
           "outputs": [
             {
-              "codeName": "FlameAmmo",
+              "codeName": "Concrete",
               "quantity": 1,
-              "limit": 0
+              "limit": 120
             }
           ],
-          "duration": 25,
-          "powerDelta": -4000,
+          "duration": 20,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         },
         {
           "inputs": [
             {
-              "codeName": "HeavyExplosive",
-              "quantity": 24,
-              "limit": 0
-            },
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 5,
-              "limit": 0
+              "codeName": "Coal",
+              "quantity": 100,
+              "limit": 12000
             }
           ],
           "outputs": [
             {
-              "codeName": "MortarTankAmmo",
-              "quantity": 1,
-              "limit": 0
+              "codeName": "GroundMaterials",
+              "quantity": 20,
+              "limit": 2400
             }
           ],
-          "duration": 30,
-          "powerDelta": -4000,
+          "duration": 40,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         },
         {
           "inputs": [
             {
-              "codeName": "Explosive",
-              "quantity": 2,
-              "limit": 32000
-            },
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 2,
-              "limit": 32000
+              "codeName": "Metal",
+              "quantity": 120,
+              "limit": 9600
             }
           ],
           "outputs": [
             {
-              "codeName": "InfantryMine",
-              "quantity": 1,
-              "limit": 3500
-            }
-          ],
-          "duration": 25,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "HeavyExplosive",
-              "quantity": 2,
-              "limit": 32000
-            },
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 2,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "TankMine",
-              "quantity": 1,
-              "limit": 3500
-            }
-          ],
-          "duration": 25,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "HeavyExplosive",
-              "quantity": 8,
-              "limit": 0
-            },
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "WaterMine",
-              "quantity": 1,
-              "limit": 0
+              "codeName": "GroundMaterials",
+              "quantity": 20,
+              "limit": 2400
             }
           ],
           "duration": 90,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 2,
-              "limit": 0
-            },
-            {
-              "codeName": "FacilityMaterials7",
-              "quantity": 5,
-              "limit": 0
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "FacilityMaterials11",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 1500,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 15,
-              "limit": 0
-            },
-            {
-              "codeName": "HeavyExplosive",
-              "quantity": 24,
-              "limit": 0
-            },
-            {
-              "codeName": "MortarTankAmmo",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "MortarTankAmmoBR",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 30,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 8,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "SurfaceWaterMine",
-              "quantity": 1,
-              "limit": 3500
-            }
-          ],
-          "duration": 25,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 4,
-              "limit": 0
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "AircraftAmmo",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 10,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 12,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "MiniTorpedoAmmo",
-              "quantity": 1,
-              "limit": 3500
-            }
-          ],
-          "duration": 25,
-          "powerDelta": -4000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 2,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "WaterWallMaterials",
-              "quantity": 1,
-              "limit": 3500
-            }
-          ],
-          "duration": 25,
-          "powerDelta": -4000,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         }
       ],
-      "modifications": {
-        "RocketFactory": {
-          "displayName": "Rocket Battery Workshop",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 4,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "HERocketAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 4,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "FireRocketAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 8,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FlameAmmo",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "FacilityMaterials10",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 1800,
-              "powerDelta": -5000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 28,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 15,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "DemolitionRocketAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            }
-          ]
-        },
-        "LargeShellFactory": {
-          "displayName": "Large Shell Factory",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 8,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "BattleTankAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 60,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 8,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATLargeAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 60,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials10",
-                  "quantity": 2,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials7",
-                  "quantity": 10,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "LRArtilleryAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -6000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 2,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "LightArtilleryAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 12,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "HeavyArtilleryAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 40,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 8,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "DepthChargeAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 16,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "TorpedoAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 240,
-              "powerDelta": -6000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 16,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "BomberAmmo",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 3,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "AAAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 12,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "DiveBomberAmmo",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "duration": 90,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "HeavyExplosive",
-                  "quantity": 14,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "AircraftTorpedoAmmo",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 240,
-              "powerDelta": -6000,
-              "consumeResourceNodes": false
-            }
-          ]
-        },
-        "TripodFactory": {
-          "displayName": "Tripod Factory",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 2,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Tripod",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ISGTC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleTC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MGTC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "GrenadeLauncherTC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "RPGTW",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRPGTW",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 3,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MGTW",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 1,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials4",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "BannerTC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 1,
-                  "limit": 0
-                },
-                {
-                  "codeName": "FacilityMaterials4",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "BannerTW",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 25,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
+      "modifications": {}
     },
-    "FacilityFactorySmallArms": {
-      "displayName": "Infantry Kit Factory",
-      "codeName": "FacilityFactorySmallArms",
+    "EngineRoomT2": {
+      "displayName": "Engine Room (Tier 2)",
+      "codeName": "EngineRoomT2",
+      "buildCost": {
+        "Cloth": 100
+      },
       "baseRecipes": [
         {
           "inputs": [
             {
-              "codeName": "FacilityMaterials1",
-              "quantity": 220,
-              "limit": 32000
+              "codeName": "Diesel",
+              "quantity": 0.5,
+              "limit": 1000
             }
           ],
           "outputs": [
             {
-              "codeName": "ArmourUniformC",
-              "quantity": 10,
-              "limit": 100
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
             }
           ],
-          "duration": 8100,
-          "powerDelta": -12000,
+          "duration": 144,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         },
         {
           "inputs": [
             {
-              "codeName": "FacilityMaterials1",
-              "quantity": 220,
-              "limit": 32000
+              "codeName": "Petrol",
+              "quantity": 0.5,
+              "limit": 1000
             }
           ],
           "outputs": [
             {
-              "codeName": "ArmourUniformW",
-              "quantity": 10,
-              "limit": 100
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
             }
           ],
-          "duration": 8100,
-          "powerDelta": -12000,
+          "duration": 144,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         },
         {
           "inputs": [
             {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
+              "codeName": "Coal",
+              "quantity": 1,
+              "limit": 200
             }
           ],
           "outputs": [
             {
-              "codeName": "EngineerUniformC",
-              "quantity": 10,
-              "limit": 100
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
             }
           ],
-          "duration": 8100,
-          "powerDelta": -12000,
+          "duration": 144,
+          "powerDelta": 0,
           "consumeResourceNodes": false
         },
         {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
+          "inputs": [],
           "outputs": [
             {
-              "codeName": "EngineerUniformW",
-              "quantity": 10,
-              "limit": 100
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
             }
           ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "GrenadeUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "AmmoUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "MedicUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "MedicUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "OfficerUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "OfficerUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "RainUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ScoutUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ScoutUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "SnowUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "SnowUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "TankUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "TankUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "NavalUniformC",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityMaterials1",
-              "quantity": 110,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "NavalUniformW",
-              "quantity": 10,
-              "limit": 100
-            }
-          ],
-          "duration": 8100,
-          "powerDelta": -12000,
+          "duration": 144,
+          "powerDelta": -100,
           "consumeResourceNodes": false
         }
       ],
-      "modifications": {
-        "InfantryAmmo": {
-          "displayName": "Small Arms Workshop",
-          "recipes": [
+      "modifications": {}
+    },
+    "EngineRoomT3": {
+      "displayName": "Engine Room (Tier 3)",
+      "codeName": "EngineRoomT3",
+      "buildCost": {
+        "Concrete": 15
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
             {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 110,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MortarAmmoSH",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 80,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MortarAmmoFL",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 385,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MortarAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 385,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 95,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRPGLightC",
-                  "quantity": 10,
-                  "limit": 150
-                }
-              ],
-              "duration": 6900,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 440,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 110,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATGrenadeW",
-                  "quantity": 10,
-                  "limit": 150
-                }
-              ],
-              "duration": 6900,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "Explosive",
-                  "quantity": 550,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 55,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "StickyBomb",
-                  "quantity": 10,
-                  "limit": 150
-                }
-              ],
-              "duration": 6900,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 110,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 135,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "SmokeGrenade",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 6900,
-              "powerDelta": -12000,
-              "consumeResourceNodes": false
+              "codeName": "Diesel",
+              "quantity": 0.5,
+              "limit": 1000
             }
-          ]
+          ],
+          "outputs": [
+            {
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 144,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
         },
-        "SpecialWeapons": {
-          "displayName": "Special-Issue Firearms Assembly",
-          "recipes": [
+        {
+          "inputs": [
             {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 50,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 40,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "RifleC",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "SniperRifleC",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "duration": 100,
-              "powerDelta": -2000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 50,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 40,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "RifleW",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "SniperRifleW",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "duration": 100,
-              "powerDelta": -2000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 25,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials4",
-                  "quantity": 5,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "AssaultRifleC",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleSniperC",
-                  "quantity": 1,
-                  "limit": 750
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 3,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials5",
-                  "quantity": 5,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "AssaultRifleHeavyC",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleLightC",
-                  "quantity": 1,
-                  "limit": 1150
-                }
-              ],
-              "duration": 75,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 3,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials4",
-                  "quantity": 5,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "AssaultRifleHeavyW",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleAutomaticW",
-                  "quantity": 1,
-                  "limit": 1150
-                }
-              ],
-              "duration": 75,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 3,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FacilityMaterials5",
-                  "quantity": 5,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "ATRifleW",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRifleAssaultW",
-                  "quantity": 1,
-                  "limit": 1150
-                }
-              ],
-              "duration": 75,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 5,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "FlameAmmo",
-                  "quantity": 1,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "MortarAmmoSH",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MortarAmmoFlame",
-                  "quantity": 1,
-                  "limit": 1150
-                }
-              ],
-              "duration": 75,
-              "powerDelta": -2000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 10,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "ScoutUniformC",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ParatrooperUniformC",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials2",
-                  "quantity": 10,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "ScoutUniformW",
-                  "quantity": 1,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ParatrooperUniformW",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials12",
-                  "quantity": 2,
-                  "limit": 1000
-                },
-                {
-                  "codeName": "OfficerUniformC",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "PilotUniformC",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials12",
-                  "quantity": 2,
-                  "limit": 1000
-                },
-                {
-                  "codeName": "OfficerUniformW",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "PilotUniformW",
-                  "quantity": 1,
-                  "limit": 0
-                }
-              ],
-              "duration": 120,
-              "powerDelta": -4000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 20,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ParatrooperBackpack",
-                  "quantity": 1,
-                  "limit": 100
-                }
-              ],
-              "duration": 60,
-              "powerDelta": -2000,
-              "consumeResourceNodes": false
+              "codeName": "Petrol",
+              "quantity": 0.5,
+              "limit": 1000
             }
-          ]
+          ],
+          "outputs": [
+            {
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 144,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
         },
-        "HeavyAmmo": {
-          "displayName": "Heavy Munitions Foundry",
-          "recipes": [
+        {
+          "inputs": [
             {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 175,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 1320,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "LightTankAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 18000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 130,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 1320,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 18000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 45,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 220,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "MiniTankAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 825,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRPGAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 825,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATRPGIndirectAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 65,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 495,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "RpgAmmo",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 9000,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 80,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 550,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "HELaunchedGrenade",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 7200,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityMaterials1",
-                  "quantity": 105,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Explosive",
-                  "quantity": 685,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "ATLaunchedGrenadeW",
-                  "quantity": 10,
-                  "limit": 100
-                }
-              ],
-              "duration": 7200,
-              "powerDelta": -24000,
-              "consumeResourceNodes": false
+              "codeName": "Coal",
+              "quantity": 1,
+              "limit": 200
             }
-          ]
+          ],
+          "outputs": [
+            {
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 144,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [],
+          "outputs": [
+            {
+              "codeName": "ReservePower",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 144,
+          "powerDelta": -100,
+          "consumeResourceNodes": false
         }
-      }
+      ],
+      "modifications": {}
     },
     "FacilityFactoryAircraft": {
       "displayName": "Aircraft Maintenance Factory",
       "codeName": "FacilityFactoryAircraft",
+      "buildCost": {
+        "FacilityMaterials2": 250
+      },
       "baseRecipes": [
         {
           "inputs": [
@@ -4866,13 +3254,2733 @@
               "powerDelta": -4000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials9": 15
+            }
+          }
+        }
+      }
+    },
+    "FacilityFactoryAmmo": {
+      "displayName": "Ammunition Factory",
+      "codeName": "FacilityFactoryAmmo",
+      "buildCost": {
+        "FacilityMaterials2": 25
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 4,
+              "limit": 0
+            },
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "FlameAmmo",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 24,
+              "limit": 0
+            },
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 5,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "MortarTankAmmo",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 30,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "Explosive",
+              "quantity": 2,
+              "limit": 32000
+            },
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 2,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "InfantryMine",
+              "quantity": 1,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 2,
+              "limit": 32000
+            },
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 2,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "TankMine",
+              "quantity": 1,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 8,
+              "limit": 0
+            },
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "WaterMine",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 90,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 2,
+              "limit": 0
+            },
+            {
+              "codeName": "FacilityMaterials7",
+              "quantity": 5,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "FacilityMaterials11",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 1500,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 15,
+              "limit": 0
+            },
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 24,
+              "limit": 0
+            },
+            {
+              "codeName": "MortarTankAmmo",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "MortarTankAmmoBR",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 30,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 8,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "SurfaceWaterMine",
+              "quantity": 1,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 4,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "AircraftAmmo",
+              "quantity": 1,
+              "limit": 0
+            }
+          ],
+          "duration": 10,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 12,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "MiniTorpedoAmmo",
+              "quantity": 1,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 2,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "WaterWallMaterials",
+              "quantity": 1,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 4,
+              "limit": 32000
+            },
+            {
+              "codeName": "HeavyExplosive",
+              "quantity": 10,
+              "limit": 0
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "AircraftRocketAmmo",
+              "quantity": 4,
+              "limit": 3500
+            }
+          ],
+          "duration": 25,
+          "powerDelta": -4000,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "RocketFactory": {
+          "displayName": "Rocket Battery Workshop",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 4,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "HERocketAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 4,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "FireRocketAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 8,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FlameAmmo",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "FacilityMaterials10",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 1800,
+              "powerDelta": -5000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 28,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 15,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "DemolitionRocketAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 25,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 10,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "BattleTankAAAmmo",
+                  "quantity": 1,
+                  "limit": 3500
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 35
+            }
+          }
+        },
+        "LargeShellFactory": {
+          "displayName": "Large Shell Factory",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 8,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "BattleTankAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 60,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 8,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATLargeAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 60,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials10",
+                  "quantity": 2,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 10,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "LRArtilleryAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -6000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 2,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "LightArtilleryAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 12,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "HeavyArtilleryAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 40,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 8,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "DepthChargeAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 16,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "TorpedoAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 240,
+              "powerDelta": -6000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 16,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "BomberAmmo",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 3,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "AAAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 12,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "DiveBomberAmmo",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "duration": 90,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "HeavyExplosive",
+                  "quantity": 14,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "AircraftTorpedoAmmo",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 240,
+              "powerDelta": -6000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 175
+            }
+          }
+        },
+        "TripodFactory": {
+          "displayName": "Tripod Factory",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 2,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Tripod",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ISGTC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleTC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MGTC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "GrenadeLauncherTC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "RPGTW",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGTW",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 3,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MGTW",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 1,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "BannerTC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 1,
+                  "limit": 0
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "BannerTW",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 25,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 50
+            }
+          }
+        }
+      }
+    },
+    "FacilityFactorySmallArms": {
+      "displayName": "Infantry Kit Factory",
+      "codeName": "FacilityFactorySmallArms",
+      "buildCost": {
+        "FacilityMaterials1": 250
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 220,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ArmourUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 220,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ArmourUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "EngineerUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "EngineerUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "GrenadeUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "AmmoUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "MedicUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "MedicUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "OfficerUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "OfficerUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "RainUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ScoutUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ScoutUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "SnowUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "SnowUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "TankUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "TankUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "NavalUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "NavalUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ArmourMedicUniformC",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityMaterials1",
+              "quantity": 110,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "ArmourMedicUniformW",
+              "quantity": 10,
+              "limit": 100
+            }
+          ],
+          "duration": 8100,
+          "powerDelta": -12000,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "InfantryAmmo": {
+          "displayName": "Small Arms Workshop",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 110,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAmmoSH",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 80,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAmmoFL",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 385,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 385,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 95,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGLightC",
+                  "quantity": 10,
+                  "limit": 150
+                }
+              ],
+              "duration": 6900,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 440,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 110,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATGrenadeW",
+                  "quantity": 10,
+                  "limit": 150
+                }
+              ],
+              "duration": 6900,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 550,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 55,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "StickyBomb",
+                  "quantity": 10,
+                  "limit": 150
+                }
+              ],
+              "duration": 6900,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 110,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 135,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "SmokeGrenade",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 6900,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "Explosive",
+                  "quantity": 200,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 50,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAmmoAT",
+                  "quantity": 5,
+                  "limit": 100
+                }
+              ],
+              "duration": 16200,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 100,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 40,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAT",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 100,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 175
+            }
+          }
+        },
+        "SpecialWeapons": {
+          "displayName": "Special-Issue Firearms Assembly",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 50,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 40,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "RifleC",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "SniperRifleC",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 100,
+              "powerDelta": -2000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 50,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 40,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "RifleW",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "SniperRifleW",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 100,
+              "powerDelta": -2000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 25,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "AssaultRifleC",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleSniperC",
+                  "quantity": 1,
+                  "limit": 750
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 3,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "AssaultRifleHeavyC",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleLightC",
+                  "quantity": 1,
+                  "limit": 1150
+                }
+              ],
+              "duration": 75,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 3,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "AssaultRifleHeavyW",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleAutomaticW",
+                  "quantity": 1,
+                  "limit": 1150
+                }
+              ],
+              "duration": 75,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 3,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "ATRifleW",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRifleAssaultW",
+                  "quantity": 1,
+                  "limit": 1150
+                }
+              ],
+              "duration": 75,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FlameAmmo",
+                  "quantity": 1,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "MortarAmmoSH",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MortarAmmoFlame",
+                  "quantity": 1,
+                  "limit": 1150
+                }
+              ],
+              "duration": 75,
+              "powerDelta": -2000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 10,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "ScoutUniformC",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ParatrooperUniformC",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 10,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "ScoutUniformW",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ParatrooperUniformW",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials12",
+                  "quantity": 2,
+                  "limit": 1000
+                },
+                {
+                  "codeName": "OfficerUniformC",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "PilotUniformC",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials12",
+                  "quantity": 2,
+                  "limit": 1000
+                },
+                {
+                  "codeName": "OfficerUniformW",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "PilotUniformW",
+                  "quantity": 1,
+                  "limit": 0
+                }
+              ],
+              "duration": 120,
+              "powerDelta": -4000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 20,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ParatrooperBackpack",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 60,
+              "powerDelta": -2000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 3,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "ATRPGHeavyW",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGUtilityW",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 3600,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 10,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 5,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "ATRPGLightC",
+                  "quantity": 1,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGShortC",
+                  "quantity": 1,
+                  "limit": 100
+                }
+              ],
+              "duration": 3600,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 500,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRocketAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 16200,
+              "powerDelta": -12000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 35
+            }
+          }
+        },
+        "HeavyAmmo": {
+          "displayName": "Heavy Munitions Foundry",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 175,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 1320,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "LightTankAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 18000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 130,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 1320,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 18000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 45,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 220,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "MiniTankAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 825,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 825,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATRPGIndirectAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 65,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 495,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "RpgAmmo",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 9000,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 80,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 550,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "HELaunchedGrenade",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 7200,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 105,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Explosive",
+                  "quantity": 685,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "ATLaunchedGrenadeW",
+                  "quantity": 10,
+                  "limit": 100
+                }
+              ],
+              "duration": 7200,
+              "powerDelta": -24000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 250
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineOil": {
+      "displayName": "Oil Well",
+      "codeName": "FacilityMineOil",
+      "buildCost": {
+        "FacilityMaterials1": 35
+      },
+      "baseRecipes": [
+        {
+          "inputs": [],
+          "outputs": [
+            {
+              "codeName": "Oil",
+              "quantity": 50,
+              "limit": 2500
+            }
+          ],
+          "duration": 50,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "Electric": {
+          "displayName": "Electric Oil Well",
+          "recipes": [
+            {
+              "inputs": [],
+              "outputs": [
+                {
+                  "codeName": "Oil",
+                  "quantity": 50,
+                  "limit": 2500
+                }
+              ],
+              "duration": 26,
+              "powerDelta": -2000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 25
+            }
+          }
+        },
+        "Fracker": {
+          "displayName": "Fracker",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Water",
+                  "quantity": 25,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Oil",
+                  "quantity": 100,
+                  "limit": 2500
+                }
+              ],
+              "duration": 40,
+              "powerDelta": -3000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 25
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineOilRig": {
+      "displayName": "Offshore Platform",
+      "codeName": "FacilityMineOilRig",
+      "buildCost": {
+        "FacilityMaterials1": 100
+      },
+      "baseRecipes": [
+        {
+          "inputs": [],
+          "outputs": [
+            {
+              "codeName": "FacilityOil1",
+              "quantity": 30,
+              "limit": 3000
+            }
+          ],
+          "duration": 50,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "Coal",
+              "quantity": 100,
+              "limit": 32000
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "FacilityOil2",
+              "quantity": 30,
+              "limit": 3000
+            }
+          ],
+          "duration": 90,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {}
+    },
+    "FacilityMineResource1": {
+      "displayName": "Stationary Harvester (Salvage)",
+      "codeName": "FacilityMineResource1",
+      "buildCost": {
+        "FacilityMaterials1": 150
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "Petrol",
+              "quantity": 4,
+              "limit": 200
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "Metal",
+              "quantity": 50,
+              "limit": 1850
+            }
+          ],
+          "duration": 18,
+          "powerDelta": 0,
+          "consumeResourceNodes": true
+        }
+      ],
+      "modifications": {
+        "Excavator": {
+          "displayName": "Excavator",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Petrol",
+                  "quantity": 6,
+                  "limit": 300
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Metal",
+                  "quantity": 15,
+                  "limit": 555
+                }
+              ],
+              "duration": 18,
+              "powerDelta": 0,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 10
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineResource2": {
+      "displayName": "Stationary Harvester (Components)",
+      "codeName": "FacilityMineResource2",
+      "buildCost": {
+        "FacilityMaterials2": 45
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityOil1",
+              "quantity": 4,
+              "limit": 200
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "Components",
+              "quantity": 6,
+              "limit": 300
+            }
+          ],
+          "duration": 12,
+          "powerDelta": 0,
+          "consumeResourceNodes": true
+        }
+      ],
+      "modifications": {
+        "Excavator": {
+          "displayName": "Excavator",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityOil1",
+                  "quantity": 3,
+                  "limit": 200
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "FacilityComponents1",
+                  "quantity": 18,
+                  "limit": 1200
+                }
+              ],
+              "duration": 12,
+              "powerDelta": 0,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 75
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineResource3": {
+      "displayName": "Stationary Harvester (Sulfur)",
+      "codeName": "FacilityMineResource3",
+      "buildCost": {
+        "FacilityMaterials2": 45
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "FacilityOil1",
+              "quantity": 4,
+              "limit": 200
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "Sulfur",
+              "quantity": 6,
+              "limit": 300
+            }
+          ],
+          "duration": 12,
+          "powerDelta": 0,
+          "consumeResourceNodes": true
+        }
+      ],
+      "modifications": {
+        "Excavator": {
+          "displayName": "Excavator",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityOil1",
+                  "quantity": 6,
+                  "limit": 200
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Sulfur",
+                  "quantity": 2,
+                  "limit": 100
+                },
+                {
+                  "codeName": "Coal",
+                  "quantity": 5,
+                  "limit": 250
+                }
+              ],
+              "duration": 18,
+              "powerDelta": 0,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 20
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineResource4": {
+      "displayName": "Stationary Harvester (Coal)",
+      "codeName": "FacilityMineResource4",
+      "buildCost": {
+        "FacilityMaterials1": 175
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "Petrol",
+              "quantity": 1,
+              "limit": 50
+            }
+          ],
+          "outputs": [
+            {
+              "codeName": "Coal",
+              "quantity": 50,
+              "limit": 1850
+            }
+          ],
+          "duration": 18,
+          "powerDelta": 0,
+          "consumeResourceNodes": true
+        }
+      ],
+      "modifications": {
+        "Excavator": {
+          "displayName": "Excavator",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Petrol",
+                  "quantity": 2,
+                  "limit": 100
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Coal",
+                  "quantity": 15,
+                  "limit": 555
+                }
+              ],
+              "duration": 18,
+              "powerDelta": 0,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 10
+            }
+          }
+        }
+      }
+    },
+    "FacilityMineWater": {
+      "displayName": "Water Pump",
+      "codeName": "FacilityMineWater",
+      "buildCost": {
+        "FacilityMaterials1": 35
+      },
+      "baseRecipes": [
+        {
+          "inputs": [],
+          "outputs": [
+            {
+              "codeName": "Water",
+              "quantity": 50,
+              "limit": 2500
+            }
+          ],
+          "duration": 50,
+          "powerDelta": 0,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "Electric": {
+          "displayName": "Piped Water Pump",
+          "recipes": [],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 150
+            }
+          }
+        }
+      }
+    },
+    "FacilityPowerDiesel": {
+      "displayName": "Diesel Power Plant",
+      "codeName": "FacilityPowerDiesel",
+      "buildCost": {
+        "Cloth": 150
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "Diesel",
+              "quantity": 25,
+              "limit": 1000
+            }
+          ],
+          "outputs": [],
+          "duration": 45,
+          "powerDelta": 5000,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "Petrol": {
+          "displayName": "Petrol Power Plant",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Petrol",
+                  "quantity": 50,
+                  "limit": 1000
+                }
+              ],
+              "outputs": [],
+              "duration": 90,
+              "powerDelta": 12000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 100
+            }
+          }
+        },
+        "Coal": {
+          "displayName": "Coal Power Plant",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "Coal",
+                  "quantity": 60,
+                  "limit": 32000
+                }
+              ],
+              "outputs": [],
+              "duration": 90,
+              "powerDelta": 5000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 100
+            }
+          }
+        }
+      }
+    },
+    "FacilityPowerOil": {
+      "displayName": "Power Station",
+      "codeName": "FacilityPowerOil",
+      "buildCost": {
+        "FacilityMaterials2": 25
+      },
+      "baseRecipes": [
+        {
+          "inputs": [
+            {
+              "codeName": "Oil",
+              "quantity": 50,
+              "limit": 1000
+            }
+          ],
+          "outputs": [],
+          "duration": 90,
+          "powerDelta": 10000,
+          "consumeResourceNodes": false
+        },
+        {
+          "inputs": [
+            {
+              "codeName": "Coal",
+              "quantity": 30,
+              "limit": 32000
+            },
+            {
+              "codeName": "Water",
+              "quantity": 1,
+              "limit": 1000
+            }
+          ],
+          "outputs": [],
+          "duration": 90,
+          "powerDelta": 10000,
+          "consumeResourceNodes": false
+        }
+      ],
+      "modifications": {
+        "SulfuricReactor": {
+          "displayName": "Sulfuric Reactor",
+          "recipes": [
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityOil1",
+                  "quantity": 50,
+                  "limit": 1000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Sulfur",
+                  "quantity": 5,
+                  "limit": 5330
+                }
+              ],
+              "duration": 120,
+              "powerDelta": 16000,
+              "consumeResourceNodes": false
+            },
+            {
+              "inputs": [
+                {
+                  "codeName": "FacilityCoal1",
+                  "quantity": 30,
+                  "limit": 32000
+                },
+                {
+                  "codeName": "Water",
+                  "quantity": 1,
+                  "limit": 1000
+                }
+              ],
+              "outputs": [
+                {
+                  "codeName": "Sulfur",
+                  "quantity": 5,
+                  "limit": 5330
+                }
+              ],
+              "duration": 120,
+              "powerDelta": 16000,
+              "consumeResourceNodes": false
+            }
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 25
+            }
+          }
         }
       }
     },
     "FacilityRefinery1": {
       "displayName": "Materials Factory",
       "codeName": "FacilityRefinery1",
+      "buildCost": {
+        "Cloth": 200
+      },
       "baseRecipes": [
         {
           "inputs": [
@@ -4965,7 +6073,12 @@
               "powerDelta": -2000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 200
+            }
+          }
         },
         "MetalPress": {
           "displayName": "Metal Press",
@@ -4994,7 +6107,12 @@
               "powerDelta": -4000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 25
+            }
+          }
         },
         "Recycler": {
           "displayName": "Assembly Bay",
@@ -5071,7 +6189,12 @@
               "powerDelta": -2000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "Cloth": 50
+            }
+          }
         },
         "Smelter": {
           "displayName": "Smelter",
@@ -5100,13 +6223,21 @@
               "powerDelta": -4000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 25
+            }
+          }
         }
       }
     },
     "FacilityRefinery2": {
       "displayName": "Metalworks Factory",
       "codeName": "FacilityRefinery2",
+      "buildCost": {
+        "FacilityMaterials1": 125
+      },
       "baseRecipes": [
         {
           "inputs": [
@@ -5204,7 +6335,12 @@
               "powerDelta": -4000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 150
+            }
+          }
         },
         "BlastFurnace": {
           "displayName": "Blast Furnace",
@@ -5339,7 +6475,12 @@
               "powerDelta": -5000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 200
+            }
+          }
         },
         "EngineeringStation": {
           "displayName": "Engineering Station",
@@ -5446,13 +6587,21 @@
               "powerDelta": -8000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 150
+            }
+          }
         }
       }
     },
     "FacilityRefineryCoal": {
       "displayName": "Coal Refinery",
       "codeName": "FacilityRefineryCoal",
+      "buildCost": {
+        "FacilityMaterials1": 50
+      },
       "baseRecipes": [
         {
           "inputs": [
@@ -5502,7 +6651,12 @@
               "powerDelta": -3000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 200
+            }
+          }
         },
         "CoalLiquefier": {
           "displayName": "Coal Liquefier",
@@ -5541,7 +6695,12 @@
               "powerDelta": -6000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 20
+            }
+          }
         },
         "AdvCoalLiquefier": {
           "displayName": "Advanced Coal Liquefier",
@@ -5609,13 +6768,21 @@
               "powerDelta": -6000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 40
+            }
+          }
         }
       }
     },
     "FacilityRefineryOil": {
       "displayName": "Oil Refinery",
       "codeName": "FacilityRefineryOil",
+      "buildCost": {
+        "FacilityMaterials1": 50
+      },
       "baseRecipes": [
         {
           "inputs": [
@@ -5665,7 +6832,12 @@
               "powerDelta": -1000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 200
+            }
+          }
         },
         "CrackingUnit": {
           "displayName": "Cracking Unit",
@@ -5689,7 +6861,12 @@
               "powerDelta": -1500,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 20
+            }
+          }
         },
         "PetrochemicalPlant": {
           "displayName": "Petrochemical Plant",
@@ -5718,711 +6895,21 @@
               "powerDelta": -6000,
               "consumeResourceNodes": false
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 25
+            }
+          }
         }
       }
-    },
-    "ConcreteMixer": {
-      "displayName": "Concrete Mixer",
-      "codeName": "ConcreteMixer",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Components",
-              "quantity": 20,
-              "limit": 2400
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "Concrete",
-              "quantity": 1,
-              "limit": 120
-            }
-          ],
-          "duration": 20,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 100,
-              "limit": 12000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "GroundMaterials",
-              "quantity": 20,
-              "limit": 2400
-            }
-          ],
-          "duration": 40,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Metal",
-              "quantity": 120,
-              "limit": 9600
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "GroundMaterials",
-              "quantity": 20,
-              "limit": 2400
-            }
-          ],
-          "duration": 90,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {}
-    },
-    "FacilityPowerDiesel": {
-      "displayName": "Diesel Power Plant",
-      "codeName": "FacilityPowerDiesel",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Diesel",
-              "quantity": 25,
-              "limit": 1000
-            }
-          ],
-          "outputs": [],
-          "duration": 45,
-          "powerDelta": 5000,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {
-        "Petrol": {
-          "displayName": "Petrol Power Plant",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "Petrol",
-                  "quantity": 50,
-                  "limit": 1000
-                }
-              ],
-              "outputs": [],
-              "duration": 90,
-              "powerDelta": 12000,
-              "consumeResourceNodes": false
-            }
-          ]
-        },
-        "Coal": {
-          "displayName": "Coal Power Plant",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "Coal",
-                  "quantity": 60,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [],
-              "duration": 90,
-              "powerDelta": 5000,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityPowerOil": {
-      "displayName": "Power Station",
-      "codeName": "FacilityPowerOil",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Oil",
-              "quantity": 50,
-              "limit": 1000
-            }
-          ],
-          "outputs": [],
-          "duration": 90,
-          "powerDelta": 10000,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 30,
-              "limit": 32000
-            },
-            {
-              "codeName": "Water",
-              "quantity": 1,
-              "limit": 1000
-            }
-          ],
-          "outputs": [],
-          "duration": 90,
-          "powerDelta": 10000,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {
-        "SulfuricReactor": {
-          "displayName": "Sulfuric Reactor",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityOil1",
-                  "quantity": 50,
-                  "limit": 1000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Sulfur",
-                  "quantity": 5,
-                  "limit": 5330
-                }
-              ],
-              "duration": 120,
-              "powerDelta": 16000,
-              "consumeResourceNodes": false
-            },
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityCoal1",
-                  "quantity": 30,
-                  "limit": 32000
-                },
-                {
-                  "codeName": "Water",
-                  "quantity": 1,
-                  "limit": 1000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Sulfur",
-                  "quantity": 5,
-                  "limit": 5330
-                }
-              ],
-              "duration": 120,
-              "powerDelta": 16000,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineResource1": {
-      "displayName": "Stationary Harvester (Salvage)",
-      "codeName": "FacilityMineResource1",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Petrol",
-              "quantity": 4,
-              "limit": 200
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "Metal",
-              "quantity": 50,
-              "limit": 1850
-            }
-          ],
-          "duration": 18,
-          "powerDelta": 0,
-          "consumeResourceNodes": true
-        }
-      ],
-      "modifications": {
-        "Excavator": {
-          "displayName": "Excavator",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "Petrol",
-                  "quantity": 6,
-                  "limit": 300
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Metal",
-                  "quantity": 15,
-                  "limit": 555
-                }
-              ],
-              "duration": 18,
-              "powerDelta": 0,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineResource2": {
-      "displayName": "Stationary Harvester (Components)",
-      "codeName": "FacilityMineResource2",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityOil1",
-              "quantity": 4,
-              "limit": 200
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "Components",
-              "quantity": 6,
-              "limit": 300
-            }
-          ],
-          "duration": 12,
-          "powerDelta": 0,
-          "consumeResourceNodes": true
-        }
-      ],
-      "modifications": {
-        "Excavator": {
-          "displayName": "Excavator",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityOil1",
-                  "quantity": 3,
-                  "limit": 200
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "FacilityComponents1",
-                  "quantity": 18,
-                  "limit": 1200
-                }
-              ],
-              "duration": 12,
-              "powerDelta": 0,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineResource3": {
-      "displayName": "Stationary Harvester (Sulfur)",
-      "codeName": "FacilityMineResource3",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "FacilityOil1",
-              "quantity": 4,
-              "limit": 200
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "Sulfur",
-              "quantity": 6,
-              "limit": 300
-            }
-          ],
-          "duration": 12,
-          "powerDelta": 0,
-          "consumeResourceNodes": true
-        }
-      ],
-      "modifications": {
-        "Excavator": {
-          "displayName": "Excavator",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "FacilityOil1",
-                  "quantity": 6,
-                  "limit": 200
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Sulfur",
-                  "quantity": 2,
-                  "limit": 100
-                },
-                {
-                  "codeName": "Coal",
-                  "quantity": 5,
-                  "limit": 250
-                }
-              ],
-              "duration": 18,
-              "powerDelta": 0,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineResource4": {
-      "displayName": "Stationary Harvester (Coal)",
-      "codeName": "FacilityMineResource4",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Petrol",
-              "quantity": 1,
-              "limit": 50
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 50,
-              "limit": 1850
-            }
-          ],
-          "duration": 18,
-          "powerDelta": 0,
-          "consumeResourceNodes": true
-        }
-      ],
-      "modifications": {
-        "Excavator": {
-          "displayName": "Excavator",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "Petrol",
-                  "quantity": 2,
-                  "limit": 100
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Coal",
-                  "quantity": 15,
-                  "limit": 555
-                }
-              ],
-              "duration": 18,
-              "powerDelta": 0,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineOil": {
-      "displayName": "Oil Well",
-      "codeName": "FacilityMineOil",
-      "baseRecipes": [
-        {
-          "inputs": [],
-          "outputs": [
-            {
-              "codeName": "Oil",
-              "quantity": 50,
-              "limit": 2500
-            }
-          ],
-          "duration": 50,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {
-        "Electric": {
-          "displayName": "Electric Oil Well",
-          "recipes": [
-            {
-              "inputs": [],
-              "outputs": [
-                {
-                  "codeName": "Oil",
-                  "quantity": 50,
-                  "limit": 2500
-                }
-              ],
-              "duration": 26,
-              "powerDelta": -2000,
-              "consumeResourceNodes": false
-            }
-          ]
-        },
-        "Fracker": {
-          "displayName": "Fracker",
-          "recipes": [
-            {
-              "inputs": [
-                {
-                  "codeName": "Water",
-                  "quantity": 25,
-                  "limit": 32000
-                }
-              ],
-              "outputs": [
-                {
-                  "codeName": "Oil",
-                  "quantity": 100,
-                  "limit": 2500
-                }
-              ],
-              "duration": 40,
-              "powerDelta": -3000,
-              "consumeResourceNodes": false
-            }
-          ]
-        }
-      }
-    },
-    "FacilityMineOilRig": {
-      "displayName": "Offshore Platform",
-      "codeName": "FacilityMineOilRig",
-      "baseRecipes": [
-        {
-          "inputs": [],
-          "outputs": [
-            {
-              "codeName": "FacilityOil1",
-              "quantity": 30,
-              "limit": 3000
-            }
-          ],
-          "duration": 50,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 100,
-              "limit": 32000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "FacilityOil2",
-              "quantity": 30,
-              "limit": 3000
-            }
-          ],
-          "duration": 90,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {}
-    },
-    "FacilityMineWater": {
-      "displayName": "Water Pump",
-      "codeName": "FacilityMineWater",
-      "baseRecipes": [
-        {
-          "inputs": [],
-          "outputs": [
-            {
-              "codeName": "Water",
-              "quantity": 50,
-              "limit": 2500
-            }
-          ],
-          "duration": 50,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {
-        "Electric": {
-          "displayName": "Piped Water Pump",
-          "recipes": []
-        }
-      }
-    },
-    "EngineRoomT2": {
-      "displayName": "Engine Room (Tier 2)",
-      "codeName": "EngineRoomT2",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Diesel",
-              "quantity": 0.5,
-              "limit": 1000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Petrol",
-              "quantity": 0.5,
-              "limit": 1000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 1,
-              "limit": 200
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": -100,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {}
-    },
-    "EngineRoomT3": {
-      "displayName": "Engine Room (Tier 3)",
-      "codeName": "EngineRoomT3",
-      "baseRecipes": [
-        {
-          "inputs": [
-            {
-              "codeName": "Diesel",
-              "quantity": 0.5,
-              "limit": 1000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Petrol",
-              "quantity": 0.5,
-              "limit": 1000
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [
-            {
-              "codeName": "Coal",
-              "quantity": 1,
-              "limit": 200
-            }
-          ],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": 0,
-          "consumeResourceNodes": false
-        },
-        {
-          "inputs": [],
-          "outputs": [
-            {
-              "codeName": "ReservePower",
-              "quantity": 1,
-              "limit": 0
-            }
-          ],
-          "duration": 144,
-          "powerDelta": -100,
-          "consumeResourceNodes": false
-        }
-      ],
-      "modifications": {}
     },
     "FacilityVehicleFactory1": {
       "displayName": "Small Assembly Station",
       "codeName": "FacilityVehicleFactory1",
+      "buildCost": {
+        "FacilityMaterials1": 75
+      },
       "baseRecipes": [
         {
           "outputs": [
@@ -7072,7 +7559,12 @@
               "requires": "FieldMGW",
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials1": 200
+            }
+          }
         },
         "ArtilleryFactory": {
           "displayName": "Battery Line",
@@ -7141,62 +7633,106 @@
               "duration": 300,
               "inputs": [
                 {
-                  "codeName": "HalftrackW",
+                  "codeName": "HalfTrackW",
                   "quantity": 1
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 10
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 10
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 8
                 }
               ],
-              "requires": "HalftrackW",
+              "requires": "HalfTrackW",
               "powerDelta": -2000
             },
             {
               "outputs": [
                 {
-                  "codeName": "HalftrackDefensiveC",
+                  "codeName": "HalfTrackDefensiveC",
                   "quantity": 1
                 }
               ],
               "duration": 300,
               "inputs": [
                 {
-                  "codeName": "HalftrackC",
+                  "codeName": "HalfTrackC",
                   "quantity": 1
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 3
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 3
                 }
               ],
-              "requires": "HalftrackC",
+              "requires": "HalfTrackC",
               "powerDelta": -2000
             },
             {
               "outputs": [
                 {
-                  "codeName": "HalftrackArtilleryC",
+                  "codeName": "HalfTrackArtilleryC",
                   "quantity": 1
                 }
               ],
               "duration": 300,
               "inputs": [
                 {
-                  "codeName": "HalftrackC",
+                  "codeName": "HalfTrackC",
                   "quantity": 1
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 5
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 5
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 3
                 }
               ],
-              "requires": "HalftrackC",
+              "requires": "HalfTrackC",
               "powerDelta": -2000
             },
             {
               "outputs": [
                 {
-                  "codeName": "HalftrackOffensiveW",
+                  "codeName": "HalfTrackOffensiveW",
                   "quantity": 1
                 }
               ],
               "duration": 300,
               "inputs": [
                 {
-                  "codeName": "HalftrackW",
+                  "codeName": "HalfTrackW",
                   "quantity": 1
+                },
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 5
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 10
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 3
                 }
               ],
-              "requires": "HalftrackW",
+              "requires": "HalfTrackW",
               "powerDelta": -2000
             },
             {
@@ -7260,14 +7796,14 @@
             {
               "outputs": [
                 {
-                  "codeName": "HalftrackTwinW",
+                  "codeName": "HalfTrackTwinW",
                   "quantity": 1
                 }
               ],
               "duration": 300,
               "inputs": [
                 {
-                  "codeName": "HalftrackW",
+                  "codeName": "HalfTrackW",
                   "quantity": 1
                 },
                 {
@@ -7279,7 +7815,7 @@
                   "quantity": 5
                 }
               ],
-              "requires": "HalftrackW",
+              "requires": "HalfTrackW",
               "powerDelta": -2000
             },
             {
@@ -7339,7 +7875,7 @@
             {
               "outputs": [
                 {
-                  "codeName": "EmplacedAircraftC",
+                  "codeName": "EmplacedAAC",
                   "quantity": 1
                 }
               ],
@@ -7350,7 +7886,7 @@
                   "quantity": 30
                 },
                 {
-                  "codeName": "Facilitymaterials4",
+                  "codeName": "FacilityMaterials4",
                   "quantity": 10
                 },
                 {
@@ -7364,7 +7900,7 @@
             {
               "outputs": [
                 {
-                  "codeName": "EmplacedAircraftW",
+                  "codeName": "EmplacedAAW",
                   "quantity": 1
                 }
               ],
@@ -7375,7 +7911,7 @@
                   "quantity": 30
                 },
                 {
-                  "codeName": "Facilitymaterials4",
+                  "codeName": "FacilityMaterials4",
                   "quantity": 10
                 },
                 {
@@ -7386,7 +7922,12 @@
               "requires": null,
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 65
+            }
+          }
         },
         "LightVehicleAssembly": {
           "displayName": "Field Station",
@@ -7566,8 +8107,76 @@
               ],
               "requires": null,
               "powerDelta": -2000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "Motorcycle2IntelC",
+                  "quantity": 1
+                }
+              ],
+              "duration": 600,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 30
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 3
+                }
+              ],
+              "requires": null,
+              "powerDelta": -2000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "Motorcycle2IntelW",
+                  "quantity": 1
+                }
+              ],
+              "duration": 600,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 30
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 3
+                }
+              ],
+              "requires": null,
+              "powerDelta": -2000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "FlatbedTruckConcrete",
+                  "quantity": 1
+                }
+              ],
+              "duration": 300,
+              "inputs": [
+                {
+                  "codeName": "FlatbedTruck",
+                  "quantity": 1
+                },
+                {
+                  "codeName": "FacilityMaterials1",
+                  "quantity": 10
+                }
+              ],
+              "requires": "FlatbedTruck",
+              "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 25
+            }
+          }
         },
         "TankAssembly": {
           "displayName": "Tank Factory",
@@ -7966,7 +8575,12 @@
               "requires": "LightTank2InfantryC",
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials2": 200
+            }
+          }
         },
         "WeaponsPlatformAssembly": {
           "displayName": "Weapons Platform",
@@ -8153,7 +8767,12 @@
               "requires": "FieldMortarC",
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 20
+            }
+          }
         },
         "RocketAssembly": {
           "displayName": "Advanced Structure Manufactory",
@@ -8424,7 +9043,12 @@
               "requires": null,
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials9": 35
+            }
+          }
         },
         "ShipAssembly": {
           "displayName": "Naval Works",
@@ -8508,13 +9132,21 @@
               "requires": null,
               "powerDelta": -2000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials9": 10
+            }
+          }
         }
       }
     },
     "FacilityVehicleFactory2": {
       "displayName": "Large Assembly Station",
       "codeName": "FacilityVehicleFactory2",
+      "buildCost": {
+        "FacilityMaterials2": 250
+      },
       "baseRecipes": [
         {
           "outputs": [
@@ -8766,7 +9398,12 @@
               "requires": null,
               "powerDelta": -8000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 150
+            }
+          }
         },
         "HeavyTankAssembly": {
           "displayName": "Heavy Tank Assembly",
@@ -9010,8 +9647,71 @@
               ],
               "requires": null,
               "powerDelta": -8000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "BattleTankAAC",
+                  "quantity": 1
+                }
+              ],
+              "duration": 64800,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials3",
+                  "quantity": 75
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 80
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 65
+                },
+                {
+                  "codeName": "FacilityMaterials8",
+                  "quantity": 70
+                }
+              ],
+              "requires": null,
+              "powerDelta": -8000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "BattleTankAAW",
+                  "quantity": 1
+                }
+              ],
+              "duration": 64800,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials3",
+                  "quantity": 75
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 80
+                },
+                {
+                  "codeName": "FacilityMaterials7",
+                  "quantity": 65
+                },
+                {
+                  "codeName": "FacilityMaterials8",
+                  "quantity": 70
+                }
+              ],
+              "requires": null,
+              "powerDelta": -8000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials3": 150
+            }
+          }
         },
         "AircraftAssembly": {
           "displayName": "Aircraft Assembly",
@@ -9308,14 +10008,117 @@
               ],
               "requires": null,
               "powerDelta": -8000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "AircraftFighter2CFrame",
+                  "quantity": 1
+                }
+              ],
+              "duration": 3600,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 40
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 200
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 50
+                },
+                {
+                  "codeName": "FacilityMaterials9",
+                  "quantity": 2
+                }
+              ],
+              "requires": null,
+              "powerDelta": -8000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "AircraftRocketWFrame",
+                  "quantity": 1
+                }
+              ],
+              "duration": 3600,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 25
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 85
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 135
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 30
+                },
+                {
+                  "codeName": "FacilityMaterials9",
+                  "quantity": 4
+                }
+              ],
+              "requires": null,
+              "powerDelta": -8000
+            },
+            {
+              "outputs": [
+                {
+                  "codeName": "AircraftTorpedoCFrame",
+                  "quantity": 1
+                }
+              ],
+              "duration": 3600,
+              "inputs": [
+                {
+                  "codeName": "FacilityMaterials2",
+                  "quantity": 40
+                },
+                {
+                  "codeName": "FacilityMaterials4",
+                  "quantity": 85
+                },
+                {
+                  "codeName": "FacilityMaterials5",
+                  "quantity": 100
+                },
+                {
+                  "codeName": "FacilityMaterials6",
+                  "quantity": 55
+                },
+                {
+                  "codeName": "FacilityMaterials9",
+                  "quantity": 4
+                }
+              ],
+              "requires": null,
+              "powerDelta": -8000
             }
-          ]
+          ],
+          "buildCostsByTier": {
+            "T1": {
+              "FacilityMaterials9": 5
+            }
+          }
         }
       }
     },
     "FacilityVehicleFactory3": {
       "displayName": "Dry Dock",
       "codeName": "FacilityVehicleFactory3",
+      "buildCost": {
+        "FacilityMaterials9": 35
+      },
       "baseRecipes": [
         {
           "outputs": [
@@ -9425,36 +10228,71 @@
         {
           "outputs": [
             {
-              "codeName": "LargeShipBattleShipC",
+              "codeName": "LargeShipBattleshipC",
               "quantity": 1
             }
           ],
           "duration": 36000,
-          "inputs": [],
+          "inputs": [
+            {
+              "codeName": "ShipPart1",
+              "quantity": 20
+            },
+            {
+              "codeName": "ShipPart2",
+              "quantity": 20
+            },
+            {
+              "codeName": "ShipPart3",
+              "quantity": 4
+            }
+          ],
           "requires": null,
           "powerDelta": -10000
         },
         {
           "outputs": [
             {
-              "codeName": "LargeShipBattleShipW",
+              "codeName": "LargeShipBattleshipW",
               "quantity": 1
             }
           ],
           "duration": 36000,
-          "inputs": [],
+          "inputs": [
+            {
+              "codeName": "ShipPart1",
+              "quantity": 20
+            },
+            {
+              "codeName": "ShipPart2",
+              "quantity": 20
+            },
+            {
+              "codeName": "ShipPart3",
+              "quantity": 4
+            }
+          ],
           "requires": null,
           "powerDelta": -10000
         },
         {
           "outputs": [
             {
-              "codeName": "LargeShipBattleShipAircraftW",
+              "codeName": "LargeShipBattleshipAircraftW",
               "quantity": 1
             }
           ],
           "duration": 36000,
-          "inputs": [],
+          "inputs": [
+            {
+              "codeName": "ShipPart1",
+              "quantity": 16
+            },
+            {
+              "codeName": "ShipPart2",
+              "quantity": 20
+            }
+          ],
           "requires": null,
           "powerDelta": -10000
         },
@@ -9520,6 +10358,27 @@
           ],
           "requires": null,
           "powerDelta": -10000
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "LargeShipLiquidShip",
+              "quantity": 1
+            }
+          ],
+          "duration": 14400,
+          "inputs": [
+            {
+              "codeName": "ShipPart1",
+              "quantity": 8
+            },
+            {
+              "codeName": "ShipPart2",
+              "quantity": 15
+            }
+          ],
+          "requires": null,
+          "powerDelta": -10000
         }
       ],
       "modifications": {}
@@ -9529,106 +10388,6 @@
       "codeName": "AircraftDepot",
       "pseudo": true,
       "baseRecipes": [
-        {
-          "outputs": [
-            {
-              "codeName": "AircraftBomberC",
-              "quantity": 1
-            }
-          ],
-          "duration": 0,
-          "powerDelta": 0,
-          "requires": null,
-          "inputs": [
-            {
-              "codeName": "AircraftBomberCFrame",
-              "quantity": 1
-            },
-            {
-              "codeName": "AircraftPartLargeEngineC",
-              "quantity": 2
-            },
-            {
-              "codeName": "AircraftPartLargeMechanicalC",
-              "quantity": 9
-            }
-          ]
-        },
-        {
-          "outputs": [
-            {
-              "codeName": "AircraftBomberW",
-              "quantity": 1
-            }
-          ],
-          "duration": 0,
-          "powerDelta": 0,
-          "requires": null,
-          "inputs": [
-            {
-              "codeName": "AircraftBomberWFrame",
-              "quantity": 1
-            },
-            {
-              "codeName": "AircraftPartLargeEngineW",
-              "quantity": 2
-            },
-            {
-              "codeName": "AircraftPartLargeMechanicalW",
-              "quantity": 9
-            }
-          ]
-        },
-        {
-          "outputs": [
-            {
-              "codeName": "AircraftParatrooperC",
-              "quantity": 1
-            }
-          ],
-          "duration": 0,
-          "powerDelta": 0,
-          "requires": null,
-          "inputs": [
-            {
-              "codeName": "AircraftParatrooperCFrame",
-              "quantity": 1
-            },
-            {
-              "codeName": "AircraftPartLargeEngineC",
-              "quantity": 2
-            },
-            {
-              "codeName": "AircraftPartLargeMechanicalC",
-              "quantity": 6
-            }
-          ]
-        },
-        {
-          "outputs": [
-            {
-              "codeName": "AircraftParatrooperW",
-              "quantity": 1
-            }
-          ],
-          "duration": 0,
-          "powerDelta": 0,
-          "requires": null,
-          "inputs": [
-            {
-              "codeName": "AircraftParatrooperWFrame",
-              "quantity": 1
-            },
-            {
-              "codeName": "AircraftPartLargeEngineW",
-              "quantity": 2
-            },
-            {
-              "codeName": "AircraftPartLargeMechanicalW",
-              "quantity": 5
-            }
-          ]
-        },
         {
           "outputs": [
             {
@@ -9750,6 +10509,181 @@
             },
             {
               "codeName": "AircraftPartSmallMechanicalW",
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftParatrooperC",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftParatrooperCFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartLargeEngineC",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartLargeMechanicalC",
+              "quantity": 6
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftParatrooperW",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftParatrooperWFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartLargeEngineW",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartLargeMechanicalW",
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftBomberC",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftBomberCFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartLargeEngineC",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartLargeMechanicalC",
+              "quantity": 9
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftBomberW",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftBomberWFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartLargeEngineW",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartLargeMechanicalW",
+              "quantity": 9
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftFighter2C",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftFighter2CFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartSmallEngineC",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartSmallMechanicalC",
+              "quantity": 7
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftRocketW",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftRocketWFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartSmallEngineW",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartSmallMechanicalW",
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "outputs": [
+            {
+              "codeName": "AircraftTorpedoC",
+              "quantity": 1
+            }
+          ],
+          "duration": 0,
+          "powerDelta": 0,
+          "requires": null,
+          "inputs": [
+            {
+              "codeName": "AircraftTorpedoCFrame",
+              "quantity": 1
+            },
+            {
+              "codeName": "AircraftPartSmallEngineC",
+              "quantity": 2
+            },
+            {
+              "codeName": "AircraftPartSmallMechanicalC",
               "quantity": 5
             }
           ]

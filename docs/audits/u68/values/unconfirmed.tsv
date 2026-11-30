@@ -1,0 +1,526 @@
+codeName	wiki_title	revision	wiki_template	field	wiki_value	game_value	units	status	reason	wiki_version_tag
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a2_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a2_rangemax	50		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a2_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a2_traverse	360		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a3_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a3_rangemax	50		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a3_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberC	V-1 Tzykalia	137819	vehicle infobox	a3_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a2_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a2_rangemax	50		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a2_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a2_traverse	360		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a3_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a3_rangemax	50		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a3_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftBomberW	Tulka P4 Welkinrive	133100	vehicle infobox	a3_traverse	120		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+AircraftDepot	Aircraft Depot	136107	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+AircraftDiveC	Mergo-4 “Myrmidon”	137820	vehicle infobox	a1_firingtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftDiveC	Mergo-4 “Myrmidon”	137820	vehicle infobox	a1_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftDiveC	Mergo-4 “Myrmidon”	137820	vehicle infobox	a1_reloadtime	10		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftFactory	Aircraft Hangar	136115	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+AircraftScout2C	A59 Venti “Perdix”	137821	vehicle infobox	intel_range	150		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+AircraftScout2C	A59 Venti “Perdix”	137821	vehicle infobox	intel_type	air		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+AircraftScout2W	Luminary Mk. VI Emissary	136088	vehicle infobox	a2_firingtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScout2W	Luminary Mk. VI Emissary	136088	vehicle infobox	a2_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScout2W	Luminary Mk. VI Emissary	136088	vehicle infobox	a2_reloadtime	10		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScout2W	Luminary Mk. VI Emissary	136088	vehicle infobox	intel_range	150		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+AircraftScout2W	Luminary Mk. VI Emissary	136088	vehicle infobox	intel_type	air		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+AircraftScoutC	A51 Venti “Daedalus”	136081	vehicle infobox	a2_firingtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScoutC	A51 Venti “Daedalus”	136081	vehicle infobox	a2_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScoutC	A51 Venti “Daedalus”	136081	vehicle infobox	a2_reloadtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftScoutC	A51 Venti “Daedalus”	136081	vehicle infobox	intel_range	150		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+AircraftScoutC	A51 Venti “Daedalus”	136081	vehicle infobox	intel_type	air		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+AircraftScoutW	Luminary Mk. IV Herald	136016	vehicle infobox	intel_range	150		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+AircraftScoutW	Luminary Mk. IV Herald	136016	vehicle infobox	intel_type	air		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+AircraftTorpedoC	Daimon eO-1 “Siren”	137903	vehicle infobox	a1_firingtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	devbranch
+AircraftTorpedoC	Daimon eO-1 “Siren”	137903	vehicle infobox	a1_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	devbranch
+AircraftTorpedoC	Daimon eO-1 “Siren”	137903	vehicle infobox	a1_reloadtime	10		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	devbranch
+AircraftTorpedoW	M925 Austringer Man-O-War	137552	vehicle infobox	a1_firingtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftTorpedoW	M925 Austringer Man-O-War	137552	vehicle infobox	a1_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+AircraftTorpedoW	M925 Austringer Man-O-War	137552	vehicle infobox	a1_reloadtime	10		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+ArmoredCar2TwinW	O'Brien V.190 Knave	135658	vehicle infobox	a1_firingtime	0.75	0	s	unconfirmed	armaments[ArmoredCar2TwinGunnerW].firingDurationSeconds, ammo: HELaunchedGrenade, SmokeGrenade, GreenAsh, GrenadeW, ATLaunchedGrenadeW: mount table explicitly has zero; native or component timing not established	
+AssaultRifleC	Catara mo.II	134386	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+AssaultRifleHeavyW	Booker Storm Rifle Model 838	134496	item infobox	fire_rate	180		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+AssaultRifleW	Aalto Storm Rifle 24	135276	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+AssaultRifleW	Aalto Storm Rifle 24	135276	item infobox	reload	2.3		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATGunAIT1	AT Gun Garrison	135868	structure infobox	a1_rangemax	28		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+ATGunAIT2	AT Gun Garrison	135868	structure infobox	a1_rangemax	28		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+ATGunAIT3	AT Gun Garrison	135868	structure infobox	a1_rangemax	28		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+ATGunAIT3	AT Gun Garrison	135868	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	None
+ATPillbox	Anti-Tank Rifle Pillbox	135721	structure infobox	a1_rangemax	22		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+ATRifleAssaultW	228 Satterley Heavy Storm Rifle	136456	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRifleAssaultW	228 Satterley Heavy Storm Rifle	136456	item infobox	reload	4		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATRifleAutomaticW	Booker Greyhound Model 910	134495	item infobox	reload	2		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATRifleLightC	“Dawn” Ve.II	135952	item infobox	fire_rate	180		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRifleLightC	“Dawn” Ve.II	135952	item infobox	reload	4		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATRifleSniperC	“Quickhatch” Rt.I	133255	item infobox	fire_rate	30		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRifleTC	“Typhon” ra.XII	134396	item infobox	ammo	14.5mm	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+ATRifleTC	“Typhon” ra.XII	134396	item infobox	fire_rate	60		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRifleTC	“Typhon” ra.XII	134396	item infobox	reload	3.5		s	unconfirmed	deployed component reload is not linked to the wiki ammo/armament	
+ATRifleTC	“Typhon” ra.XII	134396	item infobox	stabilityfloorfrommovement	0.65		raw	unconfirmed	weaponData/mountData.stabilityFloorFromMovement: no numeric value; omission/default cannot establish zero	
+ATRifleW	Neville Anti-Tank Rifle	136457	item infobox	fire_rate	34.2		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRifleW	Neville Anti-Tank Rifle	136457	item infobox	reload	3.5		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATRPGC	Venom c.II 35	133241	item infobox	fire_rate	10.9		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRPGC	Venom c.II 35	133241	item infobox	firing_time	1.5		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+ATRPGHeavyC	Bane 45	133238	item infobox	fire_rate	10.9		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRPGHeavyC	Bane 45	133238	item infobox	firing_time	1.5		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+ATRPGHeavyC	Bane 45	133238	item infobox	reload	4		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ATRPGHeavyW	Carnyx Anti-Tank Rocket Launcher	133240	item infobox	fire_rate	9.2		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRPGHeavyW	Carnyx Anti-Tank Rocket Launcher	133240	item infobox	firing_time	1.5		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+ATRPGTW	Mounted Bonesaw MK.3	134501	item infobox	fire_rate	17.1		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRPGW	Bonesaw MK.3	134500	item infobox	fire_rate	10.9		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ATRPGW	Bonesaw MK.3	134500	item infobox	firing_time	1.5		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+BarbedWireSpline	Barbed Wire (Structure)	135860	structure infobox	build_amount	3	barbedwirematerials=3	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+BarbedWireSpline	Barbed Wire (Structure)	135860	structure infobox	build_material	Barbed Wire	barbedwirematerials=3	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+BarbedWireWallSpline	Barbed Wire Fence	134943	structure infobox	armour_type	None		armour class	unconfirmed	armourType: armour class not recorded	
+BarbedWireWallSpline	Barbed Wire Fence	134943	structure infobox	build_amount	3	barbedwirematerials=3	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+BarbedWireWallSpline	Barbed Wire Fence	134943	structure infobox	build_material	Barbed Wire	barbedwirematerials=3	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+BattleTankHeavyArtilleryC	Lance-46 “Sarissa”	134038	vehicle infobox	a1_firingtime	3	0	s	unconfirmed	armaments[BattleTankHeavyArtilleryCGunner].firingDurationSeconds, ammo: HeavyArtilleryAmmo: mount table explicitly has zero; native or component timing not established	
+BattleTankHeavyArtilleryW	Flood Mk. IX Stain	134039	vehicle infobox	a1_firingtime	3	0	s	unconfirmed	armaments[BattleTankHeavyArtilleryWGunner].firingDurationSeconds, ammo: HeavyArtilleryAmmo: mount table explicitly has zero; native or component timing not established	
+BattleTankHeavyArtilleryW	Flood Mk. IX Stain	134039	vehicle infobox	fueltype	Heavy Oil		item code	unconfirmed	vehicleFuel: linked fuel item: no explicit linked game item	
+BloodPlasma	Blood Plasma	119755	item infobox	encumbrance	2		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+ConstructionYard	Construction Yard	136149	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+DeployedBannerTC	Legion Vexillum	128859	structure infobox	faction	Col		faction	unconfirmed	warden: explicitly exported FactionVariant: not recorded or a placeholder	None
+DeployedBannerTW	War Ensign	128862	structure infobox	faction	War		faction	unconfirmed	warden: explicitly exported FactionVariant: not recorded or a placeholder	None
+EmplacedAAC	DAE 5b “Zeal”	135857	structure infobox	a1_rangemax	200		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAC	DAE 5b “Zeal”	135857	structure infobox	a1_reloadtime	3.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAC	DAE 5b “Zeal”	135857	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAC	DAE 5b “Zeal”	135857	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedAAW	Leary AA-70 Bolas	135858	structure infobox	a1_rangemax	200		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAW	Leary AA-70 Bolas	135858	structure infobox	a1_reloadtime	3.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAW	Leary AA-70 Bolas	135858	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedAAW	Leary AA-70 Bolas	135858	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	a1_firingtime	1.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	a1_rangemax	45		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	a1_reloadtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedATLargeW	Huber Starbreaker 94.5mm	135442	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	a1_firingtime	1		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	a1_rangemax	45		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	a1_reloadtime	2.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedATW	Leary Shellbore 68mm	135438	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	a1_firingtime	1.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	a1_rangemax	45		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	a1_reloadtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedCannonLargeC	DAE 2a-1 “Ruptura”	135443	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	a1_firingtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	a1_rangemax	200-350		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	a1_reloadtime	5.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedHeavyArtilleryC	50-500 “Thunderbolt” Cannon	135441	structure infobox	intelligence_icon	Artillery		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	a1_firingtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	a1_rangemax	100-300		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	a1_reloadtime	4.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedHeavyArtilleryW	Huber Exalt 150mm	135440	structure infobox	intelligence_icon	Artillery		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	a1_firingtime	1.4		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	a1_magazinesize	2		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	a1_rangemax	50		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	a1_reloadtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedIndirectC	DAE 1o-3 “Polybolos”	135439	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	a1_magazinesize	300		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	a1_rangemax	45		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	a1_reloadtime	6		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedInfantryC	DAE 1b-2 “Serra”	135445	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	a1_magazinesize	200		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	a1_rangemax	45		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	a1_reloadtime	3.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedInfantryW	Leary Snare Trap 20	135446	structure infobox	intelligence_icon	Defense		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	a1_firingtime	3		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	a1_rangemax	100-300		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	a1_reloadtime	4.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedLightArtilleryW	Huber Lariat 120mm	135444	structure infobox	intelligence_icon	Artillery		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	a1_firingtime	0.4		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	a1_magazinesize	8		rounds	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	a1_rangemax	300-575		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	a1_reloadtime	3.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+EmplacedMultiC	DAE 3b-2 “Hades' Net”	135447	structure infobox	intelligence_icon	Artillery		map intelligence	unconfirmed	mapIntelType: shared structure icon class: not recorded or a placeholder	
+EngineeringCenter	Engineering Center	136151	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+ExplosiveLightC	Hydra's Whisper	131418	item infobox	fuze	5s timer		s	unconfirmed	grenadeData.grenadeFuseTimer: simple timed fuze: no numeric value; omission/default cannot establish zero	
+ExplosiveTripod	Havoc Charge	134917	item infobox	breachingmodifier	3		×	unconfirmed	ammoStats.breachingModifier: no numeric value; omission/default cannot establish zero	None
+ExplosiveTripod	Havoc Charge	134917	item infobox	damage	1950		HP	unconfirmed	ammoStats.damage: no numeric value; omission/default cannot establish zero	None
+ExplosiveTripod	Havoc Charge	134917	item infobox	damage_type	Demolition		damage class	unconfirmed	ammoStats.damageType.displayName: not recorded or a placeholder	None
+ExplosiveTripod	Havoc Charge	134917	item infobox	explosion_radius_inner	6		m	unconfirmed	ammoStats.damageInnerRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	None
+ExplosiveTripod	Havoc Charge	134917	item infobox	explosion_radius_outer	7		m	unconfirmed	ammoStats.explosionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	None
+FacilityPipe	Pipeline	136006	structure infobox	maintenance_amount	1		supplies/hour	unconfirmed	maintenance.decaySupplyDrain: no numeric value; omission/default cannot establish zero	
+FacilityPipeOverhead	Pipeline (Overhead)	135768	structure infobox	maintenance_amount	1		supplies/hour	unconfirmed	maintenance.decaySupplyDrain: no numeric value; omission/default cannot establish zero	
+FacilityPipeValve	Pipeline Valve	135760	structure infobox	maintenance_amount	1		supplies/hour	unconfirmed	maintenance.decaySupplyDrain: no numeric value; omission/default cannot establish zero	
+FacilitySiloOil	Liquid Silo	135755	structure infobox	maintenance_amount	1		supplies/hour	unconfirmed	maintenance.decaySupplyDrain: no numeric value; omission/default cannot establish zero	
+Factory	Factory	136106	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+FieldMGC	G40 “Sagittarii”	135699	vehicle infobox	a1_reloadtime	3.5	0	s	unconfirmed	armaments[FieldMachineGunGunner].reloadSeconds, ammo: MGAmmo: mount table explicitly has zero; native or component timing not established	
+FieldMGW	Swallowtail 988/127-2	135698	vehicle infobox	a1_reloadtime	3.5	0	s	unconfirmed	armaments[FieldMachineGunGunner].reloadSeconds, ammo: MGAmmo: mount table explicitly has zero; native or component timing not established	
+FieldMortarC	30-250 “Tisiphone” Field Cannon	135973	vehicle infobox	a1_firingtime	2	0	s	unconfirmed	armaments[FieldMortarGunnerC].firingDurationSeconds, ammo: MortarTankAmmo: mount table explicitly has zero; native or component timing not established	
+FieldMortarW	Balfour Falconer 250mm	135654	vehicle infobox	a1_firingtime	2	0	s	unconfirmed	armaments[FieldMortarGunnerW].firingDurationSeconds, ammo: MortarTankAmmo: mount table explicitly has zero; native or component timing not established	
+FirePitT1	Fire Pit	136139	structure infobox	armour_type	None		armour class	unconfirmed	armourType: armour class not recorded	None
+FlameBackpackC	“Molten Wind” v.II Ammo	133519	item infobox	addedburning	0.075		raw	unconfirmed	ammoStats.addedBurning: no numeric value; omission/default cannot establish zero	
+FlameBackpackC	“Molten Wind” v.II Ammo	133519	item infobox	damage	15		HP	unconfirmed	ammoStats.damage: no numeric value; omission/default cannot establish zero	
+FlameBackpackC	“Molten Wind” v.II Ammo	133519	item infobox	damage_type	Incendiary		damage class	unconfirmed	ammoStats.damageType.displayName: not recorded or a placeholder	
+FlameBackpackC	“Molten Wind” v.II Ammo	133519	item infobox	explosion_radius_inner	1.75		m	unconfirmed	ammoStats.damageInnerRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+FlameBackpackC	“Molten Wind” v.II Ammo	133519	item infobox	explosion_radius_outer	2		m	unconfirmed	ammoStats.explosionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+FlameBackpackW	Willow's Bane Ammo	133517	item infobox	addedburning	0.075		raw	unconfirmed	ammoStats.addedBurning: no numeric value; omission/default cannot establish zero	
+FlameBackpackW	Willow's Bane Ammo	133517	item infobox	damage	15		HP	unconfirmed	ammoStats.damage: no numeric value; omission/default cannot establish zero	
+FlameBackpackW	Willow's Bane Ammo	133517	item infobox	damage_type	Incendiary		damage class	unconfirmed	ammoStats.damageType.displayName: not recorded or a placeholder	
+FlameBackpackW	Willow's Bane Ammo	133517	item infobox	explosion_radius_inner	1.75		m	unconfirmed	ammoStats.damageInnerRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+FlameBackpackW	Willow's Bane Ammo	133517	item infobox	explosion_radius_outer	2		m	unconfirmed	ammoStats.explosionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+FlameTorchC	“Molten Wind” v.II Flame Torch	133521	item infobox	ammo	“Molten Wind” v.II Ammo	['FlameBackpackAmmo']	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+FlameTorchC	“Molten Wind” v.II Flame Torch	133521	item infobox	ammo2	Willow's Bane Ammo	['FlameBackpackAmmo']	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+FlameTorchC	“Molten Wind” v.II Flame Torch	133521	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+FlameTorchW	Willow's Bane Model 845	133518	item infobox	ammo	Willow's Bane Ammo	['FlameBackpackAmmo']	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+FlameTorchW	Willow's Bane Model 845	133518	item infobox	ammo2	“Molten Wind” v.II Ammo	['FlameBackpackAmmo']	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+FlameTorchW	Willow's Bane Model 845	133518	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+FortCornerT1	Bunker Corner	135870	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+FortISGAIT3	Infantry Support Gun Overwatch Garrison	137607	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	None
+FortLargeRadar	SC-3 Aerial Interceptor Array	136132	structure infobox	intel_range	500		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+FortT1	Bunker	135872	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+Foxhole	Foxhole	128681	structure infobox	build_amount	20	excavation=20	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+GasMask	Gas Mask	134755	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	None
+GasMaskFilter	Gas Mask	134755	item infobox	encumbrance	2		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	None
+GreenAsh	Green Ash Grenade	133525	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+GrenadeAdapter	The Ospreay	135191	item infobox	ammo	A3 Harpa Fragmentation Grenade	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeAdapter	The Ospreay	135191	item infobox	ammo2	Green Ash Grenade	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeAdapter	The Ospreay	135191	item infobox	ammo3	B2 Varsi Anti-Tank Grenade	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeAdapter	The Ospreay	135191	item infobox	fire_rate	14		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+GrenadeAdapter	The Ospreay	135191	item infobox	firing_time	0.8		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+GrenadeAdapter	The Ospreay	135191	item infobox	reload	3.5		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+GrenadeC	Bomastone Grenade	133590	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+GrenadeLauncherC	KLG901-2 Lunaire F	135810	item infobox	fire_rate	21		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+GrenadeLauncherC	KLG901-2 Lunaire F	135810	item infobox	firing_time	0.8		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+GrenadeLauncherC	KLG901-2 Lunaire F	135810	item infobox	reload	3	3	s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+GrenadeLauncherTC	Mounted Fissura gd.I	134832	item infobox	ammo	Tremola Grenade GPb-1	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeLauncherTC	Mounted Fissura gd.I	134832	item infobox	ammo2	Green Ash Grenade	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeLauncherTC	Mounted Fissura gd.I	134832	item infobox	ammo3	PT-815 Smoke Grenade	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+GrenadeLauncherTC	Mounted Fissura gd.I	134832	item infobox	fire_rate	17		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+GrenadeLauncherTC	Mounted Fissura gd.I	134832	item infobox	reload	3		s	unconfirmed	deployed component reload is not linked to the wiki ammo/armament	
+GrenadeW	A3 Harpa Fragmentation Grenade	126670	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+GunboatC	Type C - “Charon”	136479	vehicle infobox	a2_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+GunboatW	74b-1 Ronan Gunship	136475	vehicle infobox	a2_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+HalfTrackArtilleryC	HH-d “Peltast”	136478	vehicle infobox	a1_firingtime	1.5	0	s	unconfirmed	armaments[HalfTrackMortarGunner].firingDurationSeconds, ammo: MortarAmmo, MortarAmmoSH, MortarAmmoFL, MortarAmmoFlame: mount table explicitly has zero; native or component timing not established	
+HalfTrackC	HH-a “Javelin”	135667	vehicle infobox	a1_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+HalfTrackDefensiveC	HH-b “Hoplite”	135668	vehicle infobox	a1_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+HalfTrackTwinW	Niska Mk. III Scar Twin	130533	vehicle infobox	a1_magazinesize	50		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+HalfTrackTwinW	Niska Mk. III Scar Twin	130533	vehicle infobox	a1_rangemax	42.5		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+HalfTrackTwinW	Niska Mk. III Scar Twin	130533	vehicle infobox	a1_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+HalfTrackTwinW	Niska Mk. III Scar Twin	130533	vehicle infobox	a1_traverse	65		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+HalfTrackW	Niska Mk. I Gun Motor Carriage	135670	vehicle infobox	a1_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+Hospital	Hospital	136122	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+In01KItem	Small key	132920	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In02KItem	Slick Runestone	132921	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In03KItem	Sharp Runestone	132923	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In04KItem	Airy Runestone	132931	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In05KItem	Shimmering Runestone	132922	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In06KItem	Blackened Runestone	132930	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+In07KItem	Burning Runestone	132928	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+InfantryMineSpline	Crow's Foot Minefield	128589	structure infobox	build_amount	10	infantrymine=10	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+InfantryMineSpline	Crow's Foot Minefield	128589	structure infobox	build_material	Crow's Foot Mine	infantrymine=10	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+IntelCenter	Intelligence Center	136127	structure infobox	a1_rangemax	500-2500		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+ISGPillbox	Infantry Support Gun Pillbox	128506	structure infobox	a1_rangemax	38		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+ISGTC	Daucus isg.III	134397	item infobox	agility	0.1		raw	unconfirmed	weaponData/mountData.agility: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	ammo	30mm	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+ISGTC	Daucus isg.III	134397	item infobox	damage_multiplier	1		×	unconfirmed	weaponData/mountData.damageMultiplier: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	fire_rate	15		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ISGTC	Daucus isg.III	134397	item infobox	firing_time	1		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	halfanglemax	4		°	unconfirmed	weaponData/mountData.maxApexHalfAngle: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	halfanglemin	0		°	unconfirmed	weaponData/mountData.baselineApexHalfAngle: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	reload	3		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+ISGTC	Daucus isg.III	134397	item infobox	stabilitycostpershot	1		raw	unconfirmed	weaponData/mountData.stabilityCostPerShot: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	stabilityfloorfrommovement	0		raw	unconfirmed	weaponData/mountData.stabilityFloorFromMovement: no numeric value; omission/default cannot establish zero	
+ISGTC	Daucus isg.III	134397	item infobox	stabilitygainrate	1		raw	unconfirmed	weaponData/mountData.stabilityGainRate: no numeric value; omission/default cannot establish zero	
+Keep	Keep	136145	structure infobox	armour_type	Tier2Structure		armour class	unconfirmed	armourType: armour class not recorded	
+Keep	Keep	136145	structure infobox	chassisname	Keep		name	unconfirmed	chassisName: not recorded or a placeholder	
+LandingCraftC	AB-8 “Acheron”	135666	vehicle infobox	fuelrate_water	9		L/min	unconfirmed	vehicleFuel.waterPerMinute: no numeric value; omission/default cannot establish zero	
+LandingCraftOffensiveC	AB-11 “Doru”	135664	vehicle infobox	fuelrate_water	9		L/min	unconfirmed	vehicleFuel.waterPerMinute: no numeric value; omission/default cannot establish zero	
+LandingCraftW	Mulloy LPC	135665	vehicle infobox	fuelrate_water	9		L/min	unconfirmed	vehicleFuel.waterPerMinute: no numeric value; omission/default cannot establish zero	
+LargeFieldLightArtilleryC	120-68 “Koronides” Field Gun	135707	vehicle infobox	a1_firingtime	3	0	s	unconfirmed	armaments[LargeFieldLightArtilleryCGunner].firingDurationSeconds, ammo: LightArtilleryAmmo: mount table explicitly has zero; native or component timing not established	
+LargeFieldMortarC	40-250 “Alekto” Heavy Cannon	132166	vehicle infobox	a1_firingtime	2	0	s	unconfirmed	armaments[LargeFieldMortarCGunner].firingDurationSeconds, ammo: MortarTankAmmoBR: mount table explicitly has zero; native or component timing not established	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	a1_magazinesize	300		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	a1_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	a1_reloadtime	6		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	a1_traverse	360		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	intel_range	250		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+LargeShipAircraftC	Poseidon	132636	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipBaseShip	BMS - Longhook	132641	vehicle infobox	a1_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBaseShip	BMS - Longhook	132641	vehicle infobox	a1_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBaseShip	BMS - Longhook	132641	vehicle infobox	a1_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBaseShip	BMS - Longhook	132641	vehicle infobox	a1_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBaseShip	BMS - Longhook	132641	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a1_magazinesize	200		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a1_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a1_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a1_traverse	160		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a2_magazinesize	150		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a2_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a2_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	a2_traverse	130		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	intel_range	250		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+LargeShipBattleshipAircraftW	Mercy	133380	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a1_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a1_magazinesize	3		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a1_rangemax	100-225		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a1_reloadtime	6		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a1_traverse	270		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a3_firingtime	2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a3_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a3_reloadtime	4.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a3_traverse	150		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a4_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a4_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a4_reloadtime	3		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipC	Titan	137328	vehicle infobox	a4_traverse	160		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a1_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a1_magazinesize	2		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a1_rangemax	100-225		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a1_reloadtime	6		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a1_traverse	270		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a2_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a2_magazinesize	2		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a2_rangemax	100-200		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a2_reloadtime	4		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a2_traverse	120		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a3_firingtime	1		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a3_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a3_reloadtime	2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a3_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a4_magazinesize	150		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a4_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a4_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipBattleshipW	Callahan	137316	vehicle infobox	a4_traverse	130		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a1_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a1_magazinesize	2		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a1_rangemax	100-200		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a1_reloadtime	4		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a1_traverse	280		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a3_firingtime	3		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a3_rangemax	25		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a3_reloadtime	5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a3_traverse	140		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a4_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a4_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a4_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	a4_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	intel_range	250		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+LargeShipDestroyerC	Conqueror	135847	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a1_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a1_rangemax	100-200		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a1_reloadtime	2.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a1_traverse	300		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a2_firingtime	1		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a2_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a2_reloadtime	2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a2_traverse	175		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a4_magazinesize	150		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a4_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a4_reloadtime	4.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	a4_traverse	130		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	intel_range	250		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+LargeShipDestroyerW	Blacksteele	132638	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipStorageShip	BMS - Bluefin	136801	vehicle infobox	a1_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipStorageShip	BMS - Bluefin	136801	vehicle infobox	a1_rangemax	45		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipStorageShip	BMS - Bluefin	136801	vehicle infobox	a1_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipStorageShip	BMS - Bluefin	136801	vehicle infobox	a1_traverse	45		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipStorageShip	BMS - Bluefin	136801	vehicle infobox	intel_type	all		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LargeShipSubmarineC	AC-b “Trident”	132639	vehicle infobox	a1_firingtime	1		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineC	AC-b “Trident”	132639	vehicle infobox	a1_rangemax	30-150		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineC	AC-b “Trident”	132639	vehicle infobox	a1_reloadtime	13		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineC	AC-b “Trident”	132639	vehicle infobox	a1_traverse	0		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineW	Nakki	132640	vehicle infobox	a1_firingtime	1		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineW	Nakki	132640	vehicle infobox	a1_rangemax	30-150		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineW	Nakki	132640	vehicle infobox	a1_reloadtime	13		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LargeShipSubmarineW	Nakki	132640	vehicle infobox	a1_traverse	0		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	a1_magazinesize	200		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	a1_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	a1_reloadtime	5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	a1_traverse	85		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+LightTank2InfantryC	HC-2 “Scorpion”	135695	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+LightTankAmmo	40mm	133537	item infobox	tankarmourpenetrationfactor	1		×	unconfirmed	ammoData.damageType.tankArmourPenetrationFactor: no numeric value; omission/default cannot establish zero	
+LightTankArtilleryW	Devitt-Caine Mk. IV MMR	136476	vehicle infobox	a1_firingtime	1.5	0	s	unconfirmed	armaments[LightTankArtilleryWGunner].firingDurationSeconds, ammo: MortarAmmo, MortarAmmoSH, MortarAmmoFL, MortarAmmoFlame: mount table explicitly has zero; native or component timing not established	
+LiquidContainer	Liquid Container	135763	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+Lore1	Tin Case	132919	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+Lore12	Flask (Lore)	132927	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+Lore13	Rusty Shovel	132924	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+Lore4	Peculiar Book	132925	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+Lore9	Bloodied Rifle	132929	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+LoreSkull	Pale Skull	132926	item infobox	chassisname	Lore Item		name	unconfirmed	chassisName: not recorded or a placeholder	
+LRArtillery	Storm Cannon	136133	structure infobox	a1_firingtime	1.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+LRArtillery	Storm Cannon	136133	structure infobox	a1_rangemax	400-1000		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+LRArtillery	Storm Cannon	136133	structure infobox	a1_reloadtime	4.5		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+LRArtillery	Storm Cannon	136133	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+MagicBox	Magic Box	137022	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+MassProduction	Mass Production Factory	136109	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+Mech	Centurion MV-2	131460	vehicle infobox	a2_magazinesize	50		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+Mech	Centurion MV-2	131460	vehicle infobox	a2_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+Mech	Centurion MV-2	131460	vehicle infobox	a2_reloadtime	4		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+Mech	Centurion MV-2	131460	vehicle infobox	a2_traverse	70		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+MedicalRoomT3	Medical Room	127053	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	None
+MediumBoatC	Strider	136636	vehicle infobox	a3_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatC	Strider	136636	vehicle infobox	a3_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatC	Strider	136636	vehicle infobox	a3_reloadtime	3.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatC	Strider	136636	vehicle infobox	a3_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatW	Rinnspeir Ornitier-Class Gunship	136635	vehicle infobox	a2_firingtime	0.2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatW	Rinnspeir Ornitier-Class Gunship	136635	vehicle infobox	a2_magazinesize	2		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatW	Rinnspeir Ornitier-Class Gunship	136635	vehicle infobox	a2_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatW	Rinnspeir Ornitier-Class Gunship	136635	vehicle infobox	a2_reloadtime	2.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MediumBoatW	Rinnspeir Ornitier-Class Gunship	136635	vehicle infobox	a2_traverse	70		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+MGAIT1	Machine Gun Garrison	135873	structure infobox	a1_rangemax	31.5		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+MGAIT2	Machine Gun Garrison	135873	structure infobox	a1_rangemax	31.5		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+MGAIT3	Machine Gun Garrison	135873	structure infobox	a1_rangemax	31.5		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+MGC	KRN886-127 Gast Machine Gun	135286	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+MGPillbox	Machine Gun Pillbox	127037	structure infobox	a1_rangemax	27		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+MGTC	Lamentum mm.IV	134394	item infobox	ammo	12.7mm	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+MGTC	Lamentum mm.IV	134394	item infobox	fire_rate	180		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+MGTC	Lamentum mm.IV	134394	item infobox	reload	5		s	unconfirmed	deployed component reload is not linked to the wiki ammo/armament	
+MGTC	Lamentum mm.IV	134394	item infobox	stabilityfloorfrommovement	0.75		raw	unconfirmed	weaponData/mountData.stabilityFloorFromMovement: no numeric value; omission/default cannot establish zero	
+MGTW	Malone Ratcatcher MK.1	134502	item infobox	ammo	12.7mm	[]	item code	unconfirmed	wiki ammo variant could not be linked; no comparison by list order	
+MGTW	Malone Ratcatcher MK.1	134502	item infobox	fire_rate	300		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+MGTW	Malone Ratcatcher MK.1	134502	item infobox	reload	4.5		s	unconfirmed	deployed component reload is not linked to the wiki ammo/armament	
+MGTW	Malone Ratcatcher MK.1	134502	item infobox	stabilityfloorfrommovement	0.75		raw	unconfirmed	weaponData/mountData.stabilityFloorFromMovement: no numeric value; omission/default cannot establish zero	
+MineSpline	Prepared Minefield	131594	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	
+MiniDepthChargeAmmo	Model-8 “Kappa”	137628	item infobox	equipmentslot	None		enum	unconfirmed	equipmentSlot: not recorded or a placeholder	devbranch
+MiniTankAmmo	30mm	133536	item infobox	tankarmourpenetrationfactor	1		×	unconfirmed	ammoData.damageType.tankArmourPenetrationFactor: no numeric value; omission/default cannot establish zero	
+Mortar	Cremari Mortar	137657	item infobox	fire_rate	10		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+Mortar	Cremari Mortar	137657	item infobox	firing_time	3		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+Mortar	Cremari Mortar	137657	item infobox	reload	3		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+MortarAmmoAT	Manticore Ammo	136757	item infobox	name	Manticore Ammo	TBD Manticore Ammo	name	unconfirmed	displayName: not recorded or a placeholder	devbranch
+MortarAT	Manticore Mortar	137906	item infobox	fire_rate	10		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	devbranch
+MortarAT	Manticore Mortar	137906	item infobox	firing_time	3		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	devbranch
+MortarAT	Manticore Mortar	137906	item infobox	reload	3		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	devbranch
+Motorboat	BMS - Grouper	135422	vehicle infobox	crew	1	1	seats	unconfirmed	no complete set of classified Blueprint seats	
+Motorboat	BMS - Grouper	135422	vehicle infobox	passengers	2	0	seats	unconfirmed	no complete set of classified Blueprint seats	
+MotorcycleOffensiveC	00MS “Stinger”	135660	vehicle infobox	a1_reloadtime	2.8	0	s	unconfirmed	armaments[MotorcycleOffensiveGunner].reloadSeconds, ammo: AssaultRifleAmmo: mount table explicitly has zero; native or component timing not established	
+ObservationBunkerT1	Observation Bunker	135874	structure infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	None
+ObservationBunkerT2	Observation Bunker	135874	structure infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	None
+ObservationBunkerT3	Observation Bunker	135874	structure infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	None
+PilotMask	Flight Mask	135941	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+PistolAmmo	8mm	133532	item infobox	encumbrance	10		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+PistolC	Ferro 879	134320	item infobox	fire_rate	80		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+PistolLightW	Cascadier 873	134305	item infobox	fire_rate	257		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+PistolW	Ahti Model 2	134304	item infobox	fire_rate	80		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+PrototypeKit	Prototype Kit	129894	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+Refinery	Refinery	136105	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+RelicAPC	Heavy Infantry Carrier	136056	vehicle infobox	a1_magazinesize	50		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+RelicAPC	Heavy Infantry Carrier	136056	vehicle infobox	a1_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+RelicAPC	Heavy Infantry Carrier	136056	vehicle infobox	a1_reloadtime	4.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+RelicAPC	Heavy Infantry Carrier	136056	vehicle infobox	a1_traverse	130		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	deprecated
+RelicBase1	Relic Base	136188	structure infobox	a1_rangemax	40		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+RelicBase1	Relic Base	136188	structure infobox	chassisname	Home Base		name	unconfirmed	chassisName: not recorded or a placeholder	None
+RelicMediumTank	PL-1 “Phalanx”	136057	vehicle infobox	a1_firingtime	2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	special
+RelicMediumTank	PL-1 “Phalanx”	136057	vehicle infobox	a1_rangemax	47.5		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	special
+RelicMediumTank	PL-1 “Phalanx”	136057	vehicle infobox	a1_reloadtime	3.75		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	special
+RelicMediumTank	PL-1 “Phalanx”	136057	vehicle infobox	a1_traverse	140		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	special
+ResourceContainer	Resource Container	135452	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+Revolver	Cometa T2-9	134308	item infobox	fire_rate	60		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RevolverAmmo	.44 Mag	133527	item infobox	encumbrance	10		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+RifleAIT1	Rifle Garrison	135875	structure infobox	a1_rangemax	26		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+RifleAIT2	Rifle Garrison	135875	structure infobox	a1_rangemax	26		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+RifleAIT3	Rifle Garrison	135875	structure infobox	a1_rangemax	26		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	None
+RifleAmmo	7.62mm	133530	item infobox	encumbrance	10		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+RifleAutomaticW	Sampo Auto-Rifle 77	134311	item infobox	encumbrance	100		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+RifleAutomaticW	Sampo Auto-Rifle 77	134311	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleC	Argenti r.II Rifle	134321	item infobox	fire_rate	81		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleHeavyC	Volta r.I Repeater	134318	item infobox	fire_rate	46.2		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleHeavyW	The Hangman 757	134302	item infobox	fire_rate	56.4		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleLightC	Fuscina pi.I	134352	item infobox	encumbrance	100		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+RifleLightC	Fuscina pi.I	134352	item infobox	fire_rate	180		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleLightW	Blakerow 871	134309	item infobox	fire_rate	112.5		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleLongC	KRR2-790 Omen	134319	item infobox	fire_rate	30		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleLongW	Clancy Cinder M3	134303	item infobox	fire_rate	42		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RiflePillbox	Rifle Pillbox	134345	structure infobox	a1_rangemax	23		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+RifleShortW	No.2B Hawthorne	133621	item infobox	fire_rate	60		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RifleW	No.2 Loughcaster	134310	item infobox	encumbrance	100		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+RifleW	No.2 Loughcaster	134310	item infobox	fire_rate	55		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RocketSite	A0E-9 Rocket Platform	136116	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+RpgAmmo	RPG	133045	item infobox	tankarmourpenetrationfactor	1		×	unconfirmed	ammoData.damageType.tankArmourPenetrationFactor: no numeric value; omission/default cannot establish zero	
+RPGTW	Cutler Foebreaker	135859	item infobox	fire_rate	10.9		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RpgW	Cutler Launcher 4	134499	item infobox	fire_rate	10.9		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+RpgW	Cutler Launcher 4	134499	item infobox	firing_time	1.5		s	unconfirmed	mountData.firingDuration: explicit mounted firing cycle; not an animation surrogate: no numeric value; omission/default cannot establish zero	
+SatchelChargeW	Alligator Charge	135125	item infobox	fuze	5s timer		s	unconfirmed	grenadeData.grenadeFuseTimer: simple timed fuze: no numeric value; omission/default cannot establish zero	
+ScoutTankW	King Spire Mk. I	135675	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutTankW	King Spire Mk. I	135675	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+ScoutVehicleMobilityC	UV-05a “Argonaut”	135554	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutVehicleMobilityC	UV-05a “Argonaut”	135554	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+ScoutVehicleOffensiveC	UV-24 “Icarus”	135643	vehicle infobox	a1_firingtime	1	0	s	unconfirmed	armaments[ScoutVehicleOffensiveCGunner].firingDurationSeconds, ammo: RpgAmmo: mount table explicitly has zero; native or component timing not established	
+ScoutVehicleOffensiveC	UV-24 “Icarus”	135643	vehicle infobox	a1_reloadtime	4	0	s	unconfirmed	armaments[ScoutVehicleOffensiveCGunner].reloadSeconds, ammo: RpgAmmo: mount table explicitly has zero; native or component timing not established	
+ScoutVehicleOffensiveC	UV-24 “Icarus”	135643	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutVehicleOffensiveC	UV-24 “Icarus”	135643	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+ScoutVehicleOffensiveW	Drummond Spitfire 100d	135642	vehicle infobox	a1_reloadtime	3	0	s	unconfirmed	armaments[ScoutVehicleOffensiveWGunner].reloadSeconds, ammo: AssaultRifleAmmo: mount table explicitly has zero; native or component timing not established	
+ScoutVehicleOffensiveW	Drummond Spitfire 100d	135642	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutVehicleOffensiveW	Drummond Spitfire 100d	135642	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+ScoutVehicleUtilityC	UV-5c “Odyssey”	135556	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutVehicleUtilityC	UV-5c “Odyssey”	135556	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+ScoutVehicleW	Drummond 100a	135557	vehicle infobox	intel_range	60		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+ScoutVehicleW	Drummond 100a	135557	vehicle infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+Seaport	Seaport	136108	structure infobox	a1_rangemax	40		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+Seaport	Seaport	136108	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+ShippingContainer	Shipping Container	135450	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+ShotgunAmmo	Buckshot	133534	item infobox	encumbrance	10		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+ShotgunC	KRF1-750 Dragonfly	132772	item infobox	fire_rate	50		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ShotgunW	No.4 The Pillory Scattergun	133224	item infobox	fire_rate	120		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+ShotgunW	No.4 The Pillory Scattergun	133224	item infobox	reload	3		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+SMGAmmo	9mm	133533	item infobox	encumbrance	10		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+SMGC	“The Pitch Gun” mc.V	134384	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+SMGHeavyC	“Lionclaw” mc.VIII	134383	item infobox	encumbrance	100		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+SMGHeavyC	“Lionclaw” mc.VIII	134383	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+SMGHeavyW	No.1 “The Liar” Submachine Gun	134314	item infobox	encumbrance	100		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+SMGW	Fiddler Submachine Gun Model 868	134313	item infobox	fire_rate	240		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+SmokeGrenade	PT-815 Smoke Grenade	133037	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+SniperRifleC	KRR3-792 Auger	136406	item infobox	fire_rate	30		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+SniperRifleW	Clancy-Raca M4	134312	item infobox	fire_rate	30		rounds/min	unconfirmed	no verified repeating automatic shot interval; activity duration and burst cadence are not substitutes	
+StorageBox	Storage Box	131350	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+StorageFacility	Storage Depot	136110	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	
+StructureCrate	Shippable Crate	135451	structure infobox	armour_type	Tier2Structure		armour class	unconfirmed	armourType: armour class not recorded	
+StructureCrate	Shippable Crate	135451	structure infobox	chassisname	Shippable Container		name	unconfirmed	chassisName: not recorded or a placeholder	
+SuperTankW	Cullen Predator Mk. III	135361	vehicle infobox	a2_firingtime	0.75		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+SuperTankW	Cullen Predator Mk. III	135361	vehicle infobox	a2_magazinesize	4		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+SuperTankW	Cullen Predator Mk. III	135361	vehicle infobox	a2_rangemax	30		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+SuperTankW	Cullen Predator Mk. III	135361	vehicle infobox	a2_reloadtime	3		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+SuperTankW	Cullen Predator Mk. III	135361	vehicle infobox	a2_traverse	360		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TownWSmall1	Emplacement House	136477	structure infobox	a1_firingtime	1		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+TownWSmall1	Emplacement House	136477	structure infobox	a1_rangemax	10-100		m	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+TownWSmall1	Emplacement House	136477	structure infobox	a1_reloadtime	2		s	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+TownWSmall1	Emplacement House	136477	structure infobox	a1_traverse	360		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+TownWSmall1	Emplacement House	136477	structure infobox	armour_type	Tier1GarrisonHouse		armour class	unconfirmed	armourType: armour class not recorded	
+TrailerLiquid	Rooster - Lamploader	130824	vehicle infobox	crew	0		seats	unconfirmed	no complete set of classified Blueprint seats	
+TrailerMaterial	Rooster - Tumblebox	130823	vehicle infobox	crew	0		seats	unconfirmed	no complete set of classified Blueprint seats	
+TrailerResource	Rooster - Junkwagon	130825	vehicle infobox	crew	0		seats	unconfirmed	no complete set of classified Blueprint seats	
+TrainCombatCarC	Aegis Steelbreaker K5a	135781	vehicle infobox	a2_magazinesize	75		rounds	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarC	Aegis Steelbreaker K5a	135781	vehicle infobox	a2_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarC	Aegis Steelbreaker K5a	135781	vehicle infobox	a2_reloadtime	5.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarC	Aegis Steelbreaker K5a	135781	vehicle infobox	a2_traverse	90		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarW	O'Brien Warsmith v.215	135780	vehicle infobox	a1_firingtime	2		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarW	O'Brien Warsmith v.215	135780	vehicle infobox	a1_rangemax	40		m	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarW	O'Brien Warsmith v.215	135780	vehicle infobox	a1_reloadtime	5.5		s	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainCombatCarW	O'Brien Warsmith v.215	135780	vehicle infobox	a1_traverse	280		°	unconfirmed	multiple game mounts or competing wiki slots share the ammo link; not paired by order	
+TrainInfantry	BMS Holdout	135779	vehicle infobox	a1_traverse	90		°	unconfirmed	no fixed/gun mount linked by uniquely resolvable wiki slot ammo	
+TrenchConnectorT1	Trench Connector	135876	structure infobox	build_amount	90	excavation=90	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+TrenchEmpT1	Trench Emplacement	135877	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+TrenchIntT1	Trench Intersection	135878	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+TrenchT1	Trench	135879	structure infobox	build_amount	75	excavation=75	items by material	unconfirmed	buildCost: no unambiguous wiki build material plus generated material list	None
+TruckOffensiveC	R-9 “Speartip” Escort	135603	vehicle infobox	a1_reloadtime	3.2	0	s	unconfirmed	armaments[TruckOffensiveGunner].reloadSeconds, ammo: AssaultRifleAmmo: mount table explicitly has zero; native or component timing not established	
+WallSplineT3	Wall	135183	structure infobox	armour_type	Tier3Structure		armour class	unconfirmed	armourType: armour class not recorded	None
+WatchTower	Watch Tower	128452	structure infobox	armour_type	Tier1Structure		armour class	unconfirmed	armourType: armour class not recorded	
+WatchTower	Watch Tower	128452	structure infobox	intel_range	80		m	unconfirmed	detectionRadius / 100 (cm → m): no numeric value; omission/default cannot establish zero	
+WatchTower	Watch Tower	128452	structure infobox	intel_type	ground		intel targets	unconfirmed	no complete mapIntelContainerFlags mask	
+WaterBucket	Water Bucket	133535	item infobox	reload	2		s	unconfirmed	no explicit reload time or unambiguous single-ammo Reloading activity	
+WorkHammer	Hammer	126960	item infobox	encumbrance	20		encumbrance points	unconfirmed	encumbrance: no numeric value; omission/default cannot establish zero	
+WoundedCarriedPlayer	Wounded Player	129904	item infobox	equipmentslot	Large		enum	unconfirmed	equipmentSlot: not recorded or a placeholder	
+WoundedCarriedPlayer	Wounded Player	129904	item infobox	itemcategory	Medical		enum	unconfirmed	itemCategory: not recorded or a placeholder	
+WoundedCarriedPlayer	Wounded Player	129904	item infobox	itemprofiletype	UniqueItem		enum	unconfirmed	itemProfileType: not recorded or a placeholder	

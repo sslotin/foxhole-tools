@@ -3,7 +3,7 @@ import { ref, provide, inject, reactive, computed, watch } from 'vue'
 import Crate from './Crate.vue'
 import Filter from './Filter.vue'
 import Shippable from './Shippable.vue'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 import { relevantItems, relevantCrates, getTarget } from './items.js'
 
 const settings = inject('settings');

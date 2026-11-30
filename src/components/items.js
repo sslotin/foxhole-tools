@@ -1,4 +1,4 @@
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 
 const relevantItems = {
   SoldierSupplies: {

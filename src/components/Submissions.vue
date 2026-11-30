@@ -3,7 +3,7 @@ import { inject } from 'vue'
 
 import FactionToggle from './FactionToggle.vue'
 import Timer from './Timer.vue'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 import { relevantItems, relevantCrates, isDisplayed } from './items.js'
 
 const submissions = inject('submissions');

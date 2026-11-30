@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { gameIconUrl } from '../game-icon.mjs'
 import { calc } from '../facility-calc/store.mjs'
 import {
   recipesFor, displayName, modLabel, isPad, energyMWh, defaultRecipe, recipeTechTier,
@@ -18,7 +19,7 @@ import {
 import { toggleSkipAutoImport, chooseRecipe, toggleEnergy } from '../facility-calc/store.mjs'
 import FacItem from './FacItem.vue'
 import PowerChip from './PowerChip.vue'
-import { fmtHours } from './powerFormat.mjs'
+import { facilityTimingHelp, fmtDuration, recipeTimingHelp } from './powerFormat.mjs'
 
 // ALWAYS_RAW resources (Metal, Coal, Sulfur, Components, Oil) default to being
 // imported (sourced from the world) rather than manufactured, but stay
@@ -242,9 +243,10 @@ function ship (c, q) {
 // in Peak power); producers show their output (green, excluded from Peak);
 // power-neutral buildings show just the time.
 function facPowerText (f) {
-  if (f.consumptionKw > 0) return fmtMW(f.consumptionKw / 1000) + 'MW × ' + fmtHours(f.timeActive)
-  if (f.productionKw > 0) return fmtMW(f.productionKw / 1000) + 'MW × ' + fmtHours(f.timeActive)
-  return fmtHours(f.timeActive)
+  if (f.secondsByKw.size > 1) return fmtMW(Math.max(f.consumptionKw, f.productionKw) / 1000) + 'MW peak · ' + fmtDuration(f.timeActive)
+  if (f.consumptionKw > 0) return fmtMW(f.consumptionKw / 1000) + 'MW × ' + fmtDuration(f.timeActive)
+  if (f.productionKw > 0) return fmtMW(f.productionKw / 1000) + 'MW × ' + fmtDuration(f.timeActive)
+  return fmtDuration(f.timeActive)
 }
 
 const sortBy = (a, b) => displayName(a[0]).localeCompare(displayName(b[0]))
@@ -376,7 +378,7 @@ const alwaysInputSet = computed(() => {
                 <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyProducedMWh)" label="MWh" :class="{ 'hl-input': hoverResource === 'Energy' }" />
                 <span class="recipe-anno" v-if="interInputs('Energy').length">
                   <img v-for="(inp, k) in interInputs('Energy')" :key="k"
-                       :src="`/icons/${inp.codeName}.png`" class="anno-icon"
+                       :src="gameIconUrl(inp.codeName)" class="anno-icon"
                        :data-res="inp.codeName"
                        data-kind="input"
                        :class="{ 'hl-input': hoverResource === inp.codeName }"
@@ -390,7 +392,7 @@ const alwaysInputSet = computed(() => {
                 <FacItem :codeName="c" :qty="fmt(q)" :class="{ 'hl-input': hoverResource === c }" />
                 <span class="recipe-anno" v-if="interInputs(c).length">
                   <img v-for="(inp, k) in interInputs(c)" :key="k"
-                       :src="`/icons/${inp.codeName}.png`" class="anno-icon"
+                       :src="gameIconUrl(inp.codeName)" class="anno-icon"
                        :data-res="inp.codeName"
                        data-kind="input"
                        :class="{ 'hl-input': hoverResource === inp.codeName }"
@@ -419,11 +421,11 @@ const alwaysInputSet = computed(() => {
           <h3>Facilities</h3>
           <div class="power-list">
             <div v-for="f in powerByFacility" :key="f.facilityKey + '|' + (f.mod || '')" class="power-row">
-              <img :src="`/icons/${f.facilityKey}.png`"
+              <img :src="gameIconUrl(f.facilityKey)"
                    class="fac-icon"
                    @error="$event.target.style.visibility = 'hidden'" />
               <span class="nm">{{ f.label }}</span>
-              <span class="pw" :class="{ neg: f.consumptionKw > 0, pos: f.productionKw > 0 }">{{ facPowerText(f) }}</span>
+              <span class="pw" :title="facilityTimingHelp(f)" :class="{ neg: f.consumptionKw > 0, pos: f.productionKw > 0 }">{{ facPowerText(f) }}</span>
             </div>
           </div>
           <div class="input-separator"></div>
@@ -431,7 +433,7 @@ const alwaysInputSet = computed(() => {
             <span class="sum-cell peak"><span class="peak-val">{{ fmtMW(peakPowerMW) }}</span>MW</span>
             <span class="sum-cell mod-cost" v-for="[code, q] in buildingCostEntries" :key="code" :title="displayName(code)">
               <span class="mc-qty">{{ q }}</span><span class="mc-x">x</span>
-              <img :src="`/icons/${code}.png`" class="mc-icon"
+              <img :src="gameIconUrl(code)" class="mc-icon"
                    @error="$event.target.style.visibility = 'hidden'" />
             </span>
             <span class="sum-cell muted" v-if="!buildingCostEntries.length">no build cost data</span>
@@ -450,10 +452,10 @@ const alwaysInputSet = computed(() => {
             class="recipe-row"
             :class="{ active: entry.active, clickable: clickableRecipes.has(entry.r) }"
             :title="entry.active ? 'click to deactivate' : ''"
-            @click="handleRecipePick(entry)"
+            @click="clickableRecipes.has(entry.r) && handleRecipePick(entry)"
           >
             <span class="fac-info">
-            <img :src="`/icons/${entry.r.facilityKey}.png`"
+            <img :src="gameIconUrl(entry.r.facilityKey)"
                  class="fac-icon"
                  @error="$event.target.style.visibility = 'hidden'" />
             <span class="fac-label">{{ modLabel(entry.r) }}</span><sup v-if="recipeTechTier(entry.r) >= 2"
@@ -475,7 +477,7 @@ const alwaysInputSet = computed(() => {
                        :class="{ 'hl-input': hoverResource === out.codeName }" />
               <PowerChip v-if="entry.r.powerDelta > 0" :recipe="entry.r" />
             </span>
-            <span class="io-time" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? fmtHours(timeByRecipe.get(entry.r)) : (entry.showDefault ? '(default)' : '') }}</span>
+            <span class="io-time" :title="entry.active ? recipeTimingHelp(entry.r) : undefined" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? fmtDuration(timeByRecipe.get(entry.r)) : (entry.showDefault ? '(default)' : '') }}</span>
           </div>
         </div>
       </div>
@@ -899,6 +901,9 @@ const alwaysInputSet = computed(() => {
     opacity: 0.4
     pointer-events: none
     cursor: default
+    // Keep timing help available without enabling the dimmed recipe's action.
+    .power-chip
+      pointer-events: auto
 
   &:hover
     opacity: 1

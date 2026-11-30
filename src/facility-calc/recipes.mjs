@@ -23,8 +23,7 @@
 // This is a UX classification, not a gameplay mechanic. The resolver's byproduct-
 // reuse algorithm is unaffected; primary output only controls display grouping.
 
-import recipesData from '../../parser/data/recipes.json' with { type: 'json' }
-import metadata from '../../parser/data/metadata.json' with { type: 'json' }
+import { recipes as recipesData, metadata } from '../game-data.mjs'
 import { markRaw } from 'vue'
 
 // Some facility-recipe codeNames are lowercase even though the canonical
@@ -265,10 +264,8 @@ export function isLiquid (codeName) {
 }
 
 // Shipping-container equivalents for the Imports panel. A plan quantity `q`
-// (in raw item/crate units) maps to a shippable count + unit label:
-//   - liquids (RefinedFuel):            q * volumeLiters / 100 -> "lcs"
-//                                     (1 Liquid Container = 100 L; volumeLiters
-//                                      is litres per item, i.e. 1 canister = 1 unit)
+// maps to a shippable count + unit label:
+//   - liquids: recipes give liters; the container holds 100 canisters, not 100 liters.
 //   - crated (crateItems):              q / 60              -> "scs"  (1 SC = 60 crates)
 //   - pallet-able (metadata.palletAmount set): q / palletAmount  -> "pallets"
 //   - everything else (raw/refined resources): q / 5000     -> "rcs"  (1 RC = 5000)
@@ -278,15 +275,9 @@ export function isLiquid (codeName) {
 export function shippable (codeName, q) {
   if (!q || q <= 0 || codeName === 'Energy') return null
   if (isLiquid(codeName)) {
-    const vol = metadata[codeName]?.volumeLiters
-    if (!vol) return null
-    // Plan q for liquids is in cans (the recipe's unit). Convert to litres
-    // (× volumeLiters), back to cans (÷ volumeLiters), then ÷100 cans per LC
-    // → Liquid Containers. The ×/÷ volume cancels, leaving q ÷ 100 LCs, but the
-    // steps are kept explicit to match "litres → cans → LC".
-    const litres = q * vol
-    const cans = litres / vol
-    return { count: cans / 100, unit: 'lc' }
+    const litersPerCan = metadata[codeName]?.volumeLiters
+    if (!litersPerCan) return null
+    return { count: q / (100 * litersPerCan), unit: 'lc' }
   }
   if (crateItems.has(codeName)) return { count: q / 60, unit: 'sc' }
   const pallet = metadata[codeName]?.palletAmount
@@ -294,30 +285,23 @@ export function shippable (codeName, q) {
   return { count: q / 5000, unit: 'rc' }
 }
 
-// Vehicle/structure assembly pads run a single production order (like power
-// plants), so their power draw is NOT divided by 5 the way multi-order
-// facilities are. Engine rooms are excluded entirely (see SKIP_FACILITIES).
+// Vehicle/structure assembly pads run one production order, like power plants.
 export const PAD_FACILITIES = new Set([
   'FacilityVehicleFactory1', 'FacilityVehicleFactory2', 'FacilityVehicleFactory3',
 ])
 export function isPad (recipe) {
   return PAD_FACILITIES.has(recipe.facilityKey)
 }
-// Per-order effective power (kW). This is the facility's RAW draw/generation
-// (powerDelta) — the historical "÷5" does NOT belong here. A powered
-// (grid-connected) multi-order facility's 5× speed-up is reflected in the
-// TIME via effectiveDuration, not the power. Used for energy (power × time)
-// accounting and the Facilities panel.
+// Raw facility draw/generation in kW; concurrent identical orders share it.
 export function effectivePower (recipe) {
   return recipe.powerDelta || 0
 }
-// Effective processing time of one run (seconds). A powered multi-order
-// facility runs 5× faster than manual cranking, so its time is divided by 5 —
-// except for power producers and single-order assembly pads (which run a
-// single order). This is where the "÷5" belongs: on TIME, not on power.
+// Calculator occupancy assumption, not a change to an individual order's timer.
+export function modeledOrders (recipe) {
+  return recipe.powerDelta < 0 && !isPad(recipe) ? 5 : 1
+}
 export function effectiveDuration (recipe) {
-  const d = recipe.duration || 0
-  return (recipe.powerDelta < 0 && !isPad(recipe)) ? d / 5 : d
+  return (recipe.duration || 0) / modeledOrders(recipe)
 }
 // Energy yielded/consumed by one production run, in MWh.
 // effectivePower is in kW; MWh = kW·s / 3.6e6. Sign follows powerDelta

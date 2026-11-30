@@ -1,3 +1,8 @@
+import { itemDetailRows } from './item-detail-rows.mjs'
+import { structureDetailRows } from './structure-detail-rows.mjs'
+import { vehicleDetailRows } from './vehicle-detail-rows.mjs'
+import { stockpileDetailRows } from './stockpile-detail-rows.mjs'
+import { vehicleArmamentRows } from './vehicle-armament-rows.mjs'
 // Per-class, wiki-style formatting of raw metadata.json entries.
 // The raw entries carry many internal keys (objectPath, *ProfileType,
 // mapIconType, physics internals) that are noise to end-users. This module
@@ -25,17 +30,7 @@ function crateLine(v) {
   return v.quantityPerCrate != null ? v.quantityPerCrate : null
 }
 
-function header(v) {
-  return []
-}
-
-// Wiki shows a cleaned firing mode; raw data stores an enum like
-// "EProjectileFiringMode::ShortToss" — strip the prefix and prettify.
-function cleanFiringMode(raw) {
-  if (!raw) return null
-  const s = String(raw).split('::').pop().replace(/([a-z])([A-Z])/g, '$1 $2')
-  return s.charAt(0).toUpperCase() + s.slice(1)
-}
+const enumLabel = v => v?.replace(/^[^:]+::/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2')
 
 // Small-arms damage is probabilistic: rolls uniformly between base and 1.5×.
 // Wiki-like display shows the range rather than the flat base value.
@@ -44,41 +39,6 @@ function firearmDamageRange(d) {
   const hi = Math.floor(d * 1.5)
   return `${d}-${hi}`
 }
-
-// Inventory line value. Reserved-ammo-slot detail was removed: it cannot be
-// reliably derived from the game exports (equipped mounts don't expose
-// AmmoSlotFilterAmount inline, and following refs pulls in shared mount
-// templates, producing false counts). Show the total slot count only.
-
-// ─────────────────────────────────────────────────────────────────────
-// TOP SPEED — DISABLED (kept for reference / future use).
-//
-// Approximate top speed (m/s) for ground vehicles, derived from the
-// force-balance equilibrium at top speed: drive force == resistance.
-//   S*EngineForce == rollingResistance + airResistance * v^2
-//   => v = sqrt((S*EngineForce - rollingResistance) / airResistance)
-//
-// SPEED_SCALE ~ 0.45 was fitted against wiki road speeds (Cargo `vehicles`
-// table, n=79 mainstream vehicles after excluding special classes):
-//   mean error ~22%, max ~34%. NOT exact — the game uses more constants
-//   (low-gear torque curve, fuel type +10%, road vs off-road) not in these
-//   exported tables, and emplaced/non-driven vehicles have no clean value.
-//
-// NOT SHOWN: the value is only approximate and Foxhole is logi-focused, so
-// the approximate speed was deemed not worth displaying. If re-enabled, the
-// row currently reads `Top speed: ~<v> m/s`. Returns null for non-driven
-// vehicles (S*F - Rr <= 0) so callers can omit the row instead of faking 0.
-//
-// const SPEED_SCALE = 0.45
-// function topSpeedMps(vd, vmp) {
-//   if (!vd || !vmp) return null
-//   const F = vd.engineForce, Rr = vmp.rollingResistance, Ra = vmp.airResistance
-//   if (F == null || Rr == null || Ra == null) return null
-//   const num = SPEED_SCALE * F - Rr
-//   if (num <= 0) return null
-//   return Math.sqrt(num / Ra)
-// }
-// ─────────────────────────────────────────────────────────────────────
 
 // Wiki "accuracy" is the half-angle cone (baseline..max apex half-angle).
 function accuracyCone(v) {
@@ -108,24 +68,23 @@ export function formatEntry(codeName, v) {
   // falling back to the coarse class for items lacking one.
   const subhead = v.chassisName || cls
 
-  // Shared header bits
-  for (const h of header(v)) rows.push({ label: h.split(':')[0], value: h.split(':')[1].trim() })
+  if (v.warden != null) push('Faction', v.warden ? 'Warden' : 'Colonial', 'warden')
+  if (v.techId && v.techId !== 'None') push('Tech ID', v.techId, 'techId')
+  for (const [label, key] of [['Item category','itemCategory'], ['Item profile','itemProfileType'], ['Build category','buildCategory'], ['Vehicle class','vehicleProfileType'], ['Movement class','vehicleMovementProfileType'], ['Structure profile','profileType']]) {
+    if (v[key] && v[key] !== 'None') push(label, enumLabel(v[key]), key)
+  }
 
   switch (cls) {
     case 'Firearm':
     case 'Mount/Deployed':
     case 'Melee Weapon': {
       const w = v.weaponData, a = v.ammoData, me = v.meleeData, md = v.mountData
-      if (v.itemComponent?.compatibleAmmoCodeName || v.compatibleAmmoCodeName) {
-        const ammoCode = v.itemComponent?.compatibleAmmoCodeName || v.compatibleAmmoCodeName
-        push('Ammo', ammoCode, 'itemComponent.compatibleAmmoCodeName', ammoCode)
-      }
       if (a?.damage != null) {
         // Apply the weapon's damage multiplier to the ammo base, then show
         // the probabilistic range for small arms (Firearm / Mount).
         const mult = (w?.damageMultiplier != null && w.damageMultiplier !== 1) ? w.damageMultiplier : 1
         const base = Math.floor(a.damage * mult)
-        const dmg = (cls === 'Firearm' || cls === 'Mount/Deployed') ? firearmDamageRange(base) : base
+        const dmg = ['LightKinetic', 'HeavyKinetic', 'AntiTankKinetic'].includes(a.damageType?.type?.split('::').pop()) ? firearmDamageRange(base) : base
         push('Damage', dmg + (a.damageType?.displayName ? ` (${a.damageType.displayName})` : ''), 'ammoData.damage')
       }
       if (me) {
@@ -134,23 +93,9 @@ export function formatEntry(codeName, v) {
       }
       if (md?.maxAmmo) push('Magazine', md.maxAmmo, 'mountData.maxAmmo')
       else if (w?.maxAmmo) push('Magazine', w.maxAmmo, 'weaponData.maxAmmo')
-      if (md?.reloadTime) push('Reload', `${md.reloadTime}s`, 'mountData.reloadTime')
-      else if (w?.reloadTime) push('Reload', `${w.reloadTime}s`, 'weaponData.reloadTime')
       if (md?.coverProvided != null) push('Cover', `${md.coverProvided}`, 'mountData.coverProvided')
-      const fm = cleanFiringMode(v.itemComponent?.firingMode || v.weaponData?.firingMode)
-      if (fm) push('Firing mode', fm, 'itemComponent.firingMode')
       const cone = accuracyCone(v)
       if (cone) push('Accuracy', cone, 'weaponData.maxApexHalfAngle')
-      // Range (m): weaponData.maximumRange (max) and maximumReachability
-      // (effective) are in cm; divide by 100. Show as "x-y" (ascending).
-      if (cls !== 'Melee Weapon' && w?.maximumRange != null && w?.maximumReachability != null) {
-        const rMax = w.maximumRange / 100
-        const rEff = w.maximumReachability / 100
-        const lo = Math.min(rMax, rEff), hi = Math.max(rMax, rEff)
-        push('Range', lo === hi ? `${lo}m` : `${lo}-${hi}m`, 'weaponData.maximumRange')
-        used.add('maximumReachability')
-      }
-      if (v.encumbrance != null) push('Weight', v.encumbrance, 'encumbrance')
       if (v.equipmentSlot && v.equipmentSlot !== 'None') push('Slot', v.equipmentSlot, 'equipmentSlot')
       break
     }
@@ -160,20 +105,16 @@ export function formatEntry(codeName, v) {
       if (g?.grenadeFuseTimer != null) push('Fuze', `${g.grenadeFuseTimer}s`, 'grenadeData.grenadeFuseTimer')
       // GrenadeRangeLimit is in cm; divide by 100. Hide when 0.
       if (g?.grenadeRangeLimit != null && g.grenadeRangeLimit > 0) push('Range', `${g.grenadeRangeLimit / 100}m`, 'grenadeData.grenadeRangeLimit')
-      if (a?.explosionRadius != null && a.explosionRadius > 0) push('Explosion radius', `${a.explosionRadius}m`, 'ammoData.explosionRadius')
-      if (v.encumbrance != null) push('Weight', v.encumbrance, 'encumbrance')
       if (v.equipmentSlot && v.equipmentSlot !== 'None') push('Slot', v.equipmentSlot, 'equipmentSlot')
       break
     }
     case 'Ammunition': {
       const a = v.ammoData
       if (a?.damage != null) push('Damage', a.damage + (a.damageType?.displayName ? ` (${a.damageType.displayName})` : ''), 'ammoData.damage')
-      if (v.encumbrance != null) push('Weight', v.encumbrance, 'encumbrance')
       break
     }
     case 'Material/Supply':
     case 'Tool/Equip': {
-      if (v.encumbrance != null) push('Weight', v.encumbrance, 'encumbrance')
       if (v.equipmentSlot && v.equipmentSlot !== 'None') push('Slot', v.equipmentSlot, 'equipmentSlot')
       break
     }
@@ -193,37 +134,7 @@ export function formatEntry(codeName, v) {
         used.add('vehicleData.tankArmour')
         used.add('armourType')
       }
-      if (vd?.tankArmourMinPenetrationChance != null)
-        push('Min pen chance', `${Math.round((vd.tankArmourMinPenetrationChance) * 100)}%`, 'vehicleData.tankArmourMinPenetrationChance')
-      // Fuel: push guns (fuel use 0) show neither capacity nor use.
-      const fuelUse = vd?.fuelConsumptionPerSecond
-      if (fuelUse != null && fuelUse > 0) {
-        // Trains burn Coal — their "fuel capacity" is the coal load. Render it as
-        // a coal-consumption line (qty × icon), matching the Repair cost styling,
-        // instead of a liquid fuel-capacity figure. Generalizes to any train
-        // (e.g. a future large locomotive with capacity 300 shows "300 × Coal").
-        if (/^(Train|SmallTrain)/i.test(codeName)) {
-          const coalItems = [{ qty: vd.fuelCapacity, code: 'Coal', name: 'Coal' }]
-          push('Coal', coalItems, 'vehicleData.fuelCapacity', coalItems)
-        } else {
-          let fuelVal = `${vd.fuelCapacity} L`
-          if (vd?.fuelCapacity != null) {
-            const minutes = Math.floor(vd.fuelCapacity / fuelUse / 60)
-            fuelVal += ` (${minutes} minutes)`
-          }
-          push('Fuel cap', fuelVal, 'vehicleData.fuelCapacity')
-        }
-      }
-      if (vd?.defaultSurfaceMovementRate != null) {
-        // Top speed row disabled — see topSpeedMps() documentation above.
-        // const ts = topSpeedMps(vd, v.vehicleMovementProfile)
-        // if (ts != null) push('Top speed', `~${ts.toFixed(1)} m/s`, 'vehicleData.defaultSurfaceMovementRate')
-      }
-      if (vd?.itemHolderCapacity != null && vd.itemHolderCapacity !== 0) push('Inventory', `${vd.itemHolderCapacity}`, 'vehicleData.itemHolderCapacity')
-      // Road/off-road km/h speed, crew and passengers are NOT in the game exports
-      // (only a normalized defaultSurfaceMovementRate exists). Omitted on purpose —
-      // the wiki is not a data source. See tmp/wiki-check.mjs for a sanity comparison.
-      if (v.shippableType) push('Shippable size', v.shippableType, 'shippableType')
+      // Operational values are rendered once, from the joined vehicle details.
       break
     }
     case 'Structure': {
@@ -241,10 +152,24 @@ export function formatEntry(codeName, v) {
       break
     }
     case 'Misc': {
-      if (v.encumbrance != null) push('Weight', v.encumbrance, 'encumbrance')
       break
     }
   }
+
+  if (v.itemType === 'item') {
+    itemDetailRows(v, push, rows)
+    if ((v.ammoData ?? v.ammoStats)?.explosionRadius > 0) {
+      const damage = rows.find(r => r.label === 'Damage')
+      if (damage) damage.label = 'Nominal damage'
+      if (v.ammoData?.flatImpactDamage != null) {
+        push('Flat payload impact', `≈${Number(v.ammoData.flatImpactDamage.toFixed(2))} HP before modifiers (${v.ammoData.impactBumpCm} cm offset)`, 'ammoData.flatImpactDamage')
+      }
+    }
+  }
+  if (v.frameOf) push('Completed aircraft', v.frameOf, 'frameOf', v.frameOf)
+  else if (v.itemType === 'vehicle') { vehicleDetailRows(v, push); vehicleArmamentRows(v, push) }
+  if (v.itemType === 'structure') structureDetailRows(v, push)
+  stockpileDetailRows(v, push)
 
   // Build / MPF / Factory costs are surfaced in the dedicated "Production"
   // infobox (see production-recipes.js), not here. Mark the fields used so they
@@ -266,7 +191,13 @@ export function formatEntry(codeName, v) {
   const cl = crateLine(v)
   if (cl != null) { push('Crate size', cl, 'quantityPerCrate') }
   if (v.palletAmount != null) push('Per pallet', v.palletAmount, 'palletAmount')
-  if (v.volumeLiters != null) push('Volume', v.volumeLiters + ' L', 'volumeLiters')
+  if (v.volumeLiters != null) {
+    const fallback = v.transportSources?.volumeLiters?.startsWith('Legacy')
+    push('Volume', `${v.volumeLiters} L${fallback ? ' (calculator fallback)' : ''}`, 'volumeLiters')
+  }
+  if (v.crateProductionTime > 0 && v.productionCategories) push('Base crate production time', `${v.crateProductionTime} s`, 'crateProductionTime')
+  if (v.singleRetrieveTime > 0) push('Single retrieval time', `${v.singleRetrieveTime} s`, 'singleRetrieveTime')
+  if (v.crateRetrieveTime > 0) push('Crate retrieval time', `${v.crateRetrieveTime} s`, 'crateRetrieveTime')
 
   return { class: subhead, rows, used, missing: missingFields(cls, new Set(rows.map(r => r.label))) }
 }
@@ -275,6 +206,7 @@ export function formatEntry(codeName, v) {
 // A "grenade" is a weapon whose magazine is 0 (thrown), distinguished from
 // firearms that merely also carry a grenadeData sub-object with zeroed fields.
 export function classify(v) {
+  if (v.frameOf) return 'Aircraft frame'
   if (v.itemType === 'structure') return 'Structure'
   if (v.itemType === 'vehicle') {
     if (v.airData) return 'Aircraft'
@@ -296,22 +228,10 @@ export function classify(v) {
   return 'Misc'
 }
 
-// Wiki fields (expressed in OUR row-label vocabulary) for each class.
-// Only the wiki-specific fields our data can't supply are listed here;
-// fields we DO show (Health, Damage, Weight, Crate, ...) are omitted
-// so they never appear as "missing". The matcher compares against the
-// set of labels our infobox actually rendered.
-  // Wiki infobox fields (expressed in OUR row-label vocabulary) that our data
-// CANNOT supply. Derived from real wiki infoboxes in tmp/wiki-matching/infoboxes.json
-// (Jul 9) cross-checked against game_data exports. Fields we DO surface
-// (Health, Damage, Weight, Crate, Accuracy, Slot, Ammo, Magazine, Fuze,
-// Max range, Explosion radius, Repair, Decay, Storage, Disable at, Fuel,
-// Inventory slots, Shippable, Tech-locked) are intentionally omitted so they
-// never appear as 'missing'. NOTE: reload / fire_rate / firing_mode / range
-// in meters for guns live only in the live client, not in these exports.
+// Class-specific hints only; the per-revision wiki audit is separate from the UI.
 const WIKI_FIELDS = {
-  'Firearm': ['Fire rate', 'Reload', 'Firing mode', 'Range (m)'],
-  'Mount/Deployed': ['Fire rate', 'Reload', 'Firing mode', 'Range (m)'],
+  'Firearm': ['Fire rate', 'Reload', 'Firing mode', 'Range'],
+  'Mount/Deployed': ['Fire rate', 'Reload', 'Firing mode', 'Range'],
   'Melee Weapon': ['Damage Type', 'Firing mode'],
   'Grenade/Thrown': ['Damage Type', 'Firing mode'],
   'Ammunition': ['Weight'],
@@ -321,7 +241,9 @@ const WIKI_FIELDS = {
   'Land Vehicle': ['Crew', 'Passengers', 'Off-road Speed', 'Fire Rate'],
   'Ship': ['Armour HP', 'Crew', 'Passengers', 'Min/Max Pen Chance', 'Trigger Mines', 'Water Speed'],
   'Aircraft': ['Crew', 'Air Speed', 'Intel Range', 'Fire Rate'],
-  'Structure': ['Built With', 'Intel Range', 'Armour Type'],
+  // Structures vary dramatically: neither intelligence nor a build tool is
+  // universal, and armour is shown in the separate Resistances panel.
+  'Structure': [],
 }
 
 // Which wiki fields for this class are NOT present in our formatted rows?

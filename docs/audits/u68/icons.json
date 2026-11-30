@@ -1,0 +1,5034 @@
+{
+  "coverage": {
+    "metadata": {
+      "total": 760,
+      "before": 0,
+      "covered": 760,
+      "occurrences": 760,
+      "coveredOccurrences": 760,
+      "missing": {}
+    },
+    "search": {
+      "total": 664,
+      "before": 0,
+      "covered": 664,
+      "occurrences": 664,
+      "coveredOccurrences": 664,
+      "missing": {}
+    },
+    "metadataCost": {
+      "total": 35,
+      "before": 0,
+      "covered": 34,
+      "occurrences": 913,
+      "coveredOccurrences": 912,
+      "missing": {
+        "StrongMaterials": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        }
+      }
+    },
+    "linkedAmmo": {
+      "total": 25,
+      "before": 0,
+      "covered": 25,
+      "occurrences": 103,
+      "coveredOccurrences": 103,
+      "missing": {}
+    },
+    "statusPlaceholder": {
+      "total": 3,
+      "before": 0,
+      "covered": 3,
+      "occurrences": 3,
+      "coveredOccurrences": 3,
+      "missing": {}
+    },
+    "damage": {
+      "total": 66,
+      "before": 0,
+      "covered": 58,
+      "occurrences": 20532,
+      "coveredOccurrences": 18252,
+      "missing": {
+        "AssaultRifleSingleShotAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "SniperRifleAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "FieldMGAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "ATRPGLightCAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "RifleAutomaticWSingleShotAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "ATRPGUtilityAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "ATRPGShortCAmmo": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        },
+        "WaterBucketfull": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        }
+      }
+    },
+    "armamentAmmo": {
+      "total": 41,
+      "before": 0,
+      "covered": 41,
+      "occurrences": 323,
+      "coveredOccurrences": 323,
+      "missing": {}
+    },
+    "armamentItem": {
+      "total": 7,
+      "before": 0,
+      "covered": 7,
+      "occurrences": 63,
+      "coveredOccurrences": 63,
+      "missing": {}
+    },
+    "familyMember": {
+      "total": 96,
+      "before": 0,
+      "covered": 96,
+      "occurrences": 96,
+      "coveredOccurrences": 96,
+      "missing": {}
+    },
+    "family": {
+      "total": 33,
+      "before": 0,
+      "covered": 33,
+      "occurrences": 33,
+      "coveredOccurrences": 33,
+      "missing": {}
+    },
+    "factoryProduct": {
+      "total": 134,
+      "before": 0,
+      "covered": 133,
+      "occurrences": 134,
+      "coveredOccurrences": 133,
+      "missing": {
+        "RadioAircraft": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        }
+      }
+    },
+    "factoryIO": {
+      "total": 138,
+      "before": 0,
+      "covered": 137,
+      "occurrences": 317,
+      "coveredOccurrences": 316,
+      "missing": {
+        "RadioAircraft": {
+          "state": "no-source",
+          "before": "missing",
+          "output": "missing"
+        }
+      }
+    },
+    "facility": {
+      "total": 23,
+      "before": 0,
+      "covered": 23,
+      "occurrences": 23,
+      "coveredOccurrences": 23,
+      "missing": {}
+    },
+    "facilityIO": {
+      "total": 319,
+      "before": 0,
+      "covered": 319,
+      "occurrences": 1049,
+      "coveredOccurrences": 1049,
+      "missing": {}
+    },
+    "pseudoFacility": {
+      "total": 1,
+      "before": 0,
+      "covered": 1,
+      "occurrences": 1,
+      "coveredOccurrences": 1,
+      "missing": {}
+    },
+    "fixedUI": {
+      "total": 4,
+      "before": 0,
+      "covered": 4,
+      "occurrences": 4,
+      "coveredOccurrences": 4,
+      "missing": {}
+    },
+    "csvPosition": {
+      "total": 382,
+      "before": 0,
+      "covered": 382,
+      "occurrences": 645,
+      "coveredOccurrences": 645,
+      "missing": {}
+    }
+  },
+  "staleDamageFlags": {
+    "BattleTankAmmo": 411,
+    "LightTankAmmo": 411,
+    "LRArtilleryAmmo": 411,
+    "MortarAmmo": 411,
+    "MortarAmmoSH": 194,
+    "MortarTankAmmo": 411,
+    "TankMine": 194,
+    "SatchelChargeW": 411,
+    "StickyBomb": 194,
+    "GrenadeW": 194,
+    "HEGrenade": 411,
+    "RpgAmmo": 411,
+    "LightArtilleryAmmo": 411,
+    "MiniTankAmmo": 411,
+    "ATAmmo": 411,
+    "RifleAmmo": 194,
+    "MGAmmo": 230,
+    "AssaultRifleAmmo": 194,
+    "ATRifleAmmo": 194,
+    "PistolAmmo": 194,
+    "RevolverAmmo": 194,
+    "ShotgunAmmo": 194,
+    "SMGAmmo": 194,
+    "GrenadeC": 194,
+    "ATRPGAmmo": 411,
+    "HeavyArtilleryAmmo": 411,
+    "ATRPGIndirectAmmo": 411,
+    "ExplosiveLightC": 411,
+    "ATGrenadeW": 194,
+    "HELaunchedGrenade": 411,
+    "ATLargeAmmo": 411,
+    "FireRocketAmmo": 411,
+    "HERocketAmmo": 411,
+    "FlameAmmo": 75,
+    "FlameBackpackAmmo": 75,
+    "SatchelChargeT": 411,
+    "DepthChargeAmmo": 411,
+    "WaterMine": 411,
+    "TorpedoAmmo": 411,
+    "MortarAmmoFlame": 411,
+    "ATLaunchedGrenadeW": 194,
+    "InfantryMine": 194,
+    "MortarTankAmmoBR": 411,
+    "DemolitionRocketAmmo": 411,
+    "SurfaceWaterMine": 411,
+    "BomberAmmo": 411,
+    "DiveBomberAmmo": 411,
+    "AAAmmo": 194,
+    "MiniTorpedoAmmo": 411,
+    "AircraftAmmo": 194,
+    "LightAAAmmo": 194,
+    "AircraftTorpedoAmmo": 411,
+    "BattleTankAAAmmo": 194,
+    "MiniDepthChargeAmmo": 411,
+    "ATRocketAmmo": 194,
+    "MortarAmmoAT": 194,
+    "AircraftRocketAmmo": 411,
+    "Water": 235
+  },
+  "sourceIssues": [],
+  "missingPackages": [],
+  "resolved": {
+    "Wreckage": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Salvage02Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WoundedCarriedPlayer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WoundedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WorkWrench": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WorkWrench",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WorkHammer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HammerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Wood": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RefinedMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WindsockT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WindsockItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WaterWallMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WaterWallItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WaterMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SeaMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WaterBucket": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreBucket",
+      "before": "missing",
+      "output": "ok"
+    },
+    "UnexplodedOrdnance": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/UnexplodedOrdnanceIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Tripod": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DeployableTripodItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TraumaKit": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/TraumaKitItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TorpedoAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/TorpedoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AntiTankMineItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SwordC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/StilSwordCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SurfaceWaterMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SurfaceMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Sulfur": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SulfurIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "StickyBomb": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/StickyBombIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SoldierSupplies": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ClothItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SniperRifleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SniperRifleItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SniperRifleC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SniperRifleCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmokeGrenade": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Smokegrenadeicon1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SledgeHammer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SledgeHammerItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Shovel": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ShovelIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShotgunW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ShotgunWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShotgunC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ShotgunCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShotgunAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ShotgunAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SatchelChargeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/SatchelCharge",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SatchelChargeT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SatchelChargeTIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SMGW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SubMachineGunIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SMGHeavyW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SMGHeavyWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SMGHeavyC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SMGHeavyCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SMGC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SMGCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SMGAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SubMachineGunAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RpgW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RpgItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RpgAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RpgAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleShortW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleShortWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleLongW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleLongW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleLongC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleLongC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleLightW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/CarbineItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleLightC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleLightCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleHeavyW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RevolvingRifleWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleHeavyC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleHeavyCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAutomaticW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleAutomaticW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAutomaticC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleAutomaticCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Revolver": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RevolverItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RevolverAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RevolverAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ReservePower": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ReservePower",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RelicMaterialItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RareMetal": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RareMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Radio": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RadioItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RadioBackpack": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RadioBackpackItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RPGTW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGTWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PrototypeKit": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PrototypeKitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PistolW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PistolWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PistolLightW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PistolLightWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PistolC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PistolItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PistolAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PistolAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PilotMask": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/PilotMaskIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Petrol": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RefinedFuelIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ParatrooperBackpack": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ParatrooperBackpackItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarTankAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarTankIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarTankAmmoBR": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarTankAmmoBRIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Mortar": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAmmoSH": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAmmoFlame": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAmmoFL": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAmmoAT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarATAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarAT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MortarATItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MiniTorpedoAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MiniTorpedoAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MiniTankAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MiniTankAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MiniDepthChargeAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MiniDepthChargeAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Metal": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SalvageIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MaintenanceSupplies": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MaintenanceSuppliesIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MaceW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/TrenchMaceWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MGWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGTW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MGHeavyTWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HeavyMachineGunIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MGCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MachineGunAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore": {
+      "state": "ok",
+      "package": "War/Content/Slate/Images/ResourceClothIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ListeningKit": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ListeningKitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightArtilleryAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LightArtilleryAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightAAAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightAAAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LRArtilleryAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LRArtilleryAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Iron": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResouceIronIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "IronA": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResouceIronRefinedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "InfantryMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/InfantryMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ISGTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/InfantrySupportGunItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HeavyExplosive": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Facilities/HeavyExplosiveMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HeavyArtilleryAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HeavyArtilleryAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HERocketAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HERocketAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HELaunchedGrenade": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HELaunchedGrenadeItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HEGrenade": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HEGrenadeItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GroundMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GroundMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeLauncherTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeLauncherTCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeLauncherC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeLauncherCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeAdapter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeAdapterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GreenAsh": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DeadlyGas01Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GasMask": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GasmaskIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GasMaskFilter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GasMaskFilterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameTorchW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlamegunWICon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameTorchC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlamegunCICon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameBackpackW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlamePackWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameBackpackC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlamePackCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlameAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FirstAidKit": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FirstAidKitItem",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FireRocketAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FlameRocketAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityComponents1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ComponentsDamagedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ExplosiveTripod": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ExplosiveTripodIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Explosive": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ExplosiveMaterialIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ExplosiveLightC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/Menus/BangaloreItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DiveBomberAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/DiveBomberAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Diesel": {
+      "state": "ok",
+      "package": "War/Content/Slate/Images/ResourceFuelIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DepthChargeAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DepthChargeIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DemolitionRocketAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DemolitionRocketAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "CriticalSoldier": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/CriticallyWoundedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Crate": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/CrateItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Copper": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResourceCopperIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "CopperA": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResourceCopperRefinedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Concrete": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ConcreteBagIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Components": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ComponentsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Cloth": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BasicMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BomberAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AerialBombsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BloodPlasma": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BloodPlasmaItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Binoculars": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BinocularsItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Bayonet": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BayonetIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Bandages": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BandagesItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AssaultRifleItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleHeavyW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AssaultRifleHeavyWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleHeavyC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AssaultRifleHeavyCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LightMachineGunIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AssaultRifleAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Aluminum": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResouceAluminumIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AluminumA": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ResouceAluminumRefinedIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftTorpedoAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftTorpedoAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftRocketAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftRocketAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AirSirenT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AirSirenTIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRocketAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRocketAmmo_Single_Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleTCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleSniperC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleSniperCIcontga",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleLightC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleLightCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleAutomaticW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleAutomaticWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleAssaultW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleAssaultWIcontga",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRifleAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRifleAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATMortarItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGUtilityW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGUtilityWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGTW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATMortarWTripodItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGShortC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGShortCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGLightC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGLightCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGIndirectAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATMortarAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGHeavyW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGHeavyWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGHeavyC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRpgItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRPGCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATRPGAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATRpgAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATLaunchedGrenadeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATLaunchedGrenadeWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATGrenadeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATGrenadeWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ATAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AAAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AAAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/TankUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/TankUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SoldierUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/SoldierUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SoldierUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/SoldierUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SnowUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/SnowUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SnowUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/SnowUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ScoutUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ScoutUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RainUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/RainUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PilotUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/PilotUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PilotUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/PilotUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ParatrooperUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ParatrooperUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ParatrooperUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ParatrooperUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "OfficerUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/OfficerUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "OfficerUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/OfficerUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "NavalUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/NavalUniformW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "NavalUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/NavalUniformC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/MedicUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/MedicUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GrenadeUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/GrenadeUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineerUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/EngineerUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineerUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/EngineerUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmourUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourUniformW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmourUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourUniformC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmourMedicUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourMedicUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmourMedicUniformC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourMedicUniformCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmmoUniformW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Uniforms/AmmoUniformWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LightTankAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BattleTankAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATLargeAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ATLargeAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore8": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore7": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/TobaccoPickupIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LoreSkull": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreSkull",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore13": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreShovelIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore6": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore9": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RifleItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore4": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In07KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneAIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In06KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneSIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In05KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In04KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneGIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In03KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneEIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In02KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RunestoneBIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "In01KItem": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Key01Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore12": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MaintenanceSuppliesIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Lore5": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LoreIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SandbagMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SandbagMaterialItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MetalBeamMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MetalBeamMaterialItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BarbedWireMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BarbedWireMaterialItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Water": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WaterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PipeMaterials": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EngineRoomPipeIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Oil": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Facilities/OilIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityOil2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityOil2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityOil1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityOil1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials9": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials09Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials8": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials7": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials6": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials5": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials4": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Facilities/SteelConstructionMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Facilities/ProcessedConstructionMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Facilities/ConstructionMaterialsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials12": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials12Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials11": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials11Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMaterials10": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityMaterials10Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityCoal1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/CokeIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Coal": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/CoalIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallMechanicalWreckedW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftWingsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallMechanicalWreckedC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartSmallMechanicalCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallMechanicalW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftWingsIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallMechanicalC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartSmallMechanicalCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallEngineWreckedW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftSmallEngineWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallEngineWreckedC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartSmallEngineCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallEngineW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftSmallEngineWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartSmallEngineC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartSmallEngineCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeMechanicalWreckedW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartLargeMechanicalWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeMechanicalWreckedC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftFuselageIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeMechanicalW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartLargeMechanicalWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeMechanicalC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftFuselageIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeEngineWreckedW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartLargeEngineWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeEngineWreckedC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftEngineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeEngineW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftPartLargeEngineWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftPartLargeEngineC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AircraftEngineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicTruck": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicTruckVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicScoutVehicle": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicMediumTank": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ColonialRelicMediumTankVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicLightTank": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicLightTankVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicArmouredCar": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicArmouredCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicAPC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicApc",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Mech": {
+      "state": "ok",
+      "package": "War/Content/Textures/Event/MechVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckResourceW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckUtilityWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckResourceC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckUtilityVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckOffensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckMultiC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckMultiCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckMobilityW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckMobilityWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckMobilityC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckMobilityCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckDefensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckDefensiveWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TruckVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrailerResource": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ResourceTrailerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrailerMaterial": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MaterialTrailerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrailerLiquid": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FuelTrailerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TanketteOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TanketteOffensiveCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TanketteMultiC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TanketteMultiCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TanketteFlameC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TanketteFlameCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TanketteC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TanketteCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SuperTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SuperTankWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SuperTankC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SuperTankCtemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SubmarineLightW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SubmarineLightWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SubmarineLightC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SubmarineLightCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleUtilityW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleAmphibiousWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleUtilityC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleUtilityCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleOffensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleOffensiveWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleOffensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutVehicleMobilityC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutVehicleMobilityVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutTankWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutTankOffensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutTankOffensiveWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScoutTankMultiW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ScoutTankMultiWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainLRArtillery": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TrainLRArtilleryVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainInfantry": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/InfantryCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainHospital": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/TrainHospitalItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainFlatbed": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TrainCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainEngine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TrainEngineVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainCombatCarW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/CombatCarWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainCombatCarC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/CombatCarCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainCoal": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TrainCoalCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrainCaboose": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/TrainCabooseItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallTrainShipping": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SmallTrainShippingContainerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallTrainResource": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SmallGaugeResourceCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallTrainMaterial": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SmallGaugeFlatbedCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallTrainLiquid": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SmallTrainFuelContainerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallTrainEngine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/SmallGaugeEngineVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MotorcycleW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MotorcycleWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MotorcycleOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MotorcycleOffensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MotorcycleC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MotorcycleVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Motorcycle2IntelW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Motorcycle2IntelWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Motorcycle2IntelC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Motorcycle2IntelCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MortarTankC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MortarTankVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTank2InfantryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTank2InfantryCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MineBoat": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MineboatIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/WardenMediumTankIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankSiegeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTankSiegeWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ColonialMediumTankOffensive",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankLargeC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTankLargeCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ColonialMediumTankIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTankATW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTankATWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank3C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank3CItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2W": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2WIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2TwinC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2TwinCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2RangeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2RangeWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2MultiW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2MultiWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2IndirectW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2IndirectWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumTank2C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumTank2CIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumBoatW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumBoatWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MediumBoatC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/MediumBoatCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MechW": {
+      "state": "ok",
+      "package": "War/Content/Textures/Event/MechWardenVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckLiquidW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/OilTankerWarIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TruckLiquidC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/OilTankerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Motorboat": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Motorboat",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Harvester": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Harvester",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Freighter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Freighter02ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlatbedTruckConcrete": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FlatbedTruckConcreteItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlatbedTruck": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FlatbedTruckVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Crane": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/CraneVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ConstructionUtility": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AdvancedConstructionVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Construction": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ConstructionVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BusW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BusWarIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BusC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BusIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Bicycle": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/RelicBicycleVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Barge": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BargeVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmbulanceW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AmbulanceWar",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmbulanceFlameW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AmbulanceFlameW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmbulanceFlameC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AmbulanceFlameC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmbulanceC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Ambulance",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankOffensiveCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankMobilityC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankColMobilityVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankFlameC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankFlameCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankDefensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankWarDefensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankColVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTankArtilleryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTankArtilleryWar",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTank3W": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTank3WVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightTank3C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightTank3CVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightBoatSonarW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightBoatSonarWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightBoatSonarC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightBoatSonarCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightBoatInfantryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightBoatInfantryWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LightBoatInfantryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightBoatInfantryCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FreighterLight": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LightFreighterVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipSubmarineW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipSubmarineWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipSubmarineC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LargeShipSubmarineCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipStorageShip": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipStorageShipIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipResourceShip": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipResourceIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipLiquidShip": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipLiquidShipIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipDestroyerW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipDestroyerWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipAircraftC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LargeshipAircraftCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipDestroyerC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipDestroyerCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipBattleshipW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipBattleshipWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipBattleshipC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipBattleshipCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipBattleshipAircraftW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipBattleshipAircraftWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeShipBaseShip": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeShipBaseShipIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LandingShipW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LandingShipWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LandingShipC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LandingShipCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LandingCraftW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LandingCraftWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LandingCraftOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LandingCraftOffensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LandingCraftC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LandingCraftVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HeavyTruckW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HeavyTruckWItemIcon_copy",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HeavyTruckC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HeavyTruckCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackTwinW": {
+      "state": "ok",
+      "package": "War/Content/Textures/Vehicles/HalftrackTwinW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalftrackMultiW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalftrackMultiWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalfTrackWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackOffensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalfTrackOffensiveWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackDefensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalfTrackColHeavyArmorVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalfTrackColVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "HalfTrackArtilleryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/HalfTrackArtilleryCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GunboatW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/GunboatWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Gunboat2W": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/Gunboat2WIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GunboatC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/GunBoatCHullIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Gunboat2C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/GunBoat2CVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeFieldMultiW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldMultiWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeFieldMortarC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/LargeFieldMortarCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeFieldLightArtilleryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldArtilleryColVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeFieldCannonW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldCannonHeavyWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeFieldATC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldATHeavyCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldMortarW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldMortarWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldMortarC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldMortarCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldMGW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldMachineGunWar",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldMGC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldMachineGun",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldCannonW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldCannonWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldCannonDamageC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldATOffensiveCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldATW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldAntiTankWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldATDamageW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldCannonOffensiveWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldATC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldAntiTankColVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldAT2W": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldAT2WIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldAT2C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/FieldAT2CIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DestroyerTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/DestroyerTankWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DestroyerTankFlameW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/DestroyerTankFlameWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LargeCrane": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/LargeCraneItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankWar",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankHeavyArtilleryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankHeavyArtilleryWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankHeavyArtilleryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankHeavyArtilleryCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankDefensiveW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankWarDefensiveVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTank",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankATC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankATCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankAAW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankAAw",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankAAC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/BattleTankAAC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BattleTankAAAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AARocketAmmoIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarTwinC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarTwinCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarOffensiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarOffensiveCVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarMobilityW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarMobilityWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarFlameW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarFlameWarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCarATW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarATWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCar2TwinW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarTwinWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCar2MultiW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCar2MultiWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArmoredCar2LargeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ArmoredCarOffensiveWVehicleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftRocketW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftRocketWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftParatrooperW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftParatrooperWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftParatrooperC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftParatrooperCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftBomberW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftBomberWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftBomberC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftBomberCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftWaterW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftWaterWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftTorpedoW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftTorpedoWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftTorpedoC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftTorpedoCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftScoutW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftScoutWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftScoutC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftScoutCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftScout2W": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftScout2WIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftScout2C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftScout2CIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighterW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFighterWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighterC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFigtherCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighter2C": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFighter2CIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftDiveC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftDiveCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WeatherStation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/WeatherStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WeaponRack": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/StorageItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WatchTower": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/WatchTowerStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "VehicleCrate": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ProductionPartsStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankStop": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TankStopIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "StructureCrate": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ProductionPartsStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "StorageFacility": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStorageFacility",
+      "before": "missing",
+      "output": "ok"
+    },
+    "StorageBox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/StorageItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SignPost": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/BuildableSignpostIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShippingContainer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ShippingContainerStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Seaport": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconSeaport",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RiflePillbox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/RiflePillboxIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ResourceContainer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ResourceContainerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ResourceBox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/StorageItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Refinery": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconManufacturing",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ObservationTower": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ObservationTowerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MaterialPlatform": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MaterialPlatformItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MassProduction": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconFactory",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MaintenanceTunnel": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TunnelNetworkStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MagicBox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/StorageItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGPillbox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/MGPillboxIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LRArtillery": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/LongRangedArtilleryIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Keep": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/OutpostStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "IntelCenter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/IntelligenceCenterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ISGPillbox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ISGPillboxIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Hospital": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/HospitalIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonFishHut2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortLargeRadar": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortLargeRadarIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortEmpT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EMPT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FirePitT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchEmpFirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FirePitT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FirePitLore": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldPier": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FieldPierIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldHospital": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FieldHospitalIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FieldBridge": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FieldBridgeItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Factory": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconFactory",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineeringCenter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconTechCenter",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedWindsockT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WindsockItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedListeningKit": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ListeningKitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedGrenadeLauncherTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/GrenadeLauncherTCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedAirSirenT": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AirSirenTIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ConstructionYard": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconConstructionYard",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BarbedWireSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/BarbedWireCornerStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftCrate": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ProductionPartsStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATPillbox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ATPillboxIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WaterWallSplineT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WaterWallSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WallSplineT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Wall-T3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WallSplineT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Wall-T2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WallSplineT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/Wall-T1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankStopSplineT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TankStopT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GateT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/Gate-T3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GateT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/Gate-T2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GateT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/Gate-T1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3IntIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2IntIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1IntIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntDestroyedT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntDestroyedT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntDestroyedT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpDestroyedT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpDestroyedT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpDestroyedT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchDestroyedT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchDestroyedT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchDestroyedT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT3ConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT2ConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1ConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorDestroyedT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorDestroyedT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorDestroyedT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownWSmall1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconMortarHouse",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortWeatherStationPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WeatherStationShippableIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortStructurePart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/StructureEquipmentShippableIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortLargeRadarPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FortLargeRadarShippbleIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortLRArtilleryPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/StormCannonShippableIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortIntelCenterPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/IntelCenterShippableIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortGarrisonStationPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortGarrisonStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortConstructionPart": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ConstructionPartsShippableIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShipPart3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ShipPart3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShipPart2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ShipPart2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ShipPart1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/ShipPart1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SandbagHalfSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/SandbagsStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BarbedWireWallSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BarbedWireFenceStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RocketSite": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RocketSiteIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RocketPartTop": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RocketPartTopIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RocketPartCenter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RocketPartCenterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RocketPartBottom": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RocketPartBottomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallRailTrackSplineFoundation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FoundationSmallRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallRailTrackSplineBiarc": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/BiarcSmallRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SmallRailTrackSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/SmallRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RailTrackSplineTown": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/TownRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RailTrackSplineFoundation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FoundationRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RailTrackSplineBiarc": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/BiarcRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RailTrackSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/RailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PreplacedRailTrackSplineFoundation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FoundationRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PreplacedRailTrackSplineBiarc": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/BiarcRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "NoVisRailTrackSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/RailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "CraneRailTrackSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/CraneRailTrackIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SulfurMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/SulfurMineStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ScrapMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ScrapMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ComponentMine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ComponentMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAIT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3GunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAIT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2GunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAIT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1GunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ObservationBunkerT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ObservationBunkerT3ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ObservationBunkerT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ObservationBunkerT2ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ObservationBunkerT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ObservationBunkerT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicalRoomT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FrotModMedicalRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicalRoomT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FrotModMedicalRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicalRoomT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FrotModMedicalRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGAIT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3MGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGAIT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2MGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGAIT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1MGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRampT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3RampIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRampT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2RampIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRampT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1RampIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRadarT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortRadarT3ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRadarT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortRadarT2ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRadarT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortRadarT1ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortISGAIT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortISGAIT3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortISGAIT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortISGAIT2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortISGAIT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortISGAIT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortGarrisonStation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortGarrisonStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFlameT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFlameStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFlameT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFlameStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFirePitT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFirePitT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFirePitT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3CornerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2CornerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1CornerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortArtilleryShelterT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortArtilleryShelterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortArtilleryShelterT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortArtilleryShelterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortArtilleryShelterT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortArtilleryShelterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineRoomT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EngineRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineRoomT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EngineRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArtilleryAIT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3HowitzerAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArtilleryAIT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2HowitzerAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArtilleryAIT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1HowitzerAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmmoRoomT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/AmmoRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmmoRoomT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/AmmoRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATGunAIT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3ATGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATGunAIT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2ATGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATGunAIT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1ATGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FoxholeFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerT2Fill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "CraterMediumFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "CraterLargeFill": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FillTrenchIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PowerPole": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/PowerLineB",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PowerLine": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/PowelineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PowerBox": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityPowerBoxIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "LiquidContainer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FuelTankIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation02T3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation02Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation02T1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation02Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation01T3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation01Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation01T1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation01Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation012x2T3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation04Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation012x2T1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation04Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation011x2T3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation03Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foundation011x2T1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteFoundation03Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityVehicleFactory3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DryDockItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityVehicleFactory2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/LargeAssemblyStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityVehicleFactory1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AssemblyStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityTransferResource": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MaterialTransferStationIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityTransferMaterial": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityResourceTransfer3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityTransferLiquid": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MaterialTransferStationLiquidIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityTransferCrate": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityTransferCrateIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilitySiloOil": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/OilSiloIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityRoad": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityRoadItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityRefineryOil": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/OilRefineryBaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityRefineryCoal": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilitiesCoolRefineryBaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityRefinery2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityRefinery2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityRefinery1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/MetalworksFactoryBase",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPowerOil": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityPowerOilIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPowerDiesel": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DiesePowerPlanetBaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPipeValve": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityPipeValveIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPipeUnderground": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/PipeIntersectionIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPipeTransfer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/LargeConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPipeOverhead": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/OverheadPowelineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityPipe": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/PipelineSegmentIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityModificationCenter": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityModificationCenterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineWater": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineWaterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineResource4": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineResource4Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineResource3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineResource3Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineResource2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineResource2Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineResource1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineResource1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineOilRig": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityMineOilRigIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityMineOil": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/OilWellMineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityFactorySmallArms": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilitySmallArmsFactoryIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityFactoryAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AmmoFactoryBaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityFactoryAircraft": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FacilityFactoryAircraftIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityCrane": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/FacilityCraneIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityCatwalkStairs": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityCatwalkRampIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityCatwalkPlatform": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/FacilityCatwalkRampConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FacilityCatwalkBridge": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/facilitieCatwalkPlatfromIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ConstructionEquipment": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConstructionEquipment",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ConcreteMixer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/ConcreteMixerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WaterMineSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/WaterMineSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TankMineSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/AntiTankMineSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SurfaceWaterMineSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/SurfaceMineSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MineSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/MineHolesSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "InfantryMineSpline": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/InfantryMineSplineIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedMultiC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedMultiCStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedLightArtilleryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedHowitzerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedInfantryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedMGIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedInfantryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedInfantryCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedIndirectC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedIndirectCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedHeavyArtilleryW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/HeavyArtilleryW",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedHeavyArtilleryC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/HeavyArtilleryCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedCannonLargeC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedCannonLargeC",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedATW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedATIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedATLargeW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EmplacedATLargeWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedAAW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedAAC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Foxhole": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/PvpFoxholeItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicBase1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ForwardBase1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/EncampmentIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortBaseT3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT3BaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortBaseT2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT2BaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortBaseT1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1BaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BorderBase": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconBorderBase",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedBannerTW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BannerTWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "DeployedBannerTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BannerTCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BannerTW": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BannerTWItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "BannerTC": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/BannerTCItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFactory": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/AircraftFactoryIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftDepot": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/AircraftDepotIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownBase1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PostOffice1": {
+      "state": "ok",
+      "donor": "TownBase1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PostOffice2": {
+      "state": "ok",
+      "donor": "TownBase1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PostOffice3": {
+      "state": "ok",
+      "donor": "TownBase1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownBase2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "School1": {
+      "state": "ok",
+      "donor": "TownBase2",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "School2": {
+      "state": "ok",
+      "donor": "TownBase2",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "School3": {
+      "state": "ok",
+      "donor": "TownBase2",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownBase3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownCenter1": {
+      "state": "ok",
+      "donor": "TownBase3",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownCenter2": {
+      "state": "ok",
+      "donor": "TownBase3",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownCenter3": {
+      "state": "ok",
+      "donor": "TownBase3",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SafeHouse1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/UniqueWWarehouseG2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SafeHouse2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/UniqueWWarehouseG2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SafeHouse3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/UniqueWWarehouseG2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseMedium1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseMedium2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseMedium3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseLarge1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseLarge2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseLarge3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseSmall1": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseSmall2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseSmall3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "blueprint": "War/Content/Blueprints/Structures/Town/TownWMedG1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicBase2": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "blueprint": "War/Content/Blueprints/Structures/Bases/BPRelicBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicBaseMedium": {
+      "state": "ok",
+      "donor": "RelicBase2",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicBase3": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "blueprint": "War/Content/Blueprints/Structures/Bases/BPRelicBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RelicBaseLarge": {
+      "state": "ok",
+      "donor": "RelicBase3",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "WallSplineT": {
+      "state": "ok",
+      "donor": "WallSplineT1",
+      "package": "War/Content/Textures/UI/ItemIcons/Wall-T1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GateT": {
+      "state": "ok",
+      "donor": "GateT1",
+      "package": "War/Content/Textures/UI/StructureIcons/Gate-T1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchT": {
+      "state": "ok",
+      "donor": "TrenchT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchIntT": {
+      "state": "ok",
+      "donor": "TrenchIntT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1IntIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpT": {
+      "state": "ok",
+      "donor": "TrenchEmpT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchEmpDestroyedT": {
+      "state": "ok",
+      "donor": "TrenchEmpDestroyedT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1EmplacementIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchDestroyedT": {
+      "state": "ok",
+      "donor": "TrenchDestroyedT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorT": {
+      "state": "ok",
+      "donor": "TrenchConnectorT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1ConnectorIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TrenchConnectorDestroyedT": {
+      "state": "ok",
+      "donor": "TrenchConnectorDestroyedT1",
+      "package": "War/Content/Textures/UI/StructureIcons/TrenchT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RifleAIT": {
+      "state": "ok",
+      "donor": "RifleAIT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1GunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ObservationBunkerT": {
+      "state": "ok",
+      "donor": "ObservationBunkerT1",
+      "package": "War/Content/Textures/UI/StructureIcons/ObservationBunkerT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MedicalRoomT": {
+      "state": "ok",
+      "donor": "MedicalRoomT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FrotModMedicalRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MGAIT": {
+      "state": "ok",
+      "donor": "MGAIT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1MGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortT": {
+      "state": "ok",
+      "donor": "FortT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRampT": {
+      "state": "ok",
+      "donor": "FortRampT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1RampIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortRadarT": {
+      "state": "ok",
+      "donor": "FortRadarT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortRadarT1ItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortISGAIT": {
+      "state": "ok",
+      "donor": "FortISGAIT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortISGAIT1Icon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFlameT": {
+      "state": "ok",
+      "donor": "FortFlameT2",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFlameStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortFirePitT": {
+      "state": "ok",
+      "donor": "FortFirePitT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortFirePitIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortCornerT": {
+      "state": "ok",
+      "donor": "FortCornerT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1CornerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortArtilleryShelterT": {
+      "state": "ok",
+      "donor": "FortArtilleryShelterT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortArtilleryShelterIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EngineRoomT": {
+      "state": "ok",
+      "donor": "EngineRoomT2",
+      "package": "War/Content/Textures/UI/StructureIcons/EngineRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ArtilleryAIT": {
+      "state": "ok",
+      "donor": "ArtilleryAIT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1HowitzerAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AmmoRoomT": {
+      "state": "ok",
+      "donor": "AmmoRoomT2",
+      "package": "War/Content/Textures/UI/StructureIcons/AmmoRoomIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "ATGunAIT": {
+      "state": "ok",
+      "donor": "ATGunAIT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1ATGunAIIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FortBaseT": {
+      "state": "ok",
+      "donor": "FortBaseT1",
+      "package": "War/Content/Textures/UI/StructureIcons/FortT1BaseIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "PostOffice": {
+      "state": "ok",
+      "donor": "PostOffice1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase1",
+      "before": "missing",
+      "output": "ok"
+    },
+    "School": {
+      "state": "ok",
+      "donor": "School1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase2",
+      "before": "missing",
+      "output": "ok"
+    },
+    "TownCenter": {
+      "state": "ok",
+      "donor": "TownCenter1",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconStaticBase3",
+      "before": "missing",
+      "output": "ok"
+    },
+    "SafeHouse": {
+      "state": "ok",
+      "donor": "SafeHouse1",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseMedium": {
+      "state": "ok",
+      "donor": "GarrisonedHouseMedium1",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseLarge": {
+      "state": "ok",
+      "donor": "GarrisonedHouseLarge1",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "GarrisonedHouseSmall": {
+      "state": "ok",
+      "donor": "GarrisonedHouseSmall1",
+      "package": "War/Content/Textures/UI/StructureIcons/GarrisonStructureIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighterCFrame": {
+      "state": "ok",
+      "donor": "AircraftFighterC",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFigtherCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighterWFrame": {
+      "state": "ok",
+      "donor": "AircraftFighterW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFighterWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftWaterWFrame": {
+      "state": "ok",
+      "donor": "AircraftWaterW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftWaterWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftDiveCFrame": {
+      "state": "ok",
+      "donor": "AircraftDiveC",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftDiveCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftTorpedoWFrame": {
+      "state": "ok",
+      "donor": "AircraftTorpedoW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftTorpedoWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftParatrooperCFrame": {
+      "state": "ok",
+      "donor": "AircraftParatrooperC",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftParatrooperCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftParatrooperWFrame": {
+      "state": "ok",
+      "donor": "AircraftParatrooperW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftParatrooperWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftBomberCFrame": {
+      "state": "ok",
+      "donor": "AircraftBomberC",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftBomberCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftBomberWFrame": {
+      "state": "ok",
+      "donor": "AircraftBomberW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftBomberWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftFighter2CFrame": {
+      "state": "ok",
+      "donor": "AircraftFighter2C",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftFighter2CIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftRocketWFrame": {
+      "state": "ok",
+      "donor": "AircraftRocketW",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftRocketWIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AircraftTorpedoCFrame": {
+      "state": "ok",
+      "donor": "AircraftTorpedoC",
+      "package": "War/Content/Textures/UI/VehicleIcons/AircraftTorpedoCIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "StrongMaterials": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "Excavation": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/ShovelIcon",
+      "blueprint": "War/Content/Blueprints/ItemPickups/BPExcavationPickup",
+      "before": "missing",
+      "output": "ok"
+    },
+    "RPGAmmo": {
+      "state": "ok",
+      "donor": "RpgAmmo",
+      "package": "War/Content/Textures/UI/ItemIcons/RpgAmmoItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "FlameBackpackAmmo": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/RevolverAmmoItemIcon",
+      "blueprint": "War/Content/Blueprints/ItemPickups/BPFlameBackpackAmmoPickup",
+      "before": "missing",
+      "output": "ok"
+    },
+    "AssaultRifleSingleShotAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "SniperRifleAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "FieldMGAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "ATRPGLightCAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "RifleAutomaticWSingleShotAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "ATRPGUtilityAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "ATRPGShortCAmmo": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "WaterBucketfull": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "RadioAircraft": {
+      "state": "no-source",
+      "before": "missing",
+      "output": "missing"
+    },
+    "Energy": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/Menus/IconFilterPower",
+      "before": "missing",
+      "output": "ok"
+    },
+    "MapIconVehicle": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/MapIcons/MapIconVehicle",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Shipyard": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/DryDockItemIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "Hammer": {
+      "state": "ok",
+      "package": "War/Content/Textures/UI/ItemIcons/HammerIcon",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedAircraftC": {
+      "state": "ok",
+      "donor": "EmplacedAAC",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftCIcon",
+      "provenance": "historical-csv",
+      "before": "missing",
+      "output": "ok"
+    },
+    "EmplacedAircraftW": {
+      "state": "ok",
+      "donor": "EmplacedAAW",
+      "package": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftWIcon",
+      "provenance": "historical-csv",
+      "before": "missing",
+      "output": "ok"
+    }
+  }
+}

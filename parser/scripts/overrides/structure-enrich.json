@@ -1,0 +1,914 @@
+{
+  "ATGunAIT1": {
+    "tier": "T1",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT1Breached": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT1Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT2": {
+    "tier": "T2",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT2Breached": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT2Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT3": {
+    "tier": "T3AI",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT3Breached": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "ATGunAIT3Destroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "AmmoRoomT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "AmmoRoomT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT1": {
+    "tier": "T1",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT1Breached": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT1Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT2": {
+    "tier": "T2",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT2Breached": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT2Destroyed": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT3": {
+    "tier": "T3AI",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT3Breached": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "ArtilleryAIT3Destroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "EngineRoomT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "EngineRoomT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortArtilleryShelterT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortArtilleryShelterT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortArtilleryShelterT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortBaseT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortBaseT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortBaseT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerBreachedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortCornerT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortEmpT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortFirePitT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortFirePitT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortFirePitT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortFlameT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortFlameT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortGarrisonStation": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortLargeRadar": {
+    "tier": "T3",
+    "detectionRadius": 50000,
+    "buildCategory": "Bunker"
+  },
+  "FortLargeRadarDestroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortRampT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortRampT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortRampT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "FortT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "FortT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "FortT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "Foxhole": {
+    "buildCategory": "Bunker"
+  },
+  "FoxholeFill": {
+    "buildCategory": "Bunker"
+  },
+  "IntelCenter": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "LRArtillery": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "LRArtilleryDestroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT1": {
+    "tier": "T1",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT1Breached": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT1Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT2": {
+    "tier": "T2",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT2Breached": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT2Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT3": {
+    "tier": "T3AI",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT3Breached": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "MGAIT3Destroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "MedicalRoomT1": {
+    "tier": "T1",
+    "mapIntelType": "FieldHospital",
+    "buildCategory": "Bunker"
+  },
+  "MedicalRoomT2": {
+    "tier": "T2",
+    "mapIntelType": "FieldHospital",
+    "buildCategory": "Bunker"
+  },
+  "MedicalRoomT3": {
+    "tier": "T3",
+    "mapIntelType": "FieldHospital",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT1": {
+    "tier": "T1",
+    "detectionRadius": 13000,
+    "mapIntelType": "Watchtower",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT1Breached": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT1Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT2": {
+    "tier": "T2",
+    "detectionRadius": 13000,
+    "mapIntelType": "ObservationBunkerT2",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT2Breached": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT2Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT3": {
+    "tier": "T3",
+    "detectionRadius": 18000,
+    "mapIntelType": "ObservationBunkerT3",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT3Breached": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "ObservationBunkerT3Destroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT1": {
+    "tier": "T1",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT1Breached": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT1Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT2": {
+    "tier": "T2",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT2Breached": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT2Destroyed": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT3": {
+    "tier": "T3AI",
+    "mapIntelType": "Defense",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT3Breached": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "RifleAIT3Destroyed": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchConnectorT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchEmpT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntDestroyedT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntDestroyedT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntDestroyedT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntFill": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchIntT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "TrenchT1": {
+    "tier": "T1",
+    "buildCategory": "Bunker"
+  },
+  "TrenchT2": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchT2Fill": {
+    "tier": "T2",
+    "buildCategory": "Bunker"
+  },
+  "TrenchT3": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "WeatherStation": {
+    "tier": "T3",
+    "buildCategory": "Bunker"
+  },
+  "ATPillbox": {
+    "mapIntelType": "Defense",
+    "buildCategory": "Defense"
+  },
+  "BarbedWireSpline": {
+    "buildCategory": "Defense"
+  },
+  "BarbedWireWallSpline": {
+    "buildCategory": "Defense"
+  },
+  "FieldHospital": {
+    "mapIntelType": "FieldHospital"
+  },
+  "GateT1": {
+    "buildCategory": "Defense"
+  },
+  "GateT2": {
+    "buildCategory": "Defense"
+  },
+  "GateT3": {
+    "buildCategory": "Defense"
+  },
+  "ISGPillbox": {
+    "mapIntelType": "Defense",
+    "buildCategory": "Defense"
+  },
+  "InfantryMineProxy": {
+    "buildCategory": "Defense"
+  },
+  "InfantryMineSpline": {
+    "buildCategory": "Defense"
+  },
+  "Keep": {
+    "mapIntelType": "None"
+  },
+  "LargeCrane": {
+    "buildCategory": "Facility"
+  },
+  "MGPillbox": {
+    "mapIntelType": "Defense",
+    "buildCategory": "Defense"
+  },
+  "MineSpline": {
+    "buildCategory": "Defense"
+  },
+  "ObservationTower": {
+    "detectionRadius": 50000
+  },
+  "RiflePillbox": {
+    "mapIntelType": "Defense",
+    "buildCategory": "Defense"
+  },
+  "RocketSite": {
+    "buildCategory": "Facility"
+  },
+  "SandbagFullSpline": {
+    "buildCategory": "Defense"
+  },
+  "SandbagHalfSpline": {
+    "buildCategory": "Defense"
+  },
+  "SurfaceWaterMineSpline": {
+    "buildCategory": "Defense"
+  },
+  "TankMineProxy": {
+    "buildCategory": "Defense"
+  },
+  "TankMineSpline": {
+    "buildCategory": "Defense"
+  },
+  "TankStop": {
+    "buildCategory": "Defense"
+  },
+  "TankStopSplineT3": {
+    "buildCategory": "Defense"
+  },
+  "WallSplineT1": {
+    "buildCategory": "Defense"
+  },
+  "WallSplineT2": {
+    "buildCategory": "Defense"
+  },
+  "WallSplineT3": {
+    "buildCategory": "Defense"
+  },
+  "WatchTower": {
+    "mapIntelType": "Watchtower",
+    "buildCategory": "Defense"
+  },
+  "WaterMineSpline": {
+    "buildCategory": "Defense"
+  },
+  "ConcreteMixer": {
+    "buildCategory": "Shippables"
+  },
+  "ConstructionEquipment": {
+    "buildCategory": "Shippables"
+  },
+  "CraneRailTrackSpline": {
+    "buildCategory": "Foundation"
+  },
+  "FacilityCatwalkBridge": {
+    "buildCategory": "Facility"
+  },
+  "FacilityCatwalkPlatform": {
+    "buildCategory": "Facility"
+  },
+  "FacilityCatwalkStairs": {
+    "buildCategory": "Facility"
+  },
+  "FacilityCrane": {
+    "buildCategory": "Facility"
+  },
+  "FacilityFactoryAircraft": {
+    "buildCategory": "Facility"
+  },
+  "FacilityFactoryAmmo": {
+    "buildCategory": "Facility"
+  },
+  "FacilityFactorySmallArms": {
+    "buildCategory": "Facility"
+  },
+  "FacilityMineOil": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineOilRig": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineResource1": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineResource2": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineResource3": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineResource4": {
+    "buildCategory": "Mining"
+  },
+  "FacilityMineWater": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityModificationCenter": {
+    "buildCategory": "Facility"
+  },
+  "FacilityPipe": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityPipeOverhead": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityPipeUnderground": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityPipeValve": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityPowerDiesel": {
+    "buildCategory": "Power"
+  },
+  "FacilityPowerOil": {
+    "buildCategory": "Power"
+  },
+  "FacilityRefinery1": {
+    "buildCategory": "Facility"
+  },
+  "FacilityRefinery2": {
+    "buildCategory": "Facility"
+  },
+  "FacilityRefineryCoal": {
+    "buildCategory": "Facility"
+  },
+  "FacilityRefineryOil": {
+    "buildCategory": "Facility"
+  },
+  "FacilityRoad": {
+    "buildCategory": "Foundation"
+  },
+  "FacilitySiloOil": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityTransferCrate": {
+    "buildCategory": "Facility"
+  },
+  "FacilityTransferLiquid": {
+    "buildCategory": "Liquids"
+  },
+  "FacilityTransferMaterial": {
+    "buildCategory": "Facility"
+  },
+  "FacilityTransferResource": {
+    "buildCategory": "Facility"
+  },
+  "FacilityVehicleFactory1": {
+    "buildCategory": "Facility"
+  },
+  "FacilityVehicleFactory2": {
+    "buildCategory": "Facility"
+  },
+  "FacilityVehicleFactory3": {
+    "buildCategory": "Facility"
+  },
+  "Foundation011x2T1": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation011x2T3": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation012x2T1": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation012x2T3": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation01T1": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation01T3": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation02T1": {
+    "buildCategory": "Foundation"
+  },
+  "Foundation02T3": {
+    "buildCategory": "Foundation"
+  },
+  "NoVisRailTrackSpline": {
+    "buildCategory": "Foundation"
+  },
+  "PowerBox": {
+    "buildCategory": "Power"
+  },
+  "PowerLine": {
+    "buildCategory": "Power"
+  },
+  "PowerPole": {
+    "buildCategory": "Power"
+  },
+  "PreplacedRailTrackSplineBiarc": {
+    "buildCategory": "Foundation"
+  },
+  "PreplacedRailTrackSplineFoundation": {
+    "buildCategory": "Foundation"
+  },
+  "RailTrackSpline": {
+    "buildCategory": "Foundation"
+  },
+  "RailTrackSplineBiarc": {
+    "buildCategory": "Foundation"
+  },
+  "RailTrackSplineFoundation": {
+    "buildCategory": "Foundation"
+  },
+  "SmallRailTrackSpline": {
+    "buildCategory": "Foundation"
+  },
+  "SmallRailTrackSplineBiarc": {
+    "buildCategory": "Foundation"
+  },
+  "SmallRailTrackSplineFoundation": {
+    "buildCategory": "Foundation"
+  },
+  "EmplacedATLargeW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedATW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedAircraftC": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedAircraftW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedCannonLargeC": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedHeavyArtilleryC": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedHeavyArtilleryW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedIndirectC": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedInfantryC": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedInfantryW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedLightArtilleryW": {
+    "buildCategory": "Shippables"
+  },
+  "EmplacedMultiC": {
+    "buildCategory": "Shippables"
+  },
+  "FortConstructionPart": {
+    "buildCategory": "Shippables"
+  },
+  "FortGarrisonStationPart": {
+    "buildCategory": "Shippables"
+  },
+  "FortIntelCenterPart": {
+    "buildCategory": "Shippables"
+  },
+  "FortLRArtilleryPart": {
+    "buildCategory": "Shippables"
+  },
+  "FortLargeRadarPart": {
+    "buildCategory": "Shippables"
+  },
+  "FortStructurePart": {
+    "buildCategory": "Shippables"
+  },
+  "FortWeatherStationPart": {
+    "buildCategory": "Shippables"
+  },
+  "LiquidContainer": {
+    "buildCategory": "Shippables"
+  },
+  "MaterialPlatform": {
+    "buildCategory": "Shippables"
+  },
+  "ResourceContainer": {
+    "buildCategory": "Shippables"
+  },
+  "RocketPartBottom": {
+    "buildCategory": "Shippables"
+  },
+  "RocketPartCenter": {
+    "buildCategory": "Shippables"
+  },
+  "RocketPartTop": {
+    "buildCategory": "Shippables"
+  },
+  "ShipPart1": {
+    "buildCategory": "Shippables"
+  },
+  "ShipPart2": {
+    "buildCategory": "Shippables"
+  },
+  "ShipPart3": {
+    "buildCategory": "Shippables"
+  },
+  "ShippingContainer": {
+    "buildCategory": "Shippables"
+  },
+  "DeployedATRPGTW": {
+    "buildCategory": "Defense"
+  },
+  "DeployedATRifleTC": {
+    "buildCategory": "Defense"
+  },
+  "DeployedBannerTC": {
+    "buildCategory": "Defense"
+  },
+  "DeployedBannerTW": {
+    "buildCategory": "Defense"
+  },
+  "DeployedExplosiveTripod": {
+    "buildCategory": "Defense"
+  },
+  "DeployedGrenadeLauncherTC": {
+    "buildCategory": "Defense"
+  },
+  "DeployedISG": {
+    "buildCategory": "Defense"
+  },
+  "DeployedListeningKit": {
+    "buildCategory": "Defense"
+  },
+  "DeployedMGTC": {
+    "buildCategory": "Defense"
+  },
+  "DeployedMGTW": {
+    "buildCategory": "Defense"
+  },
+  "DeployedRPGTW": {
+    "buildCategory": "Defense"
+  },
+  "DeployedSatchelChargeT": {
+    "buildCategory": "Defense"
+  },
+  "DeployedTripod": {
+    "buildCategory": "Defense"
+  },
+  "DeployedWindsockT": {
+    "buildCategory": "Defense"
+  }
+}

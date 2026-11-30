@@ -17,48 +17,41 @@
 
 import fs from 'fs';
 import { glob } from 'glob';
-import { createCanvas, loadImage } from 'canvas';
+import path from 'node:path';
+import { createIconCoverage } from './icon-coverage.mjs';
+import { hitCounts, linearBlastImpact } from '../hit-counts.mjs';
+import { buildImpactProfiles } from './projectile-impact.mjs';
+import { positionsInventory } from '../data/positions-inventory.js';
+import { positionsStockpile } from '../data/positions-stockpile.js';
+import { structureDetails } from './structure-details.mjs';
+import { itemDetails } from './item-details.mjs';
+import { collectTransportUnits } from './transport-units.mjs';
+import { makeStockpileLookup } from './stockpile-details.mjs';
+import { vehicleArmaments } from './vehicle-armaments.mjs';
+import { vehicleDetails } from './vehicle-details.mjs';
 
 // ── Paths ──────────────────────────────────────────────────────────
 
-const GAME_DATA = '/home/sereja/Projects/foxhole/game_data/content/Output/Exports/War/Content/Blueprints';
-const EXPORTS_ROOT = '/home/sereja/Projects/foxhole/game_data/content/Output/Exports/';
-const DATA_DIR = GAME_DATA + '/Data/';
-const ICON_BASE_DIR = '/home/sereja/Projects/foxhole/public/';
-const OUTPUT_METADATA = 'parser/data/metadata.json';
-const OUTPUT_RECIPES = 'parser/data/recipes.json';
 const SCRIPT_DIR = import.meta.dirname;
+const project = path.resolve(SCRIPT_DIR, '../..');
+const output = path.resolve(process.env.FOXHOLE_OUTPUT || project);
+const active = path.join(project, 'game_data/active-exports');
+const EXPORTS_ROOT = path.resolve(process.env.FOXHOLE_EXPORTS || (fs.existsSync(active) ? active : path.join(project, 'game_data/content/Output/Exports'))) + '/';
+const GAME_DATA = EXPORTS_ROOT + 'War/Content/Blueprints';
+const DATA_DIR = GAME_DATA + '/Data/';
+if (!fs.existsSync(DATA_DIR + 'BPItemDynamicData.json')) throw Error('Missing exported game tables. Set FOXHOLE_EXPORTS to the Unreal Exports directory.');
+const outputData = path.join(output, 'parser/data');
+const publicDir = path.join(output, 'public');
+fs.mkdirSync(outputData, { recursive: true });
+fs.mkdirSync(publicDir, { recursive: true });
+// Generate in isolation: a missing texture/table must not wipe the currently served icons.
+const scratch = fs.mkdtempSync(path.join(publicDir, '.extract-'));
+process.on('exit', () => fs.rmSync(scratch, { recursive: true, force: true }));
+const OUTPUT_METADATA = path.join(outputData, 'metadata.json');
+const gameBuild = fs.existsSync(EXPORTS_ROOT + 'game-build.json') ? readJSON(EXPORTS_ROOT + 'game-build.json') : null;
+const OUTPUT_RECIPES = path.join(outputData, 'recipes.json');
 
-// A few item icons are missing from the game-data exports (e.g. Diesel's
-// ResourceFuelIcon.png). These committed source PNGs are used as fallbacks and
-// re-emitted into public/icons every run, so they survive the icons-dir wipe
-// above. Keyed by item codeName -> absolute path to a source PNG in this repo.
-const HARDCODED_ICONS = {
-  Diesel: SCRIPT_DIR + '/overrides/ResourceFuelIcon.png',
-};
-
-// Clean and recreate icons directory, remove old subtypes dir
-fs.rmSync(ICON_BASE_DIR + 'icons', { recursive: true, force: true });
-fs.rmSync(ICON_BASE_DIR + 'subtypes', { recursive: true, force: true });
-fs.mkdirSync(ICON_BASE_DIR + 'icons', { recursive: true });
-
-// Extra UI icons not tied to a single item, so they must be re-emitted here every
-// run (otherwise the rmSync above deletes them). `Energy.png` is the power/energy
-// resource icon (mapped from the game's IconFilterPower texture); `MapIconVehicle.png`
-// is the Garage build icon. Both come from game_data exports — the wiki is NOT used.
-fs.copyFileSync(EXPORTS_ROOT + 'War/Content/Textures/UI/Menus/IconFilterPower.png', ICON_BASE_DIR + 'icons/Energy.png');
-fs.copyFileSync(EXPORTS_ROOT + 'War/Content/Textures/UI/MapIcons/MapIconVehicle.png', ICON_BASE_DIR + 'icons/MapIconVehicle.png');
-// Shipyard build icon (mapped from the game's Dry Dock item icon) and the
-// hammer icon for world-built ("hammered in the field") vehicles/structures.
-// All come from game_data exports — the wiki is NOT used.
-fs.copyFileSync(EXPORTS_ROOT + 'War/Content/Textures/UI/ItemIcons/DryDockItemIcon.png', ICON_BASE_DIR + 'icons/Shipyard.png');
-fs.copyFileSync(EXPORTS_ROOT + 'War/Content/Textures/UI/ItemIcons/HammerIcon.png', ICON_BASE_DIR + 'icons/Hammer.png');
-
-// ── Resolve icon path from its ObjectPath (format: "War/Content/Textures/UI/...") ──
-function resolveIconPath(objectPath) {
-  if (!objectPath) return null;
-  return EXPORTS_ROOT + objectPath.split('.')[0] + '.png';
-}
+const iconCoverage = createIconCoverage({ exportsRoot: EXPORTS_ROOT, iconsDir: path.join(scratch, 'icons') });
 
 function readJSON(path) {
   return JSON.parse(fs.readFileSync(path, 'utf-8'));
@@ -88,12 +81,15 @@ function getCodeName(data) {
   return null;
 }
 
+const resolvedPackages = new Map();
 function resolveRef(objectPath) {
-  if (!objectPath) return null;
-  const relPath = objectPath.split('.')[0] + '.json';
-  const absPath = DATA_DIR.replace('/Data/', '/') + relPath.replace('War/Content/Blueprints/', '');
-  if (!fs.existsSync(absPath)) return null;
-  try { return readJSON(absPath); } catch { return null; }
+  if (!objectPath?.startsWith('War/Content/')) return null;
+  const pkg = objectPath.split('.')[0];
+  if (!resolvedPackages.has(pkg)) {
+    const filename = EXPORTS_ROOT + pkg + '.json';
+    resolvedPackages.set(pkg, fs.existsSync(filename) ? readJSON(filename) : null);
+  }
+  return resolvedPackages.get(pkg);
 }
 
 /** Walk BlueprintGeneratedClass SuperStruct chain collecting properties */
@@ -146,7 +142,24 @@ const ENUM_CLEAN = str => str
 
 function loadDataTable(relPath) {
   const data = readJSON(DATA_DIR + relPath);
-  return data[0].Rows || {};
+  // Some BP… assets are wrappers, not row tables (notably BPArmourProfiles).
+  const table = data.find(x => x.Rows) ?? resolveRef(findDefaultEntry(data)?.Properties?.DataTable?.ObjectPath)?.find(x => x.Rows);
+  if (!table) throw Error(`No DataTable rows for ${relPath}`);
+  return table.Rows;
+}
+
+// Unreal FNames are case-insensitive. Join a case variant only when unambiguous.
+const foldedTables = new WeakMap();
+function tableRow(rows, code) {
+  if (!code || Object.hasOwn(rows, code)) return rows[code];
+  if (!foldedTables.has(rows)) {
+    const folded = new Map();
+    for (const key of Object.keys(rows)) {
+      const k = key.toLowerCase(); folded.set(k, folded.has(k) ? undefined : rows[key]);
+    }
+    foldedTables.set(rows, folded);
+  }
+  return foldedTables.get(rows).get(code.toLowerCase());
 }
 
 function loadProfileMap(relPath, mapKey) {
@@ -161,6 +174,14 @@ function loadProfileMap(relPath, mapKey) {
 }
 
 const ammoData = loadDataTable('BPAmmoDynamicData.json');
+// Native default, contact/falloff and per-hit mitigation verified for these clients.
+// Build 26986104 still resolves the delivery paths and any overrides from its own assets.
+const verifiedImpactBuild = gameBuild?.steamBuildId === '26978095' ||
+  (gameBuild?.steamBuildId === '26986104' && gameBuild.clientSha256 === 'a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7');
+const impactProfiles = verifiedImpactBuild ? buildImpactProfiles({ blueprintsRoot: GAME_DATA, resolveRef }) : {};
+const blastPayloads = Object.fromEntries(Object.entries(ammoData).filter(([, a]) => a.Damage > 0 && a.ExplosionRadius > 0).map(([code, a]) => [code, {
+  baseDamage: a.Damage, radiusCm: a.ExplosionRadius, ...(impactProfiles[code] ? { impact: impactProfiles[code] } : {}),
+}]));
 const weaponData = loadDataTable('BPWeaponDynamicData.json');
 const grenadeData = loadDataTable('BPGrenadeDynamicData.json');
 const meleeData = loadDataTable('BPMeleeDynamicData.json');
@@ -195,11 +216,7 @@ const structureProfiles = loadProfileMap('BPStructureProfileList.json', 'Structu
 // Built lazily (getDamageType / damageTypeCache are defined later in this file).
 let _ammoRefs = null;
 // True when an icon PNG exists for an ammo code (deprecated ammo have none).
-const _iconHas = {};
-function ammoHasIcon(code) {
-  if (!(code in _iconHas)) _iconHas[code] = fs.existsSync(ICON_BASE_DIR + 'icons/' + code + '.png');
-  return _iconHas[code];
-}
+// hasIcon is set in the icon pass, after aliases and family representatives exist.
 
 function getAmmoRefs() {
   if (_ammoRefs) return _ammoRefs;
@@ -214,7 +231,9 @@ function getAmmoRefs() {
     if (!damageProfiles[key]) continue; // not a resistance-keyed damage type
     if (seen.has(code)) continue;
     seen.add(code);
-    refs.push({ code, damage: dmg, damageTypeKey: key });
+    const contact = blastPayloads[code]?.impact;
+    refs.push({ code, damage: dmg, damageTypeKey: key,
+      modelDamage: contact?.automatic ? linearBlastImpact(dmg, row.ExplosionRadius, contact.bumpCm) : dmg });
   }
   _ammoRefs = refs;
   return refs;
@@ -237,11 +256,8 @@ function tierInfo(armourType) {
   return null;
 }
 
-// Kinetic weapons randomize damage per shot (≈75%–175% of base); the wiki's
-// kill counts use the average, i.e. 1.25× the listed base damage.
+// Preserve the representative kinetic-roll scenario; it is not an expected shot count.
 const RANDOM_DAMAGE_TYPES = new Set(['LightKinetic', 'HeavyKinetic', 'AntiTankKinetic']);
-// Round up to one decimal place (ceil at 0.1 precision).
-function ceil1(x) { return Math.ceil(x * 10) / 10; }
 
 // Compute the resistances + destruction table for a structure/vehicle.
 function computeDestruction(item, labelOf) {
@@ -259,33 +275,19 @@ function computeDestruction(item, labelOf) {
     // `mult` is the RESISTANCE FRACTION (0 = no resistance / full damage taken,
     // 1 = immune). Effective damage = raw × (1 − resistance).
     if (mult === undefined) continue; // no profile entry for this armour/damage combo
-    const dmgMult = 1 - mult;
-    if (dmgMult <= 0) continue;       // immune (resistance ≥ 100%)
-    // Kinetic weapons randomize damage per shot (≈75%–175% of base); the wiki's
-    // kill counts use the average, i.e. 1.25× the listed base damage.
-    const avgMult = RANDOM_DAMAGE_TYPES.has(a.damageTypeKey) ? 1.25 : 1;
-    const effective = a.damage * avgMult * dmgMult;
-    const toKill = ceil1(health / effective);
-    const toDisable = disablePercent > 0 ? ceil1((health * disablePercent) / effective) : null;
-    const tierCells = tier
-      ? tier.armourTypes.map(at => {
-          const mRaw = damageProfiles[a.damageTypeKey]?.[at]; // resistance fraction
-          const dmg = mRaw === undefined ? 1 : 1 - mRaw;      // damage taken (default: full)
-          const eff = a.damage * avgMult * dmg;
-          return {
-            mult: mRaw ?? null,
-            toKill: eff > 0 ? ceil1(health / eff) : null,
-            toDisable: disablePercent > 0 && eff > 0 ? ceil1((health * disablePercent) / eff) : null,
-          };
-        })
-      : null;
+    const nominal = a.modelDamage * (RANDOM_DAMAGE_TYPES.has(a.damageTypeKey) ? 1.25 : 1);
+    const { toKill, toDisable } = hitCounts(nominal, mult, health, disablePercent);
+    if (toKill == null) continue;
+    const tierCells = tier?.armourTypes.map(at => ({
+      mult: prof[at] ?? null, ...hitCounts(nominal, prof[at], health, disablePercent),
+    })) ?? null;
     rows.push({
       code: a.code,
       label: labelOf(a.code),
       damageType: a.damageTypeKey,
       baseDamage: a.damage,
       mult,
-      hasIcon: ammoHasIcon(a.code),
+      hasIcon: false,
       toKill,
       toDisable,
       tierCells,
@@ -432,38 +434,6 @@ for (const [name, row] of Object.entries(ammoRows)) {
 
 // ── Material name map (for recipe display) ─────────────────────────
 
-const MATERIAL_NAMES = {
-  Cloth: 'Basic Materials',
-  Wood: 'Refined Materials',
-  Components: 'Components',
-  Sulfur: 'Sulfur',
-  Explosive: 'Explosive Powder',
-  HeavyExplosive: 'Heavy Explosive Powder',
-  Metal: 'Metal',
-  FacilityMaterials1: 'Construction Materials',
-  FacilityMaterials2: 'Processed Construction Materials',
-  FacilityMaterials3: 'Assembly Materials',
-  RareMetal: 'Rare Metal',
-  Concrete: 'Concrete',
-  UpgradePart: 'Upgrade Part',
-  GroundMaterials: 'Gravel',
-  Petrol: 'Petrol',
-  HeavyOil: 'Heavy Oil',
-  Diesel: 'Diesel',
-  Coal: 'Coal',
-  RFuel: 'Refined Diesel',
-  EnrichedU: 'Enriched Uranium',
-  RelicMaterials: 'Relic Materials',
-  Excavation: 'Excavation Materials',
-  MetalBeamMaterials: 'Metal Beam Materials',
-  SandbagMaterials: 'Sandbag Materials',
-  BarbedWireMaterials: 'Barbed Wire Materials',
-  PipeMaterials: 'Pipe Materials',
-  WaterWallMaterials: 'Water Wall Materials',
-  concrete: 'Concrete',
-  FacilityMaterials9: 'Facility Materials Mk.II',
-};
-
 // Convert a DataTable ResourceAmounts block → build-cost array.
 // Shape: { Resource: {CodeName, Quantity}, OtherResources: [{CodeName, Quantity}] }
 function buildCostFromResourceAmounts(ra) {
@@ -474,7 +444,7 @@ function buildCostFromResourceAmounts(ra) {
   return res.map(r => ({
     codeName: r.CodeName,
     quantity: r.Quantity,
-    displayName: MATERIAL_NAMES[r.CodeName] || r.CodeName,
+    displayName: r.CodeName,
   }));
 }
 
@@ -495,6 +465,7 @@ const CORE_KEYS = [
   'SubTypeIcon',
   'VehicleProfileType', 'VehicleMovementProfileType',
   'ArmourType', 'ProfileType', 'BuildLocationType',
+  'Tier', 'DetectionRadius', 'MapIntelType', 'BuildCategory',
   'ChassisName', 'ShippableInfo',
   'FuelTank', 'MaxHealth',
   'DepthCuttoffForSwimDamage',
@@ -523,20 +494,23 @@ const COMPONENT_KEYS = [
 
 const metadata = {};
 const missingIssues = [];
+const aircraftPartsByPlane = new Map();
+const stockpileDetails = makeStockpileLookup({ resolveRef });
 
-function writePNG(imageData, w, h, path) {
-  const canvas = createCanvas(w, h);
-  const ctx = canvas.getContext('2d');
-  ctx.putImageData(imageData, 0, 0);
-  return new Promise((resolve, reject) => {
-    const out = fs.createWriteStream(path);
-    const stream = canvas.createPNGStream();
-    stream.pipe(out);
-    out.on('finish', () => resolve());
-    out.on('error', reject);
-  });
+function extractAircraftParts(data) {
+  const slots = data.filter(e => e.Type === 'AircraftPartSlotComponent' || e.Type === 'AircraftRoofPartSlotComponent');
+  if (!slots.length) return null;
+  const counts = new Map();
+  for (const slot of slots) {
+    const part = slot.Properties?.BasePartCodeName;
+    if (!part || part === 'None') return null; // No partial recipe from incomplete exports.
+    counts.set(part, (counts.get(part) || 0) + 1);
+  }
+  return [...counts];
 }
 
+const facilityFiles = [];
+const garrisonSizes = new Map();
 for (const dir of SEARCH_DIRS) {
   const pattern = GAME_DATA + '/' + dir + '**/*.json';
   let files;
@@ -557,6 +531,15 @@ for (const dir of SEARCH_DIRS) {
     if (!findByType(data, 'BlueprintGeneratedClass')) continue;
     const def = findDefaultEntry(data);
     if (!def) continue;
+    const fp = def.Properties;
+    if (fp?.DisplayName?.SourceString === 'Garrisoned House' && relPath.startsWith('Structures/Town/Town')) {
+      const size = fp.CodeName?.match(/Small|Med|Large/)?.[0];
+      const hp = structureData[fp.CodeName]?.MaxHealth;
+      if (size && hp > 0) (garrisonSizes.get(size) ?? garrisonSizes.set(size, new Set()).get(size)).add(hp);
+    }
+    if (dir === 'Structures/' && fp?.CodeName && [fp, ...(fp.Modifications || []).map(m => m.Value)].some(v => v?.ConversionEntries?.length || v?.AssemblyItems?.length)) {
+      facilityFiles.push({ path: relPath, key: fp.CodeName });
+    }
 
     // World-structure armour mapping. A few build-site world structures have no
     // ArmourType in their blueprint but use a known resistance profile (official
@@ -584,7 +567,11 @@ for (const dir of SEARCH_DIRS) {
 
     const raw = collectProperties(data, CORE_KEYS);
     const codeName = raw.CodeName;
-    if (!codeName || !raw.DisplayName?.SourceString || !raw.Description?.SourceString || !raw.Icon?.ObjectPath) continue;
+    if (!codeName || !raw.DisplayName?.SourceString || !raw.Icon?.ObjectPath) continue;
+    const description = raw.Description?.SourceString || null;
+    // Some real ammo pickups ship without description text. Both dynamic tables
+    // identify these as inventory ammo; other actors still need a description.
+    if (!description && !(dir === 'ItemPickups/' && Object.hasOwn(itemData, codeName) && Object.hasOwn(ammoData, codeName))) continue;
 
     let itemType = 'item';
     if (relPath.startsWith('Vehicles/')) itemType = 'vehicle';
@@ -592,7 +579,7 @@ for (const dir of SEARCH_DIRS) {
 
     const item = {
       displayName: raw.DisplayName.SourceString,
-      description: raw.Description.SourceString,
+      description,
       itemType,
     };
 
@@ -605,7 +592,12 @@ for (const dir of SEARCH_DIRS) {
     // Tech unlock
     if (raw.TechID && raw.TechID !== 'ETechID::None' && raw.TechID !== 'ETechID::ETechID_MAX') {
       item.requiresTech = true;
+      item.techId = ENUM_CLEAN(raw.TechID);
     }
+    if (raw.Tier !== undefined) item.tier = String(raw.Tier).replace(/^E\w+::/, '');
+    if (raw.DetectionRadius !== undefined) item.detectionRadius = raw.DetectionRadius;
+    if (raw.MapIntelType) item.mapIntelType = ENUM_CLEAN(raw.MapIntelType);
+    if (raw.BuildCategory) item.buildCategory = ENUM_CLEAN(raw.BuildCategory);
 
     // Scalar properties
     if (raw.Encumbrance !== undefined) item.encumbrance = raw.Encumbrance;
@@ -673,8 +665,7 @@ for (const dir of SEARCH_DIRS) {
             cp.projectileClass = cp.ProjectileClasses.map(pc => {
               const projData = resolveRef(pc.ObjectPath);
               if (!projData) return { objectPath: pc.ObjectPath?.split('.')[0] };
-              const projDef = findDefaultEntry(projData);
-              const pp = projDef?.Properties || {};
+              const pp = collectProperties(projData, ['ExplosiveCodeName', 'AutoDetonateTime', 'PenetrationBonusMaxRange', 'ProjectileDeathDelay']);
               return {
                 objectPath: pc.ObjectPath?.split('.')[0],
                 explosiveCodeName: pp.ExplosiveCodeName,
@@ -697,12 +688,23 @@ for (const dir of SEARCH_DIRS) {
       ammoCodeName = item.itemComponent.compatibleAmmoCodeNames[0];
     }
 
+    // A disposable launcher fires a payload even though it has no reload ammunition.
+    const projectiles = item.itemComponent?.projectileClass;
+    if (item.itemComponent?.isSingleUse && projectiles?.length && projectiles.every(p => p.explosiveCodeName && p.explosiveCodeName === projectiles[0].explosiveCodeName)) {
+      ammoCodeName = projectiles[0].explosiveCodeName;
+    }
     // ── Ammo data ──────────────────────────────────────────
-    if (ammoData[codeName] || (ammoCodeName && ammoData[ammoCodeName])) {
-      const a = ammoData[ammoCodeName] || ammoData[codeName];
+    const ammoRow = tableRow(ammoData, ammoCodeName) ?? tableRow(ammoData, codeName);
+    if (ammoRow) {
+      const a = ammoRow;
       if (a) {
         item.ammoData = {};
         if (a.Damage !== undefined) item.ammoData.damage = a.Damage;
+        if (tableRow(blastPayloads, ammoCodeName)?.impact?.automatic) {
+          const bump = tableRow(blastPayloads, ammoCodeName).impact.bumpCm;
+          item.ammoData.flatImpactDamage = linearBlastImpact(a.Damage, a.ExplosionRadius, bump);
+          item.ammoData.impactBumpCm = bump;
+        }
         if (a.Suppression !== undefined) item.ammoData.suppression = a.Suppression;
         if (a.ExplosionRadius !== undefined) item.ammoData.explosionRadius = a.ExplosionRadius;
         if (a.DamageInnerRadius !== undefined) item.ammoData.damageInnerRadius = a.DamageInnerRadius;
@@ -719,24 +721,23 @@ for (const dir of SEARCH_DIRS) {
     }
 
     // ── Weapon data ────────────────────────────────────────
-    if (weaponData[codeName]) {
-      const w = weaponData[codeName];
+    const w = tableRow(weaponData, codeName);
+    if (w) {
       item.weaponData = {};
-      if (w.SuppressionMultiplier !== undefined) item.weaponData.suppressionMultiplier = w.SuppressionMultiplier;
-      if (w.MaxAmmo !== undefined) item.weaponData.maxAmmo = w.MaxAmmo;
-      if (w.MaxApexHalfAngle !== undefined) item.weaponData.maxApexHalfAngle = w.MaxApexHalfAngle;
-      if (w.BaselineApexHalfAngle !== undefined) item.weaponData.baselineApexHalfAngle = w.BaselineApexHalfAngle;
-      if (w.StabilityCostPerShot !== undefined) item.weaponData.stabilityCostPerShot = w.StabilityCostPerShot;
-      if (w.Agility !== undefined) item.weaponData.agility = w.Agility;
-      if (w.ShoulderingDuration !== undefined) item.weaponData.shoulderingDuration = w.ShoulderingDuration;
-      if (w.StabilityGainRate !== undefined) item.weaponData.stabilityGainRate = w.StabilityGainRate;
-      if (w.CoverProvided !== undefined) item.weaponData.coverProvided = w.CoverProvided;
-      if (w.MaximumRange !== undefined) item.weaponData.maximumRange = w.MaximumRange;
-      if (w.MaximumReachability !== undefined) item.weaponData.maximumReachability = w.MaximumReachability;
-      if (w.DamageMultiplier !== undefined) item.weaponData.damageMultiplier = w.DamageMultiplier;
-      if (w.ArtilleryAccuracyMinDist !== undefined) item.weaponData.artilleryAccuracyMinDist = w.ArtilleryAccuracyMinDist;
-      if (w.ArtilleryAccuracyMaxDist !== undefined) item.weaponData.artilleryAccuracyMaxDist = w.ArtilleryAccuracyMaxDist;
-      if (w.MaxVehicleDeviationAngle !== undefined) item.weaponData.maxVehicleDeviationAngle = w.MaxVehicleDeviationAngle;
+      for (const key of ['SuppressionMultiplier', 'MaxAmmo', 'MaxApexHalfAngle', 'BaselineApexHalfAngle',
+        'StabilityCostPerShot', 'Agility', 'ShoulderingDuration', 'MinShoulderingDuration', 'StabilityGainRate',
+        'StabilityFloorFromMovement', 'StabilityGainRateFromCover', 'StaggerModifier', 'CoverProvided',
+        'MaximumRange', 'MaximumReachability', 'DamageMultiplier', 'ArtilleryAccuracyMinDist', 'ArtilleryAccuracyMaxDist',
+        'MaxVehicleDeviationAngle', 'AddedBurningMultiplier', 'ArmourDamageModifier', 'TargetStabilityReductionPerShot',
+        'BreachingModifier', 'TrackDisableChanceMultiplierOverride']) {
+        if (w[key] !== undefined) item.weaponData[key[0].toLowerCase() + key.slice(1)] = w[key];
+      }
+      if (w.MovementData?.Stances) {
+        const st = i => w.MovementData[i ? `Stances[${i}]` : 'Stances'];
+        const mk = s => s ? { turnRate: s.TurnRateScale, moveSpeed: s.WalkingSpeedScale } : undefined;
+        const mv = { walk: mk(st(0)), crouch: mk(st(1)), prone: mk(st(2)), sprint: mk(st(3)) };
+        if (Object.values(mv).some(v => v)) item.weaponData.movement = mv;
+      }
     }
 
     // ── Grenade data ───────────────────────────────────────
@@ -767,8 +768,8 @@ for (const dir of SEARCH_DIRS) {
     }
 
     // ── Vehicle data ───────────────────────────────────────
-    if (vehicleData[codeName]) {
-      const v = vehicleData[codeName];
+    const v = tableRow(vehicleData, codeName);
+    if (v) {
       item.vehicleData = {};
       if (v.MaxHealth !== undefined) item.vehicleData.maxHealth = v.MaxHealth;
       if (v.MinorDamagePercent !== undefined) item.vehicleData.minorDamagePercent = v.MinorDamagePercent;
@@ -796,7 +797,7 @@ for (const dir of SEARCH_DIRS) {
     }
 
     // Garage build cost (per vehicle)
-    const vBuild = buildCostFromResourceAmounts(vehicleData[codeName]?.ResourceAmounts);
+    const vBuild = buildCostFromResourceAmounts(v?.ResourceAmounts);
     if (vBuild) item.buildCost = vBuild;
 
     // Upgrade-only vehicles are produced by upgrading another vehicle at a
@@ -835,6 +836,9 @@ for (const dir of SEARCH_DIRS) {
       if (vmp.CenterOfGravityHeight !== undefined) item.vehicleMovementProfile.centerOfGravityHeight = vmp.CenterOfGravityHeight;
       if (vmp.bUsesDifferentialSteering !== undefined) item.vehicleMovementProfile.usesDifferentialSteering = vmp.bUsesDifferentialSteering;
       if (vmp.bCanRotateInPlace !== undefined) item.vehicleMovementProfile.canRotateInPlace = vmp.bCanRotateInPlace;
+      if (vmp.TowingResistance !== undefined) item.vehicleMovementProfile.towingResistance = vmp.TowingResistance;
+      if (vmp.EncumbrancePerMuddyness !== undefined) item.vehicleMovementProfile.encumbrancePerMuddyness = vmp.EncumbrancePerMuddyness;
+      if (vmp.MassPerMuddyness !== undefined) item.vehicleMovementProfile.massPerMuddyness = vmp.MassPerMuddyness;
     }
 
     // ── Air data ───────────────────────────────────────────
@@ -918,6 +922,27 @@ for (const dir of SEARCH_DIRS) {
         if (m.FiringConeInfo.Agility !== undefined) item.mountData.agility = m.FiringConeInfo.Agility;
         if (m.FiringConeInfo.StabilityGainRate !== undefined) item.mountData.stabilityGainRate = m.FiringConeInfo.StabilityGainRate;
       }
+      if (m.TrackingSpeed !== undefined) item.mountData.trackingSpeed = m.TrackingSpeed;
+      if (m.TrackingThreshold !== undefined) item.mountData.trackingThreshold = m.TrackingThreshold;
+      if (m.ScopeRadius !== undefined) item.mountData.scopeRadius = m.ScopeRadius;
+      if (m.MinYaw !== undefined) item.mountData.minYaw = m.MinYaw;
+      if (m.MaxYaw !== undefined) item.mountData.maxYaw = m.MaxYaw;
+      if (m.YawOffset !== undefined) item.mountData.yawOffset = m.YawOffset;
+      if (m.MinPitch !== undefined) item.mountData.minPitch = m.MinPitch;
+      if (m.MaxPitch !== undefined) item.mountData.maxPitch = m.MaxPitch;
+      if (m.FiringDuration !== undefined) item.mountData.firingDuration = m.FiringDuration;
+      if (m.DamageMultiplier !== undefined) item.mountData.damageMultiplier = m.DamageMultiplier;
+      if (m.MinDistance !== undefined) item.mountData.minDistance = m.MinDistance;
+      if (m.MaxDistance !== undefined) item.mountData.maxDistance = m.MaxDistance;
+      if (m.MaxReachability !== undefined) item.mountData.maxReachability = m.MaxReachability;
+      if (m.ArtilleryAccuracyMinDist !== undefined) item.mountData.artilleryAccuracyMinDist = m.ArtilleryAccuracyMinDist;
+      if (m.ArtilleryAccuracyMaxDist !== undefined) item.mountData.artilleryAccuracyMaxDist = m.ArtilleryAccuracyMaxDist;
+      if (m.AddedBurningMultiplier !== undefined) item.mountData.addedBurningMultiplier = m.AddedBurningMultiplier;
+      if (m.FiringImpulse !== undefined) item.mountData.firingImpulse = m.FiringImpulse;
+      if (m.ArmourDamageModifier !== undefined) item.mountData.armourDamageModifier = m.ArmourDamageModifier;
+      if (m.TargetStabilityReductionPerShot !== undefined) item.mountData.targetStabilityReductionPerShot = m.TargetStabilityReductionPerShot;
+      if (m.BreachingModifier !== undefined) item.mountData.breachingModifier = m.BreachingModifier;
+      if (m.TrackDisableChanceMultiplierOverride !== undefined) item.mountData.trackDisableChanceMultiplierOverride = m.TrackDisableChanceMultiplierOverride;
     }
 
     // ── Aircraft part data ─────────────────────────────────
@@ -937,9 +962,10 @@ for (const dir of SEARCH_DIRS) {
     }
 
     // ── Armour profile ─────────────────────────────────────
-    if (raw.ArmourType && armourData[raw.ArmourType]) {
-      const ap = armourData[raw.ArmourType];
+    if (item.armourType && armourData[item.armourType]) {
+      const ap = armourData[item.armourType];
       item.armourProfile = {};
+      if (ap.SuppressionModifier !== undefined) item.armourProfile.suppressionModifier = ap.SuppressionModifier;
       if (ap.Health !== undefined) item.armourProfile.health = ap.Health;
       if (ap.PenetrationResistanceChance !== undefined) item.armourProfile.penetrationResistanceChance = ap.PenetrationResistanceChance;
       if (ap.PenetrationResistanceReduction !== undefined) item.armourProfile.penetrationResistanceReduction = ap.PenetrationResistanceReduction;
@@ -993,7 +1019,7 @@ for (const dir of SEARCH_DIRS) {
         if (hasRealInput) {
           item.crateCost = id.CostPerCrate
             .filter(inp => inp.ItemCodeName && inp.ItemCodeName !== 'None')
-            .map(inp => ({ codeName: inp.ItemCodeName, quantity: inp.Quantity, displayName: MATERIAL_NAMES[inp.ItemCodeName] || inp.ItemCodeName }));
+            .map(inp => ({ codeName: inp.ItemCodeName, quantity: inp.Quantity, displayName: inp.ItemCodeName }));
           if (id.QuantityPerCrate !== undefined) item.quantityPerCrate = id.QuantityPerCrate;
           if (id.CrateProductionTime !== undefined) item.crateProductionTime = id.CrateProductionTime;
           if (id.SingleRetrieveTime !== undefined) item.singleRetrieveTime = id.SingleRetrieveTime;
@@ -1013,49 +1039,15 @@ for (const dir of SEARCH_DIRS) {
     if (Object.keys(cats).length > 0) item.productionCategories = cats;
 
     // ── Record metadata ────────────────────────────────────
+    const context = { codeName, item, collectProperties, resolveRef, vehicleData, structureData, weaponData, ammoData, mountData, buildCostFromResourceAmounts };
+    Object.assign(item, stockpileDetails(data, { codeName, itemType }));
+    if (itemType === 'structure') Object.assign(item, structureDetails(data, context));
+    if (itemType === 'item') Object.assign(item, itemDetails(data, context));
+    if (itemType === 'vehicle') Object.assign(item, vehicleDetails(data, context), vehicleArmaments(data, context));
     metadata[codeName] = item;
+    if (itemType === 'vehicle' && item.airData) aircraftPartsByPlane.set(codeName, extractAircraftParts(data));
 
-    // ── Icon extraction ────────────────────────────────────
-    // Use a hardcoded source PNG if one is provided (game export is missing),
-    // otherwise resolve the icon from the item's game-data ObjectPath.
-    const iconRef = raw.Icon.ObjectPath;
-    const iconPath = HARDCODED_ICONS[codeName] || resolveIconPath(iconRef);
-
-    if (iconPath && fs.existsSync(iconPath)) {
-      try {
-        const iconImg = await loadImage(iconPath);
-        const canvas = createCanvas(100, 100);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(iconImg, 0, 0, 100, 100);
-
-        let subTypeIconPath = subTypeIcons[codeName];
-        if (raw.SubTypeIcon?.ResourceObject?.ObjectPath) {
-          subTypeIconPath = raw.SubTypeIcon.ResourceObject.ObjectPath;
-        }
-
-        if (subTypeIconPath) {
-          const subPath = resolveIconPath(subTypeIconPath);
-          if (subPath && fs.existsSync(subPath)) {
-            try {
-              const subTypeIcon = await loadImage(subPath);
-              ctx.globalAlpha = 0.75;
-              ctx.drawImage(subTypeIcon, 0, 0, 44, 44);
-              ctx.globalAlpha = 1.0;
-            } catch (e) {
-              missingIssues.push(`subtype icon unreadable for ${codeName}: ${subPath} — ${e.message}`);
-            }
-          } else {
-            missingIssues.push(`subtype icon missing for ${codeName}: ${subPath}`);
-          }
-        }
-
-        await writePNG(ctx.getImageData(0, 0, 100, 100), 100, 100, ICON_BASE_DIR + `icons/${codeName}.png`);
-      } catch (e) {
-        missingIssues.push(`icon unreadable for ${codeName}: ${iconPath} — ${e.message}`);
-      }
-    } else {
-      missingIssues.push(`icon file not found for ${codeName}: ${iconPath}`);
-    }
+    iconCoverage.register(codeName, {icon: raw.Icon.ObjectPath, subtype: raw.SubTypeIcon?.ResourceObject?.ObjectPath ?? subTypeIcons[codeName]});
   }
 }
 
@@ -1097,18 +1089,16 @@ console.log(`  ${resistCount} structures/vehicles with resistances (Health); ${d
 // ── Synthesized world-structure families (wiki-derived names/sizes) ──
 // Several buildable world structures either omit ArmourType in their blueprint or
 // ship only a subset of their tiers/sizes in the game export. Per the official wiki
-// we re-express them as named families/items, using real resistance profiles from
-// DTDamageProfiles (Tier1/2/3 Garrison House, Tier3Structure) and the wiki Structure
-// Health Table for health. computeDestruction() builds the kill-count tables from the
-// real profiles. The upgrade-family pass below then groups each family's tiers.
-//   Town Base        -> Post Office / School / Town Center (3 types × 3 GH tiers)
-//   Safe House       -> 3 Garrison House tiers (2000 hp)
-//   Garrisoned House -> 3 sizes (Small 800 / Medium 1000 / Large 1200) × 3 GH tiers
-//   Relic Base       -> 3 sizes (Small 4450 / Medium 5150 / Large 5850), Tier3Structure
-const GH_TIERS = ['Tier1GarrisonHouse', 'Tier2GarrisonHouse', 'Tier3GarrisonHouse'];
-const synthWorldFamily = (displayName, codenamePrefix, healthByTier, armourByTier, template) => {
+// we retain the legacy names and family/tier presentation. Health and real
+// armour profiles come from this build's tables, not wiki constants.
+const GH_TIERS = Object.keys(armourData).filter(k => /^Tier\d+GarrisonHouse$/.test(k)).sort();
+const famNameWithoutSize = name => name.replace(/ \([^()]*\)$/, '');
+const synthWorldFamily = (displayName, codenamePrefix, healthByTier, armourByTier, template, iconSource) => {
   for (let i = 0; i < healthByTier.length; i++) {
     const cn = `${codenamePrefix}${i + 1}`;
+    if (iconSource) iconCoverage.register(cn, { from: iconSource });
+    else if (displayName === 'Safe House') iconCoverage.registerSharedName(cn, displayName);
+    else iconCoverage.registerSharedName(cn, famNameWithoutSize(displayName), { packagePrefix: 'War/Content/Blueprints/Structures/Town/Town' });
     const health = healthByTier[i];
     const armour = armourByTier[i];
     const item = { armourType: armour, maxHealth: health, itemType: 'structure', displayName };
@@ -1125,14 +1115,15 @@ const synthWorldFamily = (displayName, codenamePrefix, healthByTier, armourByTie
       maxHealth: health,
       armourType: armour,
       mapIconType: template.mapIconType,
-      structureData: template.structureData,
+      structureData: { ...template.structureData, maxHealth: health },
       buildCost: template.buildCost,
       resistances: { armourType: armour, health, disablePercent: 0, byDamageType },
       destruction: d ? { armourType: d.armourType, health: d.health, disablePercent: d.disablePercent, isVehicle: d.isVehicle, tiers: d.tiers, ammo: d.ammo } : undefined,
     };
   }
 };
-const synthWorldItem = (codename, displayName, health, armour, template) => {
+const synthWorldItem = (codename, displayName, health, armour, template, iconSource) => {
+  iconCoverage.register(codename, { from: iconSource });
   const item = { armourType: armour, maxHealth: health, itemType: 'structure', displayName };
   const d = computeDestruction(item, (code) => metadata[code]?.displayName || code);
   const byDamageType = {};
@@ -1147,32 +1138,36 @@ const synthWorldItem = (codename, displayName, health, armour, template) => {
     maxHealth: health,
     armourType: armour,
     mapIconType: template.mapIconType,
-    structureData: template.structureData,
-    buildCost: template.buildCost,
+    structureData: { ...template.structureData, maxHealth: health },
+    buildCost: buildCostFromResourceAmounts(structureData[iconSource]?.ResourceAmounts) ?? undefined,
     resistances: { armourType: armour, health, disablePercent: 0, byDamageType },
     destruction: d ? { armourType: d.armourType, health: d.health, disablePercent: d.disablePercent, isVehicle: d.isVehicle, tiers: d.tiers, ammo: d.ammo } : undefined,
   };
 };
 
-const tbTmpl = metadata['TownBase1'] || {};
+const townTemplates = Object.fromEntries(['TownBase1', 'TownBase2', 'TownBase3'].map(c => [c, metadata[c] ?? {}]));
 const shTmpl = metadata['GarrisonStation'] || {};
 const relicTmpl = metadata['RelicBase1'] || {};
 // Drop the generic / partial export entries; the named families below replace them.
 for (const cn of ['TownBase1', 'TownBase2', 'TownBase3', 'TownBase', 'GarrisonStation', 'GarrisonStation1', 'GarrisonStation2']) delete metadata[cn];
-// Town Base -> three named types.
-synthWorldFamily('Post Office', 'PostOffice', [7000, 7000, 7000], GH_TIERS, tbTmpl);
-synthWorldFamily('School', 'School', [5000, 5000, 5000], GH_TIERS, tbTmpl);
-synthWorldFamily('Town Center', 'TownCenter', [4000, 4000, 4000], GH_TIERS, tbTmpl);
-// Safe House -> three Garrison House tiers.
-synthWorldFamily('Safe House', 'SafeHouse', [2000, 2000, 2000], GH_TIERS, shTmpl);
-// Garrisoned House -> three sizes × three Garrison House tiers.
-synthWorldFamily('Garrisoned House (Small)', 'GarrisonedHouseSmall', [800, 800, 800], GH_TIERS, shTmpl);
-synthWorldFamily('Garrisoned House (Medium)', 'GarrisonedHouseMedium', [1000, 1000, 1000], GH_TIERS, shTmpl);
-synthWorldFamily('Garrisoned House (Large)', 'GarrisonedHouseLarge', [1200, 1200, 1200], GH_TIERS, shTmpl);
+// Named world views retain their legacy grouping, but health comes from this build.
+for (const [code, name] of [['TownBase1','Post Office'], ['TownBase2','School'], ['TownBase3','Town Center']]) {
+  const hp = structureData[code]?.MaxHealth;
+  if (hp > 0) synthWorldFamily(name, name.replaceAll(' ', ''), GH_TIERS.map(() => hp), GH_TIERS, townTemplates[code], code);
+}
+const safeHouseHealth = GH_TIERS.map((_, i) => structureData['GarrisonStation' + (i || '')]?.MaxHealth);
+if (safeHouseHealth.every(h => h > 0)) synthWorldFamily('Safe House', 'SafeHouse', safeHouseHealth, GH_TIERS, shTmpl);
+for (const [classKey, sizes] of garrisonSizes) {
+  // Don't promote one prefab's stats to an entire size class unless its peers agree.
+  if (sizes.size !== 1) { missingIssues.push(`ambiguous Garrisoned House health: ${classKey}`); continue; }
+  const name = classKey === 'Med' ? 'Medium' : classKey;
+  synthWorldFamily(`Garrisoned House (${name})`, `GarrisonedHouse${name}`, GH_TIERS.map(() => [...sizes][0]), GH_TIERS, {});
+}
 // Relic Base -> three sizes (Small already exists as RelicBase1; rename + add Medium/Large).
 if (metadata['RelicBase1']) metadata['RelicBase1'].displayName = 'Relic Base (Small)';
-synthWorldItem('RelicBaseMedium', 'Relic Base (Medium)', 5150, 'Tier3Structure', relicTmpl);
-synthWorldItem('RelicBaseLarge', 'Relic Base (Large)', 5850, 'Tier3Structure', relicTmpl);
+for (const [source, size] of [['RelicBase2', 'Medium'], ['RelicBase3', 'Large']]) {
+  if (structureData[source]?.MaxHealth > 0) synthWorldItem(`RelicBase${size}`, `Relic Base (${size})`, structureData[source].MaxHealth, 'Tier3Structure', relicTmpl, source);
+}
 // The synthesized entries were added after the counting loop above; recompute so the
 // summary reflects the final catalog exactly.
 resistCount = 0; destructionCount = 0;
@@ -1241,80 +1236,20 @@ for (const [k, members] of Object.entries(famGroups)) {
 }
 console.log(`  ${familyCount} upgrade families merged`)
 
-// ── Override merge (parser/scripts/overrides/wiki-enrich.json — explicit
-// overrides only; the wiki is NOT a game-data source — see MEMORY.md). Copy
-// `palletAmount` into the metadata so it survives regeneration and is available
-// at runtime (the UI reads metadata.json directly). Only palletAmount is merged
-// here: the other wiki-enrich fields (reload/fireRate/wikiTitle/...) are used
-// solely by the sanity-check test and must NOT leak into the infobox's
-// unformatted-fields list, so they stay out of metadata.json.
+// Pallet and liquid limits come from different components, not crate size.
 {
-  let enrich = {}
-  try { enrich = JSON.parse(fs.readFileSync(SCRIPT_DIR + '/overrides/wiki-enrich.json', 'utf-8')) } catch { enrich = {} }
-  let merged = 0
-  for (const [code, e] of Object.entries(enrich)) {
-    const v = metadata[code]
-    if (!v) continue
-    if (e.palletAmount != null) { v.palletAmount = e.palletAmount; merged++ }
-    if (e.volumeLiters != null) { v.volumeLiters = e.volumeLiters; merged++ }
+  const { byCode, provenance } = collectTransportUnits({ exportsRoot: EXPORTS_ROOT });
+  for (const [code, fields] of Object.entries(byCode)) {
+    if (metadata[code]) Object.assign(metadata[code], fields, { transportSources: provenance[code] });
+    else missingIssues.push(`transport stockpile entry without catalog record: ${code}`);
   }
-  console.log(`  ${merged} overrides merged from overrides/wiki-enrich.json (palletAmount + volumeLiters)`)
+  // Keep the calculator's historical Diesel conversion when the native default isn't serialized.
+  if (metadata.Diesel && metadata.Diesel.volumeLiters == null) {
+    metadata.Diesel.volumeLiters = 100;
+    metadata.Diesel.transportSources = { ...metadata.Diesel.transportSources, volumeLiters: 'Legacy calculator fallback; native FuelCapacity not exported' };
+  }
 }
 
-// ── Large aircraft: frame items ────────────────────────────────────────────
-// The Large Assembly Station builds a per-plane *frame*, not the finished
-// plane. The game's `AircraftAssembly` modification produces a frame from
-// Facility Materials (the old "AircraftCrate" input is not a real recipe
-// ingredient). The finished plane is then assembled at an Aircraft Depot from
-// that frame + faction-specific engine/mechanical parts. `AIRCRAFT` maps each
-// plane codename to its extra-part requirements — taken from game_data
-// BasePartCodeName slots where present, otherwise the foxhole.wiki PRD1_ExtraPart
-// tables (faction cross-checked against the part display names; this dataset's
-// suffix convention is inverted: C = Colonial, W = Warden).
-const FRAME_SUFFIX = 'Frame'
-const AIRCRAFT = {
-  AircraftBomberC:      [['AircraftPartLargeEngineC', 2], ['AircraftPartLargeMechanicalC', 9]],
-  AircraftBomberW:      [['AircraftPartLargeEngineW', 2], ['AircraftPartLargeMechanicalW', 9]],
-  AircraftParatrooperC: [['AircraftPartLargeEngineC', 2], ['AircraftPartLargeMechanicalC', 6]],
-  AircraftParatrooperW: [['AircraftPartLargeEngineW', 2], ['AircraftPartLargeMechanicalW', 5]],
-  AircraftFighterC:     [['AircraftPartSmallEngineC', 1], ['AircraftPartSmallMechanicalC', 5]],
-  AircraftFighterW:     [['AircraftPartSmallEngineW', 1], ['AircraftPartSmallMechanicalW', 5]],
-  AircraftWaterW:       [['AircraftPartSmallEngineW', 1], ['AircraftPartSmallMechanicalW', 5]],
-  AircraftDiveC:        [['AircraftPartSmallEngineC', 1], ['AircraftPartSmallMechanicalC', 5]],
-  AircraftTorpedoW:     [['AircraftPartSmallEngineW', 3], ['AircraftPartSmallMechanicalW', 5]],
-}
-// Clone each plane's metadata into a "<plane>Frame" entry so the frame appears
-// in search / the recipe viewer with a "(Frame)" display name (its icon is
-// copied from the plane PNG below, after item icons are written).
-for (const plane of Object.keys(AIRCRAFT)) {
-  const src = metadata[plane]
-  if (!src) { missingIssues.push(`aircraft frame source missing: ${plane}`); continue }
-  metadata[plane + FRAME_SUFFIX] = { ...src, displayName: `${src.displayName} (Frame)` }
-}
-
-fs.writeFileSync(OUTPUT_METADATA, JSON.stringify(metadata, null, 2));
-console.log(`${Object.keys(metadata).length} items processed → ${OUTPUT_METADATA}`);
-
-// Large-aircraft frame icons: copy the plane's icon to the "<plane>Frame" name
-// (item icons are written above, so the source PNGs already exist this run).
-for (const plane of Object.keys(AIRCRAFT)) {
-  const src = ICON_BASE_DIR + `icons/${plane}.png`
-  const dst = ICON_BASE_DIR + `icons/${plane + FRAME_SUFFIX}.png`
-  if (fs.existsSync(src)) fs.copyFileSync(src, dst)
-  else missingIssues.push(`aircraft frame icon source missing: ${src}`)
-}
-
-if (missingIssues.length > 0) {
-  const lines = [
-    `# Missing / inconsistent files — generated ${new Date().toISOString()}`,
-    `# Total: ${missingIssues.length} issues`,
-    '',
-    ...missingIssues,
-  ];
-  fs.writeFileSync('parser/data/missing.txt', lines.join('\n') + '\n');
-  console.log(`\n${missingIssues.length} issues logged → parser/data/missing.txt`);
-  for (const issue of missingIssues) console.log(`  ${issue}`);
-}
 
 // ═══════════════════════════════════════════════════════════════════
 // PART 2: RECIPE GENERATION
@@ -1349,44 +1284,8 @@ for (const [codeName, row] of Object.entries(itemData)) {
 
 // ── Facility recipes ───────────────────────────────────────────────
 
-const FACILITY_FILES = [
-  { path: 'Structures/Facilities/BPFacilityFactoryAmmo.json',      key: 'FacilityFactoryAmmo' },
-  { path: 'Structures/Facilities/BPFacilityFactorySmallArms.json', key: 'FacilityFactorySmallArms' },
-  { path: 'Structures/Facilities/BPFacilityFactoryAircraft.json',  key: 'FacilityFactoryAircraft' },
-  { path: 'Structures/Facilities/BPFacilityRefinery1.json',        key: 'FacilityRefinery1' },
-  { path: 'Structures/Facilities/BPFacilityRefinery2.json',        key: 'FacilityRefinery2' },
-  { path: 'Structures/Facilities/BPFacilityRefineryCoal.json',     key: 'FacilityRefineryCoal' },
-  { path: 'Structures/Facilities/BPFacilityRefineryOil.json',      key: 'FacilityRefineryOil' },
-  { path: 'Structures/Facilities/BPConcreteMixer.json',            key: 'ConcreteMixer' },
-  { path: 'Structures/Facilities/BPFacilityPowerDiesel.json',      key: 'FacilityPowerDiesel' },
-  { path: 'Structures/Facilities/BPFacilityPowerOil.json',         key: 'FacilityPowerOil' },
-  { path: 'Structures/Facilities/BPFacilityMineResource1.json',    key: 'FacilityMineResource1' },
-  { path: 'Structures/Facilities/BPFacilityMineResource2.json',    key: 'FacilityMineResource2' },
-  { path: 'Structures/Facilities/BPFacilityMineResource3.json',    key: 'FacilityMineResource3' },
-  { path: 'Structures/Facilities/BPFacilityMineResource4.json',    key: 'FacilityMineResource4' },
-  { path: 'Structures/Facilities/BPFacilityMineOil.json',          key: 'FacilityMineOil' },
-  { path: 'Structures/Facilities/BPFacilityMineOilRig.json',       key: 'FacilityMineOilRig' },
-  { path: 'Structures/Facilities/BPFacilityMineWater.json',        key: 'FacilityMineWater' },
-  { path: 'Structures/Forts/BPEngineRoomT2.json',                  key: 'EngineRoomT2' },
-  { path: 'Structures/Forts/BPEngineRoomT3.json',                  key: 'EngineRoomT3' },
-  { path: 'Structures/Facilities/BPFacilityVehicleFactory1.json', key: 'FacilityVehicleFactory1' },
-  { path: 'Structures/Facilities/BPFacilityVehicleFactory2.json', key: 'FacilityVehicleFactory2' },
-  { path: 'Structures/Facilities/BPFacilityVehicleFactory3.json', key: 'FacilityVehicleFactory3' },
-];
-
-// Canonicalize code names from game data — some CrateOutput code names have
-// inconsistent casing (e.g. "Stickybomb" vs "StickyBomb", "lighttankammo" vs
-// "LightTankAmmo") that must match metadata keys for lookups to work.
-const CANON = {
-  stickybomb: 'StickyBomb',
-  lighttankammo: 'LightTankAmmo',
-  rpgammo: 'RpgAmmo',
-  metal: 'Metal',
-  coal: 'Coal',
-  heavyartilleryammo: 'HeavyArtilleryAmmo',
-  lightartilleryammo: 'LightArtilleryAmmo',
-}
-const canon = c => CANON[c.toLowerCase()] || c
+const canonMap = new Map(Object.keys(metadata).map(c => [c.toLowerCase(), c]));
+const canon = c => canonMap.get(c.toLowerCase()) ?? c;
 
 function parseConversion(entry) {
   return {
@@ -1419,7 +1318,7 @@ function hasRealResources(bundle) {
 }
 
 function extractResourceInputs(codeName) {
-  const row = vehicleData[codeName];
+  const row = tableRow(vehicleData, codeName);
   if (!row) return null;
   const inputs = [];
   const ra = row.ResourceAmounts || {};
@@ -1436,7 +1335,7 @@ function extractResourceInputs(codeName) {
 }
 
 function extractAltResourceInputs(codeName) {
-  const row = vehicleData[codeName];
+  const row = tableRow(vehicleData, codeName);
   if (!row) return null;
   const inputs = [];
   const alt = row.AltResourceAmounts || {};
@@ -1445,23 +1344,6 @@ function extractAltResourceInputs(codeName) {
     inputs.push({ codeName: main.CodeName, quantity: main.Quantity });
   }
   for (const o of (alt.OtherResources || [])) {
-    if (o.CodeName && o.CodeName !== 'None' && o.Quantity > 0) {
-      inputs.push({ codeName: o.CodeName, quantity: o.Quantity });
-    }
-  }
-  return inputs.length > 0 ? inputs : null;
-}
-
-function extractUpgradeInputs(codeName) {
-  const row = vehicleData[codeName];
-  if (!row) return null;
-  const inputs = [];
-  const ua = row.UpgradeResourceAmounts || {};
-  const main = ua.Resource || {};
-  if (main.CodeName && main.CodeName !== 'None' && main.Quantity > 0) {
-    inputs.push({ codeName: main.CodeName, quantity: main.Quantity });
-  }
-  for (const o of (ua.OtherResources || [])) {
     if (o.CodeName && o.CodeName !== 'None' && o.Quantity > 0) {
       inputs.push({ codeName: o.CodeName, quantity: o.Quantity });
     }
@@ -1536,7 +1418,7 @@ function buildRecipeWithInputs(item, resourceInputs, upgradeInputs) {
 
 function parseAssemblyItem(item) {
   const recipes = [];
-  const row = vehicleData[item.CodeName];
+  const row = tableRow(vehicleData, item.CodeName);
   const structRow = !row ? (structureData[item.CodeName] || null) : null;
 
   // For ALL vehicle pad recipes (scratch builds and upgrades alike),
@@ -1579,7 +1461,7 @@ function parseAssemblyItem(item) {
 }
 
 const facilities = {};
-for (const { path, key } of FACILITY_FILES) {
+for (const { path, key } of facilityFiles.sort((a,b) => a.key.localeCompare(b.key))) {
   const absPath = GAME_DATA + '/' + path;
   if (!fs.existsSync(absPath)) { console.warn(`Skipping ${path}: file not found`); continue; }
   const data = readJSON(absPath);
@@ -1602,6 +1484,7 @@ for (const { path, key } of FACILITY_FILES) {
   // prettified enum key.
   const slotPath = `Structures/Facilities/Modifications/Data/BP${key}_UpgradeSlotComponent.json`;
   const modNames = {};
+  const modCosts = {}; // The slot asset supplies build prices per fort tier; do not confuse recipe I/O with upgrade costs.
   if (fs.existsSync(GAME_DATA + '/' + slotPath)) {
     const slotData = readJSON(GAME_DATA + '/' + slotPath);
     const slotEntry = findDefaultEntry(slotData);
@@ -1609,12 +1492,17 @@ for (const { path, key } of FACILITY_FILES) {
       const mk = m.Key ? m.Key.replace('EFortModificationType::', '') : '?';
       const name = m.Value?.DisplayName?.SourceString;
       if (name && mk !== 'Default') modNames[mk] = name;
+      for (const tier of m.Value?.Tiers ?? []) {
+        const amounts = buildCostFromResourceAmounts(tier.Value?.ResourceAmounts);
+        if (amounts) (modCosts[mk] ??= {})[tier.Key.split('::').pop()] = Object.fromEntries(amounts.map(r => [canon(r.codeName), r.quantity]));
+      }
     }
   }
 
   const facility = {
     displayName: getDisplayName(data),
     codeName: getCodeName(data),
+    buildCost: Object.fromEntries((buildCostFromResourceAmounts(structureData[key]?.ResourceAmounts) || []).map(r => [canon(r.codeName), r.quantity])),
     baseRecipes: [],
     modifications: {},
   };
@@ -1647,21 +1535,46 @@ for (const { path, key } of FACILITY_FILES) {
       };
     }
   }
+  for (const [mk, costsByTier] of Object.entries(modCosts)) {
+    if (facility.modifications[mk]) facility.modifications[mk].buildCostsByTier = costsByTier;
+  }
   facilities[key] = facility;
 }
 
-// ── Write recipes JSON ─────────────────────────────────────────────
-
-// ── Large-aircraft rework (derived from game_data + foxhole.wiki) ───────────
-// 1) The Large Assembly Station's "Aircraft Assembly" builds a per-plane *frame*
-//    from Facility Materials; the bogus "AircraftCrate" input is not a real
-//    recipe ingredient, so drop it and rename the outputs to "<plane>Frame".
-// 2) Add a pseudo-facility "Aircraft Depot" whose recipe assembles the frame +
-//    faction-specific parts into the finished plane. `AIRCRAFT` / `FRAME_SUFFIX`
-//    are declared above (before the metadata write) and are in scope here.
+// ── Large aircraft: frame items and depot assembly ────────────────────────
+// Each AircraftAssembly output represents a frame, not a finished plane.
+const FRAME_SUFFIX = 'Frame'
 const asmMod = facilities.FacilityVehicleFactory2?.modifications?.AircraftAssembly
+const framePlanes = new Set(asmMod?.recipes.flatMap(r => r.outputs.map(o => o.codeName)) ?? [])
+const depotRecipes = []
+for (const plane of framePlanes) {
+  const frame = plane + FRAME_SUFFIX
+  if (!metadata[frame]) {
+    const src = metadata[plane]
+    if (!src) { missingIssues.push(`aircraft frame source missing: ${plane}`); continue }
+    // A production intermediate, not another flyable vehicle with its own crew and armament.
+    metadata[frame] = { displayName: `${src.displayName} (Frame)`, itemType: 'vehicle', frameOf: plane, warden: src.warden }
+    iconCoverage.register(frame, { from: plane })
+  }
+
+  // Each intact BasePartCodeName supplies one slot, including roof slots.
+  const parts = aircraftPartsByPlane.get(plane)
+  if (!parts) { missingIssues.push(`aircraft depot parts missing: ${plane}`); continue }
+  depotRecipes.push({
+    outputs: [{ codeName: plane, quantity: 1 }],
+    duration: 0,
+    powerDelta: 0,
+    requires: null,
+    inputs: [
+      { codeName: frame, quantity: 1 },
+      ...parts.map(([codeName, quantity]) => ({ codeName, quantity })),
+    ],
+  })
+}
+
 if (asmMod) {
   for (const r of asmMod.recipes) {
+    // Preserve the existing omission: AircraftCrate is not in the raw material amounts.
     r.inputs = r.inputs.filter(i => i.codeName !== 'AircraftCrate')
     for (const o of r.outputs) o.codeName += FRAME_SUFFIX
   }
@@ -1672,27 +1585,18 @@ facilities.AircraftDepot = {
   displayName: 'Aircraft Depot',
   codeName: 'AircraftDepot',
   pseudo: true,
-  baseRecipes: Object.entries(AIRCRAFT).map(([plane, parts]) => ({
-    outputs: [{ codeName: plane, quantity: 1 }],
-    duration: 0,
-    powerDelta: 0,
-    requires: null,
-    inputs: [
-      { codeName: plane + FRAME_SUFFIX, quantity: 1 },
-      ...parts.map(([codeName, quantity]) => ({ codeName, quantity })),
-    ],
-  })),
+  baseRecipes: depotRecipes,
 }
 
 const recipesOutput = {
-  _generated: new Date().toISOString(),
+  _gameBuild: gameBuild,
   _sources: [
     'War/Content/Blueprints/Data/BPItemDynamicData.json — Factory/MPF crate recipes',
     'War/Content/Blueprints/Structures/ — facility conversion recipes',
   ],
   _recipeCounts: {
     factoryMpfCrateRecipes: Object.keys(crateRecipes).length,
-    facilityFiles: FACILITY_FILES.length,
+    facilityFiles: facilityFiles.length,
   },
   factory: {
     displayName: 'Factory / Mass Production Factory',
@@ -1702,7 +1606,35 @@ const recipesOutput = {
   facilities,
 };
 
+// Use the actual game names, including materials added/renamed in this build.
+for (const entry of Object.values(metadata)) {
+  for (const r of [...(entry.crateCost ?? []), ...(entry.buildCost ?? []), ...(entry.tierCost ?? [])]) {
+    r.codeName = canon(r.codeName); r.displayName = metadata[r.codeName]?.displayName ?? r.codeName;
+  }
+  for (const arm of entry.armaments ?? []) {
+    if (arm.ammoCodeNames) arm.ammoCodeNames = arm.ammoCodeNames.map(canon);
+    for (const k of ['itemCodeName', 'secondaryAmmoCodeName']) if (arm[k]) arm[k] = canon(arm[k]);
+  }
+}
+for (const facility of Object.values(facilities)) {
+  for (const r of [...facility.baseRecipes, ...Object.values(facility.modifications ?? {}).flatMap(m => m.recipes)]) {
+    for (const io of [...r.inputs, ...r.outputs]) io.codeName = canon(io.codeName);
+    if (r.requires) r.requires = canon(r.requires);
+  }
+}
+const iconAudit = await iconCoverage.finish({ metadata, recipes: recipesOutput, extraGroups: { csvPosition: [...positionsInventory, ...positionsStockpile] } });
+if (process.env.FOXHOLE_ICON_AUDIT) fs.writeFileSync(process.env.FOXHOLE_ICON_AUDIT, JSON.stringify(iconAudit, null, 2));
+const unresolved = Object.entries(iconAudit.coverage).flatMap(([group, v]) => Object.keys(v.missing).map(k => `${group}: ${k}`));
+missingIssues.push(...unresolved, ...iconAudit.sourceIssues.map(i => `${i.role} icon: ${i.code} (${i.state}: ${i.package})`));
+if (iconAudit.coverage.metadata.covered !== Object.keys(metadata).length) throw Error(`Missing catalog icons: ${Object.keys(iconAudit.coverage.metadata.missing).join(', ')}`);
+const oldIcons = path.join(publicDir, 'icons');
+if (fs.existsSync(oldIcons)) fs.renameSync(oldIcons, path.join(scratch, 'previous'));
+fs.renameSync(path.join(scratch, 'icons'), oldIcons);
+fs.writeFileSync(path.join(outputData, 'missing.txt'), ['# Unresolved source references', ...missingIssues.sort(), ''].join('\n'));
+fs.writeFileSync(path.join(outputData, 'damage-payloads.json'), JSON.stringify({ gameBuild, blastPayloads }, null, 2));
+fs.writeFileSync(OUTPUT_METADATA, JSON.stringify(metadata, null, 2));
 fs.writeFileSync(OUTPUT_RECIPES, JSON.stringify(recipesOutput, null, 2));
+console.log(`Catalog: ${iconAudit.coverage.metadata.covered}/${Object.keys(metadata).length} icons; ${missingIssues.length} unresolved references (parser/data/missing.txt)`);
 console.log(`\nRecipe generation:`);
 console.log(`  ${Object.keys(crateRecipes).length} crate recipes (Factory/MPF)`);
 console.log(`  ${Object.keys(facilities).length} facilities`);

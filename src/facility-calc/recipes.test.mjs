@@ -92,11 +92,12 @@ describe('large aircraft: frames + Aircraft Depot', () => {
     const fighter = asm.recipes.find(r => r.outputs[0].codeName === 'AircraftFighterCFrame')
     expect(fighter, 'AircraftFighterC → AircraftFighterCFrame').toBeTruthy()
     expect(fighter.inputs.some(i => i.codeName === 'AircraftCrate')).toBe(false)
-    expect(asm.recipes).toHaveLength(9)
+    expect(asm.recipes).toHaveLength(12)
     expect(new Set(asm.recipes.map(r => r.outputs[0].codeName))).toEqual(new Set([
       'AircraftFighterCFrame', 'AircraftFighterWFrame', 'AircraftBomberCFrame',
       'AircraftBomberWFrame', 'AircraftWaterWFrame', 'AircraftDiveCFrame',
       'AircraftTorpedoWFrame', 'AircraftParatrooperCFrame', 'AircraftParatrooperWFrame',
+      'AircraftFighter2CFrame', 'AircraftRocketWFrame', 'AircraftTorpedoCFrame',
     ]))
   })
 
@@ -116,14 +117,24 @@ describe('large aircraft: frames + Aircraft Depot', () => {
     const frames = new Set(
       recipesData.facilities.FacilityVehicleFactory2.modifications.AircraftAssembly.recipes
         .map(r => r.outputs[0].codeName))
-    for (const dr of recipesData.facilities.AircraftDepot.baseRecipes) {
-      const frameInput = dr.inputs.find(i => i.codeName.endsWith('Frame'))
-      expect(frames.has(frameInput.codeName), `depot uses ${frameInput.codeName}`).toBe(true)
-    }
+    const depotFrames = recipesData.facilities.AircraftDepot.baseRecipes.map(dr => {
+      const frame = dr.inputs.find(i => i.codeName.endsWith('Frame'))
+      expect(frame).toEqual({ codeName: `${dr.outputs[0].codeName}Frame`, quantity: 1 })
+      return frame.codeName
+    })
+    expect(depotFrames).toHaveLength(frames.size)
+    expect(new Set(depotFrames)).toEqual(frames)
   })
 })
 
-describe('shippable — non-shippable edge cases', () => {
+describe('shippable', () => {
+  it.each([
+    ['Diesel', 100], ['Oil', 50], ['FacilityOil1', 30],
+  ])('converts liters of %s to 100-canister containers', (code, litersPerCan) => {
+    expect(shippable(code, litersPerCan)).toEqual({ count: 0.01, unit: 'lc' })
+    expect(shippable(code, 100 * litersPerCan)).toEqual({ count: 1, unit: 'lc' })
+  })
+
   it('Energy and non-positive q are not shippable', () => {
     expect(shippable('Energy', 5)).toBeNull()
     expect(shippable('Components', 0)).toBeNull()

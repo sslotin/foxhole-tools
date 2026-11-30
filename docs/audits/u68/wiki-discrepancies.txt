@@ -1,0 +1,316 @@
+Foxhole Update 68 devbranch 1.68.12.0 (Steam build 26978095) vs. the English wiki
+
+115 differences: 73 gameplay values, 22 names, 18 classifications, 2 production fields.
+All pairs are printed as GAME | WIKI. Each link opens the article revision compared.
+Projectile impact damage and resulting hit counts are excluded. Penetration, reloads and other distinct fields are retained.
+Missing or incomparable data and display-rounding differences are not counted. A mismatch is not proof of a wiki error.
+Vehicle speed estimates are nominal; station counts do not establish maximum occupancy.
+
+GAMEPLAY VALUES (73)
+====================
+
+A59 Venti “Perdix” [AircraftScout2C]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137821
+  Primary reload (s): 5 | 2
+
+Luminary Mk. VI Emissary [AircraftScout2W]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136088
+  Primary reload (s): 5 | 2
+
+Tulka I1.9 White Raven [AircraftWaterW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/133080
+  Primary reload (s): 5 | 7.5
+
+Medicus Apron [ArmourMedicUniformC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137904
+  Per crate (items/crate): 5 | 15
+
+Physic's Cuirass [ArmourMedicUniformW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137908
+  Per crate (items/crate): 5 | 15
+
+Bolt of Zeus [ATRPGShortC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137899
+  Tank armour penetration factor (×): 2 | 1.5
+
+Barbed Wire (Structure) [BarbedWireSpline]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135860
+  Structure HP (HP): 600 | 0
+
+Lance-25 “Hasta” [BattleTankATC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135360
+  Primary reload (s): 6.5 | 6
+
+Lance-36 [BattleTankC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135357
+  Primary reload (s): 5.5 | 6
+  Secondary traverse (°): 360 | 20
+
+Flood Juggernaut Mk. VII [BattleTankDefensiveW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136434
+  Primary reload (s): 5.5 | 6
+
+Flood Mk. I [BattleTankW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135359
+  Primary reload (s): 5.5 | 6
+
+Shatter Missile [DemolitionRocketAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/131478
+  Breaching modifier (×): 1 | 0.7
+
+Model-7 “Evie” [DepthChargeAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136522
+  Per pallet (items/pallet): 120 | 60
+
+Noble Widow MK. XIV [DestroyerTankW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135697
+  Track disable chance (%): 23 | 20
+  Fuel capacity (L): 350 | 325
+  Base fuel use (L/min): 21 | 15.75
+
+Pipe (Transfer Point) [FacilityPipeTransfer]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137653
+  Maintenance amount (supplies/hour): 4 | 1
+
+GA6 “Cestus” [FieldAT2C]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/131197
+  Primary reload (s): 5 | 3.5
+
+Duncan's Coin 14.5mm [FieldAT2W]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135922
+  Primary reload (s): 4 | 3.5
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT1]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Decay duration (h): 30 | 30.833
+  Decay start (h): 29.975002 | 29.908
+  Husk decay duration (h): 28.846153 | 0.75
+  Husk decay start (h): 12.5 | 1
+  Husk HP (HP): 650 | 750
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT2]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Decay duration (h): 30 | 30.83
+  Decay start (h): 29.975002 | 29.91
+  Husk HP (HP): 1600 | 2000
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT3]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Decay start (h): 75.25001 | 75.001
+  Husk HP (HP): 3450 | 3750
+
+HH-d “Peltast” [HalfTrackArtilleryC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136478
+  Crew stations (seats): 2 | 3
+
+Niska Mk. III Scar Twin [HalfTrackTwinW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/130533
+  Passenger stations (seats): 4 | 1
+
+AB-11 “Doru” [LandingCraftOffensiveC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135664
+  Passenger stations (seats): 1 | 7
+
+Rycker 4/3-F Wasp Nest [LargeFieldMultiW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135708
+  Primary reload (s): 5 | 3.5
+
+Rinnspeir Reefward Patrol Boat [LightBoatSonarW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137523
+  Primary reload (s): 3.5 | 3
+
+Devitt-Caine Mk. IV MMR [LightTankArtilleryW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136476
+  Crew stations (seats): 2 | 3
+
+H-10 “Pelekys” [LightTankOffensiveC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135677
+  Crew stations (seats): 2 | 3
+
+Magic Box [MagicBox]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137022
+  Build amount (items): 5 | 25
+  Repair cost (raw repair cost): 5 | 25
+
+Centurion MV-2 [Mech]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/131460
+  Primary reload (s): 4 | 6
+  Min pen chance (%): 0 | 33
+
+Herne QMW 1a Scourge Hunter [MechW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128885
+  Min pen chance (%): 0 | 33
+
+86K-a “Bardiche” [MediumTank2C]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135686
+  Primary magazine (rounds): 2 | 3
+
+Gallagher Outlaw Mk. II [MediumTank2RangeW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135693
+  Secondary traverse (°): 360 | 30
+
+Silverhand Lordscar - Mk. X [MediumTankATW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135690
+  Primary reload (s): 6.5 | 6
+
+85V-g “Talos” [MediumTankLargeC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135685
+  Primary reload (s): 3.5 | 6
+
+85K-a “Spatha” [MediumTankOffensiveC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135975
+  Primary reload (s): 3.5 | 4
+  Armour HP (HP): 13550 | 10500
+  Max pen chance (%): 67 | 70
+
+Silverhand - Mk. IV [MediumTankW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135688
+  Secondary firing duration (s): 1.5 | 2
+  Secondary reload (s): 5 | 4.5
+  Track disable chance (%): 25 | 30
+
+Model-8 “Kappa” [MiniDepthChargeAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137628
+  Encumbrance (encumbrance points): 220 | 300
+
+250mm “Purity” Shell [MortarTankAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/134665
+  Breaching modifier (×): 1 | 3
+
+250mm “Fury” Shell [MortarTankAmmoBR]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/126640
+  Breaching modifier (×): 1 | 2
+
+BMS - Grouper [Motorboat]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135422
+  Fuel use in water (L/min): 4.5 | 9
+
+Kb-12 “Oracle” [Motorcycle2IntelC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137872
+  Off-road speed (nominal) (m/s): 10.414913 | 6.84
+  Road speed (nominal) (m/s): 11.572125 | 15.19
+
+Faden & Co. Augur Relay Bike [Motorcycle2IntelW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137905
+  Off-road speed (nominal) (m/s): 10.234727 | 6.84
+  Road speed (nominal) (m/s): 12.040855 | 15.19
+
+Heavy Infantry Carrier [RelicAPC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136056
+  Crew stations (seats): 4 | 3
+  Passenger stations (seats): 4 | 5
+
+Storm Tank [RelicLightTank]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136058
+  Primary reload (s): 2.75 | 3.5
+
+Staff Car [RelicScoutVehicle]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136061
+  Off-road speed (nominal) (m/s): 4.532517 | 4.62
+  Road speed (nominal) (m/s): 15.108388 | 15.39
+
+Repurposed Truck [RelicTruck]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136060
+  Off-road speed (nominal) (m/s): 4.606921 | 4.64
+  Road speed (nominal) (m/s): 15.356402 | 15.47
+
+UV-5c “Odyssey” [ScoutVehicleUtilityC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135556
+  Crew stations (seats): 1 | 2
+  Passenger stations (seats): 2 | 1
+
+Signpost [SignPost]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/129922
+  Decay duration (h): 0 | 0.16
+  Decay start (h): 0 | 0.16
+
+O-75b “Ares” [SuperTankC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135362
+  Primary reload (s): 5.5 | 6
+
+Cullen Predator Mk. III [SuperTankW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135361
+  Primary reload (s): 5.5 | 6
+
+NAMES (22)
+==========
+
+Air Raid Siren [AirSirenT]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135934
+  Chassis name: Siren | Mounted Equipment
+
+Legion Vexillum [DeployedBannerTC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128859
+  Name: Legion Vexillum | Deployed Legion Vexillum
+
+War Ensign [DeployedBannerTW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128862
+  Name: War Ensign | Deployed War Ensign
+
+Mounted Fissura gd.I [DeployedGrenadeLauncherTC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/134832
+  Name: Fissura gd.I | Deployed Mounted Fissura gd.I
+
+Listening Kit [DeployedListeningKit]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128860
+  Name: Listening Kit | Deployed Listening Kit
+
+Wind Sock [DeployedWindsockT]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128863
+  Name: Wind Sock | Deployed Wind Sock
+
+DAE 5b “Zeal” [EmplacedAAC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135857
+  Chassis name: Emplaced Anti-Air Cannon | Emplaced Anti-Aircraft Cannon
+
+Leary AA-70 Bolas [EmplacedAAW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135858
+  Chassis name: Emplaced Anti-Air Cannon | Emplaced Anti-Aircraft Cannon
+
+Pipe (Transfer Point) [FacilityPipeTransfer]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137653
+  Name: Pipeline (Transfer Point) | Pipe (Transfer Point)
+
+Bunker Base [FortBaseT1]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136135
+  Name: Bunker Base | Bunker Base (Tier 1)
+
+Bunker Base [FortBaseT2]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136135
+  Name: Bunker Base | Bunker Base (Tier 2)
+
+Bunker Base [FortBaseT3]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136135
+  Name: Bunker Base | Bunker Base (Tier 3)
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT1]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Name: ISG Overwatch Garrison (Tier 1) | Infantry Support Gun Overwatch Garrison (Tier 1)
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT2]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Name: ISG Overwatch Garrison (Tier 2) | Infantry Support Gun Overwatch Garrison (Tier 2)
+
+Infantry Support Gun Overwatch Garrison [FortISGAIT3]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137607
+  Name: ISG Overwatch Garrison (Tier 3) | Infantry Support Gun Overwatch Garrison (Tier 3)
+
+Small key [In01KItem]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/132920
+  Name: Small key. | Small key
+
+Magic Box [MagicBox]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137022
+  Chassis name: Mysterious Structure | Utility Structure
+
+Cutler Launcher 4 [RpgW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/134499
+  Chassis name: RPG | RPG Launcher
+
+No.1 “The Liar” Submachine Gun [SMGHeavyW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/134314
+  Name: No.1 “The Liar” Submachinegun | No.1 “The Liar” Submachine Gun
+
+Shippable Crate [StructureCrate]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135451
+  Name: Structure Crate | Shippable Crate
+
+Wounded Player [WoundedCarriedPlayer]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/129904
+  Chassis name: Wounded Soldier | Wounded Player
+  Name: Wounded Soldier | Wounded Player
+
+CLASSIFICATIONS (18)
+====================
+
+Colonial Aircraft Engine (Small) [AircraftPartSmallEngineC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135925
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Warden Aircraft Engine (Small) [AircraftPartSmallEngineW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135926
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Damaged Colonial Aircraft Engine (Small) [AircraftPartSmallEngineWreckedC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135927
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Damaged Warden Aircraft Engine (Small) [AircraftPartSmallEngineWreckedW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135930
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Colonial Aircraft Mechanical Parts (Small) [AircraftPartSmallMechanicalC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135932
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Warden Aircraft Mechanical Parts (Small) [AircraftPartSmallMechanicalW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135928
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Damaged Colonial Aircraft Mechanical Parts (Small) [AircraftPartSmallMechanicalWreckedC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135931
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Damaged Warden Aircraft Mechanical Parts (Small) [AircraftPartSmallMechanicalWreckedW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135929
+  Item flags: Default, Material | Default,HeavyWeapon
+
+Bolt of Zeus [ATRPGShortC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137899
+  Equipment slot: Primary | Tertiary
+
+Legion Vexillum [BannerTC]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128859
+  Entity class: structure | item
+
+War Ensign [BannerTW]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/128862
+  Entity class: structure | item
+
+921 Ogre Rocket [BattleTankAAAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137649
+  Entity class: vehicle | item
+
+Manticore Ammo [MortarAmmoAT]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/136757
+  Damage type: Anti-Tank Explosive | Armour Piercing
+
+BMS Mineseeker [SmallTrainEngine]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135769
+  Shippable size: Small | Medium
+
+BMS Tinderbox [SmallTrainLiquid]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135773
+  Shippable size: Small | Medium
+
+BMS Linerunner [SmallTrainMaterial]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135774
+  Shippable size: Small | Medium
+
+BMS Railtruck [SmallTrainResource]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135771
+  Shippable size: Small | Medium
+
+BMS Stowheel [SmallTrainShipping]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/132367
+  Shippable size: Small | Medium
+
+PRODUCTION (2)
+==============
+
+Maintenance Supplies [MaintenanceSupplies]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/135226
+  Factory queue: Supplies | Resources
+
+Model-8 “Kappa” [MiniDepthChargeAmmo]  https://foxhole.wiki.gg/wiki/Special:PermanentLink/137628
+  Factory production time (s): 100 | 120

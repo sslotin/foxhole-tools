@@ -1,6 +1,6 @@
 <script setup>
 import { inject, computed } from 'vue'
-import metadata from '../../parser/data/metadata.json'
+import { metadata } from '../game-data.mjs'
 const props = defineProps(['text', 'items']);
 
 const settings = inject('settings');
