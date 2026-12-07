@@ -216,13 +216,13 @@ watch(query, q => {
 
           <p>Feedback is welcome.</p>
         </div>
-        <div class="links">
-          <a href='/guide/index.html'>logi guide</a>
-          <a href='https://github.com/sslotin/foxhole-tools/blob/main/parser/data/metadata.json'>metadata</a>
-          <a href='https://discord.com/users/___s6'>message me</a>
-        </div>
       </div>
     </div>
+    <footer v-if="!selectedCodeName && !calc.active" class="links">
+      <a href='/guide/index.html'>logi guide</a>
+      <a href='https://github.com/sslotin/foxhole-tools/blob/main/parser/data/metadata.json'>metadata</a>
+      <a href='https://discord.com/users/___s6'>message me</a>
+    </footer>
   </div>
 </template>
 
@@ -241,16 +241,16 @@ watch(query, q => {
 .frontpage
   display: grid
   grid-template-columns: clamp(185px, 28vw, 370px) minmax(0, 1fr)
+  grid-template-rows: 1fr auto
+  height: auto
+  min-height: 100dvh
   .panel
     width: auto
+    max-height: 100dvh
     overflow: auto
-  .links
-    position: static
-    margin: 24px 0
   @media (max-width: 760px)
     display: flex
     flex-direction: column
-    height: auto
     .detail, .panel
       overflow: visible
 
@@ -418,16 +418,16 @@ watch(query, q => {
     color: #999
 
 .links
-  position: absolute
-  bottom: 20px
-  left: 0
-  right: 0
-  text-align: center
+  grid-column: 1 / -1
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  gap: 8px 32px
+  padding: 12px 16px
 
   a
     text-decoration: none
-    color: #777
-    margin: 0 16px
+    color: #aaa
 
     &:hover
       color: #ddd

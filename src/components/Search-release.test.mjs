@@ -7,12 +7,9 @@ it('keeps the production landing page to search and introduction, even on an old
   history.replaceState(null, '', '/?war=wc142')
   const page = mount(Search)
   try {
-    expect(page.get('.frontpage').element.children).toHaveLength(2)
+    expect(Array.from(page.get('.frontpage').element.children, el => el.className)).toEqual(['panel', 'detail', 'links'])
     expect(page.find('input.search').exists()).toBe(true)
     expect(page.get('.app-title small').text()).toBe('u68-dec7')
-    const links = page.findAll('.links a').map(a => a.text())
-    expect(links).toContain('metadata')
-    expect(links).not.toContain('changelog')
-    expect(links).not.toContain('source')
+    expect(page.findAll('.frontpage > footer:last-child a').map(a => a.text())).toEqual(['logi guide', 'metadata', 'message me'])
   } finally { page.unmount(); history.replaceState(null, '', '/') }
 })
