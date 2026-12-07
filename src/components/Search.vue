@@ -9,7 +9,8 @@ import FacDesired from './FacDesired.vue'
 import { gameIconUrl } from '../game-icon.mjs'
 
 const query = ref('')
-const initialCode = codeFromPath(location.pathname)
+const path = ref(location.pathname)
+const initialCode = codeFromPath(path.value)
 const selectedCodeName = ref(initialCode && metadata[initialCode] ? initialCode : undefined)
 const detailEl = ref(null)
 const unavailableCode = ref('')
@@ -122,9 +123,11 @@ function urlFor(codeName) {
 function syncUrl() {
   const next = urlFor(selectedCodeName.value)
   if (location.pathname !== next) history.pushState({ code: selectedCodeName.value }, '', next + location.search)
+  path.value = location.pathname
 }
 function onPopState(e) {
-  const code = e.state?.code ?? codeFromPath(location.pathname)
+  path.value = location.pathname
+  const code = e.state?.code ?? codeFromPath(path.value)
   selectedCodeName.value = code && metadata[code] ? code : undefined
   unavailableCode.value = code && !metadata[code] ? code : ''
 }
@@ -193,15 +196,15 @@ watch(query, q => {
       </div>
     </div>
     <div class="detail" ref="detailEl">
-      <header class="app-title" :class="{ landing: !selectedCodeName && !calc.active }">
-        s6's foxhole tools
-        <small>u68-dec7</small>
-      </header>
       <ItemDetail v-if="selectedCodeName" :codeName="selectedCodeName" @select="select" />
       <div class="content fac-content" v-else-if="calc.active">
         <FacilityCalc />
       </div>
       <div class="content" v-else>
+        <header v-if="path === '/' && !query.trim() && !unavailableCode" class="app-title">
+          s6's foxhole tools
+          <small>u68-dec7</small>
+        </header>
         <div class="empty">
           <p v-if="unavailableCode"><strong>{{ unavailableCode }}</strong> is not in the current game catalog.</p>
           <p><strong>1. Inventory mode.</strong> Pin a base, update, copy csv data, ctrl+v. Track deltas, delivery times and burn rates. Click to change report, shift-click to set reference. Set shirts target with a slider, other color-coded targets are proportional. Click to dim tech-locked items. Click faction logo to filter warden/collie/all items.</p>
@@ -404,14 +407,11 @@ watch(query, q => {
   flex-wrap: wrap
   gap: 10px
   margin-bottom: 16px
-  font-size: 22px
+  max-width: 700px
+  margin-inline: auto
+  font-size: 28px
   font-weight: 300
   color: #bbb
-
-  &.landing
-    max-width: 700px
-    margin-inline: auto
-    font-size: 28px
 
   small
     font-size: 14px
