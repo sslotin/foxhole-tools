@@ -201,7 +201,7 @@ watch(query, q => {
         <FacilityCalc />
       </div>
       <div class="content" v-else>
-        <header v-if="path === '/' && !query.trim() && !unavailableCode" class="app-title">
+        <header v-if="path === '/' && !unavailableCode" class="app-title">
           s6's foxhole tools
           <small>u68-dec7</small>
         </header>
@@ -223,7 +223,7 @@ watch(query, q => {
     </div>
     <footer v-if="!selectedCodeName && !calc.active" class="links">
       <a href='/guide/index.html'>logi guide</a>
-      <a href='https://github.com/sslotin/foxhole-tools/blob/main/parser/data/metadata.json'>metadata</a>
+      <a href='/metadata.json'>metadata</a>
       <a href='https://discord.com/users/___s6'>message me</a>
     </footer>
   </div>
@@ -427,7 +427,7 @@ watch(query, q => {
 
   a
     text-decoration: none
-    color: #aaa
+    color: #999
 
     &:hover
       color: #ddd

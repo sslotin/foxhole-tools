@@ -13,10 +13,11 @@ it('keeps the production landing page to search and introduction, even on an old
     expect(page.find('input.search').exists()).toBe(true)
     expect(page.get('.app-title small').text()).toBe('u68-dec7')
     expect(page.findAll('.frontpage > footer:last-child a').map(a => a.text())).toEqual(['logi guide', 'metadata', 'message me'])
+    expect(page.get('footer a[href="/metadata.json"]').text()).toBe('metadata')
   } finally { page.unmount(); history.replaceState(null, '', '/') }
 })
 
-it('shows the site heading only on the idle home view', async () => {
+it('keeps the home heading while searching until a result is selected', async () => {
   const page = shallowMount(Search)
   const heading = () => page.find('.app-title').exists()
   async function visit(path) {
@@ -26,7 +27,10 @@ it('shows the site heading only on the idle home view', async () => {
   }
   try {
     const input = page.get('input.search')
-    await input.setValue('refinery'); expect(heading()).toBe(false)
+    await input.setValue('refinery'); expect(heading()).toBe(true)
+    const result = page.get('.results .row')
+    await result.trigger('click'); expect(heading()).toBe(false)
+    await result.trigger('click'); expect(heading()).toBe(true)
     await input.setValue(''); expect(heading()).toBe(true)
     calc.active = true; await nextTick(); expect(heading()).toBe(false)
     calc.active = false; await nextTick(); expect(heading()).toBe(true)
