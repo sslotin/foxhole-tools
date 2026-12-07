@@ -418,12 +418,12 @@ watch(query, q => {
     color: #999
 
 .links
-  grid-column: 1 / -1
+  grid-column: 2 / -1 // Center under the introduction, not the search rail.
   display: flex
   flex-wrap: wrap
   justify-content: center
   gap: 8px 32px
-  padding: 12px 16px
+  padding: 12px 16px 20px
 
   a
     text-decoration: none
