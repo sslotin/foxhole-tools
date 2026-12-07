@@ -8,7 +8,7 @@
 | [Production](production/summary.md) | 3,882 infobox parameters grouped into 531 production entries. 404 matched a recipe by identity; all 404 input costs and 403 comparable output quantities agreed. 127 could not be matched safely. A Factory queue label and one timer differed. |
 | [Icon provenance](icons.json) | 760/760 catalog icons, 664/664 search entries, 33/33 families, 382/382 historical CSV keys, 319/319 facility I/O and 41/41 vehicle armament ammunition keys. 58/66 destruction-table keys have art, including the revolver placeholder the game itself assigns to `FlameBackpackAmmo`. The other eight render as text. |
 
-[CSV order investigation](csv-order.md): 231 standard public Town Base inventory rows and 444 public land Storage Depot rows reconstructed from the client; the complete U66 reference sequences cross-check, but there is no captured U68 reference yet.
+[CSV order investigation](csv-order.md): the public U68 Town Base (231 rows) and Seaport (460 rows) are verified against actual captures. The land Storage Depot (444 rows) is reconstructed from the client and cross-checked against the historical U66 depot.
 
 [Projectile impact investigation](projectile-damage.md): why a 240 HP Mammon can land for about 229 before resistance, and how the hit table handles the difference.
 

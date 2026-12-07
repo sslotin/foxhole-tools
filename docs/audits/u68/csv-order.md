@@ -1,6 +1,8 @@
 # Inventory / stockpile clipboard order — U68 devbranch 1.68.12.0
 
-[`parser/data/positions-u68.json`](../../../parser/data/positions-u68.json) contains the generated position arrays for the default public Town Base and land Storage Depot. The Town Base has **231** item rows. The depot has **444** rows: 210 item crates, 108 loose vehicles, 80 vehicle crates, 31 loose structures and 15 structure crates. Every one of the 221 Town Base and 425 depot rows in the U66 reference appears in the same relative order within its section. These are reconstructed U68 positions, not a captured U68 fixture.
+[`parser/data/positions-u68.json`](../../../parser/data/positions-u68.json) contains the generated position arrays for the default public Town Base and land Storage Depot. The Town Base has **231** item rows. The depot has **444** rows: 210 item crates, 108 loose vehicles, 80 vehicle crates, 31 loose structures and 15 structure crates. Every one of the 221 Town Base and 425 depot rows in the U66 reference appears in the same relative order within its section. These devbranch arrays were reconstructed, not captured.
+
+For the installed public build, the U68 [Town Base](../../../parser/examples/u68_base.csv) and [Seaport](../../../parser/examples/u68_stockpile.csv) captures from Baccae Ridge verify all 231 and 460 rows of the [current table](../../../parser/data/positions-current.json). The Seaport admits 124 loose vehicles, including 16 more vessels than the land depot. The remaining four depot sections are identical. Loose vehicles and structures must not be added to their crate counts; both forms can coexist in one export.
 
 The row number used by `parser/csv-parser.js` excludes the header and blank section separators. With **Export Empty Stockpile Entries** disabled, missing zero rows can shift positions even on the same build. The UI's stockpile sort option is not the flag used by the clipboard writer.
 

@@ -15,6 +15,10 @@
 Last updated: Jul 13, 2026 (trimmed to current state; dated change-logs removed; dev-server
 policy corrected — agent runs & maintains `npm run dev` on :5173).
 
+## Production release
+
+`u68-dec7` displays the catalog search and introduction only. Game metadata is from Steam public U68 1.68.13.0 / 26986104. Standard full public Town Base (231), land Storage Depot (444) and Seaport (460) CSVs require empty entries enabled. The U68 Town Base and Seaport fixtures verify every row’s label, count and loose/crated unit.
+
 ## Product Context
 
 Logistical tools for Foxhole (online war game). Users paste CSVs from in-game bases into a web app to track supplies.

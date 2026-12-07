@@ -147,7 +147,7 @@ export function itemDetails(data, { resolveRef, collectProperties, codeName, ite
   if (Object.keys(utility).length) result.utilityData = utility
 
   const comp = item.itemComponent
-  const codes = [comp?.compatibleAmmoCodeName || item.compatibleAmmoCodeName, ...(comp?.compatibleAmmoCodeNames ?? [])]
+  const codes = [comp?.compatibleAmmoCodeName || item.compatibleAmmoCodeName, ...(comp?.compatibleAmmoCodeNames ?? []), ...(item.deployedMount?.ammoCodeNames ?? [])]
     .filter(code => typeof code === 'string' && code !== '' && code !== 'None')
     .map(code => canonicalAmmoCode(code, ammoData))
   if (codes.length) result.itemAmmo = [...new Set(codes)]

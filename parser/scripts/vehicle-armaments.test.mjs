@@ -121,6 +121,58 @@ describe('vehicleArmaments', () => {
     expect(result.armaments[1]).not.toHaveProperty('maxRangeMeters')
   })
 
+  it('resolves external reload by the enabled engineer’s target index and ammo, not by mount or firing duration', () => {
+    const mountBase = blueprint('ExternalGunner', { defaults: { bRequiresExternalReload: true, AmmoName: 'HeavyAmmo' } })
+    const mount = blueprint('RocketGunner', { parent: mountBase.ref, defaults: { AmmoPerReloadOverride: 4, bAllowMultiBarrelReload: false } })
+    const engineer = blueprint('Engineer', { parent: native('TankEngineerComponent'), defaults: {
+      TargetMountIndex: 2, CompatibleAmmoNames: ['heavyammo'], 'ActivityStateInfos[4]': { Duration: 6 },
+    } })
+    const distractor = blueprint('OtherEngineer', { parent: native('TankEngineerComponent'), defaults: {
+      TargetMountIndex: 2, CompatibleAmmoNames: ['OtherAmmo'], 'ActivityStateInfos[4]': { Duration: 99 },
+    } })
+    const tank = blueprint('TankWithEngineer', { seats: [
+      ['GunnerSeat2', 'gun', { Index: 2, MountCodeName: 'Rocket', MountComponent: mount.ref }],
+      ['EngineerSeat3', 'loader', { Index: 3, MountComponent: engineer.ref }],
+      ['EngineerSeat4', 'spare', { Index: 4, MountComponent: engineer.ref, bIsEnabled: false }],
+      ['EngineerSeat5', 'other', { Index: 5, MountComponent: distractor.ref }],
+    ] })
+    const stats = { Rocket: { MaxAmmo: 4, ReloadDuration: 5.5, FiringDuration: 2 } }
+    const result = extract(tank, stats, mount, mountBase, engineer, distractor)
+    expect(result.armaments).toHaveLength(1)
+    expect(result.armaments[0]).toMatchObject({ requiresExternalReload: true, ammoPerReloadOverride: 4,
+      allowsMultiBarrelReload: false, reloadSeconds: 6, mountReloadSeconds: 5.5, firingDurationSeconds: 2 })
+    expect(result.armaments[0]).not.toHaveProperty('externalReloadUnresolved')
+    const twoLoaders = blueprint('TwoLoaders', { parent: tank.ref, overrides: [
+      ['EngineerSeat4', 'spare', { bIsEnabled: true }],
+    ] })
+    expect(extract(twoLoaders, stats, tank, mount, mountBase, engineer, distractor).armaments[0].reloadSeconds).toBe(6)
+    const otherTiming = blueprint('DifferentEngineer', { parent: engineer.ref, defaults: {
+      'ActivityStateInfos[4]': { Duration: 8 },
+    } })
+    const ambiguous = blueprint('DifferentLoaders', { parent: twoLoaders.ref, overrides: [
+      ['EngineerSeat4', 'spare', { MountComponent: otherTiming.ref }],
+    ] })
+    const unresolved = extract(ambiguous, stats, twoLoaders, tank, mount, mountBase, engineer, distractor, otherTiming).armaments[0]
+    expect(unresolved).toMatchObject({ externalReloadUnresolved: true, mountReloadSeconds: 5.5 })
+    expect(unresolved).not.toHaveProperty('reloadSeconds')
+  })
+
+  it('does not present a mount row, montage or repair activity as an external reload duration', () => {
+    const mount = blueprint('ExternalOnly', { defaults: { bOnlyExternalReload: true, AmmoName: 'Ammo' } })
+    const engineer = blueprint('Engineer', { parent: native('TankEngineerComponent'), defaults: {
+      TargetMountIndex: 1, CompatibleAmmoNames: ['Ammo'],
+      'ActivityStateInfos[4]': { ActivityMontage: { ObjectPath: 'ReloadMontage.0' } },
+      'ActivityStateInfos[49]': { Duration: 3 },
+    } })
+    const boat = blueprint('Boat', { seats: [
+      ['GunnerSeat1', 'gun', { Index: 1, MountCodeName: 'Gun', MountComponent: mount.ref }],
+      ['EngineerSeat2', 'reload', { Index: 2, MountCodeName: 'Engineer', MountComponent: engineer.ref }],
+    ] })
+    const result = extract(boat, { Gun: { MaxAmmo: 2, ReloadDuration: 13 }, Engineer: { MaxAmmo: 0, ReloadDuration: 6 } }, mount, engineer)
+    expect(result.armaments[0]).toMatchObject({ onlyExternalReload: true, externalReloadUnresolved: true, mountReloadSeconds: 13 })
+    expect(result.armaments[0]).not.toHaveProperty('reloadSeconds')
+  })
+
   it('associates explicit payload capacity and release cooldown with the actual station', () => {
     const release = blueprint('Release', { defaults: { AmmoName: 'TorpedoAmmo' } })
     const plane = blueprint('Torpedo', { defaults: {

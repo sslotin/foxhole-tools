@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate standard public Town Base and land Storage Depot catalogs for pinned builds.
+"""Generate standard full public stockpile catalogs for pinned builds.
 
 Inputs are FModel exports and repository U66 witnesses, not a game session or
 export/metadata caches. Catalogs assume Export Empty Stockpile Entries is on;
@@ -195,7 +195,7 @@ def order_items(exports, items, structures):
     return ordered
 
 
-def catalogs(exports):
+def catalogs(exports, include_seaport):
     items, vehicles, structures = exports.index()
     flags = exports.profile_flags()
     visible = select(items, lambda row: row[2].get('bHideContent') is not True)
@@ -209,10 +209,10 @@ def catalogs(exports):
             name = 'UniqueItem'  # WoundedCarriedItemPickup's constructor writes enum value 0x10.
         return flags[name]
 
-    def land(row):
+    def vehicle(row, allow_water=False):
         _, cls, props, own, _ = row
         return (own and props.get('bIsStockpilable') is not False
-                and exports.vehicle_build_type(cls, props) != 'Shipyard'
+                and (allow_water or exports.vehicle_build_type(cls, props) != 'Shipyard')
                 and 'AirVehicle' not in exports.ancestors(cls))
 
     assembly = set(exports.assembly_crate_products())
@@ -234,14 +234,23 @@ def catalogs(exports):
         chosen = select(index, test)
         return [chosen[key] for key in sorted(chosen, key=lexical)]
 
+    seaport_vehicles = []
+    if include_seaport:
+        entries = read_json(exports.root / 'Structures/BPSeaport.json')
+        config, = [e['Properties'] for e in entries if e['Type'] == 'GenericStockpileComponent'
+                   and e['Name'] == 'GenericStockpileComponent']
+        if not config.get('bAllowWaterVehicles') or config.get('bAllowAirVehicles'):
+            raise ValueError('Unexpected public seaport vehicle filter')
+        seaport_vehicles = lexical_section(vehicles, lambda row: vehicle(row, allow_water=True))
+
     return (
         [visible[key] for key in ordered if profile(visible[key])['bIsStockpilable']],
         [visible[key] for key in ordered if profile(visible[key])['bIsCratable']],
-        lexical_section(vehicles, land),
+        lexical_section(vehicles, vehicle),
         lexical_section(vehicles, vehicle_crate),
         lexical_section(structures, building),
         lexical_section(structures, lambda r: r[3] and enum(r[2].get('BuildLocationType')) == 'ConstructionYard'),
-    )
+    ), seaport_vehicles
 
 
 def historical(path):
@@ -277,7 +286,7 @@ def generate(root, examples, version='current'):
     for field in required:
         if str(build.get(field)) != native[field]:
             raise ValueError(f'Exports provenance mismatch ({field}): expected {native[field]}, got {build.get(field)}')
-    rows = catalogs(Exports(root, native))
+    rows, seaport_vehicles = catalogs(Exports(root, native), include_seaport=version == 'current')
     sizes = tuple(map(len, rows))
     expected = tuple(native['expectedSectionLengths'])
     if sizes != expected:
@@ -287,8 +296,19 @@ def generate(root, examples, version='current'):
               for key, section, names in zip(SECTIONS, rows, witnesses, strict=True)}
     if failed := {key: c for key, c in checks.items() if c['unresolved'] or not c['concordant']}:
         raise ValueError(f'U66 witness mismatch: {failed}')
-    label = f'public {native["clientVersion"]}' if version == 'current' else version.upper()
-    return dict(gameBuild=int(native['steamBuildId']), scope=SCOPE.format(version=label),
+    extra = {}
+    if version == 'current':
+        # Captures verify the independently derived order, including empty and loose rows.
+        for kind, sections in [('base', rows[:1]), ('stockpile', (rows[1], seaport_vehicles, *rows[3:]))]:
+            capture = historical(examples / f'u68_{kind}.csv')
+            for i, (section, labels) in enumerate(zip(sections, capture, strict=True)):
+                if labels != [row[2]['DisplayName']['SourceString'] for row in section]:
+                    raise ValueError(f'U68 {kind} witness mismatch in section {i + 1}')
+        extra['seaportVehicles'] = [r[0] for r in seaport_vehicles]
+        scope = 'Standard full public Town Base, land Storage Depot and Seaport; U68 Town Base and Seaport captures verified.'
+    else:
+        scope = SCOPE.format(version=version.upper())
+    return dict(gameBuild=int(native['steamBuildId']), scope=scope, **extra,
                 inventory=[r[0] for r in rows[0]], stockpile=[r[0] for section in rows[1:] for r in section],
                 sectionLengths=dict(zip(SECTIONS, sizes, strict=True)), u66CrossCheck=checks)
 
@@ -299,7 +319,7 @@ def main():
                      help='pinned native catalog build (default: current; u68 is archived devbranch)')
     cli.add_argument('--exports', type=Path, help='root of pinned exports (current defaults to game_data/active-exports)')
     cli.add_argument('--examples', type=Path, default=REPO / 'parser/examples',
-                     help='directory containing the two U66 CSV witnesses (default: parser/examples)')
+                     help='directory containing the U66 and public U68 CSV witnesses (default: parser/examples)')
     cli.add_argument('--output', type=Path, required=True, help='new JSON file; refuses to overwrite')
     args = cli.parse_args()
     if args.version != 'current' and args.exports is None:

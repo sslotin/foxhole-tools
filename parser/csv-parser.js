@@ -1,7 +1,19 @@
 import layout from './data/positions-current.json' with { type: 'json' };
 
-const depotSizes = Object.entries(layout.sectionLengths)
-  .filter(([key]) => key.startsWith('depot.')).map(([, size]) => size);
+// Compile language-independent keys once. A loose vehicle and a crate of that
+// vehicle can both be present: the section, not the translated label, sets the unit.
+const crated = codes => codes.map(code => code + '-crated');
+let offset = 0;
+const depot = Object.entries(layout.sectionLengths).filter(([key]) => key.startsWith('depot.'))
+  .map(([key, size]) => {
+    const codes = layout.stockpile.slice(offset, offset += size);
+    return key.split('.')[1].endsWith('Crates') ? crated(codes) : codes;
+  });
+const layouts = Object.entries({
+  'Town Base': [layout.inventory],
+  'Storage Depot': depot,
+  'Seaport': [depot[0], layout.seaportVehicles, ...depot.slice(2)],
+}).map(([type, sections]) => ({ type, sizes: sections.map(s => s.length), keys: sections.flat() }));
 
 /** Parse standard full exports from the current public build. */
 export function parseCSV(text) {
@@ -26,23 +38,23 @@ export function parseCSV(text) {
   const stockpileName = segments.length >= 3 ? segments[segments.length - 1] : '';
 
   const itemRows = lines.length - 1;
-  const isStockpile = itemRows === layout.stockpile.length;
-  if (!isStockpile && itemRows !== layout.inventory.length) {
-    throw new Error('No position table for this CSV layout. Export a full public Town Base or land Storage Depot with Export Empty Stockpile Entries enabled.');
+  const format = layouts.find(f => f.keys.length === itemRows);
+  if (!format || layouts.some(f => f.type === stockpileType && f !== format)) {
+    throw new Error('No position table for this CSV layout. Export a full public Town Base, Storage Depot or Seaport with Export Empty Stockpile Entries enabled.');
   }
-  const posLines = isStockpile ? layout.stockpile : layout.inventory;
+  const isStockpile = format.type !== 'Town Base';
 
   // Some paste paths strip all blank lines. Check section sizes when separators survive.
   const blocks = source.slice(1).join('\n').trim().split(/\n{2,}/).map(s => s.split('\n').length);
-  const sizes = isStockpile ? depotSizes : [layout.inventory.length];
+  const sizes = format.sizes;
   if (blocks.length > 1 && (blocks.length !== sizes.length || blocks.some((n, i) => n !== sizes[i]))) {
-    throw new Error('Unrecognized CSV sections; expected a full public Town Base or land Storage Depot export.');
+    throw new Error('Unrecognized CSV sections; expected a full public Town Base, Storage Depot or Seaport export.');
   }
 
   const items = {};
 
   for (let i = 1; i < lines.length; i++) {
-    const codeName = posLines[i - 1];
+    const key = format.keys[i - 1];
     const line = lines[i];
     const idx = line.lastIndexOf(',');
     if (idx === -1) continue;
@@ -50,7 +62,6 @@ export function parseCSV(text) {
     const count = parseInt(line.substring(idx + 1).trim(), 10);
     if (isNaN(count)) continue;
 
-    const key = isStockpile ? codeName + '-crated' : codeName;
     if (!items[key]) {
       items[key] = { count };
     } else {

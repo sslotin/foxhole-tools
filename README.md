@@ -24,6 +24,6 @@ npm run build
 
 ### Updating game data
 
-See [the extraction workflow](parser/scripts/README.md) to generate metadata, recipes, icons and CSV positions from the installed Steam build. The current CSV parser expects a full public Town Base or land Storage Depot export with **Export Empty Stockpile Entries** enabled.
+See [the extraction workflow](parser/scripts/README.md) to generate metadata, recipes, icons and CSV positions from the installed Steam build. The current CSV parser expects a full public Town Base, land Storage Depot, or Seaport export with **Export Empty Stockpile Entries** enabled.
 
-The production site builds `main` on Netlify. The Able dashboard uses server-refreshed snapshots when running on Vite; when hosted as static files, it labels out-of-date snapshots and still offers the historical replay. See [the dashboard notes](TECH.md#front-page-forecasts-and-replay) for refreshing its feeds.
+The production site builds `main` on Netlify. Its `u68-dec7` home page contains the catalog search and introduction, without the Able dashboard.

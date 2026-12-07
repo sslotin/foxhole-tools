@@ -1,3 +1,5 @@
+import enums from './overrides/game-enums.json' with { type: 'json' }
+
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const props = entry => entry?.Properties ?? {}
 const objectName = ref => ref?.ObjectName?.split("'")[1]?.split(/[:.]/).at(-1)
@@ -59,13 +61,19 @@ function reader(resolveRef) {
   function defaults(bp, data) {
     return props(deref(bp.ClassDefaultObject, data)?.entry ?? data.find(e => e.Name === `Default__${bp.Name}`))
   }
-  function componentProps(ref, local) {
+  function componentDetails(ref, local) {
     const found = deref(ref, local)
-    if (!found) return {}
-    if (found.entry.Type !== 'BlueprintGeneratedClass') return props(found.entry)
-    return chain(found.entry, found.data).classes.reduce((out, { bp, data }) => overlay(out, defaults(bp, data)), {})
+    if (!found) return { properties: {} }
+    if (found.entry.Type !== 'BlueprintGeneratedClass') return { properties: props(found.entry), nativeClass: found.entry.Type }
+    const { classes } = chain(found.entry, found.data)
+    const base = classes[0]?.bp
+    const parent = base?.SuperStruct ?? base?.Super
+    return {
+      properties: classes.reduce((out, { bp, data }) => overlay(out, defaults(bp, data)), {}),
+      nativeClass: nativeRef(parent) ? objectName(parent) : undefined,
+    }
   }
-  return { deref, chain, defaults, componentProps }
+  return { deref, chain, defaults, componentDetails }
 }
 
 function stationRole(seat, armed) {
@@ -109,6 +117,32 @@ function armamentAmmo(component, row) {
   }
 }
 
+function reloadStats(component) {
+  const out = {}
+  for (const [from, to] of [
+    ['bRequiresExternalReload', 'requiresExternalReload'], ['bOnlyExternalReload', 'onlyExternalReload'],
+    ['bAllowMultiBarrelReload', 'allowsMultiBarrelReload'],
+  ]) if (typeof component[from] === 'boolean') out[to] = component[from]
+  if (Number.isInteger(component.AmmoPerReloadOverride) && component.AmmoPerReloadOverride > 0) {
+    out.ammoPerReloadOverride = component.AmmoPerReloadOverride
+  }
+  return out
+}
+
+function applyExternalReload(armament, reloaders, complete) {
+  if (!armament.requiresExternalReload && !armament.onlyExternalReload) return
+  if (Number.isFinite(armament.reloadSeconds)) armament.mountReloadSeconds = armament.reloadSeconds
+  delete armament.reloadSeconds
+  const matches = complete && Number.isInteger(armament.seatIndex) ? reloaders.filter(reloader =>
+    reloader.target === armament.seatIndex && armament.ammoCodeNames?.some(
+      ammo => reloader.ammo.has(ammo.toLowerCase()),
+    ),
+  ) : []
+  const duration = matches[0]?.duration
+  if (positive(duration) && matches.every(reloader => reloader.duration === duration)) armament.reloadSeconds = duration
+  else armament.externalReloadUnresolved = true
+}
+
 function isSeat(ref) {
   return ref?.ObjectName?.includes("'VehicleSeatComponent'") || ref?.ObjectName?.startsWith("VehicleSeatComponent'")
 }
@@ -117,7 +151,7 @@ function isSeat(ref) {
 export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
   const root = Array.isArray(data) && (classOf(data) ?? data.find(e => e.Type === 'BlueprintGeneratedClass'))
   if (!root) return {}
-  const { deref, chain, defaults, componentProps } = reader(resolveRef)
+  const { deref, chain, defaults, componentDetails } = reader(resolveRef)
   const { classes, missingParent } = chain(root, data)
   const mountRows = new Map(Object.entries(mountData).map(([key, row]) => [key.toLowerCase(), row]))
   const lookup = key => key ? mountRows.get(key.toLowerCase()) ?? {} : {}
@@ -157,7 +191,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
       add(key, SCSVariableName, record.ComponentTemplate)
     }
   }
-  const armaments = [], stations = []
+  const armaments = [], stations = [], reloaders = []
   const configs = Array.isArray(vehicle.WeaponConfigs) ? vehicle.WeaponConfigs.filter(w => code(w?.WeaponCodeName)) : []
   const payload = code(vehicle.BombProjectileClass?.ObjectPath) && Number.isInteger(vehicle.BomberSeatIndex)
   let payloadLinked = false
@@ -169,7 +203,14 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
     const index = Number.isInteger(p.Index) ? p.Index : /^(?:Driver|DriveSeat)(?:Seat)?0?$/i.test(seat.name) ? 0 : undefined
     const carrier = payload && index === vehicle.BomberSeatIndex
     const refLayer = [...seat.layers].reverse().find(({ entry }) => Object.hasOwn(props(entry), 'MountComponent'))
-    const component = componentProps(p.MountComponent, refLayer?.data ?? data)
+    const { properties: component, nativeClass } = componentDetails(p.MountComponent, refLayer?.data ?? data)
+    // TankEngineerComponent names the seat it reloads independently of its own seat.
+    if (nativeClass === 'TankEngineerComponent' && Number.isInteger(component.TargetMountIndex)) {
+      const state = enums.ECharacterActivityState.Reloading
+      const activity = component[`ActivityStateInfos[${state}]`] ?? component.ActivityStateInfos?.[state]
+      reloaders.push({ target: component.TargetMountIndex, duration: activity?.Duration,
+        ammo: new Set(ammoCodes(component).map(codeName => codeName.toLowerCase())) })
+    }
     const mountCodeName = code(p.MountCodeName) || undefined
     const row = lookup(mountCodeName)
     const ammo = armamentAmmo(component, row)
@@ -178,7 +219,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
     // have zero capacity. Pilot umbrella mounts may repeat the gun's capacity:
     // use each explicit WeaponConfig below instead of that duplicate.
     const pilotUmbrella = index === 0 && configs.length
-    const armed = !!(carrier || (!pilotUmbrella && (positive(row.MaxAmmo) ||
+    const armed = !!(carrier || (!pilotUmbrella && nativeClass !== 'TankEngineerComponent' && (positive(row.MaxAmmo) ||
       (row.MaxAmmo === undefined && (ammo.ammoCodeNames || ammo.secondaryAmmoCodeName)))))
     const attribution = { station: seat.name, ...(index !== undefined ? { seatIndex: index } : {}) }
     const stationName = nameText(component.DisplayName)
@@ -188,7 +229,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
       if (carrier) payloadLinked = true
       armaments.push({ kind: carrier ? 'payload' : 'mount', ...attribution,
         ...(mountCodeName ? { mountCodeName } : {}), ...(stationName ? { stationName } : {}),
-        ...ammo, ...stats,
+        ...ammo, ...stats, ...reloadStats(component),
         ...(carrier && positive(vehicle.MaxBombAmmoCount) ? { payloadCapacity: vehicle.MaxBombAmmoCount } : {}),
         ...(carrier && positive(vehicle.DriverBombCooldownOverride) ? { releaseCooldownSeconds: vehicle.DriverBombCooldownOverride } : {}),
       })
@@ -198,8 +239,9 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
       if (!itemCodeName || !optionCode) continue
       const m = lookup(optionCode)
       const optionsLayer = [...seat.layers].reverse().find(({ entry }) => Object.hasOwn(props(entry), 'ModularMounts'))
+      const { properties: optionComponent } = componentDetails(option.Component, optionsLayer?.data ?? data)
       armaments.push({ kind: 'modular', ...attribution, itemCodeName, mountCodeName: optionCode,
-        ...armamentAmmo(componentProps(option.Component, optionsLayer?.data ?? data), m), ...mountStats(m) })
+        ...armamentAmmo(optionComponent, m), ...mountStats(m), ...reloadStats(optionComponent) })
     }
     stations.push({ ...attribution, role: stationRole(seat, armed || !!modular.length) })
   }
@@ -209,7 +251,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
     const weaponName = nameText(w.DisplayName)
     armaments.push({ kind: 'fixed', mountCodeName,
       ...(weaponName && !/^TBD\b/i.test(weaponName) ? { weaponName } : {}),
-      ...armamentAmmo(w, row), ...mountStats(row),
+      ...armamentAmmo(w, row), ...mountStats(row), ...reloadStats(w),
       // Aircraft WeaponConfigs.FiringRate is a shot interval, unlike the mount
       // table's FiringDuration (an action time, not an RPM field).
       ...(positive(w.FiringRate) ? { shotIntervalSeconds: w.FiringRate } : {}),
@@ -222,6 +264,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
     })
   }
   const order = (a, b) => (a.seatIndex ?? Infinity) - (b.seatIndex ?? Infinity) || (a.station ?? '').localeCompare(b.station ?? '')
+  for (const armament of armaments) applyExternalReload(armament, reloaders, !incomplete)
   armaments.sort(order)
   stations.sort(order)
   const count = role => stations.filter(s => s.role === role).length

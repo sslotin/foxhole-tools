@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
-import { metadata, recipes as recipesData } from '../game-data.mjs'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { metadata } from '../game-data.mjs'
 import { facilityProduced, displayName } from '../facility-calc/recipes.mjs'
 import { calc, addDesired } from '../facility-calc/store.mjs'
 import ItemDetail from './ItemDetail.vue'
@@ -8,7 +8,6 @@ import FacilityCalc from './FacilityCalc.vue'
 import FacDesired from './FacDesired.vue'
 import { gameIconUrl } from '../game-icon.mjs'
 
-const WarDashboard = defineAsyncComponent(() => import('../war-dashboard/WarDashboard.vue'))
 const query = ref('')
 const initialCode = codeFromPath(location.pathname)
 const selectedCodeName = ref(initialCode && metadata[initialCode] ? initialCode : undefined)
@@ -193,13 +192,10 @@ watch(query, q => {
         <p v-if="results.length === 0 && pinnedMatches === 0" class="no-results">no matches</p>
       </div>
     </div>
-    <main v-if="!selectedCodeName && !calc.active" class="stats-panel">
-      <WarDashboard />
-    </main>
     <div class="detail" ref="detailEl">
       <header class="app-title" :class="{ landing: !selectedCodeName && !calc.active }">
         s6's foxhole tools
-        <small v-if="recipesData._gameBuild">{{ recipesData._gameBuild.clientVersion }} · build {{ recipesData._gameBuild.steamBuildId }}</small>
+        <small>u68-dec7</small>
       </header>
       <ItemDetail v-if="selectedCodeName" :codeName="selectedCodeName" @select="select" />
       <div class="content fac-content" v-else-if="calc.active">
@@ -213,7 +209,7 @@ watch(query, q => {
           <p><strong>3. Metadata search.</strong> Look up items, vehicles and structures. Check stats, costs, recipes and "X to kill" tables. Machine- and human-readable. WIP</p>
           <p><strong>4. Facility calculator.</strong> Click + on any facility-made item in search results and explore its supply chain. Choose what to produce in-house and what to import. Calculate inputs, intermediates and by-products. Track production times, power consumption and facility setup cost.</p>
           <p><strong>5. Logi guide.</strong> If you do not want to read, point your favorite LLM to <a href="/guide/index.html">foxhole-tools.netlify.app/guide</a> and it will tell you the optimal way to accomplish what you want.</p>
-          <p>Inventory and stockpile reports stay in your browser. The dashboard reads public Able war data; your reports are not uploaded.
+          <p>Inventory and stockpile reports stay in your browser; your reports are not uploaded.
           Persistent tracking (access management, notifications, specialized statistics, etc.) is omitted by design:
           <br>just use json exports and standard Discord features, or write a simple bot for your specific needs.
           </p>
@@ -222,8 +218,6 @@ watch(query, q => {
         </div>
         <div class="links">
           <a href='/guide/index.html'>logi guide</a>
-          <a href='/changelog.txt'>changelog</a>
-          <a href='https://github.com/sslotin/foxhole-tools'>source</a>
           <a href='https://github.com/sslotin/foxhole-tools/blob/main/parser/data/metadata.json'>metadata</a>
           <a href='https://discord.com/users/___s6'>message me</a>
         </div>
@@ -246,12 +240,10 @@ watch(query, q => {
 
 .frontpage
   display: grid
-  grid-template-columns: clamp(185px, 21vw, 330px) minmax(0, 3fr) minmax(0, 2fr)
-  .panel, .stats-panel
+  grid-template-columns: clamp(185px, 28vw, 370px) minmax(0, 1fr)
+  .panel
     width: auto
     overflow: auto
-  .stats-panel
-    padding-top: 16px
   .links
     position: static
     margin: 24px 0
@@ -259,7 +251,7 @@ watch(query, q => {
     display: flex
     flex-direction: column
     height: auto
-    .detail, .panel, .stats-panel
+    .detail, .panel
       overflow: visible
 
 .search-wrap

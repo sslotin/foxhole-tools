@@ -29,6 +29,12 @@ import { collectTransportUnits } from './transport-units.mjs';
 import { makeStockpileLookup } from './stockpile-details.mjs';
 import { vehicleArmaments } from './vehicle-armaments.mjs';
 import { vehicleDetails } from './vehicle-details.mjs';
+import { wikiGapVehicleIntel } from './wiki-gap-vehicle-intel.mjs';
+import { refineryDetails } from './refinery-details.mjs';
+import { extractVehicleComponents } from './vehicle-components.mjs';
+import { deployedMount } from './deployed-mount.mjs';
+import { combatDefinitionDetails } from './combat-definitions.mjs';
+import { logisticsItemDetails } from './logistics-definitions.mjs';
 
 // ── Paths ──────────────────────────────────────────────────────────
 
@@ -191,6 +197,7 @@ const shipData = loadDataTable('BPShipDynamicData.json');
 const structureData = loadDataTable('BPStructureDynamicData.json');
 const mountData = loadDataTable('BPMountDynamicData.json');
 const aircraftPartData = loadDataTable('BPAircraftPartDynamicData.json');
+const componentTables = { aircraftPartRows: aircraftPartData, roomRows: loadDataTable('BPRoomDynamicData.json'), airSurfaceRows: loadDataTable('../Vehicles/Aircraft/BPAirSurfaceParams.json') };
 const itemData = loadDataTable('BPItemDynamicData.json');
 const armourData = loadDataTable('BPArmourProfiles.json');
 const damageProfiles = loadDataTable('DTDamageProfiles.json');
@@ -897,8 +904,10 @@ for (const dir of SEARCH_DIRS) {
     // ── Mount data (vehicle/mounted-weapon stats) ─────────
     // BPMountDynamicData is keyed by the weapon/mount COMPONENT CodeName, not
     // the item codename. Resolve the component to find the right key.
-    let mountKey = codeName
-    if (!mountData[mountKey] && raw.ItemComponentClass?.ObjectPath) {
+    const placed = deployedMount(item.itemComponent?.deployCodeName, resolveRef, collectProperties);
+    if (placed) item.deployedMount = placed;
+    let mountKey = placed?.rowCodeName ?? codeName
+    if (!mountData[mountKey] && !placed && raw.ItemComponentClass?.ObjectPath) {
       const compData = resolveRef(raw.ItemComponentClass.ObjectPath)
       const compCn = compData && getCodeName(compData)
       if (compCn && mountData[compCn]) mountKey = compCn
@@ -943,22 +952,6 @@ for (const dir of SEARCH_DIRS) {
       if (m.TargetStabilityReductionPerShot !== undefined) item.mountData.targetStabilityReductionPerShot = m.TargetStabilityReductionPerShot;
       if (m.BreachingModifier !== undefined) item.mountData.breachingModifier = m.BreachingModifier;
       if (m.TrackDisableChanceMultiplierOverride !== undefined) item.mountData.trackDisableChanceMultiplierOverride = m.TrackDisableChanceMultiplierOverride;
-    }
-
-    // ── Aircraft part data ─────────────────────────────────
-    if (aircraftPartData[codeName]) {
-      const a = aircraftPartData[codeName];
-      item.aircraftPartData = {};
-      if (a.MaxHealth !== undefined) item.aircraftPartData.maxHealth = a.MaxHealth;
-      if (a.MaxIntegrity !== undefined) item.aircraftPartData.maxIntegrity = a.MaxIntegrity;
-      if (a.CriticalIntegrity !== undefined) item.aircraftPartData.criticalIntegrity = a.CriticalIntegrity;
-      if (a.WreckedCodeName) item.aircraftPartData.wreckedCodeName = a.WreckedCodeName;
-      if (a.PartType) item.aircraftPartData.partType = ENUM_CLEAN(a.PartType);
-      if (a.SlotType) item.aircraftPartData.slotType = ENUM_CLEAN(a.SlotType);
-      if (a.EnginePowerModifier !== undefined) item.aircraftPartData.enginePowerModifier = a.EnginePowerModifier;
-      if (a.LiftModifier !== undefined) item.aircraftPartData.liftModifier = a.LiftModifier;
-      if (a.DragModifier !== undefined) item.aircraftPartData.dragModifier = a.DragModifier;
-      if (a.StructureMassModifier !== undefined) item.aircraftPartData.structureMassModifier = a.StructureMassModifier;
     }
 
     // ── Armour profile ─────────────────────────────────────
@@ -1043,7 +1036,10 @@ for (const dir of SEARCH_DIRS) {
     Object.assign(item, stockpileDetails(data, { codeName, itemType }));
     if (itemType === 'structure') Object.assign(item, structureDetails(data, context));
     if (itemType === 'item') Object.assign(item, itemDetails(data, context));
-    if (itemType === 'vehicle') Object.assign(item, vehicleDetails(data, context), vehicleArmaments(data, context));
+    if (itemType === 'vehicle') Object.assign(item, vehicleDetails(data, context), vehicleArmaments(data, context), wikiGapVehicleIntel(data, context), extractVehicleComponents(data, { ...componentTables, resolveRef }));
+    Object.assign(item, logisticsItemDetails(data, { ...context, itemData, tableRow }),
+      combatDefinitionDetails(data, { ...context, grenadeData, meleeData, shipData, airData }));
+    if (codeName === 'Refinery') Object.assign(item, refineryDetails(data, context));
     metadata[codeName] = item;
     if (itemType === 'vehicle' && item.airData) aircraftPartsByPlane.set(codeName, extractAircraftParts(data));
 
