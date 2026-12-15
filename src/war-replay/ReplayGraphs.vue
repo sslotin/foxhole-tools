@@ -53,7 +53,7 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
     if (previous != null && previous < props.cursor && props.cursor - previous <= MAX_STEP_SECONDS) path += `H${x(props.cursor)}`
     return path
   })
-  const source = props.native ? 'War API averages over comparable captures at least 15 minutes apart; earlier reports where available.'
+  const source = props.native ? 'War API averages over 30–60 minutes, sampled every five minutes; earlier reports where available.'
     : props.directRates || isRegional.value || props.overview ? 'Deaths/hour as reported by FoxholeStats.' : 'Hourly average between consecutive archive reports.'
   const detail = metric.detail ?? `${source} Lines smoothed with a one-hour half-life; figures show the original rates.`
   const key = `${isRegional.value ? props.region : 'world'}:${metric.title}`

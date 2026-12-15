@@ -8,11 +8,12 @@ Public links are `/base/:id`, `/stock/:id`, or `/calc/:id`; reads bind the mode 
 
 `events` has no read route. Analytics is always on for supported page visits and valid scan submissions. The About page contains the disclosure. Events include a browser ID, server UTC time and Netlify's request-context IP. The `headers` object records only `user-agent`, `accept-language`, `sec-ch-ua`, `sec-ch-ua-platform` and `sec-ch-ua-mobile` when present (512 characters each at most). These are client-reported hints, not verified locale or device information. Scan events contain the original CSV, including any reserve label and contents. The server validates the full export and rejects unknown event fields and analytics routes; no full request headers, cookies, credentials or referrers are stored.
 
-## Retention before enabling production analytics
+## Retention
 
-Netlify Blobs does not enforce analytics retention automatically. An authorized site operator must run cleanup at least weekly using Netlify's UI or authenticated Blobs tooling (no app endpoint):
+We retain analytics events in `site-events-v1` indefinitely, including submitted CSVs and request metadata. Shared snapshots are stored separately in `site-shares-v1` and never expire. Neither store has scheduled cleanup.
 
-- In `site-events-v1`, list all pages of keys and delete entries whose `YYYY-MM-DD/` UTC prefix is older than 30 days. Do not copy raw records to other storage for this operation.
-- Do not apply event retention to `site-shares-v1`.
+The Vite-only `localSiteServices()` middleware uses `tmp/site-services/` instead of Netlify credentials, under both Vite dev and preview. It accepts loopback requests only, and the directory is excluded from Vite's normal file serving. The optional local OCR route serves only plain HTTP on `127.0.0.1`, passes a capped PNG/JPEG/WebP to the installed `tesseract` via stdin, and never saves the image. No OCR route exists on Netlify.
 
-The Vite-only `localSiteServices()` middleware uses `tmp/site-services/` instead of Netlify credentials, under both Vite dev and preview. It accepts loopback requests only, and the directory is excluded from Vite's normal file serving. Preserve its `shares/` directory when cleaning up local `events/`. The optional local OCR route serves only plain HTTP on `127.0.0.1`, passes a capped PNG/JPEG/WebP to the installed `tesseract` via stdin, and never saves the image. No OCR route exists on Netlify.
+## Able casualties
+
+Every five minutes `sample-casualties` reads cumulative public War API reports for all active maps during Conquest. Only complete polls with a stable war and roster update the single rolling two-hour record in `site-casualties-v1`. Parameterless `GET /.netlify/functions/casualties` serves the samples oldest first (epoch milliseconds, Warden then Colonial totals), or 204 without recent data. Netlify’s durable CDN cache holds responses for five minutes. Clients calculate rates.

@@ -90,7 +90,7 @@ it('searches globally without capturing text entry, and highlights a named base 
 
 it('distinguishes a reported zero casualty rate from missing on hover', async()=>{
   const at = Date.now()
-  const live={...archive,phase:'Conquest',capturedAt:new Date(at).toISOString(),regions:{DeadLandsHex:{...archive.regions.DeadLandsHex,casualtyRate:{since:at-960_000,at,wardens:0,colonials:0}}}}
+  const live={...archive,phase:'Conquest',capturedAt:new Date(at).toISOString(),regions:{DeadLandsHex:{...archive.regions.DeadLandsHex,casualtiesLastUpdated:at,casualtyRate:{since:at-1_800_000,at,wardens:0,colonials:0}}}}
   start(live); await flushPromises()
   expect(w.get('[aria-label="Inspect Deadlands"] .hourly').text()).toBe('0 + 0 = 0/h')
   await w.get('.region-name[aria-label="Inspect Deadlands"]').trigger('focus')
@@ -110,7 +110,7 @@ it('keeps storage icons free of rings when switching factions',async()=>{
 
 it('polls through an in-progress capture, then replaces cold-start reports with native rates without a reload', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
-  const at = Date.now(), nextRefreshAt = at + 16 * 60_000
+  const at = Date.now(), nextRefreshAt = at + 31 * 60_000
   const first = { ...archive, phase: 'Conquest', capturedAt: new Date(at).toISOString(), nextRefreshAt,
     regions: { DeadLandsHex: archive.regions.DeadLandsHex } }
   const path = '/map/live.json'
@@ -125,7 +125,7 @@ it('polls through an in-progress capture, then replaces cold-start reports with 
   replies[path] = { ...first, updating: true }
   await vi.advanceTimersByTimeAsync(nextRefreshAt - Date.now() + 250)
   replies[path] = { ...first, capturedAt: new Date(nextRefreshAt).toISOString(),
-    regions: { DeadLandsHex: { ...first.regions.DeadLandsHex, casualtyRate: { since: at, at: nextRefreshAt, wardens: 15, colonials: 4 } } } }
+    regions: { DeadLandsHex: { ...first.regions.DeadLandsHex, casualtiesLastUpdated: nextRefreshAt, casualtyRate: { since: at, at: nextRefreshAt, wardens: 15, colonials: 4 } } } }
   await vi.advanceTimersByTimeAsync(3000)
   expect(w.get('.casualty-summary .hourly').text()).toBe('15 + 4 = 19/h')
   expect(w.text()).toContain('War API average · 1/53')

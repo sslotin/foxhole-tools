@@ -9,7 +9,7 @@ const refresh = vi.hoisted(() => vi.fn())
 vi.mock('./war-api.mjs', () => ({ createWarApi: () => refresh }))
 const at = Date.parse('2026-12-14T11:00:00Z')
 const seed = { source:'api', phase:'Conquest', warId:'w', warNumber:143, capturedAt:new Date(at).toISOString(),
-  regions:{ A:{ casualties:{ wardens:100, colonials:20 }, casualtyRate:{ since:at-960000, at, wardens:12, colonials:0 } } } }
+  regions:{ A:{ casualties:{ wardens:100, colonials:20 }, casualtyRate:{ since:at-1800000, at, wardens:12, colonials:0 } } } }
 const current = { ...seed, anchorMs:at-3600000, capturedAt:new Date(at+3000).toISOString(),
   regions:{ A:{ casualties:{ wardens:101, colonials:20 } } } }
 let wrapper
@@ -36,7 +36,7 @@ it('retains independently dated supplemental rates across direct polls without r
   expect(captureRate(next,'A')).toEqual(report)
   expect(captureRate(warmRates(later(3_540_001), next),'A')).toBeUndefined()
   expect(captureRate(warmRates(current, { ...supplemental, shard:'Charlie' }),'A')).toBeUndefined()
-  const native = { ...current, regions:{ A:{ ...current.regions.A, casualtyRate:{ since:at-900_000, at:at+3000, wardens:5, colonials:0 } } } }
+  const native = { ...current, regions:{ A:{ ...current.regions.A, casualtyRate:{ since:at-1_800_000, at:at+3000, wardens:5, colonials:0 } } } }
   expect(warmRates(native, first)).toBe(native)
 })
 
@@ -51,6 +51,24 @@ it('fills only gaps from matching, recent regional history without overwriting n
   for (const patch of [{ warId:'other' }, { anchorMs:at }, ...[
     [at/1000+5,90,10,38,0], [at/1000-3600,90,10,38,0], [at/1000,102,10,38,0], [at/1000,90,10,null,0],
   ].map(r => ({ regions:{ A:[r] } }))]) expect(warmActivity(current, { ...report, ...patch })).toBe(current)
+})
+
+it('does not delay the first map for history or refetch it on marker updates', async () => {
+  vi.useFakeTimers()
+  const pending = Promise.withResolvers(), load = vi.fn(() => pending.promise)
+  refresh.mockResolvedValue(current)
+  let latest
+  wrapper = mount({ setup() {
+    latest = useLiveMap(() => true, shallowRef(), async () => seed, undefined, load)
+    return () => null
+  } })
+  await vi.advanceTimersByTimeAsync(0)
+  expect(latest.value).toBe(current)
+  const history = { warId:'w', samples:[] }
+  pending.resolve(history)
+  await vi.advanceTimersByTimeAsync(6000)
+  expect(load).toHaveBeenCalledOnce()
+  expect(refresh).toHaveBeenLastCalledWith(expect.objectContaining({ casualtyHistory:history }))
 })
 
 it('keeps the successful capture time on failure and does not revive rates after a counter reset', async () => {

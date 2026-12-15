@@ -1,4 +1,6 @@
 // Public Able World Conquest data, per https://github.com/clapfoot/warapi#api-endpoints.
+import { applyCasualtyRates, casualtySample, earlierSamples, maxWindow, reportInterval } from './casualty-rates.mjs'
+
 const source = 'https://war-service-live.foxholeservices.com/api'
 export const base = `${source}/worldconquest/`
 const maxBodyBytes = 2 * 1024 * 1024
@@ -212,7 +214,7 @@ export function regionRow(name, staticLayer, dynamic, report) {
     // Name enrichment must not mutate markers held in the static layer cache.
     mapItems: unique([...staticLayer.mapItems, ...dynamic.mapItems]).map(item => ({ ...item })),
     labels: unique([...staticLayer.mapTextItems, ...dynamic.mapTextItems]).map(({ text, x, y }) => ({ name: text, x, y })),
-    casualties: { wardens: report.wardenCasualties, colonials: report.colonialCasualties },
+    ...(report && { casualties: { wardens: report.wardenCasualties, colonials: report.colonialCasualties } }),
     lastUpdated: Math.max(staticLayer.lastUpdated, dynamic.lastUpdated),
     ...(dynamic.scorchedVictoryTowns !== undefined && { scorchedVictoryTowns: dynamic.scorchedVictoryTowns }),
   }]
@@ -233,31 +235,12 @@ export function buildSnapshot(war, key, captured, rows, previous, reference) {
   return snapshot
 }
 
-// Only native snapshots are samples. Keep one counter pair per minute per region,
-// checking for resets even on polls between samples. The CLI has just one prior.
-export function enrichCasualtyRates(previous, snapshot, history) {
-  const next = new Map()
-  if (previous?.source !== source || previous.schemaVersion !== 1 || previous.shard !== snapshot.shard ||
-      previous.warId !== snapshot.warId || previous.warNumber !== snapshot.warNumber ||
-      previous.phase !== 'Conquest' || snapshot.phase !== 'Conquest') return next
-  const last = Date.parse(previous.capturedAt), at = Date.parse(snapshot.capturedAt)
-  if (!count(last) || last > at || at - last > 120 * minute) return next
-  for (const [region, row] of Object.entries(snapshot.regions)) {
-    const old = previous.regions?.[region]?.casualties
-    const { wardens, colonials } = row.casualties
-    if (!count(old?.wardens) || !count(old?.colonials) || wardens < old.wardens || colonials < old.colonials) continue
-    const samples = (history?.get(region) ?? []).filter(sample => at - sample.time <= 120 * minute)
-    if (!samples.length || last - samples.at(-1).time >= minute) samples.push({ time: last, wardens: old.wardens, colonials: old.colonials })
-    next.set(region, samples.slice(-16))
-    const baseline = samples.findLast(sample => at - sample.time >= 15 * minute)
-    if (!baseline) continue
-    const since = baseline.time
-    row.casualtyRate = { since, at,
-      wardens: Math.round((wardens - baseline.wardens) * 3_600_000 / (at - since)),
-      colonials: Math.round((colonials - baseline.colonials) * 3_600_000 / (at - since)),
-    }
-  }
-  return next
+// The offline publisher has just one prior snapshot, not the browser's rolling history.
+export function enrichCasualtyRates(previous, snapshot) {
+  if (previous?.phase !== 'Conquest' || snapshot.phase !== 'Conquest') return
+  const at = Date.parse(snapshot.capturedAt)
+  const since = validatedPrior(previous, snapshot, at)?.since
+  if (at - since <= maxWindow) applyCasualtyRates(snapshot, [casualtySample(previous), casualtySample(snapshot)])
 }
 
 // Both sides are normalized, flat records. Preserve array identity for unchanged
@@ -277,7 +260,7 @@ function reuseLayers(previous, snapshot) {
   }
 }
 
-async function collect(items, load) {
+export async function collect(items, load) {
   const results = new Array(items.length)
   let next = 0
   await Promise.all(Array.from({ length: Math.min(10, items.length) }, async () => {
@@ -292,9 +275,10 @@ async function collect(items, load) {
 // One instance per live view. The caller schedules polls; the browser handles
 // HTTP freshness and validators, without preflight-inducing request headers.
 export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, requestTimeoutMs = 8_000, runTimeoutMs = 30_000 } = {}) {
-  let pending, metadata, previous, history
+  let pending, metadata, previous, appliedSeed
+  let samples = []
 
-  async function poll({ signal, reference, baseline }) {
+  async function poll({ signal, reference, baseline, casualtyHistory }) {
     const controller = new AbortController()
     const run = AbortSignal.any([controller.signal, signal, AbortSignal.timeout(runTimeoutMs)].filter(Boolean))
     async function get(path, validate) {
@@ -320,13 +304,20 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
         const cached = key === metadata?.key ? metadata.statics : null
         const layers = await collect(maps, name => cached?.get(name) ?? get(`maps/${name}/static`, data => validateLayer(data, true)))
         const statics = new Map(maps.map((name, i) => [name, layers[i]]))
-        if (key !== metadata?.key) previous = history = undefined
+        if (key !== metadata?.key) {
+          previous = appliedSeed = undefined
+          samples = []
+        }
         metadata = { war, key, phase, maps, statics, expires: start + minute }
       }
       const { war, key, maps, statics, phase } = metadata
+      const last = samples.at(-1)
+      // A roster change needs a complete, contemporaneous set of counters.
+      const due = !last || start < last.at || start - last.at >= reportInterval ||
+        maps.length !== Object.keys(last.regions).length || maps.some(id => !Object.hasOwn(last.regions, id))
       const rows = await collect(maps, async name => {
         const dynamic = await get(`maps/${name}/dynamic/public`, data => validateLayer(data, false))
-        const report = await get(`warReport/${name}`, validateReport)
+        const report = due ? await get(`warReport/${name}`, validateReport) : null
         return regionRow(name, statics.get(name), dynamic, report)
       })
       run.throwIfAborted()
@@ -334,12 +325,26 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
       const snapshot = buildSnapshot(war, key, at, rows, previous, reference)
       if (previous) reuseLayers(previous, snapshot)
       snapshot.anchorMs = phase === 'Conquest' ? war.conquestStartTime : null
-      if (!previous && snapshot.anchorMs && baseline?.phase === 'Conquest') {
-        const since = validatedPrior(baseline, snapshot, at)?.since
-        // Even a younger native sample can reach the 15-minute window on a later poll.
-        if (since >= snapshot.anchorMs && at - since <= 120 * minute) previous = baseline
+      if (due) {
+        if (!previous && snapshot.anchorMs && baseline?.phase === 'Conquest' &&
+            validatedPrior(baseline, snapshot, at)?.since >= snapshot.anchorMs) samples.push(casualtySample(baseline))
+        samples = samples.filter(sample => sample.at < at && at - sample.at <= maxWindow)
+        samples.push(casualtySample(snapshot))
+      } else {
+        for (const [id, row] of rows) row.casualties = previous.regions[id].casualties
       }
-      history = enrichCasualtyRates(previous, snapshot, history)
+      const reportAt = samples.at(-1).at
+      for (const [, row] of rows) row.casualtiesLastUpdated = reportAt
+      const newSeed = casualtyHistory && casualtyHistory !== appliedSeed
+      if (newSeed) {
+        const earlier = earlierSamples(casualtyHistory, snapshot, samples[0].at)
+        samples = [...earlier.filter(s => reportAt - s.at <= maxWindow), ...samples]
+        appliedSeed = casualtyHistory
+      }
+      if (phase === 'Conquest') {
+        if (due || newSeed) applyCasualtyRates(snapshot, samples)
+        else for (const [id, row] of rows) row.casualtyRate = previous.regions[id].casualtyRate
+      }
       previous = snapshot
       return snapshot
     } finally {

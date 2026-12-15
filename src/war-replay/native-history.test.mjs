@@ -4,7 +4,7 @@ import { nativeHistory, withNativeRows } from './native-history.mjs'
 const start = 1_800_000_000
 const capture = seconds => {
   const at = (start + seconds) * 1000
-  const rate = { at, since:at-900_000, wardens:0, colonials:11 }
+  const rate = { at, since:at-1_800_000, wardens:0, colonials:11 }
   const record = { mapItems:[{ iconType:45, teamId:'COLONIALS' }, { iconType:56, teamId:'WARDENS', flags:16 },
     { iconType:52, teamId:'WARDENS' }], casualties:{ wardens:200, colonials:500 }, casualtyRate:rate }
   return { phase:'Conquest', warId:'w', anchorMs:(start-1000)*1000, capturedAt:new Date(at).toISOString(),

@@ -24,16 +24,19 @@ describe('public war map',()=>{
   })
   it('keeps reported rates separate from valid native intervals and rejects malformed, future and stale observations', () => {
     const id = atlas.regions[0].id, at = Date.parse('2026-12-14T09:00:00Z')
-    const native = { at, since: at - 900_000, wardens: 4, colonials: 0 }
+    const native = { at, since: at - 1_800_000, wardens: 4, colonials: 0 }
     const report = { at, source: 'FoxholeStats', wardens: 0, colonials: 7 }
     function rate(casualtyRate, reported = report, phase = 'Conquest') {
       return regionsIndex(atlas, { phase, capturedAt: new Date(at).toISOString(), reportedRates: { [id]: reported },
         regions: { [id]: { casualties: { wardens: 3, colonials: 8 }, casualtyRate } } })[0].casualtyRate
     }
     expect(rate(native)).toEqual(native)
+    const cached = { phase:'Conquest', capturedAt:new Date(at + 299_000).toISOString(),
+      regions:{ [id]:{ casualtiesLastUpdated:at, casualties:{wardens:3,colonials:8}, casualtyRate:native } } }
+    expect(regionsIndex(atlas, cached)[0].casualtyRate).toEqual(native)
     expect(rate(undefined)).toEqual(report)
     expect(rate(native, report, 'Resistance')).toBeUndefined()
-    for (const patch of [{ at: at - 1 }, { since: at - 899_999 }, { since: at - 7_200_001 }, { colonials: -1 }, { wardens: null }]) {
+    for (const patch of [{ at: at - 1 }, { since: at - 1_799_999 }, { since: at - 3_600_001 }, { colonials: -1 }, { wardens: null }]) {
       expect(rate({ ...native, ...patch })).toBeUndefined()
     }
     for (const patch of [{ at: at + 1 }, { at: at - 3_600_001 }, { source: 'unknown' }]) {

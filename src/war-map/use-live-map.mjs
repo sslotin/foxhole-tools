@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
-import { createWarApi } from './war-api.mjs'
+import { createWarApi, readJson } from './war-api.mjs'
+import { reportInterval } from './casualty-rates.mjs'
 import { captureRate } from './model.mjs'
 
 // The first browser batch has counters, not necessarily rates. Carry a recent
@@ -41,27 +42,43 @@ export function warmActivity(map, overview) {
   return added ? { ...map, recentRates } : map
 }
 
+// A static host may return the SPA document for an unknown function path.
+// This optional seed must never block the live map or supply current totals.
+export async function fetchCasualtyHistory(signal) {
+  const response = await fetch('/.netlify/functions/casualties', {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]), credentials:'omit', redirect:'error',
+  })
+  if (response.status === 200 && response.headers.get('content-type')?.startsWith('application/json')) return readJson(response)
+}
+
 // Only the visible map follows the War API. One batch at a time, with the
 // browser's ordinary HTTP cache handling per-endpoint freshness and ETags.
-export function useLiveMap(enabled, seed, loadReference, activity) {
+export function useLiveMap(enabled, seed, loadReference, activity, loadHistory = import.meta.env.PROD ? fetchCasualtyHistory : null) {
   const latest = shallowRef()
   const refresh = createWarApi()
   const visible = shallowRef(!document.hidden)
   const visibility = () => { visible.value = !document.hidden }
   onMounted(() => document.addEventListener('visibilitychange', visibility))
   onBeforeUnmount(() => document.removeEventListener('visibilitychange', visibility))
-  let reference, appliedSeed, appliedOverview, failures = 0
+  let reference, appliedSeed, appliedOverview, casualtyHistory, lastSeedAt = -Infinity, failures = 0
   watch(() => visible.value && enabled(latest.value === undefined), (active, _, cleanup) => {
     if (!active) return
     const controller = new AbortController(), { signal } = controller
     let timer
     cleanup(() => { clearTimeout(timer); controller.abort() })
+    if (loadHistory && Date.now() - lastSeedAt >= reportInterval) {
+      loadHistory(signal).then(history => {
+        if (signal.aborted) return
+        casualtyHistory = history
+        lastSeedAt = Date.now()
+      }).catch(() => {}) // Direct polling can build its own window.
+    }
     async function poll() {
       const start = Date.now()
       try {
         reference ??= await loadReference()
         if (signal.aborted) return
-        const snapshot = await refresh({ signal, reference, baseline:seed.value })
+        const snapshot = await refresh({ signal, reference, baseline:seed.value, casualtyHistory })
         if (signal.aborted) return
         failures = 0
         // Consume each supplemental capture once: a counter reset must also

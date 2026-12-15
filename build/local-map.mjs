@@ -4,7 +4,7 @@ import { regionalHistory } from './live-overview.mjs'
 import { liveEvents } from './live-events.mjs'
 import { refreshMap } from '../parser/scripts/refresh-map.mjs'
 
-// Keep at least 15 min between valid samples so casualty deltas can be calculated.
+// Refresh the optional local chart seed independently of the browser's five-minute counters.
 const cadence = 16 * 60_000
 const retry = 2 * 60_000
 
