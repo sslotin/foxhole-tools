@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, p
 import { browserStorage, HISTORY_KEY, MAX_SCANS, readHistory, saveScan, deleteScan, duplicateScan, scanCSV, commitImport } from './components/scan-history.mjs'
 import { loadSettings } from './components/report-settings.mjs'
 import { sameSite, scopeConflict } from './reports/selection.mjs'
-import { clipboardKind, pageAt, pagePath, telemetryPath } from './site/navigation.mjs'
+import { looksLikeScan, pageAt, pagePath, telemetryPath } from './site/navigation.mjs'
 import { createShare, getShare, sendEvent } from './site/services.mjs'
 import SiteHeader from './site/SiteHeader.vue'
 import FactionLogo from './site/FactionLogo.vue'
@@ -42,12 +42,12 @@ function trackPage(page) {
 }
 
 const route = shallowRef(pageAt(location.pathname))
-const share = shallowRef(null), imported = shallowRef(null)
+const share = shallowRef(null)
 const batch = shallowRef(null), batchIssue = ref('')
 const shareFailure = ref(''), retryShare = ref(0)
 const activePage = computed(() => route.value.page === 'share' ? share.value?.mode : route.value.page)
 const isReport = computed(() => ['frontline', 'midline'].includes(activePage.value))
-const sharedReport = computed(() => route.value.page === 'share' || !!imported.value)
+const sharedReport = computed(() => route.value.page === 'share')
 const report = ref(null), calculator = ref(null)
 // The lazy workspace can have a loading component ref before it exposes its selection.
 const canShare = computed(() => isReport.value ? !!report.value?.selectedIds?.length
@@ -59,7 +59,7 @@ const scans = computed(() => allScans.value.filter(s => s.report.isStockpile ===
 const current = reactive({ frontline: null, midline: null })
 const replacedId = ref(null), repeatedScan = shallowRef(null)
 const pasteRevision = reactive({ frontline: 0, midline: 0 })
-// In-memory only. A shared or imported preview never replaces a local draft.
+// In-memory only. A shared preview never replaces a local draft.
 const drafts = {}
 const faction = ref(read('foxhole.map.faction') === 'colonial' ? 'colonial' : 'warden')
 function cycleFaction() {
@@ -84,7 +84,7 @@ function clearFeedback() {
 }
 function closeImport() {
   importRun++
-  batch.value = imported.value = null
+  batch.value = null
   clearFeedback()
 }
 function syncRoute() {
@@ -229,15 +229,14 @@ function addBatch(plan, openFirst) {
   }
   for (const scan of plan.added) track({ type:'scan', raw:scan.raw })
 }
-// A planner export can contain up to 80 full stockpiles, unlike a single CSV.
-const maxPlannerSize = 4 * 1024 * 1024
-async function openExport({ text, kind, files }) {
+const maxPasteBytes = 4 * 1024 * 1024
+async function openExport({ text, files }) {
   const run = ++importRun
   batch.value = null
   clearFeedback()
   try {
     if (files?.length > 1) {
-      if (files.length > MAX_SCANS || files.reduce((total, f) => total + f.size, 0) > maxPlannerSize) {
+      if (files.length > MAX_SCANS || files.reduce((total, f) => total + f.size, 0) > maxPasteBytes) {
         throw new Error(`select up to ${MAX_SCANS} CSVs totaling at most 4 MiB`)
       }
       const { default:component } = await import('./reports/ScanBatch.vue')
@@ -251,20 +250,12 @@ async function openExport({ text, kind, files }) {
     }
     const file = files?.[0]
     if (file) {
-      if (file.size > maxPlannerSize) throw new Error('export is too large')
+      if (file.size > maxPasteBytes) throw new Error('export is too large')
       text = await file.text()
       if (run !== importRun) return
+      if (!looksLikeScan(text)) throw new Error('not a supported foxhole export')
     }
-    kind ??= clipboardKind(text)
-    if (!kind) throw new Error('not a supported foxhole export')
-    if (kind === 'csv') return addCSV(text)
-    if (text.length > maxPlannerSize) throw new Error('export is too large')
-    const { importLegacyStockpileState } = await import('./reports/legacy-state.mjs')
-    if (run !== importRun) return
-    const state = importLegacyStockpileState(JSON.parse(text))
-    navigate(pagePath('midline'))
-    clearFeedback()
-    imported.value = state
+    addCSV(text)
   } catch (e) { if (run === importRun) error.value = `could not open export: ${e.message}` }
 }
 async function acceptImage(file) {
@@ -313,14 +304,13 @@ function onPaste(event) {
   const file = files[0]
   if (file) {
     const image = file.type.startsWith('image/')
-    if (!image && !file.type.startsWith('text/') && !/\.(csv|json)$/i.test(file.name)) return
+    if (!image && !file.type.startsWith('text/') && !/\.csv$/i.test(file.name)) return
     event.preventDefault()
     if (image) { importRun++; return acceptImage(file) }
     return openExport({ files })
   }
   const text = event.clipboardData?.getData('text/plain') || ''
-  const kind = clipboardKind(text)
-  if (kind) { event.preventDefault(); return openExport({ text, kind }) }
+  if (looksLikeScan(text)) { event.preventDefault(); return openExport({ text }) }
 }
 function onStorage(event) {
   if (event.key === HISTORY_KEY || event.key === null) history.value = readHistory(storage)
@@ -358,7 +348,6 @@ onBeforeUnmount(() => {
       <span v-if="copied" role="status" class="share-feedback" :class="{ 'with-faction': isReport }">link copied to clipboard</span>
     </button>
     <span v-if="route.page === 'share' && !isReport" class="share-badge">shared view</span>
-    <button v-if="imported" type="button" class="top-action" @click="closeImport">close imported view</button>
     <template #notice>
       <div v-if="notices || error || shareUrl" class="site-notice" :role="error ? 'alert' : 'status'">
         <span>{{ error || notices }} <a v-if="shareUrl" :href="shareUrl">{{ shareUrl }}</a></span>
@@ -374,11 +363,11 @@ onBeforeUnmount(() => {
     <p v-else role="status">loading shared view…</p>
   </main>
   <MapWorkspace v-else-if="activePage === 'map'" managed :faction="faction" />
-  <ReportWorkspace v-else-if="isReport" :key="activePage + ':' + (route.id || !!imported)" ref="report"
-    :mode="activePage" :scans="imported?.scans ?? scans" :current-id="sharedReport ? null : current[activePage]" :paste-revision="pasteRevision[activePage]"
+  <ReportWorkspace v-else-if="isReport" :key="activePage + ':' + route.id" ref="report"
+    :mode="activePage" :scans="scans" :current-id="sharedReport ? null : current[activePage]" :paste-revision="pasteRevision[activePage]"
     :draft="sharedReport ? null : drafts[activePage]" :replaced-id="sharedReport ? null : replacedId" :repeat="sharedReport ? null : repeatedScan"
     @suspend="drafts[$event.mode] = $event"
-    :snapshot="share?.data" :shared-state="imported" @delete="!sharedReport && removeScan($event)" />
+    :snapshot="share?.data" @delete="!sharedReport && removeScan($event)" />
   <Search v-else-if="activePage === 'data' || activePage === 'calc'" ref="calculator" :key="route.id || activePage"
     :mode="activePage" :path="activePage === 'calc' ? '/calc' : route.path" :preview-state="share?.data" @navigate="navigate" />
   <TipsPage v-else-if="activePage === 'tips'" />

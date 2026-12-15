@@ -1,5 +1,5 @@
 // Keep the game export fields independent of browser storage and the catalog.
-// Local history, legacy plans and share links encode item counts differently.
+// Local history and share links encode item counts differently.
 export const MAX_SCANS = 80
 export const MAX_ITEMS = 1500
 export const headerFields = ['hex', 'subhex', 'stockpileType', 'stockpileName']

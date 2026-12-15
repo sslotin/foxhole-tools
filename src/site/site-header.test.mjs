@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import SiteHeader from './SiteHeader.vue'
 import LogoReview from './LogoReview.vue'
-import { clipboardKind, pageAt, telemetryPath } from './navigation.mjs'
+import { looksLikeScan, pageAt, telemetryPath } from './navigation.mjs'
 
 it('routes deep links but never includes item or share ids in analytics', () => {
   expect(pageAt('/data/category/vehicles/')).toEqual({ page: 'data', path: '/data/category/vehicles' })
@@ -24,7 +24,7 @@ it('routes deep links but never includes item or share ids in analytics', () => 
   expect(pageAt('/share/7kX3r').page).toBe('missing')
   expect(pageAt('/logo-review').page).toBe('logo-review')
   expect(telemetryPath('logo-review')).toBe(null)
-  expect(clipboardKind('foo,bar')).toBe(null)
+  expect(looksLikeScan('foo,bar')).toBe(false)
 })
 
 it('shows the dated brand and permanent navigation', async () => {

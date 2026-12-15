@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { duplicateScan, planImport, scanCSV } from '../components/scan-history.mjs'
-import { clipboardKind } from '../site/navigation.mjs'
+import { looksLikeScan } from '../site/navigation.mjs'
 
 const props = defineProps({ files:Array, history:Object, temporary:Array, issue:String, activeIds:Array })
 const emit = defineEmits(['save', 'cancel'])
@@ -18,7 +18,7 @@ onMounted(async () => {
     try {
       if (file.type.startsWith('image/')) return { name, issue:'open screenshots separately' }
       const text = await file.text()
-      if (clipboardKind(text) !== 'csv') return { name, issue:'not a CSV scan · open planners separately' }
+      if (!looksLikeScan(text)) return { name, issue:'not a CSV scan' }
       return { name, scan:scanCSV(text, now) }
     } catch (e) { return { name, issue:e.message || 'could not read file' } }
   }))

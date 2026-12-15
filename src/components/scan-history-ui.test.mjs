@@ -11,11 +11,11 @@ import stockpile from '../../parser/examples/u68_stockpile.csv?raw'
 vi.mock('../site/services.mjs', () => ({ getShare: vi.fn(), createShare: vi.fn(), sendEvent: vi.fn(async () => {}) }))
 vi.mock('../war-map/MapWorkspace.vue', () => ({ default: { template: '<main class="test-map">map</main>' } }))
 vi.mock('../reports/ReportWorkspace.vue', () => ({ default: {
-  props: ['mode', 'scans', 'currentId', 'sharedState', 'snapshot', 'pasteRevision'],
+  props: ['mode', 'scans', 'currentId', 'snapshot', 'pasteRevision'],
   data: () => ({ quantity:0 }),
   computed: { selectedIds() { return this.snapshot ? ['shared:0'] : this.currentId ? [this.currentId] : [] } },
   methods: { shareView() { return this.snapshot || { items:{ Bandages: this.quantity + 1 } } } },
-  template: `<main class="test-report" :data-paste="pasteRevision" :data-shared="snapshot?.targets.length">{{ mode }}: {{ scans.length }} scans · {{ currentId }} · {{ !!sharedState }}
+  template: `<main class="test-report" :data-paste="pasteRevision" :data-shared="snapshot?.targets.length">{{ mode }}: {{ scans.length }} scans · {{ currentId }}
     <button v-if="scans.length" class="remove-test-scan" @click="$emit('delete', scans[0].id)">delete</button>
     <button class="change-plan" @click="quantity++">add one</button></main>`,
 } }))
@@ -230,27 +230,16 @@ it('recognizes a pasted export with blank lines before the first item', async ()
   expect(readHistory(localStorage).entries[0].raw).toBe(csv)
 })
 
-it('rejects a legacy plan before opening it if a source and target repeat the same stockpile', async () => {
-  const submissions = [1, 2].map(t => ({ report:parseCSV(stockpile), time:new Date(t).toISOString() }))
+it('leaves old planner JSON alone as clipboard text or a file', async () => {
+  const text = JSON.stringify({ type:'foxhole-stockpile-state', version:1,
+    submissions:[{ report:parseCSV(stockpile), time:new Date(0).toISOString() }], targetIndices:[0], sourceIndices:[] })
   await start('/about')
-  await paste(JSON.stringify({ type:'foxhole-stockpile-state', version:1, submissions,
-    targetIndices:[1], sourceIndices:[0], shoppingList:{ SoldierSupplies:5 } }))
-  await vi.waitFor(() => expect(app.text()).toContain('select one scan per stockpile'))
+  sendEvent.mockClear()
+  expect(await paste(text)).toBe(false)
+  expect(await paste('', new File([text], 'plan.json', { type:'application/json' }))).toBe(false)
   expect(location.pathname).toBe('/about')
   expect(localStorage.getItem(HISTORY_KEY)).toBeNull()
-})
-
-it('imports a multi-stockpile planner export larger than the CSV limit without adding scans', async () => {
-  const submissions = Array.from({ length: 10 }, (_, i) => ({
-    report: { ...parseCSV(stockpile), stockpileName:`reserve ${i}` }, time: new Date(i).toISOString(),
-  }))
-  const text = JSON.stringify({ type:'foxhole-stockpile-state', version:1, submissions,
-    targetIndices:submissions.map((_, i) => i), sourceIndices:[], unverified:true }, null, 2)
-  expect(text.length).toBeGreaterThan(300_000)
-  await start('/about')
-  await paste(text)
-  await vi.waitFor(() => expect(app.get('.test-report').text()).toContain('midline: 10 scans'))
-  expect(localStorage.getItem(HISTORY_KEY)).toBeNull()
+  expect(sendEvent).not.toHaveBeenCalled()
 })
 
 it('map navigation resets a replay query even when the path stays the same', async () => {

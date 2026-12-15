@@ -30,7 +30,7 @@ export function resetMode(settings, mode) {
   settings.display[mode] = emptyList()
 }
 
-// Shared by local settings and imported planner state. Older v2 settings lacked display lists.
+// Older v2 settings lacked display lists.
 export function normalizeSettings(saved) {
   const settings = defaultSettings()
   if (saved?.version !== settings.version) return settings

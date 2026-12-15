@@ -27,10 +27,8 @@ export function telemetryPath(page) {
   return isShareMode(page) || ['map', 'data', 'tips', 'about', 'tech'].includes(page) ? pagePath(page) : null
 }
 
-export function clipboardKind(text) {
-  const start = text.trimStart()
-  if (start.startsWith('{') && start.includes('foxhole-stockpile-state')) return 'state'
-  // Ordinary text and snippets pasted into editable fields are not intercepted.
-  const [header, first] = start.split(/\n\s*/, 2)
-  return header.includes(' - ') && header.includes(',') && first?.includes(',') ? 'csv' : null
+export function looksLikeScan(text) {
+  // Leave ordinary clipboard text alone. The parser validates the full layout.
+  const [header, first = ''] = text.trimStart().split(/\n\s*/, 2)
+  return !header.startsWith('{') && header.includes(' - ') && header.includes(',') && first.includes(',')
 }

@@ -3,10 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ReportWorkspace from './ReportWorkspace.vue'
-import { PROFILE_KEY } from './profiles.mjs'
 import { able, scan, select, button, item, shirtQuantity } from './workspace-fixture.mjs'
 import { parseFormula, formulaTarget } from './formula.mjs'
-import { importLegacyStockpileState } from './legacy-state.mjs'
 import { validShare } from '../../netlify/functions/_shared/validation.mjs'
 
 enableAutoUnmount(afterEach)
@@ -171,21 +169,6 @@ it.each(['frontline', 'midline'])('leaves the %s report unchanged on right-click
   }
 })
 
-it('loads only the selected legacy stockpiles, keeps their plan, and never writes a recipient profile', async () => {
-  const a = scan('a', {midline:true}), b = scan('b', {midline:true, subhex:'Mercy'}), unused = scan('ignored', {midline:true})
-  const sharedState = importLegacyStockpileState({type:'foxhole-stockpile-state',version:1,
-    submissions:[a,b,unused].map(entry => ({report:entry.report,time:new Date(entry.savedAt).toISOString()})),
-    targetIndices:[0],sourceIndices:[1],shoppingList:{SoldierSupplies:5},autofillCount:88,
-    settings:{targetShirts:'300',targetShirtCrates:'120',warden:false},workspaceProfile:{targetShirtCrates:'200'}})
-  expect(sharedState.scans.map(({id}) => id)).toEqual(['legacy-0', 'legacy-1'])
-  expect(sharedState.state.profile).toMatchObject({targetShirts:300,targetShirtCrates:200})
-  const wrapper = mount(ReportWorkspace,{props:{mode:'midline',scans:[unused],sharedState}})
-  expect(wrapper.vm.shareState().state).toMatchObject({autofillCount:88,shoppingList:{SoldierSupplies:5},unverified:true})
-  expect(wrapper.find('[data-scan-id="ignored"]').exists()).toBe(false)
-  await wrapper.get('.faction').trigger('click')
-  expect(localStorage.getItem(PROFILE_KEY)).toBeNull()
-})
-
 it.each([undefined, {...able, war:'141'}])('adds pasted stockpiles silently unless scope %j explicitly conflicts', async scope => {
   const a = scan('a', {midline:true, scope:able})
   const b = scan('b', {midline:true, scope:able, subhex:'Mercy'})
@@ -215,7 +198,7 @@ it('resumes local roles and crates across navigation without restoring deleted o
   await select(first, 'b')
   await select(first, 'a', true)
   await shirtQuantity(first).setValue('17')
-  const sharedState = first.vm.shareState()
+  const snapshot = first.vm.shareView()
   first.unmount()
   const draft = first.emitted('suspend')[0][0]
   expect(draft).not.toHaveProperty('scans')
@@ -226,7 +209,7 @@ it('resumes local roles and crates across navigation without restoring deleted o
   const deleted = mount(ReportWorkspace, {props:{...props,draft:{...draft,transfer:true},scans:[]}})
   expect(deleted.vm.shareState().state).toMatchObject({targetIds:[],sourceIds:[],transfer:false})
   expect(deleted.vm.shareState().state.shoppingList).toEqual({})
-  const preview = mount(ReportWorkspace, {props:{...props,sharedState}})
+  const preview = mount(ReportWorkspace, {props:{...props,snapshot}})
   preview.unmount()
   expect(preview.emitted('suspend')).toBeUndefined()
 })
@@ -347,21 +330,6 @@ it('rejects fractional crate edits without changing the displayed or shared whol
   expect(wrapper.vm.shareState().state.shoppingList).toEqual({SoldierSupplies:3})
   await quantity.setValue('')
   expect(wrapper.vm.shareState().state.shoppingList).toEqual({})
-})
-
-it.each([able, undefined])('imports legacy JSON labels with second scope %j and refuses unmarked or conflicting scopes', secondScope => {
-  const a = scan('a', {midline:true, scope:able})
-  const b = scan('b', {midline:true, scope:secondScope, subhex:'Mercy'})
-  const data = {type:'foxhole-stockpile-state', version:1, targetIndices:[0], sourceIndices:[1], unverified:!secondScope,
-    submissions:[a,b].map(({report,savedAt,war,shard}) => ({report,time:new Date(savedAt).toISOString(),war,shard}))}
-  const restored = importLegacyStockpileState(JSON.stringify(data))
-  expect(restored.scans[0]).toMatchObject(able)
-  expect(restored.state).toMatchObject({targetIds:['legacy-0'],sourceIds:['legacy-1'],unverified:!secondScope})
-  if (!secondScope) expect(() => importLegacyStockpileState({...data,unverified:undefined})).toThrow('incompatible')
-  for (const conflictingScope of [{...able,war:'141'}, {...able,shard:'charlie'}]) {
-    const submissions = [data.submissions[0], {...data.submissions[1],...conflictingScope}]
-    expect(() => importLegacyStockpileState({...data,submissions,unverified:true})).toThrow('incompatible')
-  }
 })
 
 it('edits midline filter membership and order, crate targets, and separators', async () => {

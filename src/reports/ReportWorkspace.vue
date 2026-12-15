@@ -12,10 +12,10 @@ import { catalog, loadProfiles, normalizeProfile, saveProfiles } from './profile
 import { knownScope, previousScan, stockpileReplacements } from './selection.mjs'
 import { DEFAULT_AUTOFILL, planQuantities } from './quantities.mjs'
 
-const props = defineProps({ mode: { type: String, required: true }, scans: { type: Array, default: () => [] }, currentId: String, replacedId: String, pasteRevision: Number, repeat: Object, draft: Object, sharedState: Object, snapshot: Object })
+const props = defineProps({ mode: { type: String, required: true }, scans: { type: Array, default: () => [] }, currentId: String, replacedId: String, pasteRevision: Number, repeat: Object, draft: Object, snapshot: Object })
 const emit = defineEmits(['delete', 'suspend'])
 const legacy = inject('settings', undefined)
-const shared = computed(() => !!props.sharedState || !!props.snapshot)
+const shared = computed(() => !!props.snapshot)
 const unsaved = !shared.value && props.draft?.unsavedProfiles
 const profileUnsaved = ref(!!unsaved)
 const frontline = computed(() => props.mode === 'frontline')
@@ -25,14 +25,11 @@ const opened = props.snapshot && openSnapshot(props.mode, props.snapshot, store)
 const profiles = computed(() => store[store.faction])
 let profileBaseline = unsaved ? props.draft.profileBaseline : JSON.stringify(store)
 const profileConflict = ref(false)
-const restored = computed(() => props.sharedState?.state ?? {})
-const temporary = ref(normalizeProfile(props.mode, restored.value.profile))
 const activeEntry = computed(() => profiles.value.entries.find(entry => entry.id === profiles.value.active) ?? profiles.value.entries[0])
-const locked = computed(() => !props.sharedState && activeEntry.value.id === 'default')
+const locked = computed(() => activeEntry.value.id === 'default')
 // Dimming, filtering and shirt sliders are view preferences, not layout edits.
-const reportView = computed(() => props.sharedState ? temporary.value : activeEntry.value.view ?? activeEntry.value.profile)
+const reportView = computed(() => activeEntry.value.view ?? activeEntry.value.profile)
 const profile = computed(() => {
-  if (props.sharedState) return temporary.value
   const { profile, view } = activeEntry.value
   return view ? { ...profile, ...view } : profile
 })
@@ -70,8 +67,7 @@ function suggestFaction({ items, isStockpile }) {
 onBeforeUnmount(clearHint)
 function switchFaction() {
   clearHint()
-  if (!props.sharedState) store.faction = profile.value.warden ? 'colonial' : 'warden'
-  else profile.value.warden = !profile.value.warden
+  store.faction = profile.value.warden ? 'colonial' : 'warden'
 }
 
 const settings = reactive({
@@ -149,8 +145,7 @@ function deleteProfile() {
   profiles.value.active = 'default'
 }
 const scansHere = computed(() => {
-  const scans = props.sharedState?.scans ?? props.scans
-  const rows = scans.filter(scan => scan?.report && scan.report.isStockpile === !frontline.value)
+  const rows = props.scans.filter(scan => scan?.report && scan.report.isStockpile === !frontline.value)
   if (!opened) return rows
   return [...opened.scans, ...rows.map(scan => ({ ...scan, id: `local:${scan.id}` }))]
 })
@@ -247,7 +242,6 @@ function select(scan, asSource = false, auto = false) {
 const savedId = id => id === props.replacedId ? props.currentId : id
 function restore(state) {
   clearSelection()
-  if (props.sharedState) temporary.value = normalizeProfile(props.mode, state.profile)
   let separated = false
   for (const [asSource, ids] of [[false, state.targetIds], [true, state.sourceIds]]) {
     for (const id of Array.isArray(ids) ? ids.slice(0, MAX_SCANS).map(savedId) : []) {
@@ -273,9 +267,8 @@ function restore(state) {
   // A draft whose last scan has disappeared must not hide every row of the next plan.
   transfer.value = !separated && selected.value.length > 0 && !!state.transfer
 }
-watch(() => props.sharedState, state => { if (state) restore(restored.value) }, { immediate: true })
 if (opened) restore(opened.state)
-else if (!shared.value && props.draft) restore(props.draft)
+else if (props.draft) restore(props.draft)
 onBeforeUnmount(() => {
   // Keep failed writes in this tab only, never in the exported selection.
   if (!shared.value) emit('suspend', { mode:props.mode, pasteRevision:props.pasteRevision, ...selectionState(),
@@ -345,8 +338,7 @@ defineExpose({ selectedIds, shareState, shareView })
   <div class="report-workspace" :data-mode="mode" :class="{ editing }" :style="{ '--counts-height': `${stockpileHeaderHeight}px` }">
     <Teleport :to="toolbar ?? 'body'" :disabled="!toolbar">
       <div class="report-toolbar" :class="{ frontline }" aria-label="report toolbar">
-        <template v-if="!sharedState">
-          <div class="profile-picker" :class="{ renaming: editing }">
+        <div class="profile-picker" :class="{ renaming: editing }">
             <select v-model="profiles.active" aria-label="report profile" :title="activeEntry.name">
               <option v-for="entry in profiles.entries" :key="entry.id" :value="entry.id">{{ entry.name }}</option>
             </select>
@@ -363,7 +355,6 @@ defineExpose({ selectedIds, shareState, shareView })
                 <g v-else><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2.8 3-1.4 2.2.7 1.8 2 .6v3.5l-2.6.6-1 1.7 1 2.1-3 2.2-2-1.5-2 .5-.8 2.2H9l-.6-2.6-1.8-.9-2.4 1-2.3-3 1.6-2.1-.6-1.9-2-.6V9.5L3.5 9l1-1.7-1-2 3-2.4 2.1 1.4Z" /><circle cx="12" cy="12" r="3.5" /></g>
               </svg>
             </button>
-        </template>
         <Teleport :to="factionTarget ?? 'body'" :disabled="!factionTarget">
           <button type="button" class="faction" :aria-label="`report faction: ${profile.warden ? 'warden' : 'colonial'}`" :title="`report faction: ${profile.warden ? 'warden' : 'colonial'}`" @click="switchFaction">
             <FactionLogo :faction="profile.warden ? 'warden' : 'colonial'" />
@@ -382,7 +373,7 @@ defineExpose({ selectedIds, shareState, shareView })
         <button type="button" @click="persistProfiles">retry saving</button>
       </div>
       <p v-if="notice" class="report-notice" role="status">{{ notice }}</p>
-      <ReportSettings v-if="editing && !sharedState && !locked" :key="frontline ? mode : submissions" :mode="mode" :profile="profile" :target-shirts="settings.targetShirts"
+      <ReportSettings v-if="editing && !locked" :key="frontline ? mode : submissions" :mode="mode" :profile="profile" :target-shirts="settings.targetShirts"
         :active-report="target?.report" :reference-report="reference?.report" :active-name="activeEntry.name" />
       <template v-else-if="selected.length">
         <InventoryReport v-if="frontline && target" :key="[target, reference]" :active-report="target.report" :reference-report="reference?.report" :profile="profile" />
