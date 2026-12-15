@@ -110,7 +110,7 @@ it('keeps storage icons free of rings when switching factions',async()=>{
 
 it('polls through an in-progress capture, then replaces cold-start reports with native rates without a reload', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
-  const at = Date.now(), nextRefreshAt = at + 31 * 60_000
+  const at = Date.now(), nextRefreshAt = at + 30 * 60_000
   const first = { ...archive, phase: 'Conquest', capturedAt: new Date(at).toISOString(), nextRefreshAt,
     regions: { DeadLandsHex: archive.regions.DeadLandsHex } }
   const path = '/map/live.json'

@@ -14,7 +14,8 @@ const MAX_STEP_SECONDS = 3600
 const isRegional = computed(()=>!props.paired && !!props.regionalRows)
 const world = computed(() => props.directRates ? props.graph : hourlyGraph(props.graph, props.overview))
 const activeRows = computed(()=>isRegional.value ? props.regionalRows : world.value)
-const smoothed = computed(() => smoothRates(activeRows.value))
+// Native rates already weight the last 30 minutes; don't smooth them twice.
+const rateRows = computed(() => props.native ? activeRows.value : smoothRates(activeRows.value))
 const count = computed(()=>isRegional.value ? upperBound(activeRows.value,props.cursor) : props.count)
 const preview = shallowRef(null)
 const { cancelPress, inspect, press, release, seek } = useGraphPointer(preview, emit)
@@ -31,7 +32,7 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
   props.capabilities?.[metric.share ? 'captures' : 'casualties'] !== false)).map(metric => {
   // Keep the preceding step when the left thumb falls between observations.
   const first = Math.max(0, upperBound(activeRows.value, from.value) - 1)
-  const rows = (metric.rate ? smoothed.value : activeRows.value).slice(first, count.value)
+  const rows = (metric.rate ? rateRows.value : activeRows.value).slice(first, count.value)
   const columns = metric.columns
   const max = rows.reduce((v, row) => Math.max(v, row[columns[0]] ?? 0, row[columns[1]] ?? 0), 0)
   const unit = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, max)) - .001))
@@ -53,9 +54,10 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
     if (previous != null && previous < props.cursor && props.cursor - previous <= MAX_STEP_SECONDS) path += `H${x(props.cursor)}`
     return path
   })
-  const source = props.native ? 'War API averages over 30–60 minutes, sampled every five minutes; earlier reports where available.'
-    : props.directRates || isRegional.value || props.overview ? 'Deaths/hour as reported by FoxholeStats.' : 'Hourly average between consecutive archive reports.'
-  const detail = metric.detail ?? `${source} Lines smoothed with a one-hour half-life; figures show the original rates.`
+  const source = props.directRates || isRegional.value || props.overview ? 'Deaths/hour as reported by FoxholeStats.' : 'Hourly average between consecutive archive reports.'
+  const detail = metric.detail ?? (props.native
+    ? 'War API deaths/hour over the last 30 minutes. Each 10-minute interval gets twice the weight of the previous one (4:2:1, newest first).'
+    : `${source} Lines smoothed with a one-hour half-life; figures show the original rates.`)
   const key = `${isRegional.value ? props.region : 'world'}:${metric.title}`
   const latest = activeRows.value[count.value - 1]
   const stale = latest && props.cursor - latest[0] > RATE_FRESHNESS_SECONDS

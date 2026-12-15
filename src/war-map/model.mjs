@@ -1,4 +1,4 @@
-import { minWindow, maxWindow } from './casualty-rates.mjs'
+import { rateWindow } from './casualty-rates.mjs'
 
 // Local coordinates are normalized War API coordinates, not latitude/longitude.
 export const layers = { all: 'All sites', victory: 'Victory towns', base: 'Bases', stockpile: 'Storage', industry: 'Industry', resource: 'Resources', other: 'Other' }
@@ -48,8 +48,8 @@ export function captureRate(snapshot, region) {
   if (!native) return (rate.source === 'FoxholeStats' || rate.source === 'War API') && rate.at <= captured && captured - rate.at <= 3_600_000 ? rate : undefined
   const elapsed = rate.at - rate.since
   const observed = snapshot.regions[region].casualtiesLastUpdated ?? captured
-  if (rate.at === observed && rate.at <= captured && captured - rate.at <= maxWindow &&
-      Number.isSafeInteger(rate.since) && elapsed >= minWindow && elapsed <= maxWindow) return rate
+  if (rate.at === observed && rate.at <= captured && captured - rate.at <= 3_600_000 &&
+      Number.isSafeInteger(rate.since) && elapsed === rateWindow) return rate
 }
 
 export function regionsIndex(atlas, snapshot) {

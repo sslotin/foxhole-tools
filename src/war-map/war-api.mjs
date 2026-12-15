@@ -1,5 +1,5 @@
 // Public Able World Conquest data, per https://github.com/clapfoot/warapi#api-endpoints.
-import { applyCasualtyRates, casualtySample, earlierSamples, maxWindow, reportInterval } from './casualty-rates.mjs'
+import { applyCasualtyRates, casualtySample, earlierSamples, historyWindow, rateWindow, reportInterval } from './casualty-rates.mjs'
 
 const source = 'https://war-service-live.foxholeservices.com/api'
 export const base = `${source}/worldconquest/`
@@ -240,7 +240,7 @@ export function enrichCasualtyRates(previous, snapshot) {
   if (previous?.phase !== 'Conquest' || snapshot.phase !== 'Conquest') return
   const at = Date.parse(snapshot.capturedAt)
   const since = validatedPrior(previous, snapshot, at)?.since
-  if (at - since <= maxWindow) applyCasualtyRates(snapshot, [casualtySample(previous), casualtySample(snapshot)])
+  if (at - since === rateWindow) applyCasualtyRates(snapshot, [casualtySample(previous), casualtySample(snapshot)])
 }
 
 // Both sides are normalized, flat records. Preserve array identity for unchanged
@@ -328,7 +328,7 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
       if (due) {
         if (!previous && snapshot.anchorMs && baseline?.phase === 'Conquest' &&
             validatedPrior(baseline, snapshot, at)?.since >= snapshot.anchorMs) samples.push(casualtySample(baseline))
-        samples = samples.filter(sample => sample.at < at && at - sample.at <= maxWindow)
+        samples = samples.filter(sample => sample.at < at && at - sample.at <= historyWindow)
         samples.push(casualtySample(snapshot))
       } else {
         for (const [id, row] of rows) row.casualties = previous.regions[id].casualties
@@ -338,7 +338,7 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
       const newSeed = casualtyHistory && casualtyHistory !== appliedSeed
       if (newSeed) {
         const earlier = earlierSamples(casualtyHistory, snapshot, samples[0].at)
-        samples = [...earlier.filter(s => reportAt - s.at <= maxWindow), ...samples]
+        samples = [...earlier.filter(s => reportAt - s.at <= historyWindow), ...samples]
         appliedSeed = casualtyHistory
       }
       if (phase === 'Conquest') {

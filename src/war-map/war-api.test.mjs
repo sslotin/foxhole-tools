@@ -91,7 +91,7 @@ describe('browser War API', () => {
     expect((await f.refresh()).anchorMs).toBe(start + 5000)
   })
 
-  it('samples every five minutes and rolls the longest available 30–60 minute interval', async () => {
+  it('samples every five minutes and rolls exactly 30 minutes independently of the markers', async () => {
     const f = fixture()
     for (let i = 0; i <= 74; i++) {
       f.time = start + i * minute
@@ -101,7 +101,7 @@ describe('browser War API', () => {
       expect(casualtiesLastUpdated).toBe(start + taken * minute)
       expect(casualties.wardens).toBe(10 + taken)
       if (i < 30) expect(casualtyRate).toBeUndefined()
-      else expect(casualtyRate).toEqual({ since:start + Math.max(0, taken - 60) * minute, at:casualtiesLastUpdated, wardens:60, colonials:0 })
+      else expect(casualtyRate).toEqual({ since:start + (taken - 30) * minute, at:casualtiesLastUpdated, wardens:60, colonials:0 })
     }
     expect(f.calls.filter(p => p === report)).toHaveLength(15)
     expect(f.calls.filter(p => p === dynamic)).toHaveLength(75)
@@ -116,22 +116,31 @@ describe('browser War API', () => {
   })
 
   const sample = (age, w = 3, c = 7) => ({ at:start - age * minute, regions:{ A:[w,c] } })
-  const seed = { warId:war.warId, warNumber:war.warNumber, anchorMs:war.conquestStartTime, samples:[sample(65),sample(55),sample(30,6),sample(5,9)] }
+  const seed = { warId:war.warId, warNumber:war.warNumber, anchorMs:war.conquestStartTime, samples:[sample(35,0,0),sample(30,3,0),sample(20,3,0),sample(10,3,7)] }
   it('uses the scheduled Able counters at startup or after a late response without retiming or replacing totals', async () => {
     for (const late of [false, true]) {
       const f = fixture()
       if (late) { await f.refresh(); f.time += 3000 }
       const row = (await f.refresh({ casualtyHistory:seed })).regions.A
-      expect(row.casualtyRate).toEqual({ since:start - 55 * minute, at:start, wardens:8, colonials:0 })
+      expect(row.casualtyRate).toEqual({ since:start - 30 * minute, at:start, wardens:24, colonials:12 })
       expect(row.casualties).toEqual({ wardens:10, colonials:7 })
       expect(f.calls.filter(p => p === report)).toHaveLength(1)
     }
   })
 
+  it('weights the oldest ten minutes once, ignores older activity and splits off-clock reports at each boundary', async () => {
+    const rate = async samples => (await fixture().refresh({casualtyHistory:{...seed,samples}})).regions.A.casualtyRate
+    expect(await rate([sample(35,0,0),sample(30,3),sample(20,10),sample(10,10)])).toMatchObject({wardens:6,colonials:0})
+    // Half of the first delta lies outside the window. Later deltas straddle 20 and 10 minutes.
+    expect(await rate([sample(33,0,0),sample(27,4,0),sample(13,4,7),sample(7,10,7)]))
+      .toEqual({since:start - 30 * minute,at:start,wardens:17,colonials:9})
+    expect(await rate([sample(35),sample(15)])).toBeUndefined()
+  })
+
   it('ignores mismatched history, missing regions, malformed counters and intervening resets', async () => {
     for (const patch of [{ warId:'other' }, { warNumber:143 }, { anchorMs:seed.anchorMs - 1 },
       { samples:[sample(20),sample(40)] }, { samples:[sample(65),sample(-1)] }, { samples:[sample(40,3,-1)] },
-      { samples:[sample(55,7),sample(10,6)] }, { samples:[sample(40),{at:start-minute,regions:{}}] }]) {
+      { samples:[sample(30,7),sample(10,6)] }, { samples:[sample(30),{at:start-minute,regions:{}}] }]) {
       const row = (await fixture().refresh({casualtyHistory:{...seed,...patch}})).regions.A
       expect(row.casualtyRate).toBeUndefined()
     }
@@ -144,7 +153,7 @@ describe('browser War API', () => {
     f.wardens += 10
     expect((await f.refresh({ baseline })).regions.A.casualtyRate).toBeUndefined()
     f.time += 5 * minute
-    expect((await f.refresh()).regions.A.casualtyRate).toEqual({ since:start, at:f.time, wardens:20, colonials:0 })
+    expect((await f.refresh()).regions.A.casualtyRate).toEqual({ since:start, at:f.time, wardens:17, colonials:0 })
   })
 
   it('uses a validated same-war baseline for counters only, never rates or names alone', async () => {
@@ -162,7 +171,7 @@ describe('browser War API', () => {
       expect(await warm(patch)).toBeUndefined()
     }
     expect(await warm({}, 30 * minute - 1)).toBeUndefined()
-    expect(await warm({}, 60 * minute + 1)).toBeUndefined()
+    expect(await warm({}, 30 * minute + 1)).toBeUndefined()
   })
 
   it('rejects invalid layers, HTTP errors and cancelled requests and can retry', async () => {

@@ -36,7 +36,7 @@ describe('public war map',()=>{
     expect(regionsIndex(atlas, cached)[0].casualtyRate).toEqual(native)
     expect(rate(undefined)).toEqual(report)
     expect(rate(native, report, 'Resistance')).toBeUndefined()
-    for (const patch of [{ at: at - 1 }, { since: at - 1_799_999 }, { since: at - 3_600_001 }, { colonials: -1 }, { wardens: null }]) {
+    for (const patch of [{ at: at - 1 }, { since: at - 1_799_999 }, { since: at - 1_800_001 }, { colonials: -1 }, { wardens: null }]) {
       expect(rate({ ...native, ...patch })).toBeUndefined()
     }
     for (const patch of [{ at: at + 1 }, { at: at - 3_600_001 }, { source: 'unknown' }]) {

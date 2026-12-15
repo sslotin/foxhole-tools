@@ -57,6 +57,13 @@ it('smooths casualty lines by elapsed time, preserving raw readouts and resettin
   expect(reports[1][3]).toBe(100)
 })
 
+it('plots the weighted native rate directly without a second hour of smoothing', () => {
+  const reports = [[start,1,1,0,0],[start+600,1,1,100,0]]
+  const { wrapper, plots:[,rates] } = charts({paired:true, graph:reports, count:2, cursor:start+600, directRates:true, native:true})
+  expect(rates.get('.series').attributes('d')).toContain('L60.00000,6.00')
+  expect(wrapper.findAll('.graph h3')[1].attributes('title')).toContain('4:2:1')
+})
+
 it('marks only the actual top gridline of the casualty scale, recalculating it with the visible range', async () => {
   const reports = [[start,1,1,12001,4],[start+4000,1,1,321,7],[start+5000,1,1,300,0]]
   const { wrapper } = charts({paired:true, directRates:true, graph:reports})

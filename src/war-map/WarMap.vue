@@ -102,7 +102,7 @@ const rateStatus = computed(() => {
   if (!snapshot.value || snapshot.value.phase !== 'Conquest') return 'No recent Conquest reports available.'
   if (checkedAt.value - Date.parse(snapshot.value.capturedAt) > 3_600_000) return 'Capture over an hour old. Recent rates unavailable.'
   const next = nextRefreshAt.value > checkedAt.value ? ` Next check at ${date(nextRefreshAt.value).slice(11)}.` : ''
-  return `War API rates need two comparable reports 30–60 minutes apart.${next}`
+  return `War API rates need 30 minutes of comparable reports.${next}`
 })
 const active=computed(()=>rows.value.find(r=>r.id===regionId.value))
 const focused=computed(()=>rows.value.find(r=>r.id===hover.value) ?? active.value)
