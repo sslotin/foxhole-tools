@@ -11,7 +11,7 @@ it('distinguishes the batch timer from throughput in recipe and facility rows', 
   const w = mount(FacilityCalc)
   try {
     const row = w.get('.recipe-row.active')
-    const help = 'one cycle consumes 3MW for 40s (you can have 5 simultaneous orders)'
+    const help = 'one cycle consumes 3MW for 40s (workload model assumes 5 simultaneous orders)'
     expect(row.get('.power-chip').text()).toBe('3MW × 40s (/5)')
     expect(row.get('.power-chip').attributes('title')).toBe(help)
     expect(row.get('.io-time').attributes('title')).toBe(help)

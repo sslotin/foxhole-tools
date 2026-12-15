@@ -1,62 +1,47 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, inject, nextTick, ref, watch } from 'vue'
 import { gameIconUrl } from '../game-icon.mjs'
-import { calc } from '../facility-calc/store.mjs'
+import { calc as sharedCalc, calculatorKey, toggleSkipAutoImport, chooseRecipe, toggleEnergy } from '../facility-calc/store.mjs'
+import { DEFAULT_IMPORTED, resolveCalculator } from '../facility-calc/state.mjs'
 import {
-  recipesFor, displayName, modLabel, isPad, energyMWh, defaultRecipe, recipeTechTier,
+  displayName, modLabel, energyMWh, recipeTechTier,
   shippable,
 } from '../facility-calc/recipes.mjs'
 import { powerByFacility as computePowerByFacility, peakPowerMW as computePeakPowerMW } from '../facility-calc/power.mjs'
 import { buildingCosts, sortedBuildingCostEntries } from '../facility-calc/mod-costs.mjs'
-import { resolvePlan, reachableRecipes } from '../facility-calc/resolver.mjs'
-import {
-  focusItems,
-  recipeOptions,
-  isActiveFor,
-  activeRecipes as activeForPlan,
-  clickableRecipes as clickableForReachable,
-} from '../facility-calc/activation.mjs'
-import { toggleSkipAutoImport, chooseRecipe, toggleEnergy } from '../facility-calc/store.mjs'
+import { defaultProduction, focusItems, recipeOptions, isActiveFor } from '../facility-calc/activation.mjs'
 import FacItem from './FacItem.vue'
 import PowerChip from './PowerChip.vue'
-import { facilityTimingHelp, fmtDuration, recipeTimingHelp } from './powerFormat.mjs'
+import { facilityTimingHelp, fmtDuration, fmtMW, recipeTimingHelp } from './powerFormat.mjs'
 
-// ALWAYS_RAW resources (Metal, Coal, Sulfur, Components, Oil) default to being
-// imported (sourced from the world) rather than manufactured, but stay
-// clickable so the user can opt to produce them instead. The user's explicit
-// choices live in two sets:
-//   - calc.imported        — items explicitly marked as imported (non-default
-//     reducible items start manufactured and are imported on click)
-//   - calc.skipAutoImport  — ALWAYS_RAW items the user has opted to manufacture
-//     instead of auto-importing.
-// An item is imported iff it is in calc.imported OR (it is ALWAYS_RAW and not
-// in calc.skipAutoImport).
-const DEFAULT_IMPORTED = ['Metal', 'Coal', 'Sulfur', 'Components', 'Oil']
+const props = defineProps({ readonly: Boolean })
+const stationIcon = ({ facilityKey }) => gameIconUrl(facilityKey === 'Garage' ? 'MapIconVehicle' : facilityKey)
+const fmt = n => String(Math.ceil(n - 1e-6))
+const fmtEnergyMWh = v => v < 0.1 ? '<0.1' : Math.ceil(v * 10 - 1e-9) / 10
+const calc = inject(calculatorKey, sharedCalc)
 
-const plan = computed(() => {
-  const effectiveImports = new Set(calc.imported)
-  for (const c of DEFAULT_IMPORTED) {
-    if (!calc.skipAutoImport.includes(c)) effectiveImports.add(c)
-  }
-  return resolvePlan(calc.desired, calc.selectedRecipes, effectiveImports, { energyImported: calc.energyImported })
-})
+const plan = computed(() => resolveCalculator(calc))
 
-// Recipes actually running in the current plan (by identity) — used by the
-// focus model so an active/pinned recipe can never get stuck dimmed.
-const activeRecipes = computed(() => activeForPlan(plan.value))
 const timeByRecipe = computed(() => {
   const m = new Map()
-  for (const p of plan.value.processes) m.set(p.recipe, p.time)
+  for (const p of plan.value.processes) m.set(p.recipe, (m.get(p.recipe) ?? 0) + p.time)
   return m
 })
 
-// Focus model: the right panel highlights recipe OPTIONS for the currently
-// focused left-panel resource; with no focus it highlights the TARGET options.
-// A recipe is clickable (bright, never dimmed) iff it produces the focused
-// item — or, with no focus, a desired target — UNION every active recipe (so
-// an active/pinned recipe can never get stuck dimmed and can always be
-// deactivated). Pure logic in activation.mjs (focusItems / clickableRecipes).
 const focused = ref(null)
+const totalsPanel = ref(null)
+const recipesPanel = ref(null)
+
+// Resume the long list after a temporary ingredient focus.
+let targetScroll = 0
+watch(focused, async (code, previous) => {
+  const panel = recipesPanel.value
+  if (!panel) return
+  if (!previous) targetScroll = panel.scrollTop
+  await nextTick()
+  panel.scrollTop = code ? 0 : targetScroll
+})
+
 // Hover-highlight: hovering any resource representation (a left-panel row or a
 // recipe-input/output/annotation icon) marks that resource so EVERY icon where
 // it appears on the page is outlined — left rows, recipe inputs/outputs,
@@ -72,41 +57,25 @@ function onLeave () {
   focused.value = null
   hoverResource.value = null
 }
-const clickableRecipes = computed(() =>
-  clickableForReachable(reachable.value, focused.value, activeRecipes.value, calc.desired))
-
-// Stable set of every recipe that COULD be involved in producing the pinned
-// items, independent of recipe choices. Each recipe is mapped to its primary
-// output (see recipes.mjs determinePrimaryOutput), so a multi-output recipe
-// always appears under the same heading regardless of which output triggered
-// the BFS inclusion. This stability ensures that toggling a recipe choice
-// never adds/removes sections — only each row's lit/dim state changes.
-const reachable = computed(() => reachableRecipes(calc.desired))
-
-
-
-// Right-panel option groups. One group per FOCUSED resource, or (with no
-// focus) one group per desired TARGET. Each group lists the recipes that can
-// produce that resource, so the picker shows ONLY the relevant options.
-// Special exception: the Sulfuric Reactor is a power plant — it is never
-// offered as an assignable recipe for sulfur (sulfur is only its by-product).
+// Shared links show every running step, never alternate recipes or dormant pins.
 const pickerGroups = computed(() => {
-  const items = focusItems(focused.value, calc.desired)
-  const out = []
-  for (const codeName of items) {
-    // The default recipe (used when the user hasn't pinned one) is tagged so
-    // the picker can show a subtle '(default)' note on its row when NO recipe
-    // is assigned for this resource (it is imported / terminal).
-    const def = defaultRecipe(codeName)
-    const assigned = plan.value.assigned[codeName]
-    // Tag each option with whether it is the recipe assigned to produce THIS
-    // resource (not merely a recipe that happens to also output it while being
-    // assigned for some other resource).
-    let recipes = recipeOptions(codeName)
-      .map(r => ({ r, item: codeName, active: isActiveFor(plan.value.assigned, codeName, r), showDefault: r === def && !assigned }))
-    if (recipes.length) out.push({ codeName, label: displayName(codeName), recipes })
-  }
-  return out
+  if (props.readonly) return plan.value.processes.map(({ item, recipe }) => ({
+    codeName: item, recipes: [{ r: recipe, active: true, index: 0 }],
+  }))
+  return focusItems(focused.value, calc.desired).flatMap(codeName => {
+    const options = recipeOptions(codeName)
+    if (!options.length) return []
+    const def = defaultProduction(codeName)
+    const assigned = plan.value.assigned
+    // Options are in a fixed order per resource; the index distinguishes variants
+    // that share the same facility and modification.
+    const recipes = options.map((r, index) => ({
+      r, index,
+      active: isActiveFor(assigned, codeName, r),
+      showDefault: r === def && !assigned[codeName],
+    }))
+    return [{ codeName, recipes }]
+  })
 })
 
 // Net energy across the plan (MWh, signed). Producers positive, consumers
@@ -126,14 +95,11 @@ const energyProducedMWh = computed(() => {
   for (const p of plan.value.processes) mwh += Math.max(0, energyMWh(p.recipe) * p.runs)
   return mwh
 })
-// Energy shows in Imports only when it's an actual import need (imported mode
-// with a deficit); otherwise it's produced/covered and shows in Intermediates.
-// Energy shows in Imports only when it's an actual import need (imported mode
-// with a deficit); otherwise it's produced/covered and shows in Intermediates.
+// Show imported energy only if the plan has a deficit.
 const energyInImports = computed(() => calc.energyImported && energyDeficitMWh.value > 1e-6)
 
 // Per-building power aggregation + peak are pure (src/facility-calc/power.mjs,
-// unit-tested): one row per physical building, modifications combined. Power-
+// unit-tested): one row per facility and modification. Power-
 // producing buildings sort LAST and contribute 0 to peak (they supply power,
 // they don't demand it). See power.mjs for details.
 const powerByFacility = computed(() => computePowerByFacility(plan.value))
@@ -144,93 +110,59 @@ const peakPowerMW = computed(() => computePeakPowerMW(powerByFacility.value))
 const buildingCostsValue = computed(() => buildingCosts(plan.value))
 const buildingCostEntries = computed(() => sortedBuildingCostEntries(buildingCostsValue.value))
 
-// The click does exactly one thing, decided from the CURRENT plan assignment
-// (which section the row lives in), not from toggle/toggle state:
-//   * an INTERMEDIATE (produced: plan.assigned[codeName] is a recipe) -> unassign
-//     its recipe: drop any manual pin and force it imported (prune its chain).
-//   * a reducible INPUT  (imported: plan.assigned[codeName] is null)    -> assign
-//     its DEFAULT recipe: stop importing it and pin the default recipe.
-// This replaces the old selectedRecipes-based + toggleImported logic, which
-// could no-op when an item's import/pin state disagreed with its section.
+// Drop any override as well as restoring the import flag; a pin otherwise wins.
+function importResource (codeName) {
+  if (codeName === 'Energy') { toggleEnergy(calc); return }
+  chooseRecipe(codeName, null, calc)
+  if (DEFAULT_IMPORTED.includes(codeName)) {
+    if (calc.skipAutoImport.includes(codeName)) toggleSkipAutoImport(codeName, calc)
+  } else if (!calc.imported.includes(codeName)) {
+    calc.imported.push(codeName)
+  }
+}
+
+async function switchResource (event, codeName) {
+  if (props.readonly) return
+  const restoreFocus = event.detail === 0 && event.currentTarget === document.activeElement
+  handleInputClick(codeName)
+  // The button moves between imports and intermediates. Keep a keyboard
+  // user's place without scrolling a pointer user away from nearby rows.
+  if (restoreFocus) {
+    await nextTick()
+    const row = totalsPanel.value?.querySelector(`button[data-res="${codeName}"]`)
+    row?.focus({ preventScroll: true })
+    row?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
 function handleInputClick (codeName) {
-  // Basics are imported by default; clicking toggles whether we break them
-  // down (manufacture) or keep importing — a separate concern from the
-  // intermediate/input recipe assignment below.
-  if (DEFAULT_IMPORTED.includes(codeName)) { toggleSkipAutoImport(codeName); return }
+  if (codeName === 'Energy') { toggleEnergy(calc); return }
+  if (plan.value.assigned[codeName]) { importResource(codeName); return }
 
-  const produced = !!plan.value.assigned[codeName]
-  if (produced) {
-    // INTERMEDIATE -> unassign (import it, prune its supply chain). No toggle:
-    // a single unassign action that cannot accidentally re-produce the item.
-    chooseRecipe(codeName, null) // clear manual pin if present
-    if (!calc.imported.includes(codeName)) calc.imported.push(codeName)
-    return
-  }
-
-  // REDUCIBLE INPUT -> assign its default recipe (produce it). No toggle: a
-  // single assign action. The resolver then manufactures it with defaultRecipe.
+  const def = defaultProduction(codeName)
+  if (!def) return
   calc.imported = calc.imported.filter(c => c !== codeName)
-  const def = defaultRecipe(codeName)
-  if (def) chooseRecipe(codeName, def) // pin the default recipe => produced
-}
-
-// Click a recipe row in the right-panel picker.
-//  - An inactive recipe is pinned (the resource is produced with it).
-//  - The already-active recipe is DEACTIVATED: the resource stops being
-//    produced and is imported instead. We must both drop the manual recipe
-//    pin (otherwise expandState would keep force-producing it) and mark the
-//    resource imported. This mirrors the left-panel row click (which toggles
-//    imported <-> produced-with-default) and matches the user's mental model:
-//    "click the assigned recipe to unassign it" => import it.
-function handleRecipePick (entry) {
-  if (!entry.active) {
-    chooseRecipe(entry.item, entry.r)
-    return
-  }
-  // Active recipe clicked -> unassign to an import. We must drop the manual
-  // pin (otherwise expandState keeps force-producing it) AND mark the
-  // resource imported. The import is FORCED (added if missing), not toggled
-  // — a resource that was already imported before being pinned must stay
-  // imported after unassign, not flip back to its default-produced recipe.
-  if (entry.item === 'Energy') { toggleEnergy(); return } // flips to import (clears pin)
-  chooseRecipe(entry.item, null) // drop the manual pin first
-  if (DEFAULT_IMPORTED.includes(entry.item)) {
-    if (calc.skipAutoImport.includes(entry.item)) toggleSkipAutoImport(entry.item)
-  } else if (!calc.imported.includes(entry.item)) {
-    calc.imported.push(entry.item)
+  if (DEFAULT_IMPORTED.includes(codeName)) {
+    if (!calc.skipAutoImport.includes(codeName)) toggleSkipAutoImport(codeName, calc)
+  } else {
+    chooseRecipe(codeName, def, calc)
   }
 }
 
-// Click a recipe to toggle it: an already-active (pinned) recipe is
-// deactivated (reverts to the default), an inactive alternative is pinned.
-// Deactivating drops outputs other recipes depended on, and re-resolution
-// automatically moves those unmet demands to Imports.
-// Click a recipe to toggle it (pure toggle in activation.mjs, kept in sync
-// with the tests): an already-active (pinned) recipe is deactivated
-// (reverts to the default), an inactive alternative is pinned.
-function fmt (n) {
-  // Resources are aggregated from fractional runs; round up so a partial
-  // unit still has to be sourced. Tiny epsilon absorbs FP noise.
-  return String(Math.ceil(n - 1e-6))
+async function handleRecipePick (button, codeName, entry) {
+  if (props.readonly) return
+  // On phones, adding fuel or new facilities can grow totals by a screenful
+  // above the recipe. Compensate only for movement the browser didn't anchor.
+  const top = button.getBoundingClientRect().top
+  if (entry.active) importResource(codeName)
+  else chooseRecipe(codeName, entry.r, calc)
+  await nextTick()
+  if (button.isConnected && getComputedStyle(recipesPanel.value).overflowY === 'visible') {
+    window.scrollBy(0, button.getBoundingClientRect().top - top)
+  }
 }
-// MW display (matches PowerChip): up to 1 dp, hide trailing ".0", no grouping.
-function fmtMW (n) {
-  const v = Math.round(n * 10) / 10
-  return Number.isInteger(v) ? String(v) : v.toFixed(1)
-}
-// Round a value UP to 1 decimal place (for energy budget, overestimate).
-function ceil1 (n) {
-  return Math.ceil(n * 10 - 1e-9) / 10
-}
-// Energy MWh display: values below 0.1 are shown as "<0.1" so a tiny
-// surplus/deficit doesn't read as a precise (misleading) decimal.
-function fmtEnergyMWh (v) {
-  return v < 0.1 ? '<0.1' : ceil1(v)
-}
-// Shippable readout for the Imports panel: converts a plan quantity into its
-// container equivalent (sc / plt / lc / rc). Returns a styled string
-// like "2.5 scs", or null when the item isn't shippable or the count is < 0.5
-// (per spec: don't print anything below half a container).
+
+// Hide transport equivalents below half a container.
 function ship (c, q) {
   const s = shippable(c, q)
   if (!s || s.count < 0.5) return null
@@ -243,227 +175,178 @@ function ship (c, q) {
 // in Peak power); producers show their output (green, excluded from Peak);
 // power-neutral buildings show just the time.
 function facPowerText (f) {
-  if (f.secondsByKw.size > 1) return fmtMW(Math.max(f.consumptionKw, f.productionKw) / 1000) + 'MW peak · ' + fmtDuration(f.timeActive)
-  if (f.consumptionKw > 0) return fmtMW(f.consumptionKw / 1000) + 'MW × ' + fmtDuration(f.timeActive)
-  if (f.productionKw > 0) return fmtMW(f.productionKw / 1000) + 'MW × ' + fmtDuration(f.timeActive)
-  return fmtDuration(f.timeActive)
+  const time = fmtDuration(f.timeActive)
+  const power = Math.max(f.consumptionKw, f.productionKw)
+  const workload = f.timingIncomplete ? (time ? `${time} + unknown` : 'timing unavailable') : time
+  if (!power) return workload
+  const mw = fmtMW(power / 1000) + 'MW'
+  if (!time || f.secondsByKw.size > 1 || f.timingIncomplete) return `${mw} · ${workload}`
+  return `${mw} × ${time}`
+}
+
+function planRecipeTime(recipe) {
+  if (!(recipe.duration > 0)) return 'timing unavailable'
+  return fmtDuration(timeByRecipe.value.get(recipe)) || 'not running'
 }
 
 const sortBy = (a, b) => displayName(a[0]).localeCompare(displayName(b[0]))
 
-// Resources displayed under Imports section: raw (no recipe, or node-only
-// mines) + imported (user-toggled or default-gathered resources).
-// Energy is shown on its own dedicated row (as MWh) with the import/produce
-// toggle, so exclude it here to avoid a duplicate "Energy" entry beside the
-// "MWh" one.
-const rawDisplay = computed(() => {
-  const r = {}
-  for (const [c, q] of Object.entries(plan.value.raw)) r[c] = (r[c] || 0) + q
-  for (const [c, q] of Object.entries(plan.value.inputs)) r[c] = (r[c] || 0) + q
-  return Object.entries(r).filter(([c]) => c !== 'Energy').sort(sortBy)
+const transportRow = ([codeName, quantity]) => ({ codeName, quantity, shipping: ship(codeName, quantity) })
+const imports = computed(() => {
+  const totals = { ...plan.value.raw }
+  for (const [c, q] of Object.entries(plan.value.inputs)) totals[c] = (totals[c] || 0) + q
+  // Show irreducible imports first, sorted by name within each group.
+  const rows = Object.entries(totals).filter(([c]) => c !== 'Energy').sort(sortBy)
+    .map(entry => ({ ...transportRow(entry), canProduce: recipeOptions(entry[0]).length > 0 }))
+  return [...rows.filter(row => !row.canProduce), ...rows.filter(row => row.canProduce)]
 })
 
-// Irreducible imports: items with no facility recipe at all — must be
-// sourced from outside (mined/gathered/farmed), can't be facility-crafted.
-// Displayed at the top of the Imports section, separated from reducible
-// imports by a thin horizontal line.
-const irreducibleInputs = computed(() =>
-  rawDisplay.value.filter(([c]) => recipesFor(c).length === 0)
-)
-
-// Reducible imports: items in rawDisplay that have at least one facility
-// recipe (node mines or facility recipes) — they could be produced instead
-// of imported. Shown below the separator.
-const reducibleInputs = computed(() =>
-  rawDisplay.value.filter(([c]) => recipesFor(c).length > 0)
-)
-
-const interDisplay = computed(() =>
-  // Energy is shown on its own dedicated MWh row (with the import/produce
-  // toggle); exclude it from the generic intermediates list.
-  Object.entries(plan.value.intermediate).filter(([c]) => c !== 'Energy').sort(sortBy)
-)
-
-// Intermediates split by recipe choice: single-recipe resources first, then
-// multi-recipe ones (alternatives exist). A dashed separator is drawn between
-// the two groups. Energy (when produced) joins whichever group matches its
-// power-recipe count.
-const interEntries = computed(() => {
-  const list = interDisplay.value.slice()
-  if (energyProducedMWh.value > 1e-6) list.push(['Energy', null])
-  return list
+// Show intermediates with no alternatives first. Energy uses gross production
+// in MWh rather than the planner's intermediate item quantity.
+const intermediates = computed(() => {
+  const entries = Object.entries(plan.value.intermediate).filter(([c]) => c !== 'Energy').sort(sortBy)
+  if (energyProducedMWh.value > 1e-6) entries.push(['Energy', energyProducedMWh.value])
+  const rows = entries.map(([codeName, quantity]) => ({
+    codeName,
+    isEnergy: codeName === 'Energy',
+    quantity,
+    alternatives: recipeOptions(codeName).length > 1,
+    inputs: plan.value.assigned[codeName]?.inputs.filter(i => i.codeName !== 'Energy') ?? [],
+  }))
+  return [...rows.filter(row => !row.alternatives), ...rows.filter(row => row.alternatives)]
 })
-const interSingle = computed(() => interEntries.value.filter(([c]) => recipeOptions(c).length <= 1))
-const interMulti = computed(() => interEntries.value.filter(([c]) => recipeOptions(c).length > 1))
-const interOrdered = computed(() => [...interSingle.value, ...interMulti.value])
-const interSeparatorKey = computed(() =>
-  interSingle.value.length && interMulti.value.length
-    ? interSingle.value[interSingle.value.length - 1][0]
-    : null)
 
-const byDisplay = computed(() =>
-  Object.entries(plan.value.byproducts || {}).sort(sortBy)
-)
+const byDisplay = computed(() => Object.entries(plan.value.byproducts || {}).sort(sortBy).map(transportRow))
+watch(plan, () => {
+  const code = focused.value
+  if (!code || (code === 'Energy' && energyInImports.value)) return
+  const visible = [...imports.value, ...intermediates.value, ...byDisplay.value]
+  if (!visible.some(row => row.codeName === code)) focused.value = null
+})
 
-// Icons-only annotation for an intermediate row: the inputs of its currently
-// selected (assigned) recipe, right-aligned. Energy is excluded — it's a
-// pseudo-resource (rendered by PowerChip), not a sourced item.
-function interInputs (c) {
-  const r = plan.value.assigned[c]
-  return r && r.inputs ? r.inputs.filter(i => i.codeName !== 'Energy') : []
+function focusResource (code) {
+  if (props.readonly) return
+  if (recipeOptions(code).length) focused.value = code
 }
-
-// Does recipe `r` involve resource `res` (as input or output)? Used to
-// highlight the row when `res` is hovered anywhere on the page.
-
-// Items with no facility recipe at all (truly irreducible, must be sourced
-// from outside). These stay non-clickable because clicking can't manufacture
-// them.
-const alwaysInputSet = computed(() => {
-  const s = new Set()
-  for (const c of Object.keys(plan.value.raw)) {
-    if (recipesFor(c).length === 0) s.add(c)
-  }
-  return s
-})
 </script>
 
 <template>
-  <div class="fac-calc" @mouseover="onHover" @mouseleave="onLeave">
-    <div v-if="calc.desired.length === 0" class="fc-empty">
-      <p>Click <b>+</b> next to a facility-produced item in the search list to add it.</p>
+  <div class="fac-calc" :class="{ readonly }" @keydown.esc="onLeave" @mouseover="onHover" @mouseleave="onLeave">
+    <div v-if="!calc.desired.length && readonly" class="text-page">no products selected.</div>
+    <div v-else-if="!calc.desired.length" class="text-page">
+      <h1>Facility calculator</h1>
+      <p>Search and select one or more items to produce and explore their supply chain.</p>
+      <p><strong>Imports</strong> are input materials you bring in, and <strong>intermediates</strong> are materials you make on site; click a material to move it between the two. Hover on a material to select an alternative recipe.</p>
+      <p>Power and time calculations assume full utilization of a single building.</p>
+      <p>Works for more than just facilities.</p>
     </div>
 
-    <template v-else>
-      <div class="fc-left">
-        <section v-if="rawDisplay.length || energyInImports" class="fc-block">
-          <h3>Imports</h3>
-          <div v-if="rawDisplay.length || energyInImports" class="io-list">
-            <div v-for="[c, q] in irreducibleInputs" :key="c"
-                 class="input-row irreducible"
-                 :data-res="c"
-                 data-kind="self"
-                 @mouseenter="focused = c">
-              <FacItem :codeName="c" :qty="fmt(q)" :class="{ 'hl-input': hoverResource === c }" />
-              <span class="ship" v-if="s = ship(c, q)"><span class="n">{{ s.num }}</span><span class="u">{{ s.unit }}</span></span>
-            </div>
-            <div v-if="irreducibleInputs.length && reducibleInputs.length" class="input-separator"></div>
-            <div v-for="[c, q] in reducibleInputs" :key="c"
-                 class="input-row"
-                 :data-res="c"
-                 :class="{ clickable: !alwaysInputSet.has(c) }"
-                 @mouseenter="focused = c"
-                 @click="alwaysInputSet.has(c) ? undefined : handleInputClick(c)">
-              <FacItem :codeName="c" :qty="fmt(q)" :class="{ 'hl-input': hoverResource === c }" />
-              <span class="ship" v-if="s = ship(c, q)"><span class="n">{{ s.num }}</span><span class="u">{{ s.unit }}</span></span>
-            </div>
-            <div v-if="energyInImports" class="input-row clickable" @click="toggleEnergy" title="toggle energy: import / produce"
-                 :data-res="'Energy'"
-                 @mouseenter="focused = 'Energy'">
-              <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyDeficitMWh)" label="MWh" :class="{ 'hl-input': hoverResource === 'Energy' }" />
-              <span class="ship" v-if="s = ship('Energy', energyDeficitMWh)"><span class="n">{{ s.num }}</span><span class="u">{{ s.unit }}</span></span>
-            </div>
+    <div v-else class="fc-layout">
+      <section ref="totalsPanel" class="fc-left" aria-label="Plan totals" tabindex="-1">
+        <section v-if="readonly" class="fc-block products">
+          <h3>products</h3>
+          <div v-for="item in calc.desired" :key="item.codeName">
+            <FacItem :code-name="item.codeName" :qty="item.qty" wrap />
           </div>
-          <p v-else class="muted">none</p>
+        </section>
+        <section v-if="imports.length || energyInImports" class="fc-block">
+          <h3>imports</h3>
+          <div class="io-list">
+            <template v-for="({ codeName: c, quantity: q, shipping, canProduce }, index) in imports" :key="c">
+              <div v-if="canProduce && index > 0 && !imports[index - 1].canProduce" class="input-separator"></div>
+              <component :is="canProduce && !readonly ? 'button' : 'div'" class="input-row" :class="{ clickable: canProduce && !readonly }"
+                   :type="canProduce && !readonly ? 'button' : undefined" :data-res="c" :data-kind="canProduce ? undefined : 'self'"
+                   @mouseenter="focusResource(c)" @focus="focusResource(c)" @click="canProduce && switchResource($event, c)">
+                <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+                <span v-if="shipping" class="ship"><span class="n">{{ shipping.num }}</span><span class="u">{{ shipping.unit }}</span></span>
+              </component>
+            </template>
+            <component v-if="energyInImports" :is="readonly ? 'div' : 'button'" :class="{ clickable: !readonly }" class="input-row" :type="readonly ? undefined : 'button'" data-res="Energy"
+                 @click="switchResource($event, 'Energy')" :title="readonly ? undefined : 'toggle energy: import / produce'"
+                 @mouseenter="focusResource('Energy')" @focus="focusResource('Energy')">
+              <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyDeficitMWh)" label="MWh" :class="{ 'hl-input': hoverResource === 'Energy' }" />
+            </component>
+          </div>
         </section>
 
-        <section v-if="interOrdered.length" class="fc-block">
-          <h3>Intermediates</h3>
+        <section v-if="intermediates.length" class="fc-block">
+          <h3>intermediates</h3>
           <div class="io-list">
-            <template v-for="[c, q] in interOrdered" :key="c">
-              <div v-if="c === 'Energy'" class="inter-row"
-                   :data-res="c"
-                   @click="toggleEnergy" title="toggle energy: import / produce"
-                   @mouseenter="focused = 'Energy'">
-                <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyProducedMWh)" label="MWh" :class="{ 'hl-input': hoverResource === 'Energy' }" />
-                <span class="recipe-anno" v-if="interInputs('Energy').length">
-                  <img v-for="(inp, k) in interInputs('Energy')" :key="k"
-                       :src="gameIconUrl(inp.codeName)" class="anno-icon"
-                       :data-res="inp.codeName"
-                       data-kind="input"
-                       :class="{ 'hl-input': hoverResource === inp.codeName }"
-                       @error="$event.target.style.visibility = 'hidden'" />
+            <template v-for="({ codeName: c, quantity: q, isEnergy, alternatives, inputs }, index) in intermediates" :key="c">
+              <div v-if="alternatives && index > 0 && !intermediates[index - 1].alternatives" class="input-separator"></div>
+              <component :is="readonly ? 'div' : 'button'" class="inter-row" :type="readonly ? undefined : 'button'" :data-res="c"
+                   :title="isEnergy && !readonly ? 'toggle energy: import / produce' : undefined"
+                   @click="switchResource($event, c)" @focus="focusResource(c)" @mouseenter="focusResource(c)">
+                <FacItem :codeName="c" :qty="isEnergy ? fmtEnergyMWh(q) : fmt(q)" :label="isEnergy ? 'MWh' : null"
+                         :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+                <span class="recipe-anno" v-if="inputs.length">
+                  <span v-for="(inp, k) in inputs" :key="k" class="ingredient" :data-res="inp.codeName" data-kind="input">
+                    <img :src="gameIconUrl(inp.codeName)" class="anno-icon" :alt="displayName(inp.codeName)"
+                         :class="{ 'hl-input': hoverResource === inp.codeName }"
+                         @error="$event.target.style.visibility = 'hidden'" />
+                  </span>
                 </span>
-              </div>
-              <div v-else class="inter-row"
-                   :data-res="c"
-                   @mouseenter="focused = c"
-                   @click="handleInputClick(c)">
-                <FacItem :codeName="c" :qty="fmt(q)" :class="{ 'hl-input': hoverResource === c }" />
-                <span class="recipe-anno" v-if="interInputs(c).length">
-                  <img v-for="(inp, k) in interInputs(c)" :key="k"
-                       :src="gameIconUrl(inp.codeName)" class="anno-icon"
-                       :data-res="inp.codeName"
-                       data-kind="input"
-                       :class="{ 'hl-input': hoverResource === inp.codeName }"
-                       @error="$event.target.style.visibility = 'hidden'" />
-                </span>
-              </div>
-              <div v-if="c === interSeparatorKey" class="input-separator"></div>
+              </component>
             </template>
           </div>
         </section>
 
         <section v-if="byDisplay.length" class="fc-block">
-          <h3>By-products</h3>
+          <h3>by-products</h3>
           <div class="io-list">
-            <div v-for="[c, q] in byDisplay" :key="c" class="by-row input-row"
-                 :data-res="c"
-                 data-kind="self"
-                 @mouseenter="focused = c">
-              <FacItem :codeName="c" :qty="fmt(q)" :class="{ 'hl-input': hoverResource === c }" />
-              <span class="ship" v-if="s = ship(c, q)"><span class="n">{{ s.num }}</span><span class="u">{{ s.unit }}</span></span>
+            <div v-for="{ codeName: c, quantity: q, shipping } in byDisplay" :key="c" class="by-row input-row"
+                 :data-res="c" data-kind="self" @mouseenter="focusResource(c)">
+              <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+              <span v-if="shipping" class="ship"><span class="n">{{ shipping.num }}</span><span class="u">{{ shipping.unit }}</span></span>
             </div>
           </div>
         </section>
 
         <section v-if="powerByFacility.length" class="fc-block">
-          <h3>Facilities</h3>
+          <h3>facilities</h3>
           <div class="power-list">
             <div v-for="f in powerByFacility" :key="f.facilityKey + '|' + (f.mod || '')" class="power-row">
-              <img :src="gameIconUrl(f.facilityKey)"
-                   class="fac-icon"
+              <img :src="stationIcon(f)" :data-item-code="f.facilityKey"
+                   class="fac-icon" alt=""
                    @error="$event.target.style.visibility = 'hidden'" />
-              <span class="nm">{{ f.label }}</span>
+              <span class="nm" :data-item-code="f.facilityKey" :title="f.label">{{ f.label }}</span>
               <span class="pw" :title="facilityTimingHelp(f)" :class="{ neg: f.consumptionKw > 0, pos: f.productionKw > 0 }">{{ facPowerText(f) }}</span>
             </div>
           </div>
-          <div class="input-separator"></div>
-          <div class="summary">
-            <span class="sum-cell peak"><span class="peak-val">{{ fmtMW(peakPowerMW) }}</span>MW</span>
-            <span class="sum-cell mod-cost" v-for="[code, q] in buildingCostEntries" :key="code" :title="displayName(code)">
+          <div v-if="peakPowerMW || buildingCostEntries.length" class="summary">
+            <span class="sum-cell peak" title="Peak draw with distinct upgrades running in parallel"><span class="peak-val">{{ fmtMW(peakPowerMW) }}</span>MW</span>
+            <span class="sum-cell mod-cost" v-for="[code, q] in buildingCostEntries" :key="code" :data-item-code="code" :title="displayName(code)">
               <span class="mc-qty">{{ q }}</span><span class="mc-x">x</span>
-              <img :src="gameIconUrl(code)" class="mc-icon"
+              <img :src="gameIconUrl(code)" class="mc-icon" :alt="displayName(code)"
                    @error="$event.target.style.visibility = 'hidden'" />
             </span>
             <span class="sum-cell muted" v-if="!buildingCostEntries.length">no build cost data</span>
           </div>
         </section>
+      </section>
 
-        
-      </div>
-
-      <div class="fc-right">
-        <div v-for="g in pickerGroups" :key="g.codeName"
-             class="group">
-          <div
+      <section ref="recipesPanel" class="fc-right" aria-label="Recipes" tabindex="-1">
+        <div v-for="g in pickerGroups" :key="g.codeName" class="group">
+          <h3 class="group-label">{{ displayName(g.codeName) }}</h3>
+          <component :is="readonly ? 'div' : 'button'"
             v-for="entry in g.recipes"
-            :key="entry.r.facilityKey + '|' + (entry.r.mod || '') + '|' + entry.item"
+            :key="entry.index"
             class="recipe-row"
-            :class="{ active: entry.active, clickable: clickableRecipes.has(entry.r) }"
-            :title="entry.active ? 'click to deactivate' : ''"
-            @click="clickableRecipes.has(entry.r) && handleRecipePick(entry)"
+            :type="readonly ? undefined : 'button'"
+            :class="{ active: entry.active }"
+            :aria-pressed="readonly ? undefined : entry.active"
+            :title="entry.r.order?.timing ?? (!readonly && entry.active ? 'click to deactivate' : '')"
+            @click="handleRecipePick($event.currentTarget, g.codeName, entry)"
           >
             <span class="fac-info">
-            <img :src="gameIconUrl(entry.r.facilityKey)"
-                 class="fac-icon"
-                 @error="$event.target.style.visibility = 'hidden'" />
-            <span class="fac-label">{{ modLabel(entry.r) }}</span><sup v-if="recipeTechTier(entry.r) >= 2"
-                       class="tier-badge"
-                       :title="`Tech tier ${recipeTechTier(entry.r)} — not available from the start; requires advancing the tech tree`">T{{ recipeTechTier(entry.r) }}</sup>
-          </span>
+              <img :src="stationIcon(entry.r)" class="fac-icon" :data-item-code="entry.r.facilityKey" alt=""
+                   @error="$event.target.style.visibility = 'hidden'" />
+              <span class="fac-label" :data-item-code="entry.r.facilityKey">{{ modLabel(entry.r) }}</span><sup v-if="recipeTechTier(entry.r) >= 2"
+                         class="tier-badge"
+                         :title="`Tech tier ${recipeTechTier(entry.r)} — not available from the start; requires advancing the tech tree`">T{{ recipeTechTier(entry.r) }}</sup>
+            </span>
             <span class="io-inputs">
-              <FacItem v-for="(inp, k) in entry.r.inputs" :key="k" :codeName="inp.codeName" :qty="inp.quantity"
+              <FacItem v-for="(inp, k) in entry.r.inputs" :key="k" :codeName="inp.codeName" :qty="entry.r.order ? Number(inp.quantity.toFixed(2)) : inp.quantity" :channel="inp.channel" :title="displayName(inp.codeName)"
                        :data-res="inp.codeName"
                        data-kind="input"
                        :class="{ 'hl-input': hoverResource === inp.codeName }" />
@@ -471,36 +354,45 @@ const alwaysInputSet = computed(() => {
             </span>
             <span class="arrow-col">→</span>
             <span class="io-outputs">
-              <FacItem v-for="(out, k) in entry.r.outputs.filter(o => o.codeName !== 'Energy')" :key="k" :codeName="out.codeName" :qty="out.quantity"
+              <FacItem v-for="(out, k) in entry.r.outputs.filter(o => o.codeName !== 'Energy')" :key="k" :codeName="out.codeName" :qty="out.quantity" :channel="out.channel" :title="displayName(out.codeName)"
                        :data-res="out.codeName"
                        data-kind="output"
                        :class="{ 'hl-input': hoverResource === out.codeName }" />
+              <small v-if="entry.r.order?.crates">{{ entry.r.order.crates }} {{ entry.r.order.crates === 1 ? 'crate' : 'crates' }}</small>
               <PowerChip v-if="entry.r.powerDelta > 0" :recipe="entry.r" />
             </span>
-            <span class="io-time" :title="entry.active ? recipeTimingHelp(entry.r) : undefined" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? fmtDuration(timeByRecipe.get(entry.r)) : (entry.showDefault ? '(default)' : '') }}</span>
-          </div>
+            <span class="io-time" :title="entry.active ? entry.r.order?.timing ?? recipeTimingHelp(entry.r) : undefined" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? planRecipeTime(entry.r) : (entry.showDefault ? '(default)' : '') }}</span>
+          </component>
         </div>
-      </div>
-    </template>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped lang="sass">
 .fac-calc
-  display: flex
-  gap: 24px
-  align-items: flex-start
-  width: 1250px
+  container: facility-plan / inline-size
+  &:has(.fc-layout)
+    max-width: 1250px
 
-.fc-left
-  flex: 0 0 410px
-  padding-right: 16px
+.fc-layout
+  display: grid
+  grid-template-columns: min(48%, 426px) minmax(0, 1fr)
+  gap: 24px
+  align-items: start
+
+// Keep both columns within the workspace, including the detail pane padding.
+// A long list of target recipes must not scroll the totals off the page.
+.fc-left, .fc-right
+  min-width: 0
   overflow-y: auto
   overflow-x: hidden
-  position: sticky
-  top: 0
-  max-height: 100vh
-  align-self: start
+  height: calc(100dvh - var(--bar-height, 0px) - 32px)
+  display: flex
+  flex-direction: column
+
+  > *
+    flex-shrink: 0
 
   &::-webkit-scrollbar
     width: 3px
@@ -509,16 +401,8 @@ const alwaysInputSet = computed(() => {
     background: #444
     border-radius: 2px
 
-.fc-right
-  flex: 1
-  min-width: 0
-
-.fc-empty
-  color: #999
-  text-align: center
-  margin-top: 30px
-  b
-    color: #bfe6bf
+.fc-left
+  padding-right: 16px
 
 .fc-block
   margin-bottom: 12px
@@ -533,7 +417,19 @@ const alwaysInputSet = computed(() => {
     border-bottom: 1px solid #333
     padding-bottom: 4px
 
+button.input-row, .inter-row, .recipe-row
+  background: transparent
+  border: 0
+  color: inherit
+  font: inherit
+  text-align: left
+
+  &:focus-visible
+    outline: 2px solid #bbb
+    outline-offset: -2px
+
 .inter-row
+    box-sizing: border-box
     display: flex
     align-items: center
     gap: 8px
@@ -542,14 +438,18 @@ const alwaysInputSet = computed(() => {
     cursor: pointer
     width: 100%
 
-    // Right-aligned annotation: the inputs of the row's selected recipe
-    // (icons only), e.g. "← <icon1> <icon2> …".
     .recipe-anno
       margin-left: auto
       display: flex
       align-items: center
       gap: 3px
       flex-shrink: 0
+
+      .ingredient
+        display: inline-flex
+        align-items: center
+        gap: 3px
+        overflow-wrap: anywhere
 
       .anno-icon
         width: 22px
@@ -564,11 +464,8 @@ const alwaysInputSet = computed(() => {
       overflow: hidden
       max-width: 100%
 
-      .nm
-        flex: 1 1 auto
-        min-width: 0
-
 .input-row
+    box-sizing: border-box
     display: flex
     align-items: center
     gap: 8px
@@ -577,10 +474,6 @@ const alwaysInputSet = computed(() => {
     width: 100%
     cursor: default
     opacity: 0.65
-
-    &.irreducible
-      // No special visual needed — base styles already dim and
-      // use default cursor for items with no facility recipe.
 
     &.clickable
       cursor: pointer
@@ -592,10 +485,6 @@ const alwaysInputSet = computed(() => {
     .fac-item
       overflow: hidden
       max-width: 100%
-
-      .nm
-        flex: 1 1 auto
-        min-width: 0
 
 .ship
   margin-left: auto
@@ -662,38 +551,18 @@ const alwaysInputSet = computed(() => {
 .by-row
   opacity: 1
 
-.fac-list
-  display: flex
-  flex-direction: column
-  align-items: flex-start
-
-.fac-row
-  display: flex
-  align-items: center
-  gap: 8px
-  padding: 3px 8px
-  border-radius: 4px
-  width: 100%
-
-  .fac-icon
-    width: 28px
-    height: 28px
-    object-fit: contain
-    flex-shrink: 0
-
-  .nm
-    color: #ddd
-    font-size: 15px
-
 .power-list
   display: flex
   flex-direction: column
   align-items: flex-start
 
 .power-row
+  flex-wrap: wrap
+  row-gap: 0
+  box-sizing: border-box
   display: flex
   align-items: center
-  gap: 8px
+  column-gap: 8px
   padding: 1px 8px
   border-radius: 4px
   width: 100%
@@ -709,11 +578,7 @@ const alwaysInputSet = computed(() => {
     font-size: 15px
     flex: 1 1 auto
     min-width: 0
-    overflow: hidden
-    text-overflow: ellipsis
-    white-space: nowrap
-    margin-right: 0
-    padding-right: 0
+    overflow-wrap: anywhere
 
   .pw
     color: #9ad
@@ -730,9 +595,6 @@ const alwaysInputSet = computed(() => {
     &.pos
       color: #7ecc7e
 
-// Summary line below the Facilities list (separated by .input-separator):
-//   <peak>MW  <qty> x <icon>  <qty> x <icon> ...
-// Centered, with spacing between cells.
 .summary
   margin-top: 6px
   display: flex
@@ -740,6 +602,7 @@ const alwaysInputSet = computed(() => {
   justify-content: center
   align-items: center
   gap: 12px
+  overflow-wrap: anywhere
   font-size: 14px
   color: #ddd
 
@@ -761,6 +624,10 @@ const alwaysInputSet = computed(() => {
         color: #e8c674
 
   .mod-cost
+    // Let long material names wrap, not the digits in their quantities.
+    .mc-qty, .mc-x
+      flex-shrink: 0
+      white-space: nowrap
     .mc-qty
       font-weight: 600
       font-variant-numeric: tabular-nums
@@ -770,20 +637,37 @@ const alwaysInputSet = computed(() => {
       color: #999
 
     .mc-icon
+      flex-shrink: 0
       width: 20px
       height: 20px
       object-fit: contain
 
-// Primary-output groups. Each group has a right border.
+// Each target or resource has its own recipe group.
 .group
   margin-bottom: 12px
   border-right: 1px solid #555
   padding-right: 12px
 
+.group-label
+  position: absolute
+  clip-path: inset(50%)
+  width: 1px
+  height: 1px
+  overflow: hidden
+  margin: 0
+
+.readonly
+  .inter-row, .recipe-row
+    cursor: default
+  .recipe-row.active:hover
+    background: var(--green-active)
+
 .recipe-row
+  box-sizing: border-box
   position: relative
   display: grid
-  grid-template-columns: 68px 1fr auto 1fr 80px
+  width: 100%
+  grid-template-columns: 68px minmax(0, 1fr) auto minmax(0, 1fr) minmax(80px, max-content)
   gap: 6px 8px
   padding: 6px 8px
   border-radius: 4px
@@ -827,41 +711,21 @@ const alwaysInputSet = computed(() => {
       color: #e8c674
       cursor: help
 
-  .io-inputs
-    display: flex
-    flex-direction: column
-    gap: 2px
-    min-width: 0
-
-    .fac-item
-      overflow: hidden
-      max-width: 100%
-
-      .nm
-        flex: 1 1 auto
-        min-width: 0
-
-  .io-outputs
-    display: flex
-    flex-direction: column
-    gap: 2px
-    min-width: 0
-
-    .fac-item
-      overflow: hidden
-      max-width: 100%
-
-      .nm
-        flex: 1 1 auto
-        min-width: 0
-
-  // The power×time line (PowerChip) must never be clipped — keep it at its
-  // natural width even if its grid column is tight, so “<mag>MW × <time>s”
-  // always reads in full.
   .io-inputs, .io-outputs
+    display: flex
+    flex-direction: column
+    gap: 2px
+    min-width: 0
+
+    small
+      color: #aaa
+
     .power-chip
-      overflow: visible
-      min-width: auto
+      white-space: normal
+
+      :deep(.qty)
+        min-width: 0
+        flex-shrink: 1
 
   .arrow-col
     color: #888
@@ -894,17 +758,107 @@ const alwaysInputSet = computed(() => {
     &:hover
       background: #244824
 
-  // Dimmed (not clickable): a recipe that neither produces a relevant item nor
-  // is currently active. Clicking can't usefully change the plan for it, so
-  // clickable (a pinned recipe that outlives its output stays deactivatable) —
-  &:not(.clickable)
-    opacity: 0.4
-    pointer-events: none
-    cursor: default
-    // Keep timing help available without enabling the dimmed recipe's action.
-    .power-chip
-      pointer-events: auto
+// Keep full names readable when the two columns are compressed or stacked.
+@container facility-plan (width > 580px)
+  .input-row, .inter-row, .power-row
+    padding-block: 0
 
-  &:hover
-    opacity: 1
+  .inter-row .fac-item
+    flex: 1 1 0
+
+@container facility-plan (max-width: 1050px)
+  .recipe-row .fac-item :deep(.nm)
+    white-space: normal
+    overflow-wrap: anywhere
+
+@container facility-plan (max-width: 580px)
+  .fac-item :deep(.nm)
+    white-space: normal
+    overflow-wrap: anywhere
+
+@container facility-plan (max-width: 850px)
+  .fc-layout
+    gap: 14px
+
+  .fc-left
+    padding-right: 0
+
+  .summary
+    gap: 5px
+    font-size: 13px
+
+  .input-row, .inter-row, .power-row
+    flex-wrap: wrap
+    gap: 0 6px
+    padding-inline: 4px
+
+  .input-row .fac-item, .inter-row .fac-item
+    flex: 1 1 min-content
+
+    :deep(.nm)
+      overflow-wrap: break-word
+
+  .power-row
+    .nm
+      flex: 1 1 8rem
+    .pw
+      font-size: 13px
+
+// Longer station names and unknown durations need the extra row at half HD.
+@container facility-plan (max-width: 1050px)
+  .group
+    border: 0
+    padding-right: 0
+
+  // Move station and workload above the inputs/outputs before the columns
+  // become too narrow to fit the names, power and quantities side by side.
+  .recipe-row
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)
+    gap: 3px 5px
+
+    .fac-info
+      grid-area: 1 / 1 / 2 / 3
+      flex-direction: row
+      gap: 4px
+      .fac-icon
+        width: 28px
+        height: 28px
+      .fac-label
+        text-align: left
+        width: auto
+        font-size: 13px
+    .io-inputs
+      grid-area: 2 / 1
+    .arrow-col
+      grid-area: 2 / 2
+      margin: 0
+    .io-outputs
+      grid-area: 2 / 3
+    .io-time
+      grid-area: 1 / 3
+      align-self: center
+
+@container facility-plan (max-width: 580px)
+  .fc-layout
+    grid-template-columns: minmax(0, 1fr)
+
+  .fc-left, .fc-right
+    height: auto
+    overflow: visible
+
+@container facility-plan (max-width: 430px) or (580px < width <= 850px)
+  // If a word cannot fit beside the icon and count, let the name use the
+  // full column rather than splitting the word across short lines.
+  .recipe-row .fac-item
+    flex-wrap: wrap
+    row-gap: 0
+
+    :deep(.nm)
+      flex: 1 0 min-content
+      max-width: 100%
+      overflow-wrap: break-word
+
+@media (pointer: coarse), (max-width: 600px)
+  button.input-row, button.inter-row
+    min-height: 44px
 </style>

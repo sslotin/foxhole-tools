@@ -1,0 +1,64 @@
+--- General
+
+Multitask. Bring resources to the refinery between setting orders in factories. Do facility work between emptying stationary harvesters. Refresh mines you drive by during frontline deliveries
+
+You can interact with nearby buildings while in a crane by pressing shift+E and transfer resources between a facility and a container placed an any pad, a transfer station or in front of a mine
+
+--- Frontline logi
+
+A "starter kit" for a newly built or captured base: 40-50 shirts, 200-300 bmats, meds (bandages, plasma, trauma and aid kits, and medic uniforms), stickies, shovels, grenades and some guns and ammo
+
+One well-measured truckload of supplies can cover 30-40 casualties. If you wan to do logistics exclusively, choose a hex with at least 300 casualties per hour or you will oversupply
+
+You don't have to use trucks and roads. Flatbeds and jeeps have a good off-road speed. A barge holds a truck plus 15 crates, and a freighter holds 5 trucks plus 10 crates. This is useful in blockades
+
+--- Building
+
+Construction equipment saves 28 minutes of hammering/shoveling for one truckload of gravel from a concrete mixer at the nearest salvage mine or a coal field and moving it with a crane
+
+ACVs can build ~60% faster than hammering and remove T2 trenches. Upgrading a CV costs 10 pcons in a field station
+
+--- Transportation
+
+All MPF-produced shippables can be crated at any seaport/depot (3x). Deliver crated vehicles and bring back crated containers, flatbeds and freighters on your return trips
+
+To pass bridges faster on a freighter, brake as you open it, start re-accelerating at ~4kn and pass at ~7kn instead of zero. This also applies to other vehicles waiting for an obstacle to clear
+
+Always deliver to the most forward depot. If rail/waterway does not exist, unload containers at the closest point with a mobile crane and relay with flatbeds: every trip saves 4 for frontline logis
+
+If you have enough shipping volume, do back-to-back train runs for efficiency: after a forward trip, you can continue driving solo on return and repeat runs without the need to set switches
+
+--- Production
+
+Nothing that uses emats (except for mammons, harpas and satchels) is efficent to produce in a factory or an MPF. Donate them to an Infantry Kit Factory instead
+
+The most efficient way to make bmats is with stationary harvesters and a small train on a field close to a refinery (5x faster than with a hammer & truck). Do not build any resource-intensive facilities there
+
+Pick facility location to minimize shipping volume. 1rc of hemats is 20.8 pallets of 120mm, so better make it on the frontline. One pallet of concrete is 7.2rc of coal, so better make it on coal
+
+An MPF provides a ~39% average discount when ordering 9 item crates and a ~30% discount when ordering 15 vehicles or structures.
+
+It is more transportation-efficient to make msupps in a materials factory at the nearest salvage mine or field than in a factory or MPF (unless salvage is abundant and you're supplying the logi town)
+
+--- Facilities
+
+An excavator upgrade is almost never worth it due to slower output and absurdly high petrol/hoil usage. Squadlock your harvesters and don't let noobs upgrade them
+
+The best power sources are pipeable oil, a coal field within 500m and a refinery with a diesel LTS. Running anything beyond a 6MW ammo fac on imported fuel is not viable (unless you have a Tümmler)
+
+--- Early war
+
+On day 1, build mines, oil fields, small trains connecting salvage fields to refineries, and maybe BB cores for tech. Everything else does not help the faction and can be done more efficiently later
+
+Midline depots and seaports start with lots of rifles and ammo that last for 2-3 days, and shirts and frag grenades that last for 5-8 hours. Prioritize making mammons and meds first
+
+You can build a sufficient T1 oil field on 3-4 foundations in well under an hour. Start producing petrol as soon as possible, and on T2 leave just the oil wells and a pipe to the nearest salvage field
+
+--- Resources
+
+Salvage mines take between 15 and 25 minutes to fill from 0 to 5000 depending on population. Salvage/coal fields take between 30 and 67 minutes to respawn. Components and sulfur have 4x those timings
+
+You only need a "claim" if you are producing planes or battle tanks, for all other purposes resources are abundant (even a drydock making ships 24/7 would only consume ~25% of an oil field)
+
+Each faction has a budget of rares and tmats that grows over time, and the spawn rates increase with the uncollected deficit (up to ~720/field); harvesting them does not increase the long-term amount
+

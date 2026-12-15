@@ -137,6 +137,10 @@ describe('shippable', () => {
 
   it('Energy and non-positive q are not shippable', () => {
     expect(shippable('Energy', 5)).toBeNull()
+    expect(shippable('Cloth', 6000)).toBeNull()
+    expect(shippable('Metal', 5000)).toEqual({ count:1, unit:'rc' })
+    expect(crateItems.has('FlameAmmo')).toBe(false)
+    expect(shippable('FlameAmmo', 30)).toEqual({ count:.5, unit:'plt' })
     expect(shippable('Components', 0)).toBeNull()
     expect(shippable('Components', -3)).toBeNull()
   })

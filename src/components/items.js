@@ -1,4 +1,5 @@
 import { metadata } from '../game-data.mjs'
+import { eligibleCodes, rowPreference } from './report-settings.mjs'
 
 const relevantItems = {
   SoldierSupplies: {
@@ -33,6 +34,14 @@ const relevantItems = {
   MedicUniformC: {
     short: "medic",
     target: 6,
+  },
+  ArmourMedicUniformW: {
+    short: "medic armor",
+    target: 1,
+  },
+  ArmourMedicUniformC: {
+    short: "medic armor",
+    target: 1,
   },
 
   RifleAmmo: {
@@ -653,7 +662,7 @@ const relevantItems = {
 function getTarget(name, settings) {
   const item = relevantItems[name];
   const meta = metadata[name];
-  if (item.target === undefined || (meta.warden !== undefined && meta.warden != settings.warden && !settings.configure)) {
+  if (item?.target === undefined || (meta.warden !== undefined && meta.warden != settings.warden && !settings.configure)) {
     return 0;
   }
   const mult = settings.targetShirts / 100;
@@ -665,7 +674,13 @@ function getTarget(name, settings) {
 
 function isDisplayed(name, count, settings) {
   const meta = metadata[name];
-  return (count > 0 || getTarget(name, settings) > 0) && (settings.configure || meta.warden === undefined || settings.warden == meta.warden || (!name.includes('Uniform') && count > 0));
+  if (!meta) return false;
+  const preference = rowPreference(settings, 'frontline', name);
+  if (preference !== 'auto') return preference === 'show';
+  return Object.hasOwn(relevantItems, name) && (settings.configure || (
+    (count > 0 || getTarget(name, settings) > 0) &&
+    (matchesFaction(name, settings) || (!name.includes('Uniform') && count > 0))
+  ));
 }
 
 const relevantCrates = [
@@ -694,6 +709,26 @@ const relevantCrates = [
   'WaterWallMaterials'
 ];
 
-//console.log(relevantCrates);
+const defaultCrates = new Set(relevantCrates);
+const supplementalCrates = eligibleCodes.stockpile.filter(name =>
+  !defaultCrates.has(name) && metadata[name]?.quantityPerCrate > 0
+);
 
-export { relevantItems, relevantCrates, getTarget, isDisplayed };
+function stockpileCrateCodes(settings) {
+  return [...relevantCrates, ...supplementalCrates.filter(name => rowPreference(settings, 'stockpile', name) === 'show')];
+}
+
+function matchesFaction(name, settings) {
+  return metadata[name].warden === undefined || metadata[name].warden === settings.warden;
+}
+
+function isCrateDisplayed(name, settings) {
+  const preference = rowPreference(settings, 'stockpile', name);
+  return preference === 'show' || (preference === 'auto' && (settings.configure || matchesFaction(name, settings)));
+}
+
+function isCrateCounted(name, settings) {
+  return !settings.hiddenCrates.includes(name) && isCrateDisplayed(name, settings);
+}
+
+export { relevantItems, relevantCrates, getTarget, isDisplayed, stockpileCrateCodes, matchesFaction, isCrateDisplayed, isCrateCounted };

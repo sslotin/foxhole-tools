@@ -46,16 +46,44 @@ describe('fixed processing order', () => {
     ])
   })
   it('topoOrder respects "produce X before Y" (SandbagMaterials before Cmats)', () => {
-    const a = expandState([{ codeName: 'FacilityMaterials1', qty: 1 }], {}, DEFAULT_IMPORTED)
-    const order = topoOrder(a, [{ codeName: 'FacilityMaterials1', qty: 1 }])
-    expect(order.indexOf('SandbagMaterials')).toBeLessThan(order.indexOf('FacilityMaterials1'))
+    const desired = [{ codeName: 'FacilityMaterials1', qty: 1 }]
+    const order = topoOrder({ SandbagMaterials: null, FacilityMaterials1: null }, desired)
+    expect(order).toEqual(['SandbagMaterials', 'FacilityMaterials1'])
   })
   it('topoOrder respects Oil before Sulfur and Energy before Sulfur', () => {
-    const desired = [{ codeName: 'Sulfur', qty: 10 }]
+    const desired = [{ codeName: 'Sulfur', qty: 10 }, { codeName: 'Oil', qty: 50 }]
     const a = expandState(desired, { Energy: defaultPowerRecipe() }, DEFAULT_IMPORTED)
     const order = topoOrder(a, desired)
     expect(order.indexOf('Oil')).toBeLessThan(order.indexOf('Sulfur'))
     expect(order.indexOf('Energy')).toBeLessThan(order.indexOf('Sulfur'))
+  })
+})
+
+describe('recipe dependencies take precedence over conflicting produce-before hints', () => {
+  it('imports both pinned Oil and the Oil needed to manufacture Sulfur, in either target order', () => {
+    const desired = [{ codeName: 'Sulfur', qty: 60 }, { codeName: 'Oil', qty: 50 }]
+    const imported = new Set(DEFAULT_IMPORTED)
+    imported.delete('Sulfur')
+    const plan = resolvePlan(desired, {}, imported)
+    const reversed = resolvePlan([...desired].reverse(), {}, imported)
+
+    expect(plan.intermediate.FacilityOil1).toBe(40)
+    expect(plan.raw.Oil).toBeCloseTo(50 + 40 * 50 / 30)
+    expect(reversed).toEqual(plan)
+  })
+
+  it('manufactures the Coal needed for Assembly Materials I when Coal uses the Sulfur Excavator', () => {
+    const excavator = recipesFor('Coal').find(r => r.facilityKey === 'FacilityMineResource3' && r.mod === 'Excavator')
+    const plan = resolvePlan([{ codeName: 'FacilityMaterials4', qty: 1 }], { Coal: excavator }, DEFAULT_IMPORTED)
+
+    expect(plan.intermediate.FacilityCoal1).toBe(75)
+    // Coke needs Coal, which needs Heavy Oil: the Heavy-Oil-before-Coke hint must yield.
+    const coal = 75 * 200 / 165
+    const heavyOil = coal * 6 / 5
+    expect(plan.intermediate.Coal).toBeCloseTo(coal)
+    expect(plan.intermediate.FacilityOil1).toBeCloseTo(heavyOil)
+    expect(plan.raw.Oil).toBeCloseTo(heavyOil * 50 / 30)
+    expect(plan.raw.Coal).toBeUndefined()
   })
 })
 
@@ -175,6 +203,17 @@ describe('produced energy covers its own fuel chain (no hidden deficit)', () => 
     const p = plan.processes.find(x => x.item === 'Energy')
     return p ? energyMWh(p.recipe) * p.runs : 0
   }
+  it.each([false, true])('supplies a pinned generator fuel chain (also targeted: %s)', extraTarget => {
+    const fuel = recipesFor('FacilityOil1').find(r => r.mod === 'AdvCoalLiquefier')
+    const desired = [{ codeName: 'FlameAmmo', qty: 50 }]
+    if (extraTarget) desired.push({ codeName: 'FacilityOil1', qty: 30 })
+    const plan = resolvePlan(desired, { FacilityOil1: fuel }, DEFAULT_IMPORTED, { energyImported: false })
+    const runs = plan.processes.find(p => p.recipe === fuel).runs
+    expect(runs).toBeGreaterThan(0)
+    expect(plan.raw.Coal).toBeCloseTo(300 * runs)
+    expect(plan.intermediate.Water).toBeCloseTo(100 * runs)
+    expect(reactorProduced(plan)).toBeCloseTo(totalConsumed(plan), 9)
+  })
   it('single target: reactor output >= total consumption', () => {
     const plan = resolvePlan([{ codeName: 'FlameAmmo', qty: 50 }], {}, DEFAULT_IMPORTED, { energyImported: false })
     expect(reactorProduced(plan)).toBeGreaterThanOrEqual(totalConsumed(plan) - 1e-9)

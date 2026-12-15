@@ -30,23 +30,28 @@ export function techRows(start, bands) {
   }
   return [...tiers.values()].sort((a,b) => a.tier-b.tier)
 }
+export function pendingRebuild(site, observedAt, bands) {
+  if (!Object.hasOwn(kinds, site.kind) || !['neutral', 'flip'].includes(site.cohort)) return null
+  const group = site.kind === 'aircraft-depot' ? 'aircraftDepot' : 'firstIndustry'
+  const band = bands.infrastructure[group]?.[site.cohort]
+  if (!band || (band.base && band.base !== site.base)) return null
+  // Condition on still pending at the observation, not at the viewer's wall clock.
+  const age = (Date.parse(observedAt) - Date.parse(site.capturedAt)) / hour
+  if (!Number.isFinite(age) || age < 0) return null
+  const later = band.completionHours.filter(h => h >= age)
+  const n = later.length
+  const q = p => {
+    const i = p*(n-1), lo = Math.floor(i)
+    return later[lo] + (i-lo)*(later[Math.ceil(i)]-later[lo])
+  }
+  const eta = n >= 5 ? interval(site.capturedAt, { n, low:q(.025), mid:q(.5), high:q(.975) }) : null
+  return { ...site, region:regionName(site.region), eta, n, age }
+}
 export function siteRows(feed, activity, bands, now) {
   if (!activeWar(activity, now) || feed?.warNumber !== activity.warNumber || feed?.status !== 'ok' || !fresh(feed.asOf, now)) return []
   return feed.sites.flatMap(site => {
-    if (!kinds[site.kind] || !(Date.parse(site.capturedAt) <= now)) return []
-    const group = site.kind === 'aircraft-depot' ? 'aircraftDepot' : 'firstIndustry'
-    const band = bands.infrastructure[group]?.[site.cohort]
-    if (!band || (band.base && band.base !== site.base)) return []
-    // Condition on still pending at the observation, not at the viewer's wall clock.
-    const age = (Date.parse(feed.asOf) - Date.parse(site.capturedAt)) / hour
-    const later = band.completionHours.filter(h => h >= age)
-    const n = later.length
-    const q = p => {
-      const i = p*(n-1), lo = Math.floor(i)
-      return later[lo] + (i-lo)*(later[Math.ceil(i)]-later[lo])
-    }
-    const eta = n >= 5 ? interval(site.capturedAt, { n, low:q(.025), mid:q(.5), high:q(.975) }) : null
-    return [{ ...site, region:regionName(site.region), eta, n }]
+    const row = Date.parse(site.capturedAt) <= now && pendingRebuild(site, feed.asOf, bands)
+    return row ? [row] : []
   }).sort((a,b) => (a.eta?.mid ?? Infinity)-(b.eta?.mid ?? Infinity) || a.site.localeCompare(b.site))
 }
 export function usableRates(feed, now) {

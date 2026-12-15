@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { nextTick } from 'vue'
-import { calc, chooseRecipe, toggleEnergy, toggleImported, addDesired } from './store.mjs'
+import { calc, chooseRecipe, toggleEnergy, toggleImported, addDesired, loadCalculatorPreview, sanitizeCalculatorState, serializeCalculatorState } from './store.mjs'
 import { recipesFor, defaultRecipe } from './recipes.mjs'
 import { resolvePlan } from './resolver.mjs'
 
@@ -156,5 +156,42 @@ describe('plan state resets only when all targets are unpinned', () => {
     expect(calc.imported).toEqual([])
     expect(calc.skipAutoImport).toEqual([])
     expect(calc.energyImported).toBe(true)
+  })
+})
+describe('Calculator shares', () => {
+  it('exports recipe identity rather than trusted recipe data and safely restores an independent plan', () => {
+    const source = loadCalculatorPreview({ version: 1, desired: [{ codeName: 'FacilityMaterials1', qty: 8 }] })
+    const alternate = recipesFor('FacilityMaterials1').find(recipe => recipe.mod === 'Recycler')
+    chooseRecipe('FacilityMaterials1', alternate, source)
+    chooseRecipe('Energy', recipesFor('Energy')[0], source)
+    toggleImported('Diesel', source)
+    toggleImported('Petrol', source)
+    chooseRecipe('Concrete', recipesFor('Concrete')[0], source)
+    const snapshot = JSON.parse(JSON.stringify(serializeCalculatorState(source)))
+    expect(snapshot.selectedRecipes.FacilityMaterials1).toMatch(/^FacilityRefinery1:Recycler:[0-9]+$/)
+    expect(snapshot.energyImported).toBe(false)
+    const preview = loadCalculatorPreview(snapshot)
+    expect(preview.selectedRecipes.FacilityMaterials1).toBe(alternate)
+    preview.desired[0].qty = 37
+    preview.imported.splice(0)
+    expect(source.desired[0].qty).toBe(8)
+    expect(source.imported).toEqual(['Diesel', 'Petrol'])
+    expect(snapshot.imported).toEqual(['Diesel'])
+    expect(snapshot.selectedRecipes.Concrete).toBeUndefined()
+    expect(snapshot.desired[0].qty).toBe(8)
+  })
+
+  it('filters malformed, duplicate, unavailable and prototype targets without coercion', () => {
+    const snapshot = sanitizeCalculatorState(JSON.parse(`{
+      "version":1,"active":true,"desired":[{"codeName":"FacilityMaterials1","qty":5},
+        {"codeName":"FacilityMaterials1","qty":50},{"codeName":"Factory","qty":1},
+        {"codeName":"Energy","qty":1},{"codeName":"__proto__","qty":1},{"codeName":"FlameAmmo","qty":"5"}],
+      "selectedRecipes":{"FacilityMaterials1":{"outputs":[]},"constructor":"Invalid::0","Energy":"FacilityPowerDiesel::0"},
+      "imported":["Petrol","Petrol","constructor"],"skipAutoImport":["Metal","Petrol"],
+      "legacy":{"mode":"mpf","id":"MediumTankC","batches":3}
+    }`))
+    expect(snapshot).toEqual({ version: 1, desired: [{ codeName: 'FacilityMaterials1', qty: 5 }],
+      selectedRecipes: {}, imported: ['Petrol'], skipAutoImport: ['Metal'], energyImported: true })
+    expect(sanitizeCalculatorState({ version: 2 })).toBe(null)
   })
 })

@@ -13,9 +13,11 @@
     "check:wiki": "node tmp/wiki-check.mjs",
     "build:data": "node parser/scripts/process-game-data.js",
     "war:refresh": "node parser/scripts/refresh-war.mjs",
+    "map:refresh": "node parser/scripts/refresh-map.mjs",
     "war:watch": "node parser/scripts/refresh-war.mjs --watch"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "canvas": "^3.2.3",
     "glob": "^13.0.6",
     "vue": "^3.5.13"

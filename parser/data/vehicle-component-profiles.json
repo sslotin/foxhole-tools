@@ -1,0 +1,792 @@
+{
+  "gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
+  "shipRooms": {
+    "LargeShipDestroyerCEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 200000
+    },
+    "LargeShipDestroyerCAmmoRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 200000
+    },
+    "LargeShipDestroyerCBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 220000
+    },
+    "LargeShipStorageEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 650000
+    },
+    "LargeShipStorageLoadingAreaRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 700000
+    },
+    "LargeShipBaseShipEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 250000
+    },
+    "LargeShipBaseShipBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 475000
+    },
+    "LargeShipBattleshipWAmmoRoom0": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 165000
+    },
+    "LargeShipBattleshipWAmmoRoom1": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 300000
+    },
+    "LargeShipBattleshipWEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 300000
+    },
+    "LargeShipBattleshipWBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 400000
+    },
+    "LargeShipSubmarineWControlRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 45000
+    },
+    "LargeShipSubmarineWEngineRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 60000
+    },
+    "LargeShipSubmarineWAmmoRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 45000
+    },
+    "LargeShipBattleshipCAmmoRoom0": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 280000
+    },
+    "LargeShipBattleshipCAmmoRoom1": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 250000
+    },
+    "LargeShipBattleshipCEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 280000
+    },
+    "LargeShipBattleshipCBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 155000
+    },
+    "LargeShipDestroyerWEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 219000
+    },
+    "LargeShipDestroyerWAmmoRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 145000
+    },
+    "LargeShipDestroyerWBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 73000
+    },
+    "LargeShipSubmarineCControlRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 30000
+    },
+    "LargeShipSubmarineCEngineRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 30000
+    },
+    "LargeShipSubmarineCAmmoRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 45000
+    },
+    "LargeShipSubmarineCTorpedoRoom": {
+      "repairCost": 100,
+      "largeRepairCost": 35,
+      "leakChance": 0.85,
+      "floodedMass": 60000
+    },
+    "LargeShipResourceShipEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 250000
+    },
+    "LargeShipResourceShipHallwayRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 475000
+    },
+    "LargeShipBattleshipAircraftWAmmoRoom0": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 165000
+    },
+    "LargeShipBattleshipAircraftWAmmoRoom1": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 300000
+    },
+    "LargeShipBattleshipAircraftWEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 300000
+    },
+    "LargeShipBattleshipAircraftWBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 400000
+    },
+    "LargeShipAircraftCHangarRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 380000
+    },
+    "LargeShipAircraftCPartsRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 300000
+    },
+    "LargeShipAircraftCEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 165000
+    },
+    "LargeShipAircraftCBarracksRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 165000
+    },
+    "LargeShipLiquidShipEngineRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 250000
+    },
+    "LargeShipLiquidShipHallwayRoom": {
+      "repairCost": 50,
+      "largeRepairCost": 35,
+      "leakChance": 0.5,
+      "floodedMass": 475000
+    }
+  },
+  "aircraftParts": {
+    "AircraftBomberCFuselage": {
+      "health": 1845,
+      "damagedThreshold": 0.6,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberCEngine": {
+      "health": 1800,
+      "damagedThreshold": 0.6,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberCWing": {
+      "health": 1485,
+      "damagedThreshold": 0.8,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberCTail": {
+      "health": 1485,
+      "damagedThreshold": 0.8,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftDiveCFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftDiveCEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftDiveCWing": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftDiveCTail": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftWaterWFuselage": {
+      "health": 1375,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftWaterWEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftWaterWWing": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftWaterWTail": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterWFuselage": {
+      "health": 1250,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterWEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterWWing": {
+      "health": 650,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterWTail": {
+      "health": 650,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterCFuselage": {
+      "health": 1250,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterCEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterCWing": {
+      "health": 650,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighterCTail": {
+      "health": 650,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoWFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoWEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoWWing": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoWTail": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperCFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperCEngine": {
+      "health": 650,
+      "damagedThreshold": 0.6,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperCWing": {
+      "health": 880,
+      "damagedThreshold": 0.8,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperCTail": {
+      "health": 880,
+      "damagedThreshold": 0.8,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperWFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperWEngine": {
+      "health": 650,
+      "damagedThreshold": 0.6,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperWWing": {
+      "health": 880,
+      "damagedThreshold": 0.8,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftParatrooperWTail": {
+      "health": 880,
+      "damagedThreshold": 0.8,
+      "repairCost": 125,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberWFuselage": {
+      "health": 1845,
+      "damagedThreshold": 0.6,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberWEngine": {
+      "health": 1800,
+      "damagedThreshold": 0.6,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberWWing": {
+      "health": 1485,
+      "damagedThreshold": 0.8,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftBomberWTail": {
+      "health": 1485,
+      "damagedThreshold": 0.8,
+      "repairCost": 150,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftBomberCCollisionDamageCurve.0"
+    },
+    "AircraftFighter2CFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighter2CEngine": {
+      "health": 800,
+      "damagedThreshold": 0.6,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighter2CWing": {
+      "health": 800,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftFighter2CTail": {
+      "health": 800,
+      "damagedThreshold": 0.8,
+      "repairCost": 75,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftRocketWEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftRocketWFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftRocketWWing": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftRocketWTail": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoCEngine": {
+      "health": 500,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoCFuselage": {
+      "health": 1450,
+      "damagedThreshold": 0.6,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoCWing": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    },
+    "AircraftTorpedoCTail": {
+      "health": 750,
+      "damagedThreshold": 0.8,
+      "repairCost": 100,
+      "destructionDestroysAircraft": false,
+      "collisionSpeedDamageCurve": "War/Content/Blueprints/Vehicles/Aircraft/AircraftFighterWCollisionDamageCurve.0"
+    }
+  },
+  "airSurfaces": {
+    "TestPlaneWing": {
+      "liftCurveSlope": 8,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 20,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "ReferenceWing": {
+      "liftCurveSlope": 6.28,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 10,
+      "negativeStallAngle": -10,
+      "skinFriction": 0.02
+    },
+    "PrototypeFighterWWing": {
+      "liftCurveSlope": 6,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "PrototypeBomberCWing": {
+      "liftCurveSlope": 7,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftFighterWWing": {
+      "liftCurveSlope": 10,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 27,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftFighterWControlSurface": {
+      "liftCurveSlope": 6,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftBomberCWing": {
+      "liftCurveSlope": 9,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 25,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftScoutWWing": {
+      "liftCurveSlope": 10,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 25,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftScoutWControlSurface": {
+      "liftCurveSlope": 8,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftTorpedoWWing": {
+      "liftCurveSlope": 14,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 35,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftTorpedoWControlSurface": {
+      "liftCurveSlope": 11,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 35,
+      "negativeStallAngle": -35,
+      "skinFriction": 0.02
+    },
+    "AircraftDiveCSpoiler": {
+      "liftCurveSlope": 0.1,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -30,
+      "skinFriction": 3
+    },
+    "AircraftBomberCSpoiler": {
+      "liftCurveSlope": 0.1,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -30,
+      "skinFriction": 0.5
+    },
+    "AircraftWaterWWing": {
+      "liftCurveSlope": 10,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 27,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftWaterWControlSurface": {
+      "liftCurveSlope": 6,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftParatrooperCWing": {
+      "liftCurveSlope": 15,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftParatrooperCControlSurface": {
+      "liftCurveSlope": 12,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftFighterCWing": {
+      "liftCurveSlope": 8.5,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 27,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftFighterCControlSurface": {
+      "liftCurveSlope": 5,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftBomberWWing": {
+      "liftCurveSlope": 7,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 25,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftScoutCWing": {
+      "liftCurveSlope": 11,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 25,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftParatrooperCRamp": {
+      "liftCurveSlope": 0.1,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -30,
+      "skinFriction": 3
+    },
+    "AircraftParatrooperWWing": {
+      "liftCurveSlope": 8,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftParatrooperWControlSurface": {
+      "liftCurveSlope": 7,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -12,
+      "skinFriction": 0.02
+    },
+    "AircraftParatrooperWRamp": {
+      "liftCurveSlope": 0.1,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 30,
+      "negativeStallAngle": -30,
+      "skinFriction": 3
+    },
+    "AircraftDiveCWing": {
+      "liftCurveSlope": 12,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 35,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftDiveCTail": {
+      "liftCurveSlope": 8,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 16,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftFighterCFixed": {
+      "liftCurveSlope": 0,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftScoutCControlSurface": {
+      "liftCurveSlope": 8,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    },
+    "AircraftFighter2CWing": {
+      "liftCurveSlope": 10,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 27,
+      "negativeStallAngle": -16,
+      "skinFriction": 0.02
+    },
+    "AircraftFighter2CControlSurface": {
+      "liftCurveSlope": 7,
+      "zeroLiftAngleOfAttack": 0,
+      "positiveStallAngle": 15,
+      "negativeStallAngle": -15,
+      "skinFriction": 0.02
+    }
+  }
+}

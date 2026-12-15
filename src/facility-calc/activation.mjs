@@ -16,11 +16,14 @@
 // These are pure functions (no Vue) so they can be unit-tested and shared with
 // FacilityCalc.vue. activation.test.mjs exercises the same functions.
 
-import { recipesFor } from './recipes.mjs'
+import { defaultRecipe, recipesFor } from './recipes.mjs'
+import { stationRecipes } from './legacy.mjs'
+
+export const defaultProduction = code => defaultRecipe(code) ?? stationRecipes(code)[0]
 
 // Recipes that directly produce `codeName` (primary or by-product output).
 export function producingRecipes (codeName) {
-  return recipesFor(codeName)
+  return [...recipesFor(codeName), ...stationRecipes(codeName)]
 }
 
 // Whether `recipe` is the one assigned to produce `codeName` SPECIFICALLY.

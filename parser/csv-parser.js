@@ -9,11 +9,30 @@ const depot = Object.entries(layout.sectionLengths).filter(([key]) => key.starts
     const codes = layout.stockpile.slice(offset, offset += size);
     return key.split('.')[1].endsWith('Crates') ? crated(codes) : codes;
   });
+// Use the actual crate sections: some loose-only items also have an authored crate size.
+export const cratedCodes = new Set(depot.flat().filter(key => key.endsWith('-crated')).map(key => key.slice(0, -7)));
 const layouts = Object.entries({
   'Town Base': [layout.inventory],
   'Storage Depot': depot,
   'Seaport': [depot[0], layout.seaportVehicles, ...depot.slice(2)],
-}).map(([type, sections]) => ({ type, sizes: sections.map(s => s.length), keys: sections.flat() }));
+}).map(([type, sections]) => {
+  const keys = sections.flat();
+  const labels = keys.map(key => key.endsWith('-crated')
+    ? `${layout.englishNames[key.slice(0, -7)]} (Crate)` : layout.englishNames[key]);
+  return { type, sizes: sections.map(s => s.length), keys, labels, known: new Set(labels) };
+});
+
+// Foxhole exports two fields per line. Only the final field (time or count)
+// cannot contain commas; names may contain them even in unquoted game exports.
+function field(text) {
+  const value = text.trim();
+  return value.length >= 2 && value.startsWith('"') && value.endsWith('"')
+    ? value.slice(1, -1).replaceAll('""', '"') : value;
+}
+export function exportRow(line) {
+  const comma = line.lastIndexOf(',');
+  return comma < 0 ? [field(line), ''] : [field(line.slice(0, comma)), field(line.slice(comma + 1))];
+}
 
 /** Parse standard full exports from the current public build. */
 export function parseCSV(text) {
@@ -22,7 +41,7 @@ export function parseCSV(text) {
   if (lines.length === 0) throw new Error('CSV is empty');
 
   // Header: "Hex - Subhex - Type - Name - X: 0.xxx Y: 0.yyy,date"
-  const header = lines[0].split(',')[0];
+  const [header] = exportRow(lines[0]);
   const coordsMatch = header.match(/ - X: ([\d.]+) Y: ([\d.]+)$/);
   let coords = null;
   let headerBody = header;
@@ -31,11 +50,9 @@ export function parseCSV(text) {
     headerBody = header.slice(0, coordsMatch.index);
   }
 
-  const segments = headerBody.split(' - ');
-  const hex = segments[0] || '';
-  const subhex = segments[1] || '';
-  const stockpileType = segments.length >= 3 ? segments[segments.length - 2] : '';
-  const stockpileName = segments.length >= 3 ? segments[segments.length - 1] : '';
+  const [hex, subhex, stockpileType, ...name] = headerBody.split(' - ');
+  if (!hex || !subhex || !stockpileType || !name.length) throw new Error('Unrecognized Foxhole export header.');
+  const stockpileName = name.join(' - ');
 
   const itemRows = lines.length - 1;
   const format = layouts.find(f => f.keys.length === itemRows);
@@ -52,15 +69,18 @@ export function parseCSV(text) {
   }
 
   const items = {};
-
+  let english = true, mismatch = 0;
   for (let i = 1; i < lines.length; i++) {
     const key = format.keys[i - 1];
-    const line = lines[i];
-    const idx = line.lastIndexOf(',');
-    if (idx === -1) continue;
+    const [label, quantity] = exportRow(lines[i]);
+    const count = Number(quantity);
+    // A skipped row would silently store an incomplete scan or a fake zero.
+    if (!label || !/^\d+$/.test(quantity) || !Number.isSafeInteger(count)) {
+      throw new Error(`Invalid quantity at item row ${i}.`);
+    }
 
-    const count = parseInt(line.substring(idx + 1).trim(), 10);
-    if (isNaN(count)) continue;
+    if (!format.known.has(label)) english = false;
+    if (!mismatch && label !== format.labels[i - 1]) mismatch = i;
 
     if (!items[key]) {
       items[key] = { count };
@@ -68,6 +88,10 @@ export function parseCSV(text) {
       items[key].count += count;
     }
   }
+
+  // Reordered exports can still have exactly the right length. Only check order
+  // when the entire label vocabulary matches; localized rows remain positional.
+  if (english && mismatch) throw new Error(`Unexpected item order at row ${mismatch}. Use the original unsorted export.`);
 
   if (Object.keys(items).length === 0) {
     throw new Error('CSV contains no items');

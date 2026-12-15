@@ -1,260 +1,49 @@
 <script setup>
-import { ref, provide, inject } from 'vue'
+import { computed, provide, inject } from 'vue'
 import Item from './Item.vue'
+import { getTarget, relevantItems } from './items.js'
+import { eligibleCodes, rowPreference } from './report-settings.mjs'
+import { frontlineOrder } from '../reports/layout.mjs'
+import { defaultFormula, rowGroups } from '../reports/profiles.mjs'
+import { parseFormula, formulaTarget } from '../reports/formula.mjs'
+import { columnStats } from '../reports/frontline-stats.mjs'
+import FrontlineStat from '../reports/FrontlineStat.vue'
 
-const props = defineProps(['activeReport', 'referenceReport']);
-
-provide('activeReport', props.activeReport);
-provide('referenceReport', props.referenceReport);
-
-function countOne(name) {
-  const x = props.activeReport.items[name];
-  return x === undefined ? 0 : x.count;
-}
-
-function count(...args) {
-  return args.reduce((sum, name) => sum + countOne(name), 0);
-}
-
-const normalRifles = count(
-  'RifleW',
-  'RifleC',
-  'RifleLightW',
-  'RifleLightC',
-  'RifleAutomaticW',
-  'RifleAutomaticC',
-  'RifleLongW',
-  'RifleLongC',
-  'RifleHeavyC',
-  'SniperRifleW',
-  'SniperRifleC',
-)
-
-const grenades = count(
-  'HEGrenade',
-  'GrenadeW',
-  'GrenadeC',
-  'StickyBomb',
-  'ATRPGLightC',
-  'ATGrenadeW',
-  'GreenAsh',
-  'SmokeGrenade',
-)
-
-const ATRifles = count(
-  'ATRifleW',
-  'ATRifleTC',
-  'ATRifleSniperC',
-  'ATRifleLightC',
-  'ATRifleAutomaticW',
-  'ATRifleAssaultW',
-)
-
-const SMGs = count(
-  'SMGW',
-  'SMGC',
-  'SMGHeavyW',
-  'SMGHeavyC',
-)
-
-const assaultRifles = count(
-  'AssaultRifleHeavyW',
-  'AssaultRifleW',
-  'AssaultRifleHeavyC',
-)
-
-const mortarShells = count(
-  'MortarAmmo',
-  'MortarAmmoSH',
-  'MortarAmmoFL',
-  'MortarAmmoFlame',
-)
-
-const liveGuns = Math.min(normalRifles, Math.round(count('RifleAmmo') / 3))
-  + Math.min(SMGs, Math.round(count('SMGAmmo') / 3))
-  + Math.min(assaultRifles, Math.round(count('AssaultRifleAmmo') / 3))
-  + Math.min(count('ShotgunW', 'ShotgunC'), Math.round(count('ShotgunAmmo') / 3))
-  + Math.min(count('RifleHeavyW'), Math.round(count('RevolverAmmo') / 3));
-
-//console.log('render inventory report:', props.activeReport, props.referenceReport);
-
-const settings = inject('settings');
+const props = defineProps(['activeReport', 'referenceReport', 'profile'])
+provide('activeReport', props.activeReport)
+provide('referenceReport', props.referenceReport)
+const settings = inject('settings')
+const addedItems = computed(() => eligibleCodes.frontline.filter(name =>
+  !Object.hasOwn(relevantItems, name) && rowPreference(settings, 'frontline', name) === 'show'
+))
+const stats = computed(() => props.profile?.stats ?? columnStats())
+// Empty columns still own their stat when all of their items have been moved.
+const groups = computed(() => {
+  const order = props.profile?.order ?? (addedItems.value.length ? [...frontlineOrder, null, ...addedItems.value] : frontlineOrder)
+  return rowGroups(order, true)
+})
+const counts = Object.fromEntries(Object.entries(props.activeReport.items).map(([code, value]) => [code, value.count]))
+const context = computed(() => ({ targetShirts: settings.targetShirts, counts }))
+const configuredTargets = computed(() => {
+  if (!props.profile) return {}
+  return Object.fromEntries(props.profile.order.filter(Boolean).map(code => {
+    try {
+      const formula = props.profile.formulas[code] || defaultFormula(code, settings.warden)
+      return [code, formulaTarget(parseFormula(formula), context.value) ?? 0]
+    } catch { return [code, 0] }
+  }))
+})
 </script>
 
 <template>
-  <div class="inventory-report">
-    <div class="section">
-      <Item name="SoldierSupplies" :stat="`${liveGuns} live guns`" />
-      <Item name="Cloth" />
-      <Item name="Bandages" />
-      <Item name="BloodPlasma" />
-      <Item name="FirstAidKit" />
-      <Item name="TraumaKit" />
-      <Item name="MedicUniformW" />
-      <Item name="MedicUniformC" />
-    </div>
-    <div class="section">
-      <Item name="WorkWrench" />
-      <Item name="Radio" />
-      <Item name="Shovel" />
-      <Item name="Binoculars" />
-      <Item name="Tripod" />
-      <Item name="GasMask" />
-      <Item name="GasMaskFilter" />
-    </div>
-    <div class="section">
-      <Item name="RifleAmmo" :stat="`${normalRifles} rifles`" />
-      <Item name="RifleW" />
-      <Item name="RifleC" />
-      <Item name="RifleLightW" />
-      <Item name="RifleLightC" />
-      <Item name="RifleAutomaticW" />
-      <Item name="RifleAutomaticC" />
-      <Item name="RifleLongW" />
-      <Item name="RifleLongC" />
-      <Item name="RifleHeavyC" />
-      <Item name="SniperRifleW" />
-      <Item name="SniperRifleC" />
-    </div>
-    <div class="section">
-      <Item name="HEGrenade" :stat="`${grenades} grenades`" />
-      <Item name="GrenadeW" />
-      <Item name="GrenadeC" />
-      <Item name="StickyBomb" />
-      <Item name="ATRPGLightC" />
-      <Item name="ATGrenadeW" />
-      <Item name="GreenAsh" />
-      <Item name="SmokeGrenade" />
-    </div>
-    <div class="section">
-      <Item name="Bayonet" />
-      <Item name="ATLaunchedGrenadeW" />
-      <Item name="HELaunchedGrenade" />
-      <Item name="GrenadeAdapter" />
-      <Item name="GrenadeLauncherTC" />
-      <Item name="GrenadeLauncherC" />
-      <Item name="PistolLightW" />
-      <Item name="RifleShortW" />
-      <Item name="MaceW" />
-      <Item name="SwordC" />
-    </div>
-    <div class="section">
-      <Item name="ATRPGAmmo" />
-      <Item name="ATRPGHeavyW" />
-      <Item name="ATRPGC" />
-      <Item name="ATRPGHeavyC" />
-
-      <Item name="RpgAmmo" />
-      <Item name="RpgW" />
-      <Item name="RPGTW" />
-    </div>
-    <div class="section">
-      <Item name="ATRifleAmmo" :stat="`${ATRifles} AT rifles`" />
-      <Item name="ATRifleW" />
-      <Item name="ATRifleTC" />
-      <Item name="ATRifleSniperC" />
-      <Item name="ATRifleLightC" />
-      <Item name="ATRifleAutomaticW" />
-      <Item name="ATRifleAssaultW" />
-
-      <Item name="ATRPGIndirectAmmo" />
-      <Item name="ATRPGW" />
-      <Item name="ATRPGTW" />
-    </div>
-    <div class="section">
-      <Item name="AmmoUniformW" />
-      <Item name="GrenadeUniformC" />
-      <Item name="ArmourUniformW" />
-      <Item name="ArmourUniformC" />
-      <Item name="TankUniformW" />
-      <Item name="TankUniformC" />
-      <Item name="EngineerUniformW" />
-      <Item name="EngineerUniformC" />
-      <Item name="ScoutUniformW" />
-      <Item name="ScoutUniformC" />
-      <Item name="SnowUniformW" />
-      <Item name="SnowUniformC" />
-      <Item name="RainUniformC" />
-    </div>
-    <div class="section">
-      <Item name="ATAmmo" />
-      <Item name="LightTankAmmo" />
-      <Item name="MiniTankAmmo" />
-      <Item name="ISGTC" />
-
-      <Item name="AircraftAmmo" />
-      <Item name="LightAAAmmo" />
-      <Item name="AAAmmo" />
-
-      <Item name="RareMetal" />
-      <Item name="Wood" />
-      <Item name="Wreckage" />
-      <Item name="Components" />
-      <Item name="Sulfur" />
-      <Item name="HeavyExplosive" />
-      <Item name="Explosive" />
-    </div>
-    <div class="section">
-      <Item name="ShotgunAmmo" />
-      <Item name="ShotgunC" />
-      <Item name="ShotgunW" />
-      <Item name="RevolverAmmo" />
-      <Item name="RifleHeavyW" />
-      <Item name="Revolver" />
-    </div>
-    <div class="section">
-      <Item name="SMGAmmo" :stat="`${SMGs} SMGs`" />
-      <Item name="SMGW" />
-      <Item name="SMGC" />
-      <Item name="SMGHeavyW" />
-      <Item name="SMGHeavyC" />
-    </div>
-    <div class="section">
-      <Item name="AssaultRifleAmmo" :stat="`${assaultRifles} assault rifles`" />
-      <Item name="AssaultRifleHeavyW" />
-      <Item name="AssaultRifleW" />
-      <Item name="AssaultRifleHeavyC" />
-
-      <Item name="FlameTorchW" />
-      <Item name="FlameTorchC" />
-      <Item name="FlameBackpackW" />
-      <Item name="FlameBackpackC" />
-      <!-- flame ammo? -->
-    </div>
-    <div class="section">
-      <Item name="MGAmmo" />
-      <Item name="MGW" />
-      <Item name="MGC" />
-      <Item name="MGTW" />
-      <Item name="MGTC" />
-      <Item name="AssaultRifleC" />
-    </div>
-    <div class="section">
-      <Item name="Mortar" :stat="`${mortarShells} shells`" />
-      <Item name="MortarAmmo" />
-      <Item name="MortarAmmoSH" />
-      <Item name="MortarAmmoFL" />
-      <Item name="MortarAmmoFlame" />
-    </div>
-    <div class="section">
-      <Item name="SandbagMaterials" />
-      <Item name="BarbedWireMaterials" />
-      <Item name="MetalBeamMaterials" />
-      <Item name="TankMine" />
-      <Item name="InfantryMine" />
-      <Item name="WaterBucket" />
-    </div>
-    <div class="section">
-      <Item name="RadioBackpack" />
-      <Item name="ListeningKit" />
-      <Item name="SatchelChargeW" />
-      <Item name="ExplosiveLightC" />
-      <Item name="SatchelChargeT" />
-      <Item name="ExplosiveTripod" />
-      <Item name="MortarTankAmmo" />
-      <Item name="MortarTankAmmoBR" />
-      <Item name="DemolitionRocketAmmo" />
-    </div>
+  <div class="inventory-report" :class="{ compact: profile }">
+    <slot :stats="stats" :context="context">
+      <div v-for="(group, index) in groups" :key="index" class="section">
+        <FrontlineStat v-if="stats[index]" :stat="stats[index]" :column="index" :context="context" />
+        <Item v-for="name in group" :key="name" :name="name" :workspace="!!profile" :short-name="profile?.shortNames?.[name]"
+          :display-at-zero="profile?.zero[name] ?? (getTarget(name, settings) > 0)" :formula-target="configuredTargets[name]" />
+      </div>
+    </slot>
   </div>
 </template>
 
@@ -262,10 +51,42 @@ const settings = inject('settings');
 .inventory-report
   display: flex
   flex-wrap: wrap
+  justify-content: center
   width: 944px
   margin: 0 auto
 
-.section
-  width: 118px
-  margin-top: 20px
+.section, :slotted(.section)
+  width: 118px // 112px card + 6px between columns
+
+@media (prefers-reduced-motion: no-preference)
+  .inventory-report
+    :deep(.expand-enter-active), :deep(.expand-leave-active)
+      transition: grid-template-rows 180ms ease-out
+    :deep(.expand-enter-from), :deep(.expand-leave-to)
+      grid-template-rows: 0fr
+
+// Keep the two original rows of eight groups beside the scan rail at half HD.
+@for $step from 28 through 39
+  @container report (#{944px * $step * .025} <= width < 944px)
+    .compact
+      zoom: $step * .025
+
+@container report (660.8px <= width < 802.4px)
+  .compact
+    :deep(.count)
+      font-size: 20px
+    :deep(.name)
+      font-size: 13px
+      letter-spacing: -.3px
+
+@container report (width < 660.8px)
+  .compact
+    width: 100%
+
+    .section:not(:has(.item, .column-stat:not(:empty)))
+      display: none
+
+@container report (301px <= width < 354px)
+  .compact
+    zoom: .85
 </style>

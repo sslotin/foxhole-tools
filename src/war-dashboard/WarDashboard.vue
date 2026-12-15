@@ -67,10 +67,10 @@ onBeforeUnmount(() => { clearInterval(timer); request?.abort() })
     <h2>Able<span v-if="activity?.warNumber"> · war {{ activity.warNumber }}</span></h2>
     <div class="modes" aria-label="dashboard time">
       <button :aria-pressed="!replay" @click="switchMode(false)">live</button>
-      <button :aria-pressed="replay" @click="switchMode(true)">WC142 replay</button>
+      <button :aria-pressed="replay" @click="switchMode(true)">WC142 forecast example</button>
     </div>
   </header>
-  <p v-if="replay" class="replay">Historical replay<span v-if="activity"> · {{ fmt(activity.asOf) }}</span> · not live</p>
+  <p v-if="replay" class="replay">Historical forecast snapshot<span v-if="activity"> · {{ fmt(activity.asOf) }}</span> · not live</p>
   <p v-if="errors" role="status">{{ errors }}</p>
   <p v-if="!activity && !errors">Loading war data…</p>
   <template v-if="activity">

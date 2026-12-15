@@ -28,18 +28,24 @@ export function fmtDuration (s) {
 export function formatPower (recipe) {
   const mag = fmtMW(Math.abs(recipe.powerDelta) / 1000)
   const show5 = modeledOrders(recipe) === 5
-  return `${mag}MW × ${fmtDuration(recipe.duration)}${show5 ? ' (/5)' : ''}`
+  const cycle = fmtDuration(recipe.duration)
+  return cycle ? `${mag}MW × ${cycle}${show5 ? ' (/5)' : ''}` : `${mag}MW · timing unavailable`
 }
 
 export function recipeTimingHelp (recipe) {
   const cycle = fmtDuration(recipe.duration)
   const mw = fmtMW(Math.abs(recipe.powerDelta) / 1000)
-  if (!cycle) return ''
-  return `one cycle ${recipe.powerDelta > 0 ? 'generates' : 'consumes'} ${mw}MW for ${cycle}${modeledOrders(recipe) === 5 ? ' (you can have 5 simultaneous orders)' : ''}`
+  if (!cycle) return 'no base cycle duration is available'
+  if (!recipe.powerDelta) return `base cycle takes ${cycle}`
+  return `one cycle ${recipe.powerDelta > 0 ? 'generates' : 'consumes'} ${mw}MW for ${cycle}${modeledOrders(recipe) === 5 ? ' (workload model assumes 5 simultaneous orders)' : ''}`
 }
 
 export function facilityTimingHelp (f) {
+  if (f.timingIncomplete) return f.timeActive
+    ? 'only known workload is shown; at least one active recipe has no verified duration'
+    : 'no verified duration for the active recipes'
   if (!f.timeActive) return ''
+  if (f.secondsByKw.size === 1 && f.secondsByKw.has(0)) return `${fmtDuration(f.timeActive)} modeled workload`
   const terms = []
   let mwh = 0
   for (const [kw, seconds] of f.secondsByKw) {

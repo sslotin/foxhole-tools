@@ -1,18 +1,49 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { gameIconUrl } from '../game-icon.mjs'
+import { catalogWikiUrl } from './catalog-wiki.mjs'
+import { followCatalogLink, itemPath } from './catalog-comparison.mjs'
 import { hitCounts, linearBlastImpact } from '../../parser/hit-counts.mjs'
-import { metadata, recipes as recipeIndex, damageModel } from '../game-data.mjs'
+import { metadata, recipes as recipeIndex, damageModel, factoryOperations, facilityStandaloneMods, mpfPacks } from '../game-data.mjs'
 const { blastPayloads } = damageModel
 const hasContactModel = Object.values(blastPayloads).some(p => p.impact)
-import { formatEntry, unformattedFields } from './metadata-format.js'
+import { formatEntry } from './metadata-format.js'
+import { articleType, detailLayout, ammoUsers, otherUses } from './detail-layout.mjs'
+import { articleRows } from './article-rows.mjs'
+import { catalogPresentation, normalizeCatalogDesign } from './catalog-presentation.mjs'
+import CatalogFacts from './CatalogFacts.vue'
+import DetailRows from './DetailRows.vue'
+import VehicleComponents from './VehicleComponents.vue'
+import ResourceGathering from './ResourceGathering.vue'
+import resourceFields from '../../parser/data/resource-fields.json'
+const compatible = ammoUsers(metadata)
+const uses = otherUses(metadata, recipeIndex.factory)
 import ProductionBox from './ProductionBox.vue'
 import { productionRecipes, buildingRecipes } from './production-recipes.js'
 
 const props = defineProps({
   codeName: { type: String, default: undefined },
+  design: { type: String, default: 'compact' },
 })
 const emit = defineEmits(['select'])
+const design = computed(() => normalizeCatalogDesign(props.design))
+const expanded = computed(() => design.value === 'technical')
+const wikiUrl = computed(() => catalogWikiUrl(detailCode.value) ?? catalogWikiUrl(props.codeName))
+const articleId = useId()
+const article = ref(null)
+const sectionAnchor = id => `${articleId}-${id}`
+function jumpTo(event, id) {
+  // Preserve the address bar (including the selected catalog URL) in split view.
+  const target = article.value?.querySelector(`[id="${sectionAnchor(id)}"]`)
+  if (!target) return
+  event.preventDefault()
+  target.focus()
+  target.scrollIntoView?.({ block: 'start' })
+}
+const sectionNames = {
+  vehicleComponents: 'Vehicle components', gathering: 'Gathering', refining: 'Refinery queues',
+  buildingRecipes: 'Production at this building', resistances: 'Resistances',
+}
 
 const selected = computed(() =>
   props.codeName ? metadata[props.codeName] : undefined
@@ -25,6 +56,8 @@ const detailCode = computed(() => {
 })
 // Raw metadata: show the item's own entry, minus the derived analysis blobs
 // (resistances / destruction) which are already presented in dedicated blocks above.
+const rawOpen = ref(false)
+watch(detailCode, () => { rawOpen.value = false })
 const RAW_EXCLUDE = new Set(['resistances', 'destruction'])
 const rawEntry = computed(() => {
   const s = metadata[detailCode.value]
@@ -33,12 +66,6 @@ const rawEntry = computed(() => {
   for (const k of Object.keys(s)) if (!RAW_EXCLUDE.has(k)) out[k] = s[k]
   return out
 })
-
-// Resolve a linked row (e.g. the Ammo code) to its display name.
-function rowDisplay(r) {
-  if (r.code) return metadata[r.code]?.displayName || r.code
-  return r.value
-}
 
 function hideIcon(e) {
   e.target.style.visibility = 'hidden'
@@ -49,13 +76,27 @@ const isFamily = computed(() => !!selected.value?.isFamily)
 const formatted = computed(() => {
   const code = detailCode.value, entry = metadata[code]
   if (!entry) return null
-  const { class: cls, rows, used, missing } = formatEntry(code, entry)
-  for (const [key, mod] of Object.entries(recipeIndex.facilities[code]?.modifications ?? {})) {
+  const { rows } = formatEntry(code, entry)
+  const type = articleType(entry, recipeIndex.facilities[code])
+  rows.push(...articleRows(entry), ...(uses.get(code) ?? []))
+  const overview = catalogPresentation(code, metadata, recipeIndex.facilities, { formatted: rows })
+  if (compatible.has(code)) rows.push({ label: 'Used by', section: 'usage', items: compatible.get(code) })
+  const pack = mpfPacks[code]
+  if (pack) rows.push({ section: 'storage', label: 'Base MPF pack size', value: pack.basePackSize },
+    { section: 'storage', label: 'Base cost per pack (before discounts)', items: pack.baseInputs.map(c => ({ code: c.codeName, qty: c.quantity })) })
+  const queues = factoryOperations[code]
+  for (const [field, label] of [['maxOrderSize','Configured maximum item order size'], ['maxQueueSize','Maximum queue size'], ['maxCompletedOrders','Completed order capacity']]) {
+    if (queues?.[field] != null) rows.push({ section: 'operation', label, value: queues[field] })
+  }
+  for (const [key, mod] of Object.entries({ ...recipeIndex.facilities[code]?.modifications, ...facilityStandaloneMods[code] })) {
     for (const [tier, materials] of Object.entries(mod.buildCostsByTier ?? {})) {
-      rows.push({ label: `Build ${mod.displayName ?? key} (${tier})`, items: Object.entries(materials).map(([code, qty]) => ({ code, qty })) })
+      rows.push({ path: 'modificationCosts', label: `Build ${mod.displayName ?? key} (${tier})`, items: Object.entries(materials).map(([code, qty]) => ({ code, qty })) })
     }
   }
-  return { cls, rows, missing, unformatted: unformattedFields(code, entry, used) }
+  return { overview, ...detailLayout(entry, type, rows, {
+    production: prodRecipes.value.length, buildingRecipes: buildingRecipesList.value.length, resistances: merged.value,
+    vehicleComponents: entry.shipRooms?.length || entry.aircraftComponents, gathering: resourceFields.byCode[code], refining: refining.value.length,
+  }) }
 })
 
 // ── Resistances / destruction helpers ──────────────────────────
@@ -206,154 +247,288 @@ const prodRecipes = computed(() =>
 
 // "RECIPES" infobox for production buildings: every item the building makes.
 const buildingRecipesList = computed(() =>
-  selected.value ? buildingRecipes(props.codeName, selected.value) : [])
+  prodEntry.value ? buildingRecipes(prodCode.value) : [])
+const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter(r =>
+  detailCode.value === 'Refinery' || r.sourceCodeName === detailCode.value || r.outputCodeName === detailCode.value))
 </script>
 
 <template>
-  <div class="content" v-if="selected">
-    <div class="header">
-      <h2>
-        <img class="title-icon" :src="gameIconUrl(codeName)" @error="hideIcon" alt="" />
-        <span class="fact" :class="{ warden: selected.warden === true, collie: selected.warden === false }"></span><span class="title-name">{{ selected.displayName }}</span>
-      </h2>
-      <code>{{ codeName }}</code>
-    </div>
-    <label v-if="isFamily">Details for
-      <select :value="detailCode" @change="tierChoice = $event.target.value">
-        <option v-for="member in selected.familyMembers" :key="member" :value="member">{{ member }} · {{ metadata[member]?.displayName }}</option>
-      </select>
-    </label>
-    <div class="infobox" v-if="formatted">
-      <div class="infoclass">{{ formatted.cls }}</div>
-      <div
-        v-for="(r, i) in formatted.rows"
-        :key="`${r.label}:${i}`"
-        class="irow"
-      >
-        <span class="ilabel">{{ r.label }}</span>
-        <span class="ivalue">
-          <!-- Crate cost: list of ingredients, each with an icon -->
-          <span v-if="r.items" class="items">
-            <span v-for="(it, i) in r.items" :key="i" class="item">
-              <a v-if="metadata[it.code]" class="link" @click.prevent="emit('select', it.code)">
-                <span v-if="it.qty != null" class="qty">{{ it.qty }} ×</span><img class="row-icon" :src="gameIconUrl(it.code)" @error="hideIcon" alt="" />
-                <span v-if="it.qty == null">{{ metadata[it.code]?.displayName || it.name || it.code }}</span>
-              </a>
-              <span v-else>
-                <span v-if="it.qty != null" class="qty">{{ it.qty }} × </span>{{ it.name || it.code }}
-              </span>
-            </span>
-          </span>
-          <!-- Single linked code (e.g. Ammo) with an icon -->
-          <a v-else-if="r.code && metadata[r.code]" class="link" @click.prevent="emit('select', r.code)">
-            <img class="row-icon" :src="gameIconUrl(r.code)" @error="hideIcon" alt="" />{{ rowDisplay(r) }}
-          </a>
-          <template v-else>{{ r.value }}</template>
-        </span>
+  <article v-if="selected" ref="article" class="content" :data-design="design">
+    <header class="masthead">
+      <div class="intro">
+        <div class="heading">
+          <img :key="codeName" class="title-icon" :src="gameIconUrl(codeName)" @error="hideIcon" alt="" />
+          <div>
+            <a v-if="wikiUrl" class="wiki-link" :href="wikiUrl" target="_blank" rel="noopener noreferrer" aria-label="Foxhole Wiki"><span>Foxhole </span>Wiki ↗</a>
+            <p v-if="formatted?.overview" class="page-kind">
+              {{ formatted.overview.type }}<template v-if="formatted.overview.subtype"> · {{ formatted.overview.subtype }}</template><template v-if="formatted.overview.faction"> · {{ formatted.overview.faction }}</template>
+            </p>
+            <h2>{{ selected.displayName || codeName }}</h2>
+            <code>{{ codeName }}</code>
+          </div>
+        </div>
+        <p v-if="formatted?.overview.description || selected.description" class="desc">{{ formatted?.overview.description || selected.description }}</p>
+        <label v-if="isFamily" class="tier-choice">Details for
+          <select :value="detailCode" @change="tierChoice = $event.target.value">
+            <option v-for="member in selected.familyMembers" :key="member" :value="member">{{ member }} · {{ metadata[member]?.displayName }}</option>
+          </select>
+        </label>
       </div>
-    </div>
+      <div v-if="formatted?.overview.facts.length" class="overview">
+        <p class="eyebrow">{{ design === 'editorial' ? 'At a glance' : 'Quick facts' }}</p>
+        <CatalogFacts :design="design" :facts="formatted.overview.facts" />
+      </div>
+    </header>
+    <div class="article-layout">
+      <nav v-if="!expanded && formatted?.sections.length" class="section-nav" aria-label="On this page">
+        <p class="eyebrow">On this page</p>
+        <ul>
+          <li v-for="section in formatted.sections" :key="section.id">
+            <a :href="`#${sectionAnchor(section.id)}`" @click="jumpTo($event, section.id)">{{ section.title || sectionNames[section.id] }}</a>
+          </li>
+          <li><a :href="`#${sectionAnchor('technical')}`" @click="jumpTo($event, 'technical')">Technical data</a></li>
+        </ul>
+      </nav>
+      <div class="article-sections">
+        <div v-for="section in formatted?.sections" :id="sectionAnchor(section.id)" :key="detailCode + section.id" class="section-target" tabindex="-1">
+          <details v-if="!expanded && section.id === 'modifications' && section.rows.length > 8" class="infobox" data-section="modifications">
+            <summary class="infoclass">{{ section.title }} · costs by tier</summary>
+            <DetailRows :rows="section.rows" :expanded="expanded" @select="emit('select', $event)" />
+          </details>
+          <section v-else-if="section.rows.length" class="infobox" :data-section="section.id">
+            <h3 class="infoclass">{{ section.title }}</h3>
+            <DetailRows :rows="section.rows" :expanded="expanded" @select="emit('select', $event)" />
+          </section>
+          <ProductionBox v-else-if="section.id === 'production'" :title="section.title" :recipes="prodRecipes" :expanded="expanded" @select="emit('select', $event)" />
+          <ProductionBox v-else-if="section.id === 'buildingRecipes'" :recipes="buildingRecipesList" :expanded="expanded" title="Production at this building" @select="emit('select', $event)" />
+          <VehicleComponents v-else-if="section.id === 'vehicleComponents'" :ship-rooms="prodEntry.shipRooms" :aircraft-components="prodEntry.aircraftComponents" @select="emit('select', $event)" />
+          <ResourceGathering v-else-if="section.id === 'gathering'" :resource-fields="resourceFields" :metadata="metadata" :code-name="detailCode" />
+          <section v-else-if="section.id === 'refining'" class="infobox" data-section="refining">
+            <h3 class="infoclass">Refinery queues</h3>
+            <ul><li v-for="r in refining" :key="r.sourceCodeName + ':' + r.outputCodeName">
+              <a v-for="(code, i) in [r.sourceCodeName, r.outputCodeName]" :key="i" :href="itemPath(code)" class="link" @click="followCatalogLink($event, () => emit('select', code))">{{ i ? ' → ' : '' }}{{ metadata[code]?.displayName || code }}</a>
+              <small>
+                <template v-if="r.yieldModifier != null"> · yield modifier {{ r.yieldModifier }}</template>
+                <template v-if="r.speedModifier != null"> · speed modifier {{ r.speedModifier }} (not seconds)</template>
+                <template v-if="r.maxRefinedItemCount != null"> · output limit {{ r.maxRefinedItemCount.toLocaleString('en-US') }}</template>
+                <template v-if="r.transferStackSize != null"> · transfer stack {{ r.transferStackSize }}</template>
+              </small>
+            </li></ul>
+            <p class="dnote">Refining duration is not verified.</p>
+          </section>
+          <component :is="expanded ? 'section' : 'details'" v-else-if="section.id === 'resistances'" class="infobox" data-section="resistances">
+          <component :is="expanded ? 'h3' : 'summary'" class="infoclass">{{ mergedHeader }}<template v-if="merged.armour"> · <span class="sub">{{ merged.armour }}</span></template></component>
+          <p v-if="merged.dtRows.length" class="dnote">Whole hits to zero HP, assuming penetration and standard velocity. <template v-if="hasContactModel">≈ marks a flat, direct projectile impact: the blast origin is displaced from the collision point. Unmarked rows use nominal damage,</template><template v-else>this build uses nominal damage,</template> including sticky bombs, timed grenades and underwater blasts; kinetic rows use a representative roll. A preceding vehicle count is the hull HP threshold, not a subsystem disable or sinking.</p>
+          <component :is="expanded ? 'div' : 'details'" v-if="blastOptions.length" class="blast-model">
+            <component :is="expanded ? 'h4' : 'summary'">Model a projectile impact</component>
+            <label>Payload <select v-model="blastCode"><option value="">Choose ammo</option><option v-for="a in blastOptions" :key="a.code" :value="a.code">{{ a.label }}</option></select></label>
+            <label>Blast origin to hit point (cm) <input v-model.number="blastDistance" type="number" min="0" step="any" placeholder="distance" /></label>
+            <p class="dnote">What-if for the linear radial damage path, not firing range. Where known, the native projectile offset is prefilled. Actual separation depends on the collision. Only the selected row changes; enter 0 for the nominal blast center, or clear the distance to restore the table default.</p>
+            <p v-if="blastImpact != null" class="dnote">Scenario impact: {{ Number(blastImpact.toFixed(3)) }} HP before resistance.</p>
+          </component>
+          <table class="ktab" :class="{ 'multi-tier': merged.tiers.length > 1 }" aria-label="Resistances and hit counts">
+            <colgroup><col class="damage-col" /><col v-for="t in merged.tiers" :key="t" /></colgroup>
+            <thead v-if="merged.tiers.length > 1">
+              <tr><td class="klabel"></td><th v-for="(t, i) in merged.tiers" :key="t" scope="col">{{ t }} ({{ merged.health[i] }})</th></tr>
+            </thead>
+            <tbody v-for="row in merged.dtRows" :key="row.dt">
+              <tr class="resist-row">
+                <th scope="rowgroup" class="klabel" :colspan="1 + merged.tiers.length">{{ row.label }} ({{ row.resist.map((r, i) => i === row.resist.length - 1 ? r + '%' : r).join('-') }})</th>
+              </tr>
+              <tr class="ammo-row" v-for="a in row.ammo" :key="a.code" :class="{ modeled: a.code === blastCode && blastImpact != null }">
+                <th scope="row" class="klabel">
+                  <component :is="metadata[a.code] ? 'a' : 'span'" :href="metadata[a.code] ? itemPath(a.code) : undefined" :class="{ link: metadata[a.code] }" @click="metadata[a.code] && followCatalogLink($event, () => emit('select', a.code))"><img v-if="a.hasIcon" class="row-icon" :src="gameIconUrl(a.code)" @error="hideIcon" alt="" /><span class="alabel">{{ a.label }}</span></component>
+                  <abbr v-if="blastPayloads[a.code]?.impact?.automatic && !(a.code === blastCode && blastImpact != null)" :title="`Flat direct impact, ${blastPayloads[a.code].impact.bumpCm} cm origin offset`">≈</abbr>
+                </th>
+                <td v-for="(c, i) in a.counts" :key="i" class="kval">
+                  <template v-if="merged.isVehicle && c && c.toDisable != null"><span class="dim dis">{{ c.toDisable }}|</span>{{ c.toKill }}</template>
+                  <template v-else>{{ c?.toKill ?? '–' }}</template>
+                </td>
+              </tr>
+            </tbody>
+            <tbody v-if="!merged.dtRows.length">
+              <tr>
+                <td class="klabel" :colspan="1 + merged.tiers.length">Unarmored — no damage-resistance profile.</td>
+              </tr>
+            </tbody>
+          </table>
+          </component>
+        </div>
 
-    <ProductionBox :recipes="prodRecipes" @select="emit('select', $event)" />
-
-    <ProductionBox v-if="buildingRecipesList.length" :recipes="buildingRecipesList" title="RECIPES" @select="emit('select', $event)" />
-
-    <div class="infobox" v-if="merged">
-      <div class="infoclass">{{ mergedHeader }}<template v-if="merged.armour"> · <span class="sub">{{ merged.armour }}</span></template></div>
-      <p v-if="merged.dtRows.length" class="dnote">Whole hits to zero HP, assuming penetration and standard velocity. <template v-if="hasContactModel">≈ marks a flat, direct projectile impact: the blast origin is displaced from the collision point. Unmarked rows use nominal damage,</template><template v-else>this build uses nominal damage,</template> including sticky bombs, timed grenades and underwater blasts; kinetic rows use a representative roll. A preceding vehicle count is the hull HP threshold, not a subsystem disable or sinking.</p>
-      <details v-if="blastOptions.length" class="blast-model">
-        <summary>Model a projectile impact</summary>
-        <label>Payload <select v-model="blastCode"><option value="">Choose ammo</option><option v-for="a in blastOptions" :key="a.code" :value="a.code">{{ a.label }}</option></select></label>
-        <label>Blast origin to hit point (cm) <input v-model.number="blastDistance" type="number" min="0" step="any" placeholder="distance" /></label>
-        <p class="dnote">What-if for the linear radial damage path, not firing range. Where known, the native projectile offset is prefilled. Actual separation depends on the collision. Only the selected row changes; enter 0 for the nominal blast center, or clear the distance to restore the table default.</p>
-        <p v-if="blastImpact != null" class="dnote">Scenario impact: {{ Number(blastImpact.toFixed(3)) }} HP before resistance.</p>
-      </details>
-      <table class="ktab">
-        <thead v-if="merged.tiers.length > 1">
-          <tr><th class="klabel"></th><th v-for="(t, i) in merged.tiers" :key="t">{{ t }} ({{ merged.health[i] }})</th></tr>
-        </thead>
-        <tbody>
-          <template v-for="row in merged.dtRows" :key="row.dt">
-            <tr class="resist-row">
-              <td class="klabel">{{ row.label }} ({{ row.resist.map((r, i) => i === row.resist.length - 1 ? r + '%' : r).join('-') }})</td>
-              <td v-for="(r, i) in row.resist" :key="'e' + i" class="kval"></td>
-            </tr>
-            <tr class="ammo-row" v-for="a in row.ammo" :key="a.code" :class="{ modeled: a.code === blastCode && blastImpact != null }">
-              <td class="klabel">
-                <component :is="metadata[a.code] ? 'a' : 'span'" :class="{ link: metadata[a.code] }" @click.prevent="metadata[a.code] && emit('select', a.code)"><img v-if="a.hasIcon" class="row-icon" :src="gameIconUrl(a.code)" @error="hideIcon" alt="" /><span class="alabel">{{ a.label }}</span></component>
-                <abbr v-if="blastPayloads[a.code]?.impact?.automatic && !(a.code === blastCode && blastImpact != null)" :title="`Flat direct impact, ${blastPayloads[a.code].impact.bumpCm} cm origin offset`">≈</abbr>
-              </td>
-              <td v-for="(c, i) in a.counts" :key="i" class="kval">
-                <template v-if="merged.isVehicle && c && c.toDisable != null"><span class="dim dis">{{ c.toDisable }}|</span>{{ c.toKill }}</template>
-                <template v-else>{{ c?.toKill ?? '–' }}</template>
-              </td>
-            </tr>
+        <section v-if="expanded" class="raw section-target">
+          <h3>Technical data</h3>
+          <DetailRows v-if="formatted?.technical.length" :rows="formatted.technical" :expanded="expanded" @select="emit('select', $event)" />
+          <h4>Raw metadata · {{ detailCode }}</h4>
+          <pre>{{ JSON.stringify(rawEntry, null, 2) }}</pre>
+        </section>
+        <details v-else :id="sectionAnchor('technical')" :key="detailCode" class="raw section-target" tabindex="-1" @toggle="rawOpen = $event.target.open">
+          <summary>Technical data</summary>
+          <template v-if="rawOpen">
+            <DetailRows v-if="formatted?.technical.length" :rows="formatted.technical" :expanded="expanded" @select="emit('select', $event)" />
+            <details><summary>Raw metadata · {{ detailCode }}</summary><pre>{{ JSON.stringify(rawEntry, null, 2) }}</pre></details>
           </template>
-          <tr v-if="!merged.dtRows.length">
-            <td class="klabel" :colspan="1 + merged.tiers.length">Unarmored — no damage-resistance profile.</td>
-          </tr>
-        </tbody>
-      </table>
+        </details>
+      </div>
     </div>
-
-    <p class="desc" v-if="selected.description">{{ selected.description }}</p>
-
-    <details class="raw" v-if="formatted">
-      <summary>unformatted fields ({{ formatted?.unformatted.length }})</summary>
-      <div class="unf">
-        <div v-for="f in formatted.unformatted" :key="f.k" class="unf-row">{{ f.k }}: {{ f.v }}</div>
-      </div>
-    </details>
-    <details class="raw" v-if="formatted">
-      <summary>missing fields ({{ formatted?.missing.length }})</summary>
-      <div class="unf">
-        <div v-for="m in formatted.missing" :key="m" class="unf-row">{{ m }}</div>
-      </div>
-    </details>
-
-    <details class="raw" open>
-      <summary>raw metadata</summary>
-      <pre>{{ JSON.stringify(rawEntry, null, 2) }}</pre>
-    </details>
-  </div>
+  </article>
 </template>
 
 <style scoped lang="sass">
 .content
   width: 100%
-  max-width: 800px
+  max-width: 1180px
   margin: 0 auto
+  container: item-article / inline-size
 
-.header
+.masthead
+  --panel-border: #39434f
+  display: grid
+  gap: 14px
+  padding: clamp(12px, 3cqw, 22px)
+  margin-bottom: 14px
+  border: 1px solid var(--panel-border)
+  border-radius: 12px
+  background: #191e25
+  color: #eef2f8
+  overflow-wrap: anywhere
+
+.wiki-link
+  float: right
+  margin-left: 10px
+  color: inherit
+  font-size: 13px
+  line-height: 1.25
+
+.intro, .overview, .article-sections, .heading > div
+  min-width: 0
+
+.heading
   display: flex
-  align-items: center
+  align-items: flex-start
   gap: 12px
-  margin-bottom: 12px
+
+  > div
+    flex: 1
 
   h2
-    margin: 0
-    font-size: 22px
+    margin: 0 0 3px
+    font-size: clamp(21px, 4cqw, 31px)
+    line-height: 1.15
+
+  code
+    color: #aeb9c7
+    font-size: 12px
+
+.title-icon
+  width: 42px
+  height: 42px
+  object-fit: contain
+  flex-shrink: 0
+
+.page-kind, .eyebrow
+  margin: 0 0 4px
+  color: #bacadd
+  font-size: 12px
+  line-height: 1.4
+
+.eyebrow
+  text-transform: uppercase
+  letter-spacing: .08em
+  font-weight: 600
+
+.desc
+  margin: 10px 0 0
+  color: #c1cad6
+  font-size: 14px
+  line-height: 1.55
+  max-width: 90ch
+
+.tier-choice
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 6px
+  margin-top: 12px
+  font-size: 13px
+
+  select
+    max-width: 100%
+    min-width: 0
+
+.section-nav
+  margin-bottom: 14px
+
+  ul
     display: flex
-    align-items: center
+    flex-wrap: wrap
+    gap: 2px 6px
+    list-style: none
+    padding: 0
+    margin: 0
 
-    .title-icon
-      width: 28px
-      height: 28px
-      object-fit: contain
-      flex-shrink: 0
-      margin-right: 8px
+  a
+    display: block
+    color: #c8d8eb
+    font-size: 12px
+    line-height: 1.3
+    padding: 6px 8px
+    background: #202630
+    border-radius: 6px
+    text-decoration: none
+    &:hover, &:focus-visible
+      text-decoration: underline
+      background: #303e50
 
-    .fact
-      &.warden::before
-        content: '*'
-        font-weight: bold
-        color: blue
-        margin-right: 0
+.section-target
+  scroll-margin-top: 12px
+  &:focus
+    outline: 1px solid #718aab
+    outline-offset: 3px
+    border-radius: 8px
 
-      &.collie::before
-        content: '*'
-        font-weight: bold
-        color: green
-        margin-right: 0
+[data-design="technical"]
+  filter: grayscale(1)
+
+  .masthead
+    border-radius: 2px
+
+  .page-kind, .eyebrow
+    font-family: monospace
+
+  .heading h2
+    font-size: clamp(20px, 3.3cqw, 27px)
+
+[data-design="editorial"]
+  .masthead
+    --panel-border: #675940
+    background: #25221e
+    border-radius: 4px
+    border-top: 3px solid #a48b56
+
+  .page-kind, .eyebrow
+    color: #dfcda8
+
+  .heading h2
+    font: clamp(24px, 5cqw, 40px)/1.07 Georgia, serif
+
+  .desc
+    color: #ded8ce
+    font: 16px/1.5 Georgia, serif
+
+  .section-nav a
+    color: #e2d3b9
+    background: transparent
+    border-bottom: 1px solid #675940
+    border-radius: 0
+
+@container (min-width: 600px)
+  [data-design="editorial"] .masthead:has(.overview)
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr)
+    gap: 24px
+
+    .overview
+      padding-left: 18px
+      border-left: 1px solid var(--panel-border)
 
 .row-icon
   width: 18px
@@ -380,21 +555,18 @@ const buildingRecipesList = computed(() =>
   label
     display: block
     margin: .35em 0
+  select, input
+    box-sizing: border-box
+    max-width: 100%
   input
     width: 7em
 .ammo-row.modeled
   outline: 1px solid currentColor
 
-.resist-row
-  font-weight: 600
-
-  td.klabel
-    color: #ddd
-
 .dnote
   margin: 6px 14px 2px
   font-size: 12px
-  color: #777
+  color: #aaa
   line-height: 1.4
 
 .ktab
@@ -412,12 +584,17 @@ const buildingRecipesList = computed(() =>
     font-weight: 600
     text-align: left
 
-  td.klabel, th.klabel
+  .klabel
     text-align: left
-    white-space: nowrap
     color: #888
+
+  .ammo-row .klabel, thead .klabel
     width: 1%
     min-width: 180px
+    font-weight: normal
+
+  .resist-row .klabel
+    color: #ddd
 
   .kval
     text-align: left
@@ -431,25 +608,8 @@ const buildingRecipesList = computed(() =>
   text-align: right
   margin-right: 3px
 
-.items
-  display: flex
-  flex-wrap: wrap
-  gap: 2px 4px
-
-  .item
-    display: inline-flex
-    align-items: center
-
-    .row-icon
-      margin-left: 4px
-
-.desc
-  margin: 0 0 14px 0
-  font-style: italic
-  color: #999
-  font-size: 14px
-  line-height: 1.5
-  width: 100%
+summary
+  cursor: pointer
 
 pre
   font-size: 13px
@@ -460,6 +620,7 @@ pre
   margin: 0
 
 .infobox
+  box-sizing: border-box
   border: 1px solid #2a2a2a
   border-radius: 8px
   padding: 4px 0
@@ -468,98 +629,20 @@ pre
   background: #141414
 
   .infoclass
+    margin: 0
     padding: 8px 14px
-    font-size: 13px
-    letter-spacing: 0.08em
-    text-transform: uppercase
-    color: #777
+    font-size: 14px
+    font-weight: 600
+    letter-spacing: 0.02em
+    color: #b7c8dd
     border-bottom: 1px solid #2a2a2a
 
     .sub
       text-transform: none
 
-  .irow
-    display: flex
-    padding: 4px 14px
-    font-size: 14px
-    line-height: 1.5
-
-    .ilabel
-      width: 130px
-      flex-shrink: 0
-      color: #888
-
-    .ivalue
-      color: #ddd
-      word-break: break-word
-
-      .link
-        color: #7488a8
-        cursor: pointer
-        text-decoration: none
-
-        &:hover
-          text-decoration: underline
-          color: #9fb2cf
-
-.destruction
-  overflow-x: auto
-
-  .dtab
-    border-collapse: collapse
-    width: 100%
-    font-size: 13px
-
-    th, td
-      border: 1px solid #2a2a2a
-      padding: 4px 10px
-      text-align: center
-      white-space: nowrap
-
-    th
-      color: #888
-      font-weight: 600
-
-    td.ammocol
-      text-align: left
-      color: #ddd
-
-    th.current, td.current
-      background: #243424
-      color: #bdf
-
-  .dnote
-    margin: 6px 14px 2px
-    font-size: 12px
-    color: #777
-    line-height: 1.4
-
-  // Resistances table for merged upgrade families (1 label + T1/T2/T3 columns)
-  .rtab
-    border-collapse: collapse
-    width: 100%
-    font-size: 13px
-    margin: 4px 0
-
-    th, td
-      border: 1px solid #2a2a2a
-      padding: 4px 10px
-      text-align: center
-      white-space: nowrap
-
-    th
-      color: #888
-      font-weight: 600
-
-    td.rlabel
-      text-align: left
-      color: #ddd
-      font-weight: 600
-
-  // (kill-table styling moved to .irow-based .resist-row / .tcell rules)
-
 .raw
   margin: 8px 0
+  overflow-wrap: anywhere
 
   summary
     cursor: pointer
@@ -571,16 +654,6 @@ pre
     &:hover
       color: #ddd
 
-  .unf
-    color: #666
-    font-size: 12px
-    line-height: 1.5
-    margin: 6px 0
-
-    .unf-row
-      white-space: pre-wrap
-      word-break: break-word
-
   pre
     font-size: 13px
     line-height: 1.4
@@ -588,4 +661,96 @@ pre
     word-break: break-word
     color: #ccc
     margin: 0
+
+@container item-article (max-width: 560px)
+  .ktab
+    table-layout: fixed
+    font-size: 13px
+
+    .damage-col
+      width: 72%
+
+    &.multi-tier .damage-col
+      width: 45%
+
+    th, td
+      padding: 3px 6px
+      white-space: normal
+      overflow-wrap: anywhere
+      vertical-align: middle
+
+    .ammo-row .klabel, thead .klabel, .kval
+      width: auto
+      min-width: 0
+
+    .kval
+      white-space: normal
+      font-variant-numeric: tabular-nums
+
+    .resist-row .klabel
+      padding-top: 8px
+      border-top: 1px solid #2a2a2a
+
+    .link
+      display: inline-block
+      min-height: 24px
+      align-content: center
+
+    .row-icon
+      width: 15px
+      height: 15px
+
+  .dis
+    display: inline
+    margin-right: 1px
+
+  .section-nav a, summary
+    min-height: 32px
+    align-content: center
+
+  .overview :deep(.spec-table)
+    font-size: 14px
+
+    th
+      width: 43%
+
+    th, td
+      padding-inline: .5em
+
+  // Below the icon, the link cannot force the item type onto a second line.
+  .heading
+    position: relative
+  .wiki-link
+    position: absolute
+    top: 32px
+    left: 0
+    margin: 0
+    width: 42px
+    line-height: 40px
+    text-align: center
+    text-underline-offset: .18em
+    span
+      display: none
+
+  .tier-choice select, .blast-model select, .blast-model input
+    min-height: 40px
+    font-size: 16px
+
+  .blast-model
+    padding-inline: 10px
+
+    label
+      display: flex
+      flex-wrap: wrap
+      gap: 6px 10px
+      align-items: center
+      font-size: 14px
+
+    .dnote
+      margin-inline: 0
+
+  [data-section='refining'] ul
+    padding-inline: 26px 10px
+    font-size: 14px
+    overflow-wrap: anywhere
 </style>

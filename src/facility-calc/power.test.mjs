@@ -70,6 +70,15 @@ describe('Peak power excludes power production', () => {
   })
 })
 
+it('counts parallel single-slot installations, but no redundant base building', () => {
+  const plan = resolvePlan([{ codeName:'FacilityOil2', qty:30 }], {}, new Set(['Oil','Sulfur','Energy']))
+  const rows = powerByFacility(plan)
+  expect(peakPowerMW(rows)).toBeCloseTo(7.5)
+  const base = { facilityKey:'FacilityRefineryOil', mod:null, consumptionKw:1000 }
+  expect(peakPowerMW([...rows,base])).toBeCloseTo(7.5)
+  expect(peakPowerMW([...rows,{ ...base, consumptionKw:3000 }])).toBeCloseTo(9)
+})
+
 describe('Facilities list: base building grouped with each of its mods (not merged)', () => {
   // A building used for base + several modifications is shown as separate rows
   // (one per modification, plus a base row) — modifications are never merged
@@ -96,11 +105,8 @@ describe('Facilities list: base building grouped with each of its mods (not merg
     expect(labels['FacilityRefineryOil|CrackingUnit']).toBe('Cracking Unit')
     expect(labels['FacilityRefineryOil|PetrochemicalPlant']).toBe('Petrochemical Plant')
   })
-  it('peak dedupes by physical facility, not by row', () => {
-    // Same facility across 3 rows still contributes its single peak draw.
-    const byFac = new Map()
-    for (const f of rows) byFac.set(f.facilityKey, Math.max(byFac.get(f.facilityKey) ?? 0, f.consumptionKw))
-    const expected = [...byFac.values()].reduce((s, kw) => s + kw / 1000, 0)
-    expect(peakPowerMW(rows)).toBeCloseTo(expected)
+  it('a base job can share the one modified building when there is only one mod', () => {
+    const single = rows.filter(f => f.mod !== 'PetrochemicalPlant')
+    expect(peakPowerMW(single.map(f => ({ ...f, consumptionKw: f.mod ? 1500 : 1000 })))).toBe(1.5)
   })
 })

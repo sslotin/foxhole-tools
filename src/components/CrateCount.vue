@@ -8,6 +8,7 @@ const props = defineProps(['total', 'target', 'needed', 'resources']);
     <span class='needed' v-if="needed > total"> + {{ needed - total }}</span>
     <span class='target' v-if="target > 0"> / {{ target }}</span>
     <span class='resources' v-if="resources > 0"><br>~{{ (resources / 1000).toFixed(1) }}k</span>
+    <slot />
   </span>
 </template>
 

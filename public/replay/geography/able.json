@@ -1,0 +1,1216 @@
+{
+  "schemaVersion": 1,
+  "eras": [
+    {
+      "firstWar": 1,
+      "lastWar": 9,
+      "label": "Launch mainland · 9 square regions",
+      "shape": "square",
+      "note": "Developer launch diagram of the 3×3 mainland; excludes separately illustrated Skirmish islands. Not a recording of opening control.",
+      "regions": [
+        {
+          "id": "MooringCounty",
+          "name": "Mooring County",
+          "cx": 800.0,
+          "cy": 406.21778265
+        },
+        {
+          "id": "CallahansPassage",
+          "name": "Callahan’s Passage",
+          "cx": 1000.0,
+          "cy": 406.21778265
+        },
+        {
+          "id": "WeatheredExpanse",
+          "name": "Weathered Expanse",
+          "cx": 1200.0,
+          "cy": 406.21778265
+        },
+        {
+          "id": "Farranac",
+          "name": "Farranac Coast",
+          "cx": 800.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "Deadlands",
+          "name": "Deadlands",
+          "cx": 1000.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "EndlessShore",
+          "name": "Endless Shore",
+          "cx": 1200.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "Westgate",
+          "name": "Westgate",
+          "cx": 800.0,
+          "cy": 806.21778265
+        },
+        {
+          "id": "Heartlands",
+          "name": "Upper Heartlands",
+          "cx": 1000.0,
+          "cy": 806.21778265
+        },
+        {
+          "id": "UmbralWildwood",
+          "name": "Umbral Wildwood",
+          "cx": 1200.0,
+          "cy": 806.21778265
+        }
+      ],
+      "sources": [
+        {
+          "label": "Siege Camp launch diagram: mainland 3×3 square grid",
+          "url": "https://www.foxholegame.com/post/first-one-world-war-begins-on-march-14"
+        },
+        {
+          "label": "0.10 release notes: nine-region World Conquest",
+          "url": "https://www.foxholegame.com/post/0-10-release-notes"
+        },
+        {
+          "label": "War history: WC9 ran on Update 0.13",
+          "url": "https://foxhole.wiki.gg/wiki/World_Conquest#Wars_after_Update_0.10_(World_Conquest)"
+        },
+        {
+          "label": "0.14 release notes: optional Conquest regions",
+          "url": "https://www.foxholegame.com/post/0-14-release-notes"
+        },
+        {
+          "label": "Pre-hex map package names (official War API assets)",
+          "url": "https://github.com/clapfoot/warapi/tree/90f64866e351c9476c694c3644c130a076d50032/Images/Maps"
+        }
+      ]
+    },
+    {
+      "firstWar": 10,
+      "lastWar": 29,
+      "label": "Square-map era · layout unavailable",
+      "shape": "square",
+      "note": "0.14 allowed extended Conquest scenarios and regions opening days after a war started. No complete source pins the selected square layout across these wars; the later hex grid is not a substitute.",
+      "regions": [],
+      "sources": [
+        {
+          "label": "0.14 release notes: optional Conquest regions",
+          "url": "https://www.foxholegame.com/post/0-14-release-notes"
+        },
+        {
+          "label": "0.23 Relics of War release notes",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.23"
+        },
+        {
+          "label": "0.26 War Machine release notes: first hex regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.26"
+        }
+      ]
+    },
+    {
+      "firstWar": 30,
+      "lastWar": 82,
+      "label": "War Machine · 23-hex footprint",
+      "regions": [
+        {
+          "id": "AllodsBightHex",
+          "name": "Allod's Bight"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "name": "Callahan's Passage",
+          "aliases": [
+            "Callahans Passage"
+          ]
+        },
+        {
+          "id": "DeadLandsHex",
+          "name": "Deadlands",
+          "aliases": [
+            "Dead Lands"
+          ]
+        },
+        {
+          "id": "DrownedValeHex",
+          "name": "The Drowned Vale",
+          "aliases": [
+            "Drowned Vale"
+          ]
+        },
+        {
+          "id": "EndlessShoreHex",
+          "name": "Endless Shore",
+          "cx": 1300.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "FarranacCoastHex",
+          "name": "Farranac Coast",
+          "cx": 700.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "FishermansRowHex",
+          "name": "Fisherman's Row",
+          "cx": 550.0,
+          "cy": 692.82032303
+        },
+        {
+          "id": "GodcroftsHex",
+          "name": "Godcrofts",
+          "cx": 1450.0,
+          "cy": 519.61524227
+        },
+        {
+          "id": "GreatMarchHex",
+          "name": "Great March"
+        },
+        {
+          "id": "HeartlandsHex",
+          "name": "The Heartlands",
+          "aliases": [
+            "Heartlands"
+          ]
+        },
+        {
+          "id": "LinnMercyHex",
+          "name": "The Linn of Mercy",
+          "aliases": [
+            "Linn of Mercy"
+          ]
+        },
+        {
+          "id": "LochMorHex",
+          "name": "Loch Mór",
+          "aliases": [
+            "Loch Mor"
+          ]
+        },
+        {
+          "id": "MarbanHollow",
+          "name": "Marban Hollow"
+        },
+        {
+          "id": "MooringCountyHex",
+          "name": "The Moors",
+          "aliases": [
+            "Moors",
+            "Mooring County"
+          ]
+        },
+        {
+          "id": "OarbreakerHex",
+          "name": "The Oarbreaker Isles",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "aliases": [
+            "Oarbreaker",
+            "Oarbreaker Isles"
+          ]
+        },
+        {
+          "id": "ReachingTrailHex",
+          "name": "Reaching Trail"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "name": "Shackled Chasm"
+        },
+        {
+          "id": "StonecradleHex",
+          "name": "Stonecradle"
+        },
+        {
+          "id": "TempestIslandHex",
+          "name": "Tempest Island",
+          "cx": 1450.0,
+          "cy": 692.82032303
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "name": "Umbral Wildwood"
+        },
+        {
+          "id": "ViperPitHex",
+          "name": "Viper Pit"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "name": "Weathered Expanse"
+        },
+        {
+          "id": "WestgateHex",
+          "name": "Westgate",
+          "cx": 700.0,
+          "cy": 779.42286341
+        }
+      ],
+      "sources": [
+        {
+          "label": "0.26 War Machine release notes: first hex regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.26"
+        },
+        {
+          "label": "Developer’s original War Machine hex map assets",
+          "url": "https://github.com/clapfoot/warapi/tree/42d87c9b409348967396015948237e6f8783a1cb/Images/Maps"
+        },
+        {
+          "label": "WC31 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_31_Starting_Conditions.png"
+        },
+        {
+          "label": "WC34 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC34.mp4"
+        },
+        {
+          "label": "WC40 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_40_Starting_Conditions.png"
+        },
+        {
+          "label": "WC82 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC82.mp4"
+        }
+      ]
+    },
+    {
+      "firstWar": 83,
+      "lastWar": 104,
+      "label": "Entrenched · 37-hex footprint",
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "name": "Acrithia"
+        },
+        {
+          "id": "AllodsBightHex",
+          "name": "Allod's Bight"
+        },
+        {
+          "id": "AshFieldsHex",
+          "name": "Ash Fields"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "name": "Basin Sionnach"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "name": "Callahan's Passage",
+          "aliases": [
+            "Callahans Passage"
+          ]
+        },
+        {
+          "id": "CallumsCapeHex",
+          "name": "Callum's Cape"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "name": "Clanshead Valley"
+        },
+        {
+          "id": "DeadLandsHex",
+          "name": "Deadlands",
+          "aliases": [
+            "Dead Lands"
+          ]
+        },
+        {
+          "id": "DrownedValeHex",
+          "name": "The Drowned Vale",
+          "aliases": [
+            "Drowned Vale"
+          ]
+        },
+        {
+          "id": "EndlessShoreHex",
+          "name": "Endless Shore",
+          "cx": 1300.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "FarranacCoastHex",
+          "name": "Farranac Coast",
+          "cx": 700.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "FishermansRowHex",
+          "name": "Fisherman's Row",
+          "cx": 550.0,
+          "cy": 692.82032303
+        },
+        {
+          "id": "GodcroftsHex",
+          "name": "Godcrofts",
+          "cx": 1450.0,
+          "cy": 519.61524227
+        },
+        {
+          "id": "GreatMarchHex",
+          "name": "Great March"
+        },
+        {
+          "id": "HeartlandsHex",
+          "name": "The Heartlands",
+          "aliases": [
+            "Heartlands"
+          ]
+        },
+        {
+          "id": "HowlCountyHex",
+          "name": "Howl County"
+        },
+        {
+          "id": "KalokaiHex",
+          "name": "Kalokai"
+        },
+        {
+          "id": "LinnMercyHex",
+          "name": "The Linn of Mercy",
+          "aliases": [
+            "Linn of Mercy"
+          ]
+        },
+        {
+          "id": "LochMorHex",
+          "name": "Loch Mór",
+          "aliases": [
+            "Loch Mor"
+          ]
+        },
+        {
+          "id": "MarbanHollow",
+          "name": "Marban Hollow"
+        },
+        {
+          "id": "MooringCountyHex",
+          "name": "The Moors",
+          "aliases": [
+            "Moors",
+            "Mooring County"
+          ]
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "name": "Morgen's Crossing"
+        },
+        {
+          "id": "NevishLineHex",
+          "name": "Nevish Line"
+        },
+        {
+          "id": "OarbreakerHex",
+          "name": "The Oarbreaker Isles",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "aliases": [
+            "Oarbreaker",
+            "Oarbreaker Isles"
+          ]
+        },
+        {
+          "id": "OriginHex",
+          "name": "Origin"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "name": "Reaching Trail"
+        },
+        {
+          "id": "RedRiverHex",
+          "name": "Red River"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "name": "Shackled Chasm"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "name": "Speaking Woods"
+        },
+        {
+          "id": "StonecradleHex",
+          "name": "Stonecradle"
+        },
+        {
+          "id": "TempestIslandHex",
+          "name": "Tempest Island",
+          "cx": 1450.0,
+          "cy": 692.82032303
+        },
+        {
+          "id": "TerminusHex",
+          "name": "Terminus"
+        },
+        {
+          "id": "TheFingersHex",
+          "name": "The Fingers",
+          "cx": 1450.0,
+          "cy": 866.02540378
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "name": "Umbral Wildwood"
+        },
+        {
+          "id": "ViperPitHex",
+          "name": "Viper Pit"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "name": "Weathered Expanse"
+        },
+        {
+          "id": "WestgateHex",
+          "name": "Westgate",
+          "cx": 700.0,
+          "cy": 779.42286341
+        }
+      ],
+      "sources": [
+        {
+          "label": "0.46 Entrenched release notes: 14 added regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.46"
+        },
+        {
+          "label": "WC83 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC83.mp4"
+        },
+        {
+          "label": "WC95 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC95.mp4"
+        },
+        {
+          "label": "WC96 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_96_Starting_Conditions.png"
+        },
+        {
+          "label": "WC104 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_104_Starting_Conditions.png"
+        }
+      ]
+    },
+    {
+      "firstWar": 105,
+      "lastWar": 107,
+      "label": "Spring 2023 · 37-hex footprint",
+      "note": "The archived FoxholeStats videos for this period use the older western basemap, not the playable spring geography. Use the original opening images and release notes for this footprint.",
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "name": "Acrithia"
+        },
+        {
+          "id": "AllodsBightHex",
+          "name": "Allod's Bight"
+        },
+        {
+          "id": "AshFieldsHex",
+          "name": "Ash Fields"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "name": "Basin Sionnach"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "name": "Callahan's Passage",
+          "aliases": [
+            "Callahans Passage"
+          ]
+        },
+        {
+          "id": "CallumsCapeHex",
+          "name": "Callum's Cape"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "name": "Clanshead Valley"
+        },
+        {
+          "id": "DeadLandsHex",
+          "name": "Deadlands",
+          "aliases": [
+            "Dead Lands"
+          ]
+        },
+        {
+          "id": "DrownedValeHex",
+          "name": "The Drowned Vale",
+          "aliases": [
+            "Drowned Vale"
+          ]
+        },
+        {
+          "id": "EndlessShoreHex",
+          "name": "Endless Shore",
+          "cx": 1300.0,
+          "cy": 606.21778265
+        },
+        {
+          "id": "FarranacCoastHex",
+          "name": "Farranac Coast"
+        },
+        {
+          "id": "GodcroftsHex",
+          "name": "Godcrofts",
+          "cx": 1450.0,
+          "cy": 519.61524227
+        },
+        {
+          "id": "GreatMarchHex",
+          "name": "Great March"
+        },
+        {
+          "id": "HeartlandsHex",
+          "name": "The Heartlands",
+          "aliases": [
+            "Heartlands"
+          ]
+        },
+        {
+          "id": "HowlCountyHex",
+          "name": "Howl County"
+        },
+        {
+          "id": "KalokaiHex",
+          "name": "Kalokai"
+        },
+        {
+          "id": "KingsCageHex",
+          "name": "King's Cage"
+        },
+        {
+          "id": "LinnMercyHex",
+          "name": "The Linn of Mercy",
+          "aliases": [
+            "Linn of Mercy"
+          ]
+        },
+        {
+          "id": "LochMorHex",
+          "name": "Loch Mór",
+          "aliases": [
+            "Loch Mor"
+          ]
+        },
+        {
+          "id": "MarbanHollow",
+          "name": "Marban Hollow"
+        },
+        {
+          "id": "MooringCountyHex",
+          "name": "The Moors",
+          "aliases": [
+            "Moors",
+            "Mooring County"
+          ]
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "name": "Morgen's Crossing"
+        },
+        {
+          "id": "NevishLineHex",
+          "name": "Nevish Line"
+        },
+        {
+          "id": "OriginHex",
+          "name": "Origin"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "name": "Reaching Trail"
+        },
+        {
+          "id": "RedRiverHex",
+          "name": "Red River"
+        },
+        {
+          "id": "SableportHex",
+          "name": "Sableport"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "name": "Shackled Chasm"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "name": "Speaking Woods"
+        },
+        {
+          "id": "StonecradleHex",
+          "name": "Stonecradle"
+        },
+        {
+          "id": "TempestIslandHex",
+          "name": "Tempest Island",
+          "cx": 1450.0,
+          "cy": 692.82032303
+        },
+        {
+          "id": "TerminusHex",
+          "name": "Terminus"
+        },
+        {
+          "id": "TheFingersHex",
+          "name": "The Fingers",
+          "cx": 1450.0,
+          "cy": 866.02540378
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "name": "Umbral Wildwood"
+        },
+        {
+          "id": "ViperPitHex",
+          "name": "Viper Pit"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "name": "Weathered Expanse"
+        },
+        {
+          "id": "WestgateHex",
+          "name": "Westgate"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Spring 2023 devblog: western map changes",
+          "url": "https://www.foxholegame.com/post/devblog-spring-update-2023"
+        },
+        {
+          "label": "1.53 release notes: two replaced, two relocated",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.53"
+        },
+        {
+          "label": "WC105 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_105_Starting_Conditions.png"
+        },
+        {
+          "label": "WC106 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_106_Starting_Conditions.png"
+        },
+        {
+          "label": "WC107 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_107_Starting_Conditions.png"
+        },
+        {
+          "label": "WC105 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC105.mp4"
+        },
+        {
+          "label": "WC106 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC106.mp4"
+        },
+        {
+          "label": "WC107 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC107.mp4"
+        }
+      ]
+    },
+    {
+      "firstWar": 108,
+      "lastWar": 131,
+      "label": "Naval Warfare · 43-hex footprint",
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "name": "Acrithia"
+        },
+        {
+          "id": "AllodsBightHex",
+          "name": "Allod's Bight"
+        },
+        {
+          "id": "AshFieldsHex",
+          "name": "Ash Fields"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "name": "Basin Sionnach"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "name": "Callahan's Passage",
+          "aliases": [
+            "Callahans Passage"
+          ]
+        },
+        {
+          "id": "CallumsCapeHex",
+          "name": "Callum's Cape"
+        },
+        {
+          "id": "ClahstraHex",
+          "name": "The Clahstra",
+          "aliases": [
+            "Clahstra"
+          ]
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "name": "Clanshead Valley"
+        },
+        {
+          "id": "DeadLandsHex",
+          "name": "Deadlands",
+          "aliases": [
+            "Dead Lands"
+          ]
+        },
+        {
+          "id": "DrownedValeHex",
+          "name": "The Drowned Vale",
+          "aliases": [
+            "Drowned Vale"
+          ]
+        },
+        {
+          "id": "EndlessShoreHex",
+          "name": "Endless Shore"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "name": "Farranac Coast"
+        },
+        {
+          "id": "FishermansRowHex",
+          "name": "Fisherman's Row"
+        },
+        {
+          "id": "GodcroftsHex",
+          "name": "Godcrofts"
+        },
+        {
+          "id": "GreatMarchHex",
+          "name": "Great March"
+        },
+        {
+          "id": "HeartlandsHex",
+          "name": "The Heartlands",
+          "aliases": [
+            "Heartlands"
+          ]
+        },
+        {
+          "id": "HowlCountyHex",
+          "name": "Howl County"
+        },
+        {
+          "id": "KalokaiHex",
+          "name": "Kalokai"
+        },
+        {
+          "id": "KingsCageHex",
+          "name": "King's Cage"
+        },
+        {
+          "id": "LinnMercyHex",
+          "name": "The Linn of Mercy",
+          "aliases": [
+            "Linn of Mercy"
+          ]
+        },
+        {
+          "id": "LochMorHex",
+          "name": "Loch Mór",
+          "aliases": [
+            "Loch Mor"
+          ]
+        },
+        {
+          "id": "MarbanHollow",
+          "name": "Marban Hollow"
+        },
+        {
+          "id": "MooringCountyHex",
+          "name": "The Moors",
+          "aliases": [
+            "Moors",
+            "Mooring County"
+          ]
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "name": "Morgen's Crossing"
+        },
+        {
+          "id": "NevishLineHex",
+          "name": "Nevish Line"
+        },
+        {
+          "id": "OarbreakerHex",
+          "name": "The Oarbreaker Isles",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "aliases": [
+            "Oarbreaker",
+            "Oarbreaker Isles"
+          ]
+        },
+        {
+          "id": "OriginHex",
+          "name": "Origin"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "name": "Reaching Trail"
+        },
+        {
+          "id": "ReaversPassHex",
+          "name": "Reaver's Pass"
+        },
+        {
+          "id": "RedRiverHex",
+          "name": "Red River"
+        },
+        {
+          "id": "SableportHex",
+          "name": "Sableport"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "name": "Shackled Chasm"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "name": "Speaking Woods"
+        },
+        {
+          "id": "StemaLandingHex",
+          "name": "Stema Landing"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "name": "Stlican Shelf"
+        },
+        {
+          "id": "StonecradleHex",
+          "name": "Stonecradle"
+        },
+        {
+          "id": "TempestIslandHex",
+          "name": "Tempest Island"
+        },
+        {
+          "id": "TerminusHex",
+          "name": "Terminus"
+        },
+        {
+          "id": "TheFingersHex",
+          "name": "The Fingers",
+          "cx": 1600.0,
+          "cy": 779.42286341
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "name": "Umbral Wildwood"
+        },
+        {
+          "id": "ViperPitHex",
+          "name": "Viper Pit"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "name": "Weathered Expanse"
+        },
+        {
+          "id": "WestgateHex",
+          "name": "Westgate"
+        }
+      ],
+      "sources": [
+        {
+          "label": "1.54 Naval Warfare notes: additions and coastal moves",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.54"
+        },
+        {
+          "label": "WC108 original starting map",
+          "url": "https://foxhole.wiki.gg/wiki/File:War_108_Starting_Conditions.png"
+        },
+        {
+          "label": "WC108 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC108.mp4"
+        },
+        {
+          "label": "WC128 War API map rendering",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        },
+        {
+          "label": "WC131 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC131.mp4"
+        }
+      ]
+    },
+    {
+      "firstWar": 132,
+      "lastWar": 143,
+      "label": "Airborne · 53-hex footprint",
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "name": "Acrithia"
+        },
+        {
+          "id": "AllodsBightHex",
+          "name": "Allod's Bight"
+        },
+        {
+          "id": "AshFieldsHex",
+          "name": "Ash Fields"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "name": "Basin Sionnach"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "name": "Callahan's Passage",
+          "aliases": [
+            "Callahans Passage"
+          ]
+        },
+        {
+          "id": "CallumsCapeHex",
+          "name": "Callum's Cape"
+        },
+        {
+          "id": "ClahstraHex",
+          "name": "The Clahstra",
+          "aliases": [
+            "Clahstra"
+          ]
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "name": "Clanshead Valley"
+        },
+        {
+          "id": "DeadLandsHex",
+          "name": "Deadlands",
+          "aliases": [
+            "Dead Lands"
+          ]
+        },
+        {
+          "id": "DrownedValeHex",
+          "name": "The Drowned Vale",
+          "aliases": [
+            "Drowned Vale"
+          ]
+        },
+        {
+          "id": "EndlessShoreHex",
+          "name": "Endless Shore"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "name": "Farranac Coast"
+        },
+        {
+          "id": "FishermansRowHex",
+          "name": "Fisherman's Row"
+        },
+        {
+          "id": "GodcroftsHex",
+          "name": "Godcrofts"
+        },
+        {
+          "id": "GreatMarchHex",
+          "name": "Great March"
+        },
+        {
+          "id": "GutterHex",
+          "name": "The Gutter"
+        },
+        {
+          "id": "HeartlandsHex",
+          "name": "The Heartlands",
+          "aliases": [
+            "Heartlands"
+          ]
+        },
+        {
+          "id": "HowlCountyHex",
+          "name": "Howl County"
+        },
+        {
+          "id": "KalokaiHex",
+          "name": "Kalokai"
+        },
+        {
+          "id": "KingsCageHex",
+          "name": "King's Cage"
+        },
+        {
+          "id": "KuuraStrandHex",
+          "name": "Kuura Strand"
+        },
+        {
+          "id": "LinnMercyHex",
+          "name": "The Linn of Mercy",
+          "aliases": [
+            "Linn of Mercy"
+          ]
+        },
+        {
+          "id": "LochMorHex",
+          "name": "Loch Mór",
+          "aliases": [
+            "Loch Mor"
+          ]
+        },
+        {
+          "id": "LykosIsleHex",
+          "name": "Lykos Isle"
+        },
+        {
+          "id": "MarbanHollow",
+          "name": "Marban Hollow"
+        },
+        {
+          "id": "MooringCountyHex",
+          "name": "The Moors",
+          "aliases": [
+            "Moors",
+            "Mooring County"
+          ]
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "name": "Morgen's Crossing"
+        },
+        {
+          "id": "NevishLineHex",
+          "name": "Nevish Line"
+        },
+        {
+          "id": "OarbreakerHex",
+          "name": "The Oarbreaker Isles",
+          "aliases": [
+            "Oarbreaker",
+            "Oarbreaker Isles"
+          ]
+        },
+        {
+          "id": "OlavisWakeHex",
+          "name": "Olavi's Wake"
+        },
+        {
+          "id": "OnyxHex",
+          "name": "Ónyx"
+        },
+        {
+          "id": "OriginHex",
+          "name": "Origin"
+        },
+        {
+          "id": "PalantineBermHex",
+          "name": "Palantine Berm"
+        },
+        {
+          "id": "PariPeakHex",
+          "name": "Pari Peak"
+        },
+        {
+          "id": "PipersEnclaveHex",
+          "name": "Piper's Enclave"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "name": "Reaching Trail"
+        },
+        {
+          "id": "ReaversPassHex",
+          "name": "Reaver's Pass"
+        },
+        {
+          "id": "RedRiverHex",
+          "name": "Red River"
+        },
+        {
+          "id": "SableportHex",
+          "name": "Sableport"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "name": "Shackled Chasm"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "name": "Speaking Woods"
+        },
+        {
+          "id": "StemaLandingHex",
+          "name": "Stema Landing"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "name": "Stlican Shelf"
+        },
+        {
+          "id": "StonecradleHex",
+          "name": "Stonecradle"
+        },
+        {
+          "id": "TempestIslandHex",
+          "name": "Tempest Island"
+        },
+        {
+          "id": "TerminusHex",
+          "name": "Terminus"
+        },
+        {
+          "id": "TheFingersHex",
+          "name": "The Fingers"
+        },
+        {
+          "id": "TyrantFoothillsHex",
+          "name": "Tyrant Foothills"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "name": "Umbral Wildwood"
+        },
+        {
+          "id": "ViperPitHex",
+          "name": "Viper Pit"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "name": "Weathered Expanse"
+        },
+        {
+          "id": "WestgateHex",
+          "name": "Westgate"
+        },
+        {
+          "id": "WrestaHex",
+          "name": "Wresta"
+        }
+      ],
+      "sources": [
+        {
+          "label": "1.63 Airborne release notes: 10 added regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.63"
+        },
+        {
+          "label": "Region change notes: island relocations",
+          "url": "https://foxhole.wiki.gg/wiki/Regions#Update_History"
+        },
+        {
+          "label": "WC132 War API map rendering",
+          "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677"
+        },
+        {
+          "label": "WC143 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC143.mp4"
+        }
+      ]
+    }
+  ]
+}

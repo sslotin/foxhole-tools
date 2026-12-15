@@ -41,35 +41,15 @@ export function requiredModificationCosts (plan) {
   return totals
 }
 
-// Total build cost of every facility a plan actually uses: the base building
-// cost (added once per used facilityKey) PLUS each required modification's cost
-// (added once per distinct (facilityKey, mod)). A modded building always also
-// needs its base, so both are summed. Returns Map<resourceCodeName, totalQty>.
+// All U68 multi-mod production buildings have a single UpgradeSlotComponent.
+// Distinct modifications need separate bases; base jobs can share one of them.
 export function buildingCosts (plan) {
-  const totals = new Map()
-  const seenFac = new Set()
-  const seenMod = new Set()
-  for (const p of plan.processes) {
-    const fk = p.recipe.facilityKey
-    // Base cost: once per physical building that appears in the plan.
-    if (!seenFac.has(fk)) {
-      seenFac.add(fk)
-      const base = baseBuildCost(fk)
-      if (base) for (const [code, qty] of Object.entries(base)) {
-        totals.set(code, (totals.get(code) || 0) + qty)
-      }
-    }
-    // Modification cost: once per distinct (facility, mod) used.
-    const mod = p.recipe.mod
-    if (mod) {
-      const key = fk + '|' + mod
-      if (!seenMod.has(key)) {
-        seenMod.add(key)
-        const cost = modBuildCost(fk, mod)
-        if (cost) for (const [code, qty] of Object.entries(cost)) {
-          totals.set(code, (totals.get(code) || 0) + qty)
-        }
-      }
+  const totals = requiredModificationCosts(plan)
+  for (const [key, processes] of Map.groupBy(plan.processes, p => p.recipe.facilityKey)) {
+    const mods = new Set(processes.map(p => p.recipe.mod).filter(Boolean))
+    const buildings = Math.max(1, mods.size)
+    for (const [code, qty] of Object.entries(baseBuildCost(key) ?? {})) {
+      totals.set(code, (totals.get(code) || 0) + buildings * qty)
     }
   }
   return totals

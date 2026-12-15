@@ -35,6 +35,7 @@ export function powerByFacility (plan) {
         consumptionKw: 0,
         productionKw: 0,
         timeActive: 0,
+        timingIncomplete: false,
         secondsByKw: new Map(), // Mixed recipes need their own MW × time terms, not peak × total time.
       }
       map.set(key, e)
@@ -44,8 +45,12 @@ export function powerByFacility (plan) {
     const prodKw = Math.max(0, eff)
     if (reqKw > e.consumptionKw) e.consumptionKw = reqKw
     if (prodKw > e.productionKw) e.productionKw = prodKw
-    e.timeActive += p.time
-    e.secondsByKw.set(eff, (e.secondsByKw.get(eff) || 0) + p.time)
+    if (Number.isFinite(p.time) && p.time > 0) {
+      e.timeActive += p.time
+      e.secondsByKw.set(eff, (e.secondsByKw.get(eff) || 0) + p.time)
+    } else {
+      e.timingIncomplete = true
+    }
   }
   const arr = [...map.values()]
   arr.sort((a, b) => {
@@ -59,19 +64,15 @@ export function powerByFacility (plan) {
   return arr
 }
 
-// Peak power (MW) = sum of each PHYSICAL facility's peak draw, where a
-// facility's peak is the MAX draw across its rows (base + its modifications).
-// A single building runs one recipe at a time, so even when it appears as
-// several rows (base + mods) its contribution to peak is its single largest
-// draw, not the sum of those rows. Power-producing buildings contribute 0 —
-// only their (positive) production is excluded; a producer that also draws
-// power counts that draw, but its output never offsets peak.
+// Each distinct upgrade needs its own single-slot building. For peak draw,
+// the shared base job can run on the least-loaded one; production never offsets demand.
 export function peakPowerMW (facilities) {
-  const byFacility = new Map()
-  for (const f of facilities) {
-    byFacility.set(f.facilityKey, Math.max(byFacility.get(f.facilityKey) ?? 0, f.consumptionKw))
-  }
   let sum = 0
-  for (const kw of byFacility.values()) sum += kw
+  for (const rows of Map.groupBy(facilities, f => f.facilityKey).values()) {
+    const base = rows.find(f => !f.mod)?.consumptionKw ?? 0
+    const mods = rows.filter(f => f.mod).map(f => f.consumptionKw)
+    if (!mods.length) sum += base
+    else sum += mods.reduce((total, kw) => total + kw, 0) + Math.max(0, base - Math.min(...mods))
+  }
   return sum / 1000
 }

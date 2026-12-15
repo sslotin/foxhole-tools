@@ -1,43 +1,39 @@
 <script setup>
-// Pinned "producing" list — lives in the left panel, below the search bar,
-// above the search results. Each row: icon + name + editable quantity + remove.
-// Clicking the item's icon/name opens its metadata in the right panel.
-import { calc } from '../facility-calc/store.mjs'
+import { inject, nextTick } from 'vue'
+import { calc as sharedCalc, calculatorKey } from '../facility-calc/store.mjs'
+import { MAX_TARGET_QTY } from '../facility-calc/state.mjs'
 import { displayName } from '../facility-calc/recipes.mjs'
 import FacItem from './FacItem.vue'
+import WholeQuantityInput from './WholeQuantityInput.vue'
 
-defineProps({
-  selected: { type: String, default: undefined },
-})
-defineEmits(['select'])
-
-function setQty (i, v) {
-  calc.desired[i].qty = Math.max(1, parseInt(v, 10) || 1)
-}
-function removeItem (i) {
+const calc = inject(calculatorKey, sharedCalc)
+async function removeItem (event, i) {
+  const row = event.currentTarget.parentElement
+  const neighbor = row.nextElementSibling ?? row.previousElementSibling
+  const restoreFocus = event.detail === 0 && document.activeElement === event.currentTarget
   calc.desired.splice(i, 1)
-  if (calc.desired.length === 0) calc.active = false
+  // Stay in the editor after a keyboard removal, away from another remove button.
+  if (restoreFocus && neighbor) {
+    await nextTick()
+    neighbor.querySelector('.qty-input')?.focus()
+  }
 }
 </script>
 
 <template>
-  <div class="fac-pinned" v-if="calc.active && calc.desired.length">
-    <div v-for="(d, i) in calc.desired" :key="i" class="pin-row"
-      :class="{ active: d.codeName === selected }">
-      <FacItem :codeName="d.codeName" @click="$emit('select', d.codeName)" />
-      <input
-        type="number" class="qty-input" min="1" step="1"
-        :value="d.qty" @input="setQty(i, $event.target.value)"
-      />
-      <button class="rm" @click="removeItem(i)" title="remove">×</button>
+  <div class="fac-pinned" v-if="calc.desired.length">
+    <div v-for="(d, i) in calc.desired" :key="d.codeName" class="pin-row">
+      <FacItem :codeName="d.codeName" :title="displayName(d.codeName)" />
+      <WholeQuantityInput v-model="d.qty" class="qty-input" :class="{ wide: d.qty >= 100000 }" :max="MAX_TARGET_QTY"
+                          :aria-label="`Quantity of ${displayName(d.codeName)}`" />
+      <button class="rm" title="remove" @click="removeItem($event, i)" type="button" :aria-label="`Remove ${displayName(d.codeName)}`">×</button>
     </div>
   </div>
 </template>
 
 <style scoped lang="sass">
 .fac-pinned
-  // Pinned to the top of the left panel, no enclosing box — rows sit flush
-  // with the search results below and are tinted green to stand out.
+  flex-shrink: 0
 
 .pin-row
   display: flex
@@ -46,21 +42,12 @@ function removeItem (i) {
   padding: 6px 10px
   background: var(--green-active)
 
-  // Selected (its metadata is open in the right panel) — match the search
-  // result row's active background instead of the green tint.
-  &.active
-    background: #333
-
-  // FacItem fills the available width so the name can truncate instead of
-  // pushing the (fixed) count box + remove button out of the panel. Its
-  // internals are sized to match a search-result row (32px icon, 16px name,
-  // 8px gap) so a pinned item is the same height/styling as a listed one.
+  // Match the icon and name sizing of the sidebar's search results.
   :deep(.fac-item)
     flex: 1
     min-width: 0
     margin: 0
     gap: 8px
-    cursor: pointer
 
     img
       width: 32px
@@ -73,6 +60,7 @@ function removeItem (i) {
   .qty-input
     flex-shrink: 0
     width: 46px
+    box-sizing: content-box
     text-align: left
     padding: 3px 4px 3px 5px
     font-size: 14px
@@ -89,8 +77,10 @@ function removeItem (i) {
       -webkit-appearance: none
       margin: 0
 
+    &.wide, &:focus
+      width: 7ch
     &:focus
-      border-color: #555
+      border-color: #bbb
 
   .rm
     flex-shrink: 0
@@ -105,4 +95,16 @@ function removeItem (i) {
     cursor: pointer
     &:hover
       background: #6a2a2a
+
+@media (pointer: coarse), (max-width: 600px)
+  .pin-row
+    :deep(.fac-item .nm)
+      white-space: normal
+      overflow-wrap: anywhere
+    .qty-input
+      font-size: 16px
+      min-height: 44px
+    .rm
+      width: 44px
+      height: 44px
 </style>

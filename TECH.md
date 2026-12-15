@@ -6,7 +6,7 @@ Two different clocks: **faction research** is measured from war start to a logge
 
 Source: `Old Warden Tech Progress Dashboard.xlsx`. The Aluminum track covers weapons and structures; Iron covers vehicles. The summary sheets and the old `Current War Timing` tab yield **759 usable unlock timestamps across 35 wars, WC87–126**. The “current” tab is WC126, not live. Three entries were after their respective wars ended and were excluded: both WC97 T11s and WC117 Aluminum T12. The workbook has some historical Colonial tech-tree layouts, but no comparable Colonial timing series; these estimates are **Warden-only**. A research tier is a row in the tree, not a facility's T2/T3 label. Items can move between rows across wars.
 
-The default forecast uses the workbook's WC108+ cohort (15 observed wars, ending at WC126). Each cell is **median hours since war start (historical P10–P90); number of observations**.
+The table uses the workbook's WC108+ cohort (15 observed wars, ending at WC126). Each cell is **median hours since war start (historical P10–P90); number of observations**. The map timeline instead uses the [fitted Gaussian P5/P50/P95](parser/scripts/replay-data.md) of each tier's observed hours in this cohort.
 
 | Research tier | Aluminum | Iron |
 |---|---:|---:|

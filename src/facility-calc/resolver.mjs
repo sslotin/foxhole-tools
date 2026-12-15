@@ -6,10 +6,18 @@
 // minimal changes.
 
 import { resolvePlan as plannerResolvePlan } from './planner.mjs'
-import { recipesFor } from './recipes.mjs'
+import { defaultProduction, producingRecipes } from './activation.mjs'
 
 export function resolvePlan (desired, selectedRecipes, imported, opts) {
-  return plannerResolvePlan(desired, selectedRecipes, imported, opts)
+  // Other stations are alternatives, not an instruction to manufacture
+  // every previously terminal input. Only default them for explicit targets.
+  const choices = { ...selectedRecipes }
+  for (const { codeName } of desired) {
+    if (codeName in choices || imported?.has(codeName)) continue
+    const recipe = defaultProduction(codeName)
+    if (recipe?.order) choices[codeName] = recipe
+  }
+  return plannerResolvePlan(desired, choices, imported, opts)
 }
 
 // Stable set of every recipe that COULD be involved in producing `desired`,
@@ -28,7 +36,7 @@ export function reachableRecipes (desired) {
     const item = queue.shift()
     if (seen.has(item)) continue
     seen.add(item)
-    for (const r of recipesFor(item)) {
+    for (const r of producingRecipes(item)) {
       if (!result.has(r)) result.set(r, r.primaryOutput)
       for (const inp of r.inputs) if (!seen.has(inp.codeName)) queue.push(inp.codeName)
     }
@@ -36,7 +44,7 @@ export function reachableRecipes (desired) {
   // Energy is a pseudo-resource: always offer the power recipes so the user
   // can click one to produce power (covering the import need) or toggle
   // energy to 'produced'. Power recipes carry primaryOutput 'Energy'.
-  for (const r of recipesFor('Energy')) {
+  for (const r of producingRecipes('Energy')) {
     if (!result.has(r)) result.set(r, r.primaryOutput)
   }
   return result

@@ -1,0 +1,2078 @@
+{
+  "atlasSha256": "0b8f6ce4760bad7abb64fc094770cbaa17322ba1e19aa20b620ad14777507142",
+  "coordinateSha256": "64549cbaebb82092a5d43919eab4dba9a65c3c3a399d1325d8d1d53de7568c21",
+  "terrainSha256": "2ea700775ca494a07e8a28d158f3b907984f2aed0b062d71b84ee0baf9534839",
+  "registrations": {
+    "classic125": [
+      1622,
+      1399,
+      812,
+      699.5,
+      1616,
+      1400
+    ],
+    "classic": [
+      1600,
+      1385,
+      800,
+      692.5,
+      1600,
+      1400
+    ],
+    "airborne": [
+      1600,
+      969,
+      800,
+      484.5,
+      1600,
+      2000
+    ]
+  },
+  "coordinateSources": {
+    "128": {
+      "file": "tmp/replay-openings/Able-wc128-start-with-resources.svg",
+      "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae",
+      "label": "War API marker rendering (Foxhole Wiki)",
+      "sha256": "8d8ed0b925b72af5626430ef0103189b3d68349bef12d450af1206a19293b9d7"
+    },
+    "132": {
+      "file": "tmp/replay-openings/Able-wc132-start-with-resources.svg",
+      "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677",
+      "label": "War API marker rendering (Foxhole Wiki)",
+      "sha256": "6549c13c0fc68435b5287075623dd83c5dd0f4993a0786d0183d0aeed131385b"
+    },
+    "133": {
+      "file": "tmp/replay-openings/Able-wc133-start-with-resources.svg",
+      "url": "https://foxhole.wiki.gg/images/Able-wc133-start-with-resources.svg?3f0935",
+      "label": "War API marker rendering (Foxhole Wiki)",
+      "sha256": "708598ce411ea31e65f5014c93381258bfe054710a03580147f2f45129e022c4"
+    },
+    "141": {
+      "file": "tmp/replay-openings/Able-wc141-start-with-resources.svg",
+      "url": "https://foxhole.wiki.gg/images/Able-wc141-start-with-resources.svg?89dded",
+      "label": "War API marker rendering (Foxhole Wiki)",
+      "sha256": "855a5565dae4cb1f59bfd6cf7b873299ba824fbd160c539616c8938da587d76f"
+    },
+    "142": {
+      "file": "tmp/replay-openings/Able-wc142-start-with-resources.svg",
+      "url": "https://foxhole.wiki.gg/images/Able-wc142-start-with-resources.svg?675954",
+      "label": "War API marker rendering (Foxhole Wiki)",
+      "sha256": "dcfdb0f42106180dc76a2bc2a2fc258218c5f491834672ee167e3c6d40bb14bd"
+    }
+  },
+  "wars": {
+    "able-31": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-31.png",
+        "url": "https://foxhole.wiki.gg/images/War_31_Starting_Conditions.png?d66125",
+        "sha256": "786e60d69a3233c18a767aa8fd9e66e5924885402b82c9083146dfb676c2d3a0",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_31_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The Wiki credits Sethfire and Kastow\u2019s Foxhole Interactive Map; the capture time is not documented. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-32": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-32.png",
+        "url": "https://foxhole.wiki.gg/images/War_32_Starting_Conditions.png?1aff59",
+        "sha256": "4a4135c9a131bd5bf6a47561b4ae19043eed06098bd913958df583ae19e3c776",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_32_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The Wiki credits Sethfire and Kastow\u2019s Foxhole Interactive Map; the capture time is not documented. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-33": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-33.png",
+        "url": "https://foxhole.wiki.gg/images/War_33_Starting_Conditions.png?28d231",
+        "sha256": "58bd58e55c539b15ef351680444f94093a9e3a30a365779c4d142ac25d1c00fc",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_33_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The Wiki credits Sethfire and Kastow\u2019s Foxhole Interactive Map; the capture time is not documented. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-34": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-34.png",
+        "url": "https://foxhole.wiki.gg/images/War_34_Starting_Conditions.png?4b2bd1",
+        "sha256": "3fb6d1bf9017a8251c489d51f1c337104eee8b54e813e87232b12ad37ece0693",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_34_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-35": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-35.png",
+        "url": "https://foxhole.wiki.gg/images/War_35_Starting_Conditions.png?3bcbdb",
+        "sha256": "aadb9c0af895e55fd380b5048dee1e4a5ac379e5995f752b84e57af13baf1411",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_35_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-36": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-36.png",
+        "url": "https://foxhole.wiki.gg/images/War_36_Starting_Conditions.png?bbba08",
+        "sha256": "036516470bfa00f9f6ed947795f8726f1c7c02d5fccc18b794a017da885929f0",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_36_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-37": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-37.png",
+        "url": "https://foxhole.wiki.gg/images/War_37_Starting_Conditions.png?a14acf",
+        "sha256": "f48ec69ef68614b0b8f7198b7a222113b2cef37a1326ddf6ce6e577180d2ed2a",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_37_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-38": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-38.png",
+        "url": "https://foxhole.wiki.gg/images/War_38_Starting_Conditions.png?aac9c0",
+        "sha256": "4fc9701a6048c3bf18e1d1398e0722de9a2f29b9ccd2edbebdc91be202b74a64",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_38_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-39": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-39.png",
+        "url": "https://foxhole.wiki.gg/images/War_39_Starting_Conditions.png?723788",
+        "sha256": "1a8cb01705bedc908974c73d79b3471065cf361bc1a7950dbec7f822f0220a22",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_39_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-40": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-40.png",
+        "url": "https://foxhole.wiki.gg/images/War_40_Starting_Conditions.png?fbe041",
+        "sha256": "fbaf4b1b469d3cee0f951a0dc8b22dc645845043e8b5ae0ab82f1ac5e12faef2",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_40_Starting_Conditions.png"
+      },
+      "note": "Archived starting map, as linked for this war in the Foxhole Wiki\u2019s World Conquest history. The historical image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-73": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/wayback-opening-able-73.png",
+        "url": "https://web.archive.org/web/20210326200433id_/https://i.redd.it/ww8spjgeifp61.png",
+        "sha256": "18c53a5ba4daed0e468c8e03518938625409bac58f97de28cdf7c371db685729",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/mdx5nu/",
+        "publishedAt": "2021-03-26T20:04:10Z"
+      },
+      "note": "The contemporary post identifies World Conquest 73; the archived attachment is retained under its capture URL. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-75": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-75.png",
+        "url": "https://i.redd.it/axdpclo9p9u61.png",
+        "sha256": "97747ce7cc50565705bca2b55ca8661b9a358c139270b201526c64a18fd54e3f",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/muju4o/",
+        "publishedAt": "2021-04-20T05:52:48Z"
+      },
+      "note": "Contemporary screenshot of the setup posted for the April 2021 update war, World Conquest 75. This is the advertised opening, not an observation of the subsequent reset. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-76": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-76.png",
+        "url": "https://i.redd.it/3rnk1kj8pa171.png",
+        "sha256": "e3b9ce5e1394da0ded4f118286d8dad7fdf8a5e2540ffdf6c43ad70eeb6e3ab2",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/nku63i/",
+        "publishedAt": "2021-05-25T16:43:37Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 76. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-77": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/wayback-opening-able-77.png",
+        "url": "https://web.archive.org/web/20210607190942id_/https://media.discordapp.net/attachments/543912869683789824/851536191093473312/War77.png",
+        "sha256": "2ac15d68e40e17e11bb8b76a03f297225b9e9f4d9a2fbd05fe5440aa568348c9",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/nuklkr/",
+        "publishedAt": "2021-06-07T19:06:46Z"
+      },
+      "note": "The contemporary post identifies World Conquest 77; the original Discord attachment survives in the Internet Archive. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-78": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-78.jpg",
+        "url": "https://i.redd.it/4u6zj7jhqq671.jpg",
+        "sha256": "1c3cd9f5f8fa32d579775cfe2f27dff914dad8f32468dd617dfd144c6842a66f",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/o5ds7h/",
+        "publishedAt": "2021-06-22T03:59:19Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 78. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-79": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-79.jpg",
+        "url": "https://i.redd.it/db3isrhqv1871.jpg",
+        "sha256": "e8a7382fe68e6deff9ea5055c47c2dde008b9a6f5ebaac52d2d722fa8597f474",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/o9qd6d/",
+        "publishedAt": "2021-06-28T18:32:26Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 79. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-80": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-80.png",
+        "url": "https://i.redd.it/sj893iqcoeb71.png",
+        "sha256": "43477d45f77e7cea03e798568d626e4db7719a6207036c1bb951b5beaca24f24",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/okwquu/",
+        "publishedAt": "2021-07-15T16:47:07Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 80, announced to begin on 16 July 2021 at 16:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-81": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-81.jpg",
+        "url": "https://i.redd.it/5j80gra0qrg71.jpg",
+        "sha256": "0a52649a14eb0f7c1b3896ae925a63d42590284cbd2669f129310660a6656fd5",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/p2ier0/",
+        "publishedAt": "2021-08-11T17:59:44Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 81. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-82": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-82.jpg",
+        "url": "https://i.redd.it/3y6sa4o4yan71.jpg",
+        "sha256": "ac3303721072643f7a6c96ae6d7662f858b456d484e4c578c6381a3c759e4e30",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/pnjn5b/",
+        "publishedAt": "2021-09-13T17:04:14Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 82. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-83": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-83.png",
+        "url": "https://i.redd.it/lwteow1tqvo71.png",
+        "sha256": "b93f52ba46a85c840805bc54ca3b4b44e6e543b8694db65787b183719a117808",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/pslt1s/",
+        "publishedAt": "2021-09-21T16:04:27Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 83. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-84": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-84.png",
+        "url": "https://i.redd.it/jqidc19erfw71.png",
+        "sha256": "e53416af9dda3632c29eb429a0514c493c52246ca5778cc9aec5727b37aac021",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/qijo96/",
+        "publishedAt": "2021-10-29T18:52:22Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 84. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-85": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-85.png",
+        "url": "https://i.redd.it/sdv7uogclsz71.png",
+        "sha256": "0a80091fa4e1349869ecbeafed67cfd494c1f66461051eb19c0f1011a0efb38c",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/qulabd/",
+        "publishedAt": "2021-11-15T17:13:59Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 85. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-86": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-86.png",
+        "url": "https://i.redd.it/3cng8sddwc581.png",
+        "sha256": "d1ee33bb7772436b75620cfe77b8f49f2e526fd19749aae2f888dd8fef646700",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/rfn01o/",
+        "publishedAt": "2021-12-13T18:52:07Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 86. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-87": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-87.png",
+        "url": "https://i.redd.it/0a1mk4eabwa81.png",
+        "sha256": "4d05c60f91d3d9d67c30a1aad3b790d654fd78e5e3ba1e5662b6b0be7edbe2d9",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/s0pffb/",
+        "publishedAt": "2022-01-10T17:30:13Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 87. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-88": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-able-88.png",
+        "url": "https://i.redd.it/p036n1u2g8i81.png",
+        "sha256": "c307a8a2baa563c371491ec5726fcdcdcf817c5974d48105e4782d33c967566a",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/su1w47/",
+        "publishedAt": "2022-02-16T17:47:24Z"
+      },
+      "note": "Contemporary starting-conditions graphic posted for World Conquest 88. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-89": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-89.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_5e6db47fcc04432e85bf4b5bf2701269~mv2.png",
+        "sha256": "57cb48f980507640915d0ac6c072475285fcca7c0ca1f25c934b548fc1a8d2ff",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-89-starting-conditions",
+        "publishedAt": "2022-03-02T21:53:18.058Z"
+      },
+      "note": "The developer\u2019s announced start was 3 March 2022 at 18:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-90": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-90.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_f99f6695bcaf4e6b8a60dd0f59a6b715~mv2.png",
+        "sha256": "2b8976611dbf5603693fa5cc4621d285370d86464f31280d835b5074a63dc554",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-90-starting-conditions",
+        "publishedAt": "2022-03-28T14:31:40.152Z"
+      },
+      "note": "The developer\u2019s announced start was 29 March 2022 at 17:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-91": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-91.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_9e5f4f64090f45e29a1acbab2dbd6cce~mv2.png",
+        "sha256": "096b67ab8463fe76571c1c048f8d928844aadd19251d99ecb27a0e8042affc5c",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-91-starting-conditions",
+        "publishedAt": "2022-05-01T19:14:11.655Z"
+      },
+      "note": "The developer\u2019s announced start was 3 May 2022 at 17:00 UTC. The developer published a territorial schematic rather than a terrain screenshot. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-92": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-92.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_333108891c6545ca8f8ec6c13af230fe~mv2.png",
+        "sha256": "34ba54e249b7f6c0d3c69619c319ef6548711d5c0dd4b15c8b0343b668cd571a",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-92-starting-conditions",
+        "publishedAt": "2022-05-29T16:28:11.837Z"
+      },
+      "note": "The developer\u2019s announced start was 30 May 2022 at 17:30 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-93": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-93.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_5c0c931f423f442985ad3b3f28856308~mv2.png",
+        "sha256": "d21eafd2f55b05267706d2206b75df0be3cd69448bcdafdd53003bf9e1578b7b",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-93-starting-conditions",
+        "publishedAt": "2022-06-23T15:35:54.856Z"
+      },
+      "note": "The developer\u2019s announced start was 24 June 2022 at 17:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-94": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-94.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_4ff481f40c9b40d4b7f52802a82c7de0~mv2.png",
+        "sha256": "a431f0e18236225744197c9f03bc020696fadeb5e056851f8faeead56941aa28",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-94-starting-conditions",
+        "publishedAt": "2022-07-18T13:12:56.157Z"
+      },
+      "note": "The developer\u2019s announced start was 19 July 2022 at 17:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-95": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-able-95.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_5b935376e75f4e649aa9b4f80b93d3e7~mv2.png",
+        "sha256": "611434780e0ad018a58807dd16c5017bf5024c8d3b554c3fef449d2e5cadbb56",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/live-1-war-95-starting-conditions",
+        "publishedAt": "2022-08-10T13:18:57.534Z"
+      },
+      "note": "The developer\u2019s announced start was 11 August 2022 at 17:00 UTC. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "able-96": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-96.png",
+        "url": "https://foxhole.wiki.gg/images/War_96_Starting_Conditions.png?bbb553",
+        "sha256": "0e27822012fdf6fcb74308bc9fc4bc59fd0e41e026d413b09214e7293931336b",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_96_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9336,
+          683.8859
+        ],
+        "scale": [
+          1.1262971,
+          1.1257193
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-97": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-97.png",
+        "url": "https://foxhole.wiki.gg/images/War_97_Starting_Conditions.png?1ceffb",
+        "sha256": "3477ac10106d3c2dd25a179db4dc4a78397835fcd3784e0b23707af4696acdf6",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_97_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9373,
+          683.8971
+        ],
+        "scale": [
+          1.1262971,
+          1.125685
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-98": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-98.png",
+        "url": "https://foxhole.wiki.gg/images/War_98_Starting_Conditions.png?f64f9c",
+        "sha256": "9382ddd3ee0eeb8902c0bbfebbd1d4f2376de62a65e535212fc6b968ee83d508",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_98_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9395,
+          683.8819
+        ],
+        "scale": [
+          1.1262743,
+          1.1257079
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-99": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-99.png",
+        "url": "https://foxhole.wiki.gg/images/War_99_Starting_Conditions.png?558c44",
+        "sha256": "64053da4d5ea662905ac0c067a24550a721bf61dd443765e53c933598106e0a4",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_99_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9397,
+          683.8832
+        ],
+        "scale": [
+          1.12632,
+          1.1257079
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-100": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-100.png",
+        "url": "https://foxhole.wiki.gg/images/War_100_Starting_Conditions.png?956fe1",
+        "sha256": "b855a0be32b82491256fbb00cbbd35313cfff416c6f0d109bf1dd8724bfafca2",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_100_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1697,
+          1889
+        ],
+        "center": [
+          848.0732,
+          944.0478
+        ],
+        "scale": [
+          1.5020114,
+          1.5011342
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-101": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-101.png",
+        "url": "https://foxhole.wiki.gg/images/War_101_Starting_Conditions.png?9572c4",
+        "sha256": "7b99aab076e2567cef3b75698cea087a7302f939e22f12476c3c26364c74fbc4",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_101_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9268,
+          683.8701
+        ],
+        "scale": [
+          1.1262743,
+          1.1257079
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-102": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-102.png",
+        "url": "https://foxhole.wiki.gg/images/War_102_Starting_Conditions.png?abe873",
+        "sha256": "57ad4dd13b241ba0cfd48a2df78feb9ca0ebc18d8b0e6f9eb71a167c3a501a5f",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_102_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9441,
+          683.8751
+        ],
+        "scale": [
+          1.12632,
+          1.1257079
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-103": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-103.png",
+        "url": "https://foxhole.wiki.gg/images/War_103_Starting_Conditions.png?6a0399",
+        "sha256": "5092658e7bf2230c4c98f55d008b5473522a20f6e004e7074d749015e279a47a",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_103_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.7885,
+          687.4465
+        ],
+        "scale": [
+          1.1316229,
+          1.131054
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-104": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-104.png",
+        "url": "https://foxhole.wiki.gg/images/War_104_Starting_Conditions.png?83bfd9",
+        "sha256": "541336d080cd238089ae4e459ea61a667f3feaf4d123f64af8ff264b36eedab1",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_104_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          622.9494,
+          683.8786
+        ],
+        "scale": [
+          1.1262629,
+          1.1257307
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FarranacCoastHex",
+        "KingsCageHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "SableportHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex",
+        "WestgateHex"
+      ]
+    },
+    "able-105": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-105.png",
+        "url": "https://foxhole.wiki.gg/images/War_105_Starting_Conditions.png?fcc531",
+        "sha256": "30023446a52f1b4ac77017a6e38ca026a8ac85de6ac1c8918da7e46a722b923b",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_105_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          622.6883,
+          684.7837
+        ],
+        "scale": [
+          1.1284457,
+          1.1268159
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FishermansRowHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex"
+      ]
+    },
+    "able-106": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-106.png",
+        "url": "https://foxhole.wiki.gg/images/War_106_Starting_Conditions.png?ed7254",
+        "sha256": "2654fb7f53378b5f271dbc269daffbf7fd99e32889d763911a3fd13536b7dba9",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_106_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9341,
+          683.8776
+        ],
+        "scale": [
+          1.1262971,
+          1.1257307
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FishermansRowHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex"
+      ]
+    },
+    "able-107": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-107.png",
+        "url": "https://foxhole.wiki.gg/images/War_107_Starting_Conditions.png?3342e2",
+        "sha256": "b9621be338e5c68021e8fedda66ae67d3b3d47dd118e623f9d4a517f028e5d53",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_107_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1247,
+          1369
+        ],
+        "center": [
+          623.9327,
+          683.8807
+        ],
+        "scale": [
+          1.1262971,
+          1.1257421
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred. Unavailable or unregistered period regions are excluded.",
+      "excludedRegions": [
+        "ClahstraHex",
+        "FishermansRowHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "StemaLandingHex",
+        "StlicanShelfHex",
+        "TheFingersHex"
+      ]
+    },
+    "able-108": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-108.png",
+        "url": "https://foxhole.wiki.gg/images/War_108_Starting_Conditions.png?374568",
+        "sha256": "85c83e9378bf7443689d5929b1ef32a9b63f05bfc857a2abae1d50bbc702993e",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_108_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1578,
+          1369
+        ],
+        "center": [
+          787.9371,
+          684.8799
+        ],
+        "scale": [
+          1.12632,
+          1.1257878
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-109": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-109.png",
+        "url": "https://foxhole.wiki.gg/images/War_109_Starting_Conditions.png?2b1824",
+        "sha256": "d17af39ab605cc0776750a6c2f32ea81a9eaca2163e45499264315eafedeb297",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_109_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1578,
+          1369
+        ],
+        "center": [
+          787.9348,
+          684.8905
+        ],
+        "scale": [
+          1.1263314,
+          1.1258107
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-110": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-110.png",
+        "url": "https://foxhole.wiki.gg/images/War_110_Starting_Conditions.png?5fadda",
+        "sha256": "09ff4b8826dbfb695177305c5bdc8caaaaf3597efd0c2d64efc86fa9477bd71f",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_110_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1578,
+          1369
+        ],
+        "center": [
+          787.505,
+          687.0564
+        ],
+        "scale": [
+          1.1311086,
+          1.130677
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-111": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-111.png",
+        "url": "https://foxhole.wiki.gg/images/War_111_Starting_Conditions.png?c994ef",
+        "sha256": "cf19fc63d595fb1b827c0c48b46450d56510dcb40940358cf627060887f92173",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_111_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.701,
+          698.8561
+        ],
+        "scale": [
+          1.1512114,
+          1.1506106
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-112": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-112.jpg",
+        "url": "https://foxhole.wiki.gg/images/War_112_Starting_Conditions.jpg?7794a8",
+        "sha256": "90e15e486dd19f81d8d21668f52483ed75f4887e3ac88aad9c61a8cb37bf2926",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_112_Starting_Conditions.jpg"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.7433,
+          698.7278
+        ],
+        "scale": [
+          1.1512,
+          1.1506221
+        ],
+        "format": "JPEG"
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-113": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-113.png",
+        "url": "https://foxhole.wiki.gg/images/War_113_Starting_Conditions.png?1c4469",
+        "sha256": "d3812573ecd7b8bceea42b5b7afd6d3a7bd98ee29780d2cf7b4bb39f3a98d5f6",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_113_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.5431,
+          698.3099
+        ],
+        "scale": [
+          1.1496229,
+          1.1491484
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-114": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-114.png",
+        "url": "https://foxhole.wiki.gg/images/War_114_Starting_Conditions.png?1711b7",
+        "sha256": "30deee15f439242af70ad4455301d052adba0d700c667f8da873f73fbe9d23c1",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_114_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.6823,
+          703.3119
+        ],
+        "scale": [
+          1.1578286,
+          1.1572476
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-115": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-115.png",
+        "url": "https://foxhole.wiki.gg/images/War_115_Starting_Conditions.png?9210c6",
+        "sha256": "33a6dc01c82dbfea47329d7302ee9f2113e0f29f88c48201a6d1165057464a46",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_115_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.4364,
+          705.2531
+        ],
+        "scale": [
+          1.1623314,
+          1.161874
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-116": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-116.png",
+        "url": "https://foxhole.wiki.gg/images/War_116_Starting_Conditions.png?3453c1",
+        "sha256": "7e99d40b58667d8a17a04a5aecc52396a78eed5755a9f1d9241aa2dfd8ce11d5",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_116_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          813.5072,
+          700.9497
+        ],
+        "scale": [
+          1.1583543,
+          1.1577502
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-117": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-117.png",
+        "url": "https://foxhole.wiki.gg/images/War_117_Starting_Conditions.png?8f7c99",
+        "sha256": "71e2e68feb5c460e15c17269b29fac454a5799cbbe8b7f1b745bc99b58455a33",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_117_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.9466,
+          701.1158
+        ],
+        "scale": [
+          1.1575429,
+          1.1570534
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-118": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-118.png",
+        "url": "https://foxhole.wiki.gg/images/War_118_Starting_Conditions.png?6640b8",
+        "sha256": "d0dc17acadd70183d899742a2c4e9cc2fdc8e73547750220d1cc0448cbd0e023",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_118_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          813.0042,
+          702.4536
+        ],
+        "scale": [
+          1.1574057,
+          1.156962
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-119": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-119.png",
+        "url": "https://foxhole.wiki.gg/images/War_119_Starting_Conditions.png?a3ef82",
+        "sha256": "7105f17ec04a2f7ccb61a361920d93823e6a6b4b6b4b0e5999cd0c102412ec9e",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_119_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.5659,
+          700.8247
+        ],
+        "scale": [
+          1.1578857,
+          1.1572933
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-120": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-120.png",
+        "url": "https://foxhole.wiki.gg/images/War_120_Starting_Conditions.png?b646ca",
+        "sha256": "9b3db8dfa9d5719615e44bc2c42b421d459daa3b3514f56b5ecb397c799ce342",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_120_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1110,
+          957
+        ],
+        "center": [
+          556.1505,
+          477.9127
+        ],
+        "scale": [
+          0.7879657,
+          0.7873844
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-121": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-121.png",
+        "url": "https://foxhole.wiki.gg/images/War_121_Starting_Conditions.png?c7424c",
+        "sha256": "dd5f2d235c37d8654581ca1a1a278433194de470380d9402b9752f2036d40270",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_121_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1578,
+          1369
+        ],
+        "center": [
+          787.5128,
+          687.064
+        ],
+        "scale": [
+          1.1311086,
+          1.130677
+        ]
+      },
+      "profile": "classic-light",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-122": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-122.png",
+        "url": "https://foxhole.wiki.gg/images/War_122_Starting_Conditions.png?25c0bb",
+        "sha256": "fce4dd5475d67ba79df5c8411ad1f0b5a00aa46cc43e8449907c2418cce871ba",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_122_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.7443,
+          701.3397
+        ],
+        "scale": [
+          1.15864,
+          1.1580929
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-123": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-123.png",
+        "url": "https://foxhole.wiki.gg/images/War_123_Starting_Conditions.png?fbc581",
+        "sha256": "60397e75bd0dc3885382e0595edef8a897863fc675da864a97815b5be81d63d8",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_123_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          812.9405,
+          698.8159
+        ],
+        "scale": [
+          1.15112,
+          1.1505992
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-124": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-124.png",
+        "url": "https://foxhole.wiki.gg/images/War_124_Starting_Conditions.png?2e29d3",
+        "sha256": "a97eac2302754c57a340254d348369c497549f20f7cf6a90d40064d35f5f840d",
+        "label": "World Conquest starting map (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:War_124_Starting_Conditions.png"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "registration": {
+        "size": [
+          1622,
+          1399
+        ],
+        "center": [
+          813.6604,
+          698.9771
+        ],
+        "scale": [
+          1.1511771,
+          1.1506335
+        ]
+      },
+      "profile": "classic-dark",
+      "note": "Earlier raster frame registered to terrain landmarks. Explicit neutral was not inferred."
+    },
+    "able-125": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official125.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_e05c380c332542ef818e064db290ece6~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "e471d331b883d5c734bcb76f81f768f3fcc43b6e3ce4b8eeafd203f823aff57a",
+        "publication": "https://www.foxholegame.com/post/able-war-125-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic125"
+    },
+    "able-126": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official126.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_78c5fb8af2ea4861baf307fd631e9428~mv2.png",
+        "sha256": "6113c525feb2ef51f0a4b12c13afe406c293f1dbc205aaa1d9866eb938ae129b",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/able-war-126-and-charlie-war-14-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic"
+    },
+    "able-127": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official127.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_b60b537413944a2596cf89127d976d8d~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "386d86fca1bc39a3eecca95ce8d913403b6a5254c2fdb722cbd9f792f2f9cee5",
+        "publication": "https://www.foxholegame.com/post/able-war-127-and-charlie-war-16-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic"
+    },
+    "able-128": {
+      "basis": "sites",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/Able-wc128-start-with-resources.svg",
+        "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae",
+        "label": "War API marker rendering (Foxhole Wiki)",
+        "sha256": "8d8ed0b925b72af5626430ef0103189b3d68349bef12d450af1206a19293b9d7",
+        "publishedAt": "2025-10-14T22:49:38Z"
+      },
+      "anchors": 128,
+      "renderedCounts": {
+        "WARDENS": 163,
+        "COLONIALS": 159,
+        "NONE": 48
+      },
+      "corroboration": [
+        {
+          "url": "https://foxholestats.com/index.php?map=Conquest_Total&days=WC128",
+          "label": "FoxholeStats first archived faction counters"
+        },
+        {
+          "url": "https://static.wixstatic.com/media/dbafb3_b402dcda913a4c4684fad647526e01b6~mv2.png",
+          "label": "Developer-published World Conquest starting map",
+          "sha256": "d79abf930bee4c612f14b70bfd7be56568ebfa708582f3ad81287b457d8970ae"
+        }
+      ],
+      "note": "The marker totals agree with the first FoxholeStats chart sample. This rendering was published later, with no exact capture time."
+    },
+    "able-129": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official129.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_cffb771994074f3c8bd29d3ec7f5e85d~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "ce606176ae660cb931768a9883ab76c9a946ca6a43d3af5a1537cb439d2317a3",
+        "publication": "https://www.foxholegame.com/post/able-war-129-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic"
+    },
+    "able-130": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official130.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_5db1c9497ad54d1bb6e6d08c90ce5104~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "c525725f99c9dee9c79c2c1ba6ca98fb13f3f74781b4c9df625c1dd0fa8c68e0",
+        "publication": "https://www.foxholegame.com/post/able-war-130-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic"
+    },
+    "able-131": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official131.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_1958dce42af24b178ed2b09b17a9e617~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "1903e65ff59ec1095091684721828200d09f735c28e15796bd7bab9af59a42f8",
+        "publication": "https://www.foxholegame.com/post/able-war-131-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic"
+    },
+    "able-132": {
+      "basis": "sites",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/Able-wc132-start-with-resources.svg",
+        "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677",
+        "label": "War API marker rendering (Foxhole Wiki)",
+        "sha256": "6549c13c0fc68435b5287075623dd83c5dd0f4993a0786d0183d0aeed131385b",
+        "publishedAt": "2026-03-24T20:26:59Z"
+      },
+      "anchors": 132,
+      "renderedCounts": {
+        "WARDENS": 205,
+        "COLONIALS": 199,
+        "NONE": 28
+      },
+      "corroboration": [
+        {
+          "url": "https://foxholestats.com/index.php?map=Conquest_Total&days=WC132",
+          "label": "FoxholeStats first archived faction counters"
+        },
+        {
+          "url": "https://static.wixstatic.com/media/dbafb3_969a4777fb444333ab16615576ab582f~mv2.png",
+          "label": "Developer-published World Conquest starting map",
+          "sha256": "d85da383eac552f60c2c12d8e8ae7779a841b18d4899a44296330a215f5f9ee7"
+        }
+      ],
+      "note": "The replacement rendering agrees with the opening faction totals and the corroborated faction colors of the official configured map; its exact capture time is not documented."
+    },
+    "able-133": {
+      "basis": "sites",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/Able-wc133-start-with-resources.svg",
+        "url": "https://foxhole.wiki.gg/images/Able-wc133-start-with-resources.svg?3f0935",
+        "label": "War API marker rendering (Foxhole Wiki)",
+        "sha256": "708598ce411ea31e65f5014c93381258bfe054710a03580147f2f45129e022c4",
+        "publishedAt": "2026-03-26T18:06:12Z"
+      },
+      "anchors": 133,
+      "renderedCounts": {
+        "WARDENS": 206,
+        "COLONIALS": 198,
+        "NONE": 28
+      },
+      "corroboration": [
+        {
+          "url": "https://foxholestats.com/index.php?map=Conquest_Total&days=WC133",
+          "label": "FoxholeStats first archived faction counters"
+        },
+        {
+          "url": "https://static.wixstatic.com/media/dbafb3_b73d89d6a46544d6bece60bb04c41d5d~mv2.png",
+          "label": "Developer-published World Conquest starting map",
+          "sha256": "2fef40a112a8c03dcc5a51b6df364502829f08d09b7d9e7f9aab408f1f4ef1f4"
+        }
+      ],
+      "note": "The marker totals agree with the first FoxholeStats chart sample. The exact capture time is not documented."
+    },
+    "able-134": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official134.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_ab684f4957a34783a4914f61c81145d6~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "507e180a87c13fa675f7e180a7702d083e86d402b5f35470a34730c105e3a9ed",
+        "publication": "https://www.foxholegame.com/post/able-war-134-starting-conditions"
+      },
+      "anchors": 133,
+      "layout": "airborne"
+    },
+    "able-135": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official135.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_9189e63d426d435282bd44275a4b1048~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "26892ef05ca958ded46e62d84c0994069d990d6ee00cfc1b285df7013c2a3e14",
+        "publication": "https://www.foxholegame.com/post/live-war-135-starting-conditions"
+      },
+      "anchors": 133,
+      "layout": "airborne"
+    },
+    "able-136": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official136.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_237a2fa114a44923b40cc52e21249541~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "4fed49d363312178df50242f875ffbfe3df879f3eeb5dced01457149288d0048",
+        "publication": "https://www.foxholegame.com/post/live-war-136-starting-conditions"
+      },
+      "anchors": 133,
+      "layout": "airborne"
+    },
+    "able-137": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official137.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_01fe274fada14ce18e9b98997d8717a9~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "860bd925b26c27d0e2493415d326e9ff0d1de15f43df56c652fec7f617e4ec73",
+        "publication": "https://www.foxholegame.com/post/live-war-137-starting-conditions"
+      },
+      "anchors": 133,
+      "layout": "airborne"
+    },
+    "able-138": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official138.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_b8049c99164e470c908acf441a5c659b~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "47886a687e2dd4e50f2a183e7d564528bfee31c009a161867aeb0ab37d98177c",
+        "publication": "https://www.foxholegame.com/post/live-war-138-starting-conditions"
+      },
+      "anchors": 133,
+      "layout": "airborne"
+    },
+    "able-139": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-139.png",
+        "url": "https://foxhole.wiki.gg/images/Live_War_139_Starting_Conditions.png?f7f9e7",
+        "sha256": "ca6bae92bdd6a7d154e2448fde12d7a9623ab0311b69055f3d48885d13dfb754",
+        "label": "In-game starting conditions screenshot (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:Live_War_139_Starting_Conditions.png"
+      },
+      "anchors": 142,
+      "layout": "airborne",
+      "registration": {
+        "size": [
+          2650,
+          1604
+        ],
+        "center": [
+          1334.2024,
+          806.7865
+        ],
+        "scale": [
+          1.256904,
+          1.253629
+        ]
+      },
+      "profile": "classic-light",
+      "note": "In-game configured-layout screen registered to Airborne terrain landmarks. The Wiki upload time is not a map observation. Explicit neutral was not inferred."
+    },
+    "able-140": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/early-140.png",
+        "url": "https://foxhole.wiki.gg/images/Live_War_140_Starting_Conditions.png?465150",
+        "sha256": "80d17b7fcd84212ef609992d42a444633767100bd5ce8b3cc3a5d66414c08de2",
+        "label": "In-game starting conditions screenshot (Foxhole Wiki archive)",
+        "publication": "https://foxhole.wiki.gg/wiki/File:Live_War_140_Starting_Conditions.png"
+      },
+      "anchors": 142,
+      "layout": "airborne",
+      "registration": {
+        "size": [
+          1622,
+          966
+        ],
+        "center": [
+          802.9876,
+          505.8835
+        ],
+        "scale": [
+          0.768264,
+          0.7673689
+        ]
+      },
+      "profile": "airborne-tent",
+      "note": "In-game configured-layout screen registered to Airborne terrain landmarks. The Wiki upload time is not a map observation. Explicit neutral was not inferred."
+    },
+    "able-141": {
+      "basis": "sites",
+      "kind": "observed",
+      "at": 1790874065,
+      "source": {
+        "file": "tmp/replay-openings/Able-wc141-start-with-resources.svg",
+        "url": "https://foxhole.wiki.gg/images/Able-wc141-start-with-resources.svg?89dded",
+        "label": "War API marker rendering (Foxhole Wiki)",
+        "sha256": "855a5565dae4cb1f59bfd6cf7b873299ba824fbd160c539616c8938da587d76f",
+        "publishedAt": "2026-10-01T17:01:05Z"
+      },
+      "anchors": 141,
+      "renderedCounts": {
+        "WARDENS": 189,
+        "COLONIALS": 185,
+        "NONE": 57
+      },
+      "corroboration": [
+        {
+          "url": "https://foxholestats.com/index.php?map=Conquest_Total&days=WC141",
+          "label": "FoxholeStats first archived faction counters"
+        }
+      ],
+      "note": "Time is the first verified public publication of the opening rendering, before the first replay event. Initial faction totals agree with FoxholeStats."
+    },
+    "able-142": {
+      "basis": "sites",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/Able-wc142-start-with-resources.svg",
+        "url": "https://foxhole.wiki.gg/images/Able-wc142-start-with-resources.svg?675954",
+        "label": "War API marker rendering (Foxhole Wiki)",
+        "sha256": "dcfdb0f42106180dc76a2bc2a2fc258218c5f491834672ee167e3c6d40bb14bd",
+        "publishedAt": "2026-10-27T16:49:36Z"
+      },
+      "anchors": 142,
+      "renderedCounts": {
+        "WARDENS": 190,
+        "COLONIALS": 189,
+        "NONE": 52
+      },
+      "corroboration": [
+        {
+          "url": "https://foxholestats.com/index.php?map=Conquest_Total&days=WC142",
+          "label": "FoxholeStats first archived faction counters"
+        }
+      ],
+      "note": "Published before conquest began; the first available chart sample is already later and reports 194 Warden and 192 Colonial captures. The layout is not assigned to a replay instant."
+    },
+    "able-143": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official143.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_a2e249a07ca14837ae900afad50623f8~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "a7f0a51be2dc46dc70775dfbb0205d6d88ddaeb4ec1851c2769c98d4c4ab22be",
+        "publication": "https://www.foxholegame.com/post/engines-of-war-launch-time"
+      },
+      "anchors": 142,
+      "layout": "airborne"
+    },
+    "baker-24": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/reddit-opening-baker-24.jpg",
+        "url": "https://i.redd.it/w0geq0ejj9u71.jpg",
+        "sha256": "d7fd28645b2630a91f79fdf639127e054ac410c4f11a96c4898823c56194b1a7",
+        "label": "Starting-conditions graphic (community archive)",
+        "publication": "https://www.reddit.com/r/foxholegame/comments/qaugtb/",
+        "publishedAt": "2021-10-18T19:49:18Z"
+      },
+      "note": "Contemporary Shard 2 starting-conditions graphic posted for the 19 October 2021 launch, matching the S2W24 replay. The post does not establish a capture time. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "baker-26": {
+      "basis": "image",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-opening-baker-26.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_58bd9b400c8c40b2866e621a625c01e5~mv2.png",
+        "sha256": "611434780e0ad018a58807dd16c5017bf5024c8d3b554c3fef449d2e5cadbb56",
+        "label": "Developer-published World Conquest starting map",
+        "publication": "https://www.foxholegame.com/post/able-and-baker-starting-conditions",
+        "publishedAt": "2022-09-27T17:58:53.976Z"
+      },
+      "note": "The developer announced this launch as Baker War 25 on 28 September 2022 at 16:00 UTC. FoxholeStats labels the same September campaign WC26; this is not the developer\u2019s November War 26. The image is not aligned to the current atlas and provides no replay ownership observations."
+    },
+    "charlie-15": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-charlie15.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_82e6e5b1908b44f0a5c3c341b093f763~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "3be9bfe58f6bb46c491dcf3706c3a946d489aa8f9a8517ff3332f7b063db54ff",
+        "publication": "https://www.foxholegame.com/post/charlie-war-15-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "excludedRegions": [
+        "ClansheadValleyHex",
+        "MorgensCrossingHex",
+        "WeatheredExpanseHex",
+        "GodcroftsHex",
+        "StlicanShelfHex",
+        "ClahstraHex",
+        "TempestIslandHex",
+        "EndlessShoreHex",
+        "AllodsBightHex",
+        "TheFingersHex",
+        "ReaversPassHex",
+        "TerminusHex"
+      ],
+      "note": "The official map\u2019s dark, inactive regions are excluded."
+    },
+    "charlie-20": {
+      "basis": "area",
+      "kind": "configured",
+      "at": null,
+      "source": {
+        "file": "tmp/replay-openings/official-charlie20.png",
+        "url": "https://static.wixstatic.com/media/dbafb3_5be93e854709461c9144cd2989f3f333~mv2.png",
+        "label": "Developer-published World Conquest starting map",
+        "sha256": "bfeaa1ee4066bfa4d728aa05ce9f3aa9f7921a3648a0c816e45d211e3d2ae6df",
+        "publication": "https://www.foxholegame.com/post/charlie-war-20-starting-conditions"
+      },
+      "anchors": 128,
+      "layout": "classic",
+      "excludedRegions": [
+        "NevishLineHex",
+        "FarranacCoastHex",
+        "FishermansRowHex",
+        "OarbreakerHex",
+        "WestgateHex",
+        "OriginHex",
+        "StemaLandingHex",
+        "MorgensCrossingHex",
+        "GodcroftsHex",
+        "StlicanShelfHex",
+        "TempestIslandHex",
+        "EndlessShoreHex",
+        "TheFingersHex",
+        "ReaversPassHex"
+      ],
+      "note": "The official map\u2019s dark, inactive regions are excluded."
+    }
+  },
+  "rasterProfiles": {
+    "classic-light": {
+      "error": 4,
+      "colors": [
+        [
+          [
+            0.552,
+            0.563,
+            0.576
+          ],
+          [
+            72,
+            76.8,
+            65.55
+          ]
+        ],
+        [
+          [
+            0.604,
+            0.605,
+            0.601
+          ],
+          [
+            54.32,
+            66.75,
+            77.4
+          ]
+        ],
+        [
+          1,
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    "classic-dark": {
+      "error": 4,
+      "colors": [
+        [
+          [
+            0.67,
+            0.662,
+            0.69
+          ],
+          [
+            29.9,
+            37.9,
+            23.2
+          ]
+        ],
+        [
+          [
+            0.761,
+            0.755,
+            0.733
+          ],
+          [
+            6.1,
+            19.6,
+            34.8
+          ]
+        ],
+        [
+          1,
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    "airborne-tent": {
+      "error": 4,
+      "colors": [
+        [
+          [
+            0.552,
+            0.563,
+            0.576
+          ],
+          [
+            69.5,
+            74.8,
+            63.05
+          ]
+        ],
+        [
+          [
+            0.604,
+            0.605,
+            0.601
+          ],
+          [
+            51.82,
+            64.75,
+            74.9
+          ]
+        ],
+        [
+          1,
+          [
+            -2.5,
+            -2,
+            -2.5
+          ]
+        ]
+      ]
+    }
+  }
+}

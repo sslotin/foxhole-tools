@@ -1,436 +1,449 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { metadata } from '../game-data.mjs'
-import { facilityProduced, displayName } from '../facility-calc/recipes.mjs'
-import { calc, addDesired } from '../facility-calc/store.mjs'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
+import { metadata, recipes } from '../game-data.mjs'
+import { catalogCategories, catalogEntries, catalogLocation, categoryPath, deduplicateEntries, followCatalogLink, itemPath } from './catalog-comparison.mjs'
+import { createCatalogSearch } from './catalog-search.mjs'
+import { addDesired, calc as sharedCalc, calculatorKey, loadCalculatorPreview, serializeCalculatorState } from '../facility-calc/store.mjs'
+import { hydrateCalculatorState, isCalculatorTarget } from '../facility-calc/state.mjs'
+import { gameIconUrl } from '../game-icon.mjs'
+import CalculatorLauncherIcon from './CalculatorLauncherIcon.vue'
+import CatalogComparison from './CatalogComparison.vue'
 import ItemDetail from './ItemDetail.vue'
 import FacilityCalc from './FacilityCalc.vue'
 import FacDesired from './FacDesired.vue'
-import { gameIconUrl } from '../game-icon.mjs'
+const props = defineProps({
+  mode: { type: String, default: 'data' },
+  path: { type: String, default: '/data' },
+  previewState: { type: Object, default: undefined },
+})
+const emit = defineEmits(['navigate'])
+const preview = props.previewState !== undefined
+const calc = preview ? loadCalculatorPreview(props.previewState) : sharedCalc
+if (preview) watch(() => props.previewState, payload => Object.assign(calc, hydrateCalculatorState(payload)))
+provide(calculatorKey, calc)
+defineExpose({ hasProducts: computed(() => calc.desired.length > 0), serializeCalculatorState: () => serializeCalculatorState(calc) })
 
 const query = ref('')
-const path = ref(location.pathname)
-const initialCode = codeFromPath(path.value)
-const selectedCodeName = ref(initialCode && metadata[initialCode] ? initialCode : undefined)
-const detailEl = ref(null)
-const unavailableCode = ref('')
-
-// Flatten metadata into a list once for filtering. Members of an upgrade
-// family (T1/T2/T3) are hidden — the merged family entry is shown instead.
-const entries = Object.entries(metadata)
-  .filter(([, data]) => !data.inFamily)
-  .map(([codeName, data]) => ({
-    codeName,
-    displayName: data.displayName,
-    description: data.description || '',
-    chassisName: data.chassisName || '',
-    itemType: data.itemType || ''
-  }))
-
-// Items already pinned for production are hidden from the results.
+const search = ref(null)
+const resultList = ref(null)
+const resultId = useId()
+const browsing = ref(false)
+const detail = ref(null)
+const scrollToTop = () => { if (detail.value) detail.value.scrollTop = 0 }
+const dataMode = computed(() => props.mode === 'data')
+const route = computed(() => dataMode.value ? catalogLocation(props.path.split(/[?#]/, 1)[0]) : null)
+const entries = catalogEntries(metadata, recipes.facilities)
+const categories = catalogCategories(deduplicateEntries(entries, metadata))
+const products = catalogEntries(metadata, recipes.facilities, { includeFamilyMembers: true })
+  .filter(entry => isCalculatorTarget(entry.codeName)).sort((a, b) => a.displayName.localeCompare(b.displayName))
+const selectedCode = computed(() => route.value?.kind === 'item' && Object.hasOwn(metadata, route.value.id) ? route.value.id : undefined)
+const activeCategory = computed(() => route.value?.kind === 'category' ? categories.find(c => c.id === route.value.id) : undefined)
+const unavailable = computed(() => route.value && !selectedCode.value && !activeCategory.value ? route.value : null)
+const searchText = computed(() => query.value.trim())
 const pinned = computed(() => new Set(calc.desired.map(d => d.codeName)))
+const searchable = computed(() => dataMode.value ? entries : products)
+const placeholder = computed(() => {
+  const choices = searchable.value.filter(({ codeName }) =>
+    ['item', 'vehicle'].includes(metadata[codeName].itemType) && (dataMode.value || !pinned.value.has(codeName)))
+  return choices[Math.floor(Math.random() * choices.length)]?.displayName ?? 'search…'
+})
+const findResults = computed(() => createCatalogSearch(searchable.value, categories))
+const matches = computed(() => findResults.value(searchText.value))
 const results = computed(() => {
-  const q = query.value.trim().toLowerCase()
-
-  // Filter by displayName, codeName, chassisName (infobox subheader), or description.
-  let matched
-  if (!q) {
-    matched = entries
-  } else {
-    matched = entries.filter(e =>
-      e.displayName.toLowerCase().includes(q) ||
-      e.codeName.toLowerCase().includes(q) ||
-      e.chassisName.toLowerCase().includes(q) ||
-      e.description.toLowerCase().includes(q)
-    )
-  }
-
-  // Remove already-pinned items.
-  matched = matched.filter(e => !pinned.value.has(e.codeName))
-
-  // In facility cost mode, only show facility-produced items.
-  if (calc.active) {
-    matched = matched.filter(e => facilityProduced.has(e.codeName))
-  }
-
-  // Sort: title match first, then chassisName (infobox subheader), then
-  // description/codeName matches; tie-break alphabetically by displayName.
-  if (q) {
-    const score = e => {
-      if (e.displayName.toLowerCase().includes(q)) return 0
-      if (e.chassisName && e.chassisName.toLowerCase().includes(q)) return 1
-      return 2
-    }
-    matched.sort((a, b) => {
-      const sa = score(a), sb = score(b)
-      if (sa !== sb) return sa - sb
-      return a.displayName.localeCompare(b.displayName)
-    })
-  }
-
-  // De-duplicate entries that share a displayName *and* the same itemType —
-  // these are tier/variant duplicates of the same thing (Town Base T1/T2/T3,
-  // Safe House variants, rail track variants). Keep the most informative /
-  // base variant so the search box never lists the same thing twice. Entries
-  // that merely share a name across different types (e.g. the Barbed Wire
-  // item vs the Barbed Wire structure) are kept separate so both show up.
-  const preference = (e) => {
-    const d = metadata[e.codeName]
-    let p = 0
-    if (d?.destruction) p += 4
-    if (d?.armourType) p += 2
-    p -= e.codeName.length * 0.01 // shorter (base) codename preferred
-    return p
-  }
-  const best = new Map()
-  for (const e of matched) {
-    const key = `${e.displayName}|${e.itemType}`
-    const cur = best.get(key)
-    if (!cur || preference(e) > preference(cur)) best.set(key, e)
-  }
-  matched = matched.filter(e => best.get(`${e.displayName}|${e.itemType}`) === e)
-
-  return matched
+  if (dataMode.value) return deduplicateEntries(matches.value, metadata)
+  return searchText.value ? matches.value.filter(e => !pinned.value.has(e.codeName)) : []
 })
+const pinnedMatch = computed(() => !dataMode.value && matches.value.length > 0)
 
-// Pinned items are hidden from `results`, but a query that matches one of them
-// is still a real match — used to suppress the "no matches" message.
-const pinnedMatches = computed(() => {
-  const q = query.value.trim().toLowerCase()
-  if (!q) return 0
-  return calc.desired.filter(d => displayName(d.codeName).toLowerCase().includes(q)).length
-})
-
-function select(codeName) {
-  unavailableCode.value = ''
-  // Clicking the already-active row toggles it off (exits metadata view).
-  selectedCodeName.value = selectedCodeName.value === codeName ? undefined : codeName
+// On a phone the results sit *above* the article or plan. Let a selection
+// uncover it, but keep the query and scroll position for the next search.
+const collapsible = computed(() => dataMode.value ? !!(selectedCode.value && searchText.value)
+  : !!(pinned.value.size && searchText.value))
+const compactClosed = computed(() => collapsible.value && !browsing.value)
+function finishChoice() {
+  browsing.value = false
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    if (document.activeElement === search.value) search.value.blur()
+    return true
+  }
 }
-
-// "+" in search results: pin the item to the facility calculator AND jump to
-// that view by clearing the metadata (ItemDetail) panel. addDesired() already
-// flips calc.active on, so clearing the selection shows FacilityCalc.
-function addToFacility(codeName) {
-  addDesired(codeName)
-  selectedCodeName.value = undefined
+function navigate(path) { finishChoice(); emit('navigate', path) }
+function select(code) { navigate(itemPath(code)) }
+function chooseCategory(id) {
+  query.value = ''
+  navigate(id ? categoryPath(id) : '/data')
 }
-
-// Reflect the open item in the URL as /data/<codeName> so links are
-// shareable and browser back/forward works. No router is used.
-function urlFor(codeName) {
-  return codeName ? `/data/${codeName}` : '/'
+function launch(code) {
+  if (!pinned.value.has(code)) addDesired(code)
+  navigate('/calc')
 }
-function syncUrl() {
-  const next = urlFor(selectedCodeName.value)
-  if (location.pathname !== next) history.pushState({ code: selectedCodeName.value }, '', next + location.search)
-  path.value = location.pathname
+function clearSearch() {
+  browsing.value = true
+  query.value = ''
+  search.value.focus()
 }
-function onPopState(e) {
-  path.value = location.pathname
-  const code = e.state?.code ?? codeFromPath(path.value)
-  selectedCodeName.value = code && metadata[code] ? code : undefined
-  unavailableCode.value = code && !metadata[code] ? code : ''
+function searchKeys(event) {
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const fromSearch = event.target === search.value
+  if (!fromSearch && !event.target.matches('.result-link')) return
+  if (event.key === 'Escape' && (!fromSearch || query.value)) {
+    event.preventDefault()
+    if (fromSearch) clearSearch()
+    else search.value.focus()
+  } else if (event.key === 'Enter' && (event.repeat || (fromSearch && searchText.value))) {
+    const first = resultList.value?.querySelector('.result-link')
+    if (!first && !event.repeat) return
+    event.preventDefault()
+    if (fromSearch && !event.repeat) first.click()
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const links = Array.from(resultList.value?.querySelectorAll('.result-link') ?? [])
+    if (!links.length) return
+    event.preventDefault()
+    const up = event.key === 'ArrowUp'
+    const index = fromSearch ? (up ? links.length - 1 : 0) : links.indexOf(event.target) + (up ? -1 : 1)
+    const target = index < 0 ? search.value : links[index]
+    target?.focus()
+  }
 }
-function codeFromPath(path) {
-  const m = path.match(/^\/data\/([^/]+)$/)
-  return m ? decodeURIComponent(m[1]) : undefined
+async function pinResult(code, event) {
+  const button = event.currentTarget
+  const restoreFocus = event.detail === 0 && document.activeElement === button
+  const row = button.parentElement
+  addDesired(code)
+  if (finishChoice()) return
+  if (restoreFocus) {
+    const neighbor = row.nextElementSibling ?? row.previousElementSibling
+    await nextTick()
+    if (document.activeElement === document.body) (neighbor?.querySelector('.result-link') ?? search.value)?.focus()
+  }
 }
-
+function typeToSearch(event) {
+  // Only start from idle page focus; leave other controls and browser shortcuts alone.
+  if (event.target !== document.body || document.designMode === 'on' || document.getSelection()?.isCollapsed === false ||
+    event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+    !/^[\p{L}\p{N}]$/u.test(event.key)) return
+  event.preventDefault()
+  query.value = event.key
+  search.value.focus()
+}
+// A multi-entry history jump can land on the same category URL with a
+// different sort. Remount only the comparison, not the sidebar or calculator.
+const comparisonVisit = ref(0)
+function retrace() {
+  if (activeCategory.value && props.path === location.pathname && window.navigation?.currentEntry) comparisonVisit.value++
+}
 onMounted(() => {
-  onPopState({})
-  window.addEventListener('popstate', onPopState)
+  if (preview) return
+  window.addEventListener('keydown', typeToSearch)
+  window.addEventListener('popstate', retrace)
 })
-onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
-
-// Keep the URL in sync whenever the selection changes.
-watch(selectedCodeName, syncUrl)
-
-// Scroll the detail panel to the top instantly whenever a new item is opened.
-watch(selectedCodeName, () => {
-  nextTick(() => { if (detailEl.value) detailEl.value.scrollTop = 0 })
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', typeToSearch)
+  window.removeEventListener('popstate', retrace)
 })
-
-// Empty search box → return to the default (empty) view.
-watch(query, q => {
-  if (!q.trim()) selectedCodeName.value = undefined
-})
+watch(searchText, () => { if (resultList.value) resultList.value.scrollTop = 0 }, { flush: 'post' })
+watch(() => props.path, scrollToTop)
+watch(() => props.mode, () => { query.value = ''; scrollToTop() })
 </script>
 
 <template>
-  <div class="ms" :class="{ frontpage: !selectedCodeName && !calc.active }">
-    <div class="panel">
+  <div v-if="preview" class="shared-chain"><FacilityCalc readonly /></div>
+  <div v-else class="catalog-workspace" :class="{ calculator: !dataMode }">
+    <aside class="panel workspace-sidebar" :aria-label="dataMode ? 'Data sidebar' : 'Calculator sidebar'">
       <div class="search-wrap">
-        <input
-          class="search"
-          type="text"
-          v-model="query"
-          placeholder="search items…"
-          autofocus
-        />
-        <div v-if="query" class="clear" @click="query = ''">
-          <div class="x">×</div>
-        </div>
+        <input ref="search" v-model="query" class="search" type="text" :placeholder="placeholder" aria-label="Search names or categories" enterkeyhint="search"
+          @focus="browsing = true" @click="browsing = true" @input="browsing = true" @keydown="searchKeys" />
+        <button v-if="query" type="button" class="clear" aria-label="Clear search" @click="clearSearch">×</button>
+        <button v-if="collapsible" type="button" class="results-toggle" :aria-controls="resultId" :aria-expanded="browsing"
+          :aria-label="browsing ? 'hide results' : 'show results'" @click="browsing = !browsing">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" /></svg>
+        </button>
       </div>
-      <FacDesired :selected="selectedCodeName" @select="select" />
-      <div class="results" v-if="query.trim()">
-        <div
-          v-for="e in results"
-          :key="e.codeName"
-          class="row"
-          :class="{ active: e.codeName === selectedCodeName }"
-          @click="select(e.codeName)"
-        >
-          <img
-            :src="gameIconUrl(e.codeName)"
-            @error="$event.target.style.visibility = 'hidden'"
-          />
-          <span class="name" :class="{ warden: metadata[e.codeName]?.warden === true, collie: metadata[e.codeName]?.warden === false }">{{ e.displayName }}</span>
-          <button
-            v-if="facilityProduced.has(e.codeName)"
-            class="add-fac"
-            @click.stop="addToFacility(e.codeName)"
-            title="add to facility cost calculator (opens calculator)"
-          >+</button>
+      <FacDesired v-if="!dataMode" />
+      <div v-if="!dataMode || searchText" :id="resultId" ref="resultList" class="results" :class="{ 'compact-closed':compactClosed }" @keydown="searchKeys">
+        <div v-for="e in results" :key="e.codeName" class="row" :class="{ active: e.codeName === selectedCode }">
+          <a v-if="dataMode" class="result-link" :href="itemPath(e.codeName)" :data-item-code="e.codeName"
+            :aria-current="e.codeName === selectedCode ? 'page' : undefined"
+            @click="followCatalogLink($event, () => select(e.codeName))">
+            <img :src="gameIconUrl(e.codeName)" loading="lazy" alt="" @error="$event.target.style.visibility = 'hidden'" />
+            <span class="name">{{ e.displayName }}</span>
+          </a>
+          <button v-else type="button" class="result-link" :title="e.displayName" :data-item-code="e.codeName" @click="pinResult(e.codeName, $event)">
+            <img :src="gameIconUrl(e.codeName)" loading="lazy" alt="" @error="$event.target.style.visibility = 'hidden'" />
+            <span class="name" :class="{ warden: metadata[e.codeName]?.warden === true, collie: metadata[e.codeName]?.warden === false }">{{ e.displayName }}</span>
+          </button>
+          <a v-if="dataMode && isCalculatorTarget(e.codeName)" class="open-calculator" href="/calc"
+            :aria-label="`Open calculator with ${e.displayName}`" :title="`Open calculator with ${e.displayName}`"
+            @click="followCatalogLink($event, () => launch(e.codeName))">
+            <CalculatorLauncherIcon />
+          </a>
         </div>
-        <p v-if="results.length === 0 && pinnedMatches === 0" class="no-results">no matches</p>
+        <p v-if="searchText && !results.length" class="no-results">{{ pinnedMatch ? 'already added' : 'no matches' }}</p>
       </div>
+      <nav v-else class="categories" aria-label="Catalog categories">
+        <ul>
+          <li v-for="category in categories" :key="category.id">
+            <a :href="categoryPath(category.id)" :aria-current="category === activeCategory ? 'page' : undefined"
+              @click="followCatalogLink($event, () => chooseCategory(category.id))">
+              {{ category.label }} <span>{{ category.entries.length }}</span>
+            </a>
+          </li>
+        </ul>
+        <select aria-label="Catalog category" :value="activeCategory?.id ?? ''" @change="chooseCategory($event.target.value)">
+          <option value="">browse categories…</option>
+          <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.label }} ({{ category.entries.length }})</option>
+        </select>
+      </nav>
+    </aside>
+    <div ref="detail" class="detail" :class="{ 'category-detail': activeCategory }">
+      <FacilityCalc v-if="!dataMode" />
+      <ItemDetail v-else-if="selectedCode" :code-name="selectedCode" design="technical" @select="select" />
+      <CatalogComparison v-else-if="activeCategory" :key="`${activeCategory.id}:${comparisonVisit}`" :category="activeCategory" @select="select" />
+      <section v-else class="text-page">
+        <h1>Metadata search</h1>
+        <p v-if="unavailable"><template v-if="unavailable.kind === 'category'">category </template><strong>{{ unavailable.id }}</strong> is not in the current game catalog.</p>
+        <p>Item metadata extracted from game files.</p>
+        <p>Machine-readable version: <a href="/metadata.json">metadata.json</a></p>
+      </section>
     </div>
-    <div class="detail" ref="detailEl">
-      <ItemDetail v-if="selectedCodeName" :codeName="selectedCodeName" @select="select" />
-      <div class="content fac-content" v-else-if="calc.active">
-        <FacilityCalc />
-      </div>
-      <div class="content" v-else>
-        <header v-if="path === '/' && !unavailableCode" class="app-title">
-          s6's foxhole tools
-          <small>u68-dec7</small>
-        </header>
-        <div class="empty">
-          <p v-if="unavailableCode"><strong>{{ unavailableCode }}</strong> is not in the current game catalog.</p>
-          <p><strong>1. Inventory mode.</strong> Pin a base, update, copy csv data, ctrl+v. Track deltas, delivery times and burn rates. Click to change report, shift-click to set reference. Set shirts target with a slider, other color-coded targets are proportional. Click to dim tech-locked items. Click faction logo to filter warden/collie/all items.</p>
-          <p><strong>2. Stockpile mode.</strong> Ctrl+v a stockpile, shift-click for source, click for target. Filter categories or click items. Auto-fill and edit a shopping list. Ctrl-click on arrow increments in steps of 15, shift-click adds all available. Export shopping list as text or export full state as json that can be imported with ctrl+v or drag-and-drop.</p>
-          <p><strong>3. Metadata search.</strong> Look up items, vehicles and structures. Check stats, costs, recipes and "X to kill" tables. Machine- and human-readable. WIP</p>
-          <p><strong>4. Facility calculator.</strong> Click + on any facility-made item in search results and explore its supply chain. Choose what to produce in-house and what to import. Calculate inputs, intermediates and by-products. Track production times, power consumption and facility setup cost.</p>
-          <p><strong>5. Logi guide.</strong> If you do not want to read, point your favorite LLM to <a href="/guide/index.html">foxhole-tools.netlify.app/guide</a> and it will tell you the optimal way to accomplish what you want.</p>
-          <p>Inventory and stockpile reports stay in your browser; your reports are not uploaded.
-          Persistent tracking (access management, notifications, specialized statistics, etc.) is omitted by design:
-          <br>just use json exports and standard Discord features, or write a simple bot for your specific needs.
-          </p>
-
-          <p>Feedback is welcome.</p>
-        </div>
-      </div>
-    </div>
-    <footer v-if="!selectedCodeName && !calc.active" class="links">
-      <a href='/guide/index.html'>logi guide</a>
-      <a href='/metadata.json'>metadata</a>
-      <a href='https://discord.com/users/___s6'>message me</a>
-    </footer>
   </div>
 </template>
 
 <style scoped lang="sass">
-.ms
-  display: flex
-  height: calc(100vh - 8px)
+.shared-chain
+  padding: 16px 20px
+
+.shared-chain, .catalog-workspace
   --green-active: #183018
 
+.catalog-workspace
+  display: grid
+  grid-template-columns: min(26vw, 370px) minmax(0, 1fr)
+  align-items: start
+  min-width: 0
+
 .panel
-  width: 370px
-  flex-shrink: 0
   display: flex
   flex-direction: column
+  min-width: 0
+  overflow: auto
 
-.frontpage
-  display: grid
-  grid-template-columns: clamp(185px, 28vw, 370px) minmax(0, 1fr)
-  grid-template-rows: 1fr auto
-  height: auto
-  min-height: 100dvh
-  .panel
-    width: auto
-    max-height: 100dvh
-    overflow: auto
-  @media (max-width: 760px)
-    display: flex
-    flex-direction: column
-    .detail, .panel
-      overflow: visible
+.detail
+  min-width: 0
+  overflow: auto
+  padding: 16px 18px
+
+.category-detail
+  overflow: visible
 
 .search-wrap
   position: relative
   margin: 12px
 
-.search
+.search, .categories select
   box-sizing: border-box
   width: 100%
-  padding: 10px 30px 10px 14px
-  font-size: 18px
+  background: #171717
+  border: 1px solid #444
+  border-radius: 4px
+  color: inherit
+  font: inherit
+  padding: 8px
+
+.search
   background: #141414
-  color: #ddd
   border: none
   border-radius: 8px
-  outline: none
+  padding: 10px 32px 10px 14px
+  text-overflow: ellipsis
 
-  &:focus
+.search, .result-link, .clear, .open-calculator
+  scroll-margin-top: 4px
+
+.search:focus, .result-link:focus-visible, .clear:focus-visible, .open-calculator:focus-visible
+  outline: 2px solid #bbb
+  outline-offset: -2px
+
+.calculator
+  .search:focus
+    outline: none
     background: #0d0d0d
-
-  &::placeholder
+    &:focus-visible
+      outline: 1px solid #555
+  .search::placeholder
     color: #666
+  .row
+    padding: 0
+  .name
+    font-size: 16px
+    &.warden::before, &.collie::before
+      content: '*'
+      font-weight: bold
+      color: blue
+      margin-right: 2px
+    &.collie::before
+      color: green
+
+.results-toggle
+  display: none
 
 .clear
   position: absolute
-  right: 8px
-  top: 10px
-  width: 20px
-  height: 20px
-  text-align: center
-  border-radius: 14px
+  right: 4px
+  top: 3px
+  font: inherit
+  background: transparent
+  border: 0
+  color: inherit
+  padding: 5px 8px
   cursor: pointer
 
-  .x
-    font-size: 16px
-    line-height: 14px
-    margin-top: 3px
-
-  &:hover
-    background-color: rgba(255, 255, 255, 0.2)
-
-
-.results
-  overflow-y: auto
-  flex: 1
-
+.panel, .results, .categories
   &::-webkit-scrollbar
     width: 3px
-
   &::-webkit-scrollbar-thumb
     background: #444
     border-radius: 2px
 
+.results, .categories
+  overflow: auto
+
 .row
   display: flex
   align-items: center
-  gap: 8px
-  padding: 6px 10px
-  cursor: pointer
-  user-select: none
-
+  padding-right: 6px
   &:hover
     background: #2a2a2a
-
   &.active
     background: #333
 
+.result-link
+  display: flex
+  align-items: center
+  gap: 8px
+  flex: 1
+  min-width: 0
+  border: 0
+  padding: 6px 10px
+  background: transparent
+  color: inherit
+  font: inherit
+  text-decoration: none
+  text-align: left
+  cursor: pointer
   img
     width: 32px
     height: 32px
     flex-shrink: 0
     object-fit: contain
-
+  overflow-wrap: anywhere
   .name
-    flex: 1
-    font-size: 16px
-    white-space: nowrap
-    overflow: hidden
-    text-overflow: ellipsis
+    min-width: 0
 
-    &.warden::before
-      content: '*'
-      font-weight: bold
-      color: blue
-      margin-right: 2px
-
-    &.collie::before
-      content: '*'
-      font-weight: bold
-      color: green
-      margin-right: 2px
-
-  .add-fac
-    flex-shrink: 0
-    width: 22px
-    height: 22px
-    border: none
-    border-radius: 4px
-    background: #2a5a2a
-    color: #bfe6bf
-    font-size: 16px
-    line-height: 1
-    cursor: pointer
-
-    &:hover
-      background: #3a7a3a
+.categories
+  padding: 0 10px 12px
+  font-size: 15px
+  color: #aaa
+  ul
+    padding: 0
+    margin: 0
+    list-style: none
+  a
+    display: flex
+    gap: 8px
+    justify-content: space-between
+    padding: 5px 8px
+    color: inherit
+    text-decoration: none
+    &:hover, &[aria-current]
+      background: #333
+      color: #ddd
+    span
+      opacity: .8
+  select
+    display: none
 
 .no-results
   padding: 6px 10px 6px 26px
   margin: 0
-  color: #777
+  color: #aaa
   font-size: 16px
 
-.detail
-  flex: 1
-  overflow: auto
-  padding: 16px 20px
-  position: relative
-
-.content.fac-content
-  display: flex
-  flex-direction: column
-
-.empty
-  margin: 0 auto 20px
-  max-width: 700px
-  font-size: 15px
-  line-height: 1.6
-  text-align: left
-
-  p
-    margin: 0 0 14px 0
-    color: #999
-    font-size: 14px
-
-  strong
-    color: #bbb
-    font-weight: 600
-
-  a
-    text-decoration: none
-    color: #777
-
-    &:hover
-      color: #ddd
-
-.app-title
-  display: flex
-  align-items: center
-  flex-wrap: wrap
-  gap: 10px
-  margin-bottom: 16px
-  max-width: 700px
-  margin-inline: auto
-  font-size: 28px
-  font-weight: 300
-  color: #bbb
-
-  small
-    font-size: 14px
-    color: #999
-
-.links
-  grid-column: 2 / -1 // Center under the introduction, not the search rail.
-  display: flex
-  flex-wrap: wrap
+.open-calculator
+  min-width: 32px
   justify-content: center
-  gap: 8px 32px
-  padding: 12px 16px 20px
+  display: inline-flex
+  align-items: center
+  color: #76c889
+  background: transparent
+  border: 0
+  padding: 4px
+  cursor: pointer
+  &:hover
+    color: #aff2b8
 
-  a
-    text-decoration: none
-    color: #999
+@media (min-width: 761px)
+  .calculator
+    .detail
+      padding: 16px 20px
+    .name
+      white-space: nowrap
+      overflow: hidden
+      text-overflow: ellipsis
+  .workspace-sidebar
+    position: sticky
+    top: var(--bar-height)
+    max-height: calc(100dvh - var(--bar-height))
 
-    &:hover
-      color: #ddd
-
-
+@media (max-width: 1100px)
+  .panel
+    font-size: 1rem
+@media (max-width: 760px)
+  .catalog-workspace
+    grid-template-columns: minmax(0, 1fr)
+  .detail
+    padding: 10px
+  .panel
+    border: 0
+    border-bottom: 1px solid var(--sidebar-border)
+  .categories select
+    min-height: 42px
+  .search-wrap
+    display: flex
+    margin: 8px 10px
+    background: #141414
+    border-radius: 8px
+  .search
+    min-width: 0
+    padding-right: 0
+    min-height: 44px
+  .results-toggle, .clear
+    position: static
+    display: grid
+    place-items: center
+    background: none
+    border: 0
+    color: #ddd
+    min-width: 42px
+    font-size: 1.15rem
+    cursor: pointer
+  .results-toggle[aria-expanded=true] svg
+    transform: rotate(180deg)
+  .results
+    max-height: min(16rem, 32dvh)
+    overscroll-behavior: contain
+    &.compact-closed
+      display: none
+  .result-link, .open-calculator
+    min-height: 44px
+  .open-calculator
+    box-sizing: border-box
+    width: 44px
+  .panel :deep(.fac-pinned)
+    order: 1
+  .categories
+    ul
+      display: none
+    select
+      display: block
 </style>

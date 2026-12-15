@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "gameVersion": "1.68.13.0",
+    "buildId": "26986104",
+    "branch": "public",
+    "asset": "War/Content/Blueprints/Data/BPMapList.json",
+    "iconReference": "https://github.com/clapfoot/warapi#map-icons"
+  },
+  "geometry": {
+    "coordinateSystem": "north-up-x-right-y-down",
+    "orientation": "flat-top",
+    "width": 2000.0,
+    "height": 1212.4355653,
+    "hexRadius": 100,
+    "hexWidth": 200,
+    "hexHeight": 173.20508076
+  },
+  "regions": [
+    {
+      "id": "AcrithiaHex",
+      "name": "Acrithia",
+      "grid": {
+        "q": 1,
+        "r": 2
+      },
+      "cx": 1150.0,
+      "cy": 1039.23048454
+    },
+    {
+      "id": "AllodsBightHex",
+      "name": "Allod's Bight",
+      "grid": {
+        "q": 2,
+        "r": 0
+      },
+      "cx": 1300.0,
+      "cy": 779.42286341
+    },
+    {
+      "id": "AshFieldsHex",
+      "name": "Ash Fields",
+      "grid": {
+        "q": -2,
+        "r": 3
+      },
+      "cx": 700.0,
+      "cy": 952.62794416
+    },
+    {
+      "id": "BasinSionnachHex",
+      "name": "Basin Sionnach",
+      "grid": {
+        "q": 0,
+        "r": -3
+      },
+      "cx": 1000.0,
+      "cy": 86.60254038
+    },
+    {
+      "id": "CallahansPassageHex",
+      "name": "Callahan's Passage",
+      "grid": {
+        "q": 0,
+        "r": -1
+      },
+      "cx": 1000.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "CallumsCapeHex",
+      "name": "Callum's Cape",
+      "grid": {
+        "q": -2,
+        "r": -1
+      },
+      "cx": 700.0,
+      "cy": 259.80762114
+    },
+    {
+      "id": "ClahstraHex",
+      "name": "The Clahstra",
+      "grid": {
+        "q": 2,
+        "r": -1
+      },
+      "cx": 1300.0,
+      "cy": 606.21778265
+    },
+    {
+      "id": "ClansheadValleyHex",
+      "name": "Clanshead Valley",
+      "grid": {
+        "q": 2,
+        "r": -3
+      },
+      "cx": 1300.0,
+      "cy": 259.80762114
+    },
+    {
+      "id": "DeadLandsHex",
+      "name": "Deadlands",
+      "grid": {
+        "q": 0,
+        "r": 0
+      },
+      "cx": 1000.0,
+      "cy": 606.21778265
+    },
+    {
+      "id": "DrownedValeHex",
+      "name": "The Drowned Vale",
+      "grid": {
+        "q": 1,
+        "r": 0
+      },
+      "cx": 1150.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "EndlessShoreHex",
+      "name": "Endless Shore",
+      "grid": {
+        "q": 3,
+        "r": -1
+      },
+      "cx": 1450.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "FarranacCoastHex",
+      "name": "Farranac Coast",
+      "grid": {
+        "q": -3,
+        "r": 1
+      },
+      "cx": 550.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "FishermansRowHex",
+      "name": "Fisherman's Row",
+      "grid": {
+        "q": -4,
+        "r": 2
+      },
+      "cx": 400.0,
+      "cy": 606.21778265
+    },
+    {
+      "id": "GodcroftsHex",
+      "name": "Godcrofts",
+      "grid": {
+        "q": 4,
+        "r": -3
+      },
+      "cx": 1600.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "GreatMarchHex",
+      "name": "Great March",
+      "grid": {
+        "q": 0,
+        "r": 2
+      },
+      "cx": 1000.0,
+      "cy": 952.62794416
+    },
+    {
+      "id": "GutterHex",
+      "name": "The Gutter",
+      "grid": {
+        "q": -4,
+        "r": 1
+      },
+      "cx": 400.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "HeartlandsHex",
+      "name": "The Heartlands",
+      "grid": {
+        "q": -1,
+        "r": 2
+      },
+      "cx": 850.0,
+      "cy": 866.02540378
+    },
+    {
+      "id": "HowlCountyHex",
+      "name": "Howl County",
+      "grid": {
+        "q": 1,
+        "r": -3
+      },
+      "cx": 1150.0,
+      "cy": 173.20508076
+    },
+    {
+      "id": "KalokaiHex",
+      "name": "Kalokai",
+      "grid": {
+        "q": 0,
+        "r": 3
+      },
+      "cx": 1000.0,
+      "cy": 1125.83302492
+    },
+    {
+      "id": "KingsCageHex",
+      "name": "King's Cage",
+      "grid": {
+        "q": -2,
+        "r": 1
+      },
+      "cx": 700.0,
+      "cy": 606.21778265
+    },
+    {
+      "id": "KuuraStrandHex",
+      "name": "Kuura Strand",
+      "grid": {
+        "q": -4,
+        "r": 0
+      },
+      "cx": 400.0,
+      "cy": 259.80762114
+    },
+    {
+      "id": "LinnMercyHex",
+      "name": "The Linn of Mercy",
+      "grid": {
+        "q": -1,
+        "r": 0
+      },
+      "cx": 850.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "LochMorHex",
+      "name": "Loch Mór",
+      "grid": {
+        "q": -1,
+        "r": 1
+      },
+      "cx": 850.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "LykosIsleHex",
+      "name": "Lykos Isle",
+      "grid": {
+        "q": 5,
+        "r": -3
+      },
+      "cx": 1750.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "MarbanHollow",
+      "name": "Marban Hollow",
+      "grid": {
+        "q": 1,
+        "r": -1
+      },
+      "cx": 1150.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "MooringCountyHex",
+      "name": "The Moors",
+      "grid": {
+        "q": -1,
+        "r": -1
+      },
+      "cx": 850.0,
+      "cy": 346.41016151
+    },
+    {
+      "id": "MorgensCrossingHex",
+      "name": "Morgen's Crossing",
+      "grid": {
+        "q": 3,
+        "r": -3
+      },
+      "cx": 1450.0,
+      "cy": 346.41016151
+    },
+    {
+      "id": "NevishLineHex",
+      "name": "Nevish Line",
+      "grid": {
+        "q": -3,
+        "r": 0
+      },
+      "cx": 550.0,
+      "cy": 346.41016151
+    },
+    {
+      "id": "OarbreakerHex",
+      "name": "The Oarbreaker Isles",
+      "grid": {
+        "q": -5,
+        "r": 3
+      },
+      "cx": 250.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "OlavisWakeHex",
+      "name": "Olavi's Wake",
+      "grid": {
+        "q": -6,
+        "r": 2
+      },
+      "cx": 100.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "OnyxHex",
+      "name": "Ónyx",
+      "grid": {
+        "q": 4,
+        "r": 0
+      },
+      "cx": 1600.0,
+      "cy": 952.62794416
+    },
+    {
+      "id": "OriginHex",
+      "name": "Origin",
+      "grid": {
+        "q": -3,
+        "r": 3
+      },
+      "cx": 550.0,
+      "cy": 866.02540378
+    },
+    {
+      "id": "PalantineBermHex",
+      "name": "Palantine Berm",
+      "grid": {
+        "q": -5,
+        "r": 2
+      },
+      "cx": 250.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "PariPeakHex",
+      "name": "Pari Peak",
+      "grid": {
+        "q": -5,
+        "r": 1
+      },
+      "cx": 250.0,
+      "cy": 346.41016151
+    },
+    {
+      "id": "PipersEnclaveHex",
+      "name": "Piper's Enclave",
+      "grid": {
+        "q": 6,
+        "r": -2
+      },
+      "cx": 1900.0,
+      "cy": 779.42286341
+    },
+    {
+      "id": "ReachingTrailHex",
+      "name": "Reaching Trail",
+      "grid": {
+        "q": 0,
+        "r": -2
+      },
+      "cx": 1000.0,
+      "cy": 259.80762114
+    },
+    {
+      "id": "ReaversPassHex",
+      "name": "Reaver's Pass",
+      "grid": {
+        "q": 3,
+        "r": 0
+      },
+      "cx": 1450.0,
+      "cy": 866.02540378
+    },
+    {
+      "id": "RedRiverHex",
+      "name": "Red River",
+      "grid": {
+        "q": -1,
+        "r": 3
+      },
+      "cx": 850.0,
+      "cy": 1039.23048454
+    },
+    {
+      "id": "SableportHex",
+      "name": "Sableport",
+      "grid": {
+        "q": -2,
+        "r": 2
+      },
+      "cx": 700.0,
+      "cy": 779.42286341
+    },
+    {
+      "id": "ShackledChasmHex",
+      "name": "Shackled Chasm",
+      "grid": {
+        "q": 1,
+        "r": 1
+      },
+      "cx": 1150.0,
+      "cy": 866.02540378
+    },
+    {
+      "id": "SpeakingWoodsHex",
+      "name": "Speaking Woods",
+      "grid": {
+        "q": -1,
+        "r": -2
+      },
+      "cx": 850.0,
+      "cy": 173.20508076
+    },
+    {
+      "id": "StemaLandingHex",
+      "name": "Stema Landing",
+      "grid": {
+        "q": -4,
+        "r": 3
+      },
+      "cx": 400.0,
+      "cy": 779.42286341
+    },
+    {
+      "id": "StlicanShelfHex",
+      "name": "Stlican Shelf",
+      "grid": {
+        "q": 3,
+        "r": -2
+      },
+      "cx": 1450.0,
+      "cy": 519.61524227
+    },
+    {
+      "id": "StonecradleHex",
+      "name": "Stonecradle",
+      "grid": {
+        "q": -2,
+        "r": 0
+      },
+      "cx": 700.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "TempestIslandHex",
+      "name": "Tempest Island",
+      "grid": {
+        "q": 4,
+        "r": -2
+      },
+      "cx": 1600.0,
+      "cy": 606.21778265
+    },
+    {
+      "id": "TerminusHex",
+      "name": "Terminus",
+      "grid": {
+        "q": 2,
+        "r": 1
+      },
+      "cx": 1300.0,
+      "cy": 952.62794416
+    },
+    {
+      "id": "TheFingersHex",
+      "name": "The Fingers",
+      "grid": {
+        "q": 5,
+        "r": -2
+      },
+      "cx": 1750.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "TyrantFoothillsHex",
+      "name": "Tyrant Foothills",
+      "grid": {
+        "q": 5,
+        "r": -1
+      },
+      "cx": 1750.0,
+      "cy": 866.02540378
+    },
+    {
+      "id": "UmbralWildwoodHex",
+      "name": "Umbral Wildwood",
+      "grid": {
+        "q": 0,
+        "r": 1
+      },
+      "cx": 1000.0,
+      "cy": 779.42286341
+    },
+    {
+      "id": "ViperPitHex",
+      "name": "Viper Pit",
+      "grid": {
+        "q": 1,
+        "r": -2
+      },
+      "cx": 1150.0,
+      "cy": 346.41016151
+    },
+    {
+      "id": "WeatheredExpanseHex",
+      "name": "Weathered Expanse",
+      "grid": {
+        "q": 2,
+        "r": -2
+      },
+      "cx": 1300.0,
+      "cy": 433.01270189
+    },
+    {
+      "id": "WestgateHex",
+      "name": "Westgate",
+      "grid": {
+        "q": -3,
+        "r": 2
+      },
+      "cx": 550.0,
+      "cy": 692.82032303
+    },
+    {
+      "id": "WrestaHex",
+      "name": "Wresta",
+      "grid": {
+        "q": 4,
+        "r": -1
+      },
+      "cx": 1600.0,
+      "cy": 779.42286341
+    }
+  ],
+  "iconTypes": {
+    "8": {
+      "name": "Forward Base",
+      "category": "base"
+    },
+    "11": {
+      "name": "Hospital",
+      "category": "other"
+    },
+    "12": {
+      "name": "Vehicle Factory",
+      "category": "industry"
+    },
+    "17": {
+      "name": "Refinery",
+      "category": "industry"
+    },
+    "18": {
+      "name": "Shipyard",
+      "category": "industry"
+    },
+    "19": {
+      "name": "Engineering Center",
+      "category": "industry"
+    },
+    "20": {
+      "name": "Salvage Field",
+      "category": "resource"
+    },
+    "21": {
+      "name": "Component Field",
+      "category": "resource"
+    },
+    "23": {
+      "name": "Sulfur Field",
+      "category": "resource"
+    },
+    "27": {
+      "name": "Keep",
+      "category": "base"
+    },
+    "28": {
+      "name": "Observation Tower",
+      "category": "other"
+    },
+    "32": {
+      "name": "Sulfur Mine",
+      "category": "resource"
+    },
+    "33": {
+      "name": "Storage Depot",
+      "category": "stockpile"
+    },
+    "34": {
+      "name": "Factory",
+      "category": "industry"
+    },
+    "35": {
+      "name": "Safehouse",
+      "category": "base"
+    },
+    "38": {
+      "name": "Salvage Mine",
+      "category": "resource"
+    },
+    "39": {
+      "name": "Construction Yard",
+      "category": "industry"
+    },
+    "40": {
+      "name": "Component Mine",
+      "category": "resource"
+    },
+    "45": {
+      "name": "Relic Base",
+      "category": "base"
+    },
+    "46": {
+      "name": "Relic Base",
+      "category": "base"
+    },
+    "47": {
+      "name": "Relic Base",
+      "category": "base"
+    },
+    "51": {
+      "name": "Mass Production Factory",
+      "category": "industry"
+    },
+    "52": {
+      "name": "Seaport",
+      "category": "stockpile"
+    },
+    "53": {
+      "name": "Coastal Gun",
+      "category": "other"
+    },
+    "56": {
+      "name": "Town Base T1",
+      "category": "base"
+    },
+    "57": {
+      "name": "Town Base T2",
+      "category": "base"
+    },
+    "58": {
+      "name": "Town Base T3",
+      "category": "base"
+    },
+    "59": {
+      "name": "Storm Cannon",
+      "category": "other"
+    },
+    "60": {
+      "name": "Intel Center",
+      "category": "other"
+    },
+    "61": {
+      "name": "Coal Field",
+      "category": "resource"
+    },
+    "62": {
+      "name": "Oil Field",
+      "category": "resource"
+    },
+    "75": {
+      "name": "Oil Rig",
+      "category": "resource"
+    },
+    "83": {
+      "name": "Weather Station",
+      "category": "other"
+    },
+    "84": {
+      "name": "Mortar House",
+      "category": "other"
+    },
+    "88": {
+      "name": "Aircraft Depot",
+      "category": "stockpile"
+    },
+    "89": {
+      "name": "Aircraft Factory",
+      "category": "industry"
+    },
+    "90": {
+      "name": "Aircraft Radar",
+      "category": "other"
+    },
+    "91": {
+      "name": "Aircraft Runway T1",
+      "category": "other"
+    },
+    "92": {
+      "name": "Aircraft Runway T2",
+      "category": "other"
+    },
+    "97": {
+      "name": "Anti-Air Gun",
+      "category": "other"
+    }
+  }
+}

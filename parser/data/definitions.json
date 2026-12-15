@@ -1,0 +1,3285 @@
+{
+  "gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
+  "vehicleMovementProfiles": {
+    "EVehicleMovementProfileType::Truck": {
+      "mass": 7500,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 26000,
+      "handbrakeForce": 20000,
+      "airResistance": 70,
+      "rollingResistance": 260,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1.5,
+      "lowGearCutoff": 0.45,
+      "centerOfGravityHeight": 1.4,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 2000,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/TruckFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/TruckRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/TruckEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::ScoutVehicle": {
+      "mass": 1300,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 12000,
+      "handbrakeForce": 7000,
+      "airResistance": 24,
+      "rollingResistance": 200,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1,
+      "lowGearCutoff": 0.2,
+      "centerOfGravityHeight": 0.8,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 800,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ScoutVehicleFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ScoutVehicleRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Halftrack": {
+      "mass": 3000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 20000,
+      "handbrakeForce": 20000,
+      "airResistance": 70,
+      "rollingResistance": 900,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.4,
+      "centerOfGravityHeight": 1.4,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 0,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/HalftrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/HalftrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/FullTrackEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Motorcycle": {
+      "mass": 1000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 7500,
+      "handbrakeForce": 8000,
+      "airResistance": 15,
+      "rollingResistance": 200,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1,
+      "lowGearCutoff": 0.2,
+      "centerOfGravityHeight": 0.3,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 1800,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/MotorcycleFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/MotorcycleRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::LightTruck": {
+      "mass": 6000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 22000,
+      "handbrakeForce": 22000,
+      "airResistance": 70,
+      "rollingResistance": 260,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1.5,
+      "lowGearCutoff": 0.2,
+      "centerOfGravityHeight": 1,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 800,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/LightTruckFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/LightTruckRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/TruckEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Fulltrack": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 35000,
+      "handbrakeForce": 20000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 12000,
+      "extinguishingDamageMultiplier": 1.4,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/FullTrackEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::BattleTank": {
+      "mass": 15000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 30000,
+      "handbrakeForce": 20000,
+      "airResistance": 240,
+      "rollingResistance": 5150,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 2,
+      "lowGearCutoff": 0.6,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 10000,
+      "extinguishingDamageMultiplier": 1.3,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/BattleTankEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::ArmoredCar": {
+      "mass": 3000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 18500,
+      "handbrakeForce": 12000,
+      "airResistance": 60,
+      "rollingResistance": 220,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1.5,
+      "lowGearCutoff": 0.3,
+      "centerOfGravityHeight": 0.8,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 3000,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ArmoredCarFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ArmoredCarRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::FieldWalked": {
+      "mass": 750,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 2000,
+      "handbrakeForce": 0,
+      "airResistance": 30,
+      "rollingResistance": 1000,
+      "towingResistance": 10000,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": true,
+      "muddynessDecayPerDistance": 0.00005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 1250,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FieldWalkedFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FieldWalkedRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::FulltrackLight": {
+      "mass": 3000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 20000,
+      "handbrakeForce": 20000,
+      "airResistance": 70,
+      "rollingResistance": 900,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.4,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 4500,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::ConstructionTracked": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 35000,
+      "handbrakeForce": 20000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.00001,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 6500,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/FullTrackEngineConstructionCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Mech": {
+      "mass": 15000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 30000,
+      "handbrakeForce": 20000,
+      "airResistance": 240,
+      "rollingResistance": 5150,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 2,
+      "lowGearCutoff": 0.6,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.00001,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 0,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/BattleTankEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::FulltrackLightTanks": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 50000,
+      "handbrakeForce": 40000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 9500,
+      "extinguishingDamageMultiplier": 1.1,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/FullTrackEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::FulltrackMediumTanks": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 35000,
+      "handbrakeForce": 20000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 12000,
+      "extinguishingDamageMultiplier": 1.1,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackMediumTankFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackMediumTankRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/FullTrackEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::SuperTankW": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 35000,
+      "handbrakeForce": 20000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 5,
+      "lowGearCutoff": 0.5,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000009,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 17000,
+      "extinguishingDamageMultiplier": 1.3,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackMediumTankFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackMediumTankRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Trailer": {
+      "mass": 450,
+      "maxEncumbranceMassOverride": 1700,
+      "brakeForce": 12000,
+      "handbrakeForce": 0,
+      "airResistance": 24,
+      "rollingResistance": 200,
+      "towingResistance": 10000,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 0,
+      "lowGearCutoff": 0,
+      "centerOfGravityHeight": 1.5,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 0,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.002,
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/TrailerRearGripCurve.0"
+    },
+    "EVehicleMovementProfileType::FieldWalkedLarge": {
+      "mass": 1500,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 3000,
+      "handbrakeForce": 0,
+      "airResistance": 30,
+      "rollingResistance": 1200,
+      "towingResistance": 30000,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 10,
+      "lowGearCutoff": 0.4,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": true,
+      "muddynessDecayPerDistance": 0.00005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 1000,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FieldWalkedFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FieldWalkedRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::Tractor": {
+      "mass": 10000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 35000,
+      "handbrakeForce": 20000,
+      "airResistance": 90,
+      "rollingResistance": 2400,
+      "towingResistance": 0,
+      "supportsManualLowGear": true,
+      "lowSpeedEngineForceMultiplier": 0,
+      "lowGearCutoff": 0,
+      "centerOfGravityHeight": 0.2,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 0,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.002,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/EditorOnly/Vehicles/Tractor/TractorEngineCurve",
+      "lowGearEngineForceMultiplierCurveObjectPath": "War/Content/Blueprints/EditorOnly/Vehicles/Tractor/TractorLowGearEngineCurve",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::HeavyTruck": {
+      "mass": 6000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 20000,
+      "handbrakeForce": 20000,
+      "airResistance": 70,
+      "rollingResistance": 500,
+      "towingResistance": 0,
+      "supportsManualLowGear": true,
+      "lowSpeedEngineForceMultiplier": 1.5,
+      "lowGearCutoff": 0.45,
+      "centerOfGravityHeight": 1.4,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 1000,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/TruckFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/TruckRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/HeavyTruckEngineCruve.0",
+      "lowGearEngineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/HeavyTruckLowGearEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::FulltrackHeavyTruck": {
+      "mass": 6000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 20000,
+      "handbrakeForce": 20000,
+      "airResistance": 70,
+      "rollingResistance": 900,
+      "towingResistance": 0,
+      "supportsManualLowGear": true,
+      "lowSpeedEngineForceMultiplier": 3,
+      "lowGearCutoff": 0.4,
+      "centerOfGravityHeight": 1.4,
+      "usesDifferentialSteering": true,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 1000,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/FulltrackRearGripCurve.0",
+      "engineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/HeavyTruckEngineCruve.0",
+      "lowGearEngineForceMultiplierCurveObjectPath": "War/Content/Blueprints/Vehicles/EngineCurves/HeavyTruckLowGearEngineCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::ArmoredCarLarge": {
+      "mass": 3000,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 18500,
+      "handbrakeForce": 12000,
+      "airResistance": 100,
+      "rollingResistance": 220,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1.5,
+      "lowGearCutoff": 0.3,
+      "centerOfGravityHeight": 0.8,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 0,
+      "massPerMuddyness": 0,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ArmoredCarFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ArmoredCarRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    },
+    "EVehicleMovementProfileType::HalftrackMotorcycle": {
+      "mass": 1300,
+      "maxEncumbranceMassOverride": 0,
+      "brakeForce": 12000,
+      "handbrakeForce": 7000,
+      "airResistance": 24,
+      "rollingResistance": 500,
+      "towingResistance": 0,
+      "supportsManualLowGear": false,
+      "lowSpeedEngineForceMultiplier": 1,
+      "lowGearCutoff": 0.2,
+      "centerOfGravityHeight": 0.3,
+      "usesDifferentialSteering": false,
+      "canRotateInPlace": false,
+      "muddynessDecayPerDistance": 0.000005,
+      "muddynessDecayPerDistanceInWater": 0.0005,
+      "encumbrancePerMuddyness": 2000,
+      "massPerMuddyness": 800,
+      "extinguishingDamageMultiplier": 1,
+      "damageToMuddyness": 0.001,
+      "frontGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/ScoutVehicleFrontGripCurve.0",
+      "rearGripCurveObjectPath": "War/Content/Blueprints/Vehicles/GripCurves/HalftrackMotorcycleRearGripCurve.0",
+      "muddynessPerDistanceCurveObjectPath": "War/Content/Blueprints/Vehicles/MuddynessPerDistanceCurve.0"
+    }
+  },
+  "vehicleProfiles": {
+    "EVehicleProfileType::WheeledTransport": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 5,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 10,
+      "damageDrivingOverIce": 60,
+      "isAllowedToLoadMultiple": true
+    },
+    "EVehicleProfileType::OpenRoofWheeledTransport": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 0,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 60,
+      "isAllowedToLoadMultiple": true
+    },
+    "EVehicleProfileType::WheeledArmoured": {
+      "usesRollTrace": true,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 5,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 25,
+      "damageDrivingOverIce": 70,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::TrackedTransport": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 7,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 100,
+      "damageDrivingOverIce": 85,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Tank": {
+      "usesRollTrace": true,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 7,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 800,
+      "damageDrivingOverIce": 100,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::FieldWeapon": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 0,
+      "usesGas": false,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 17.5,
+      "enableStealth": true,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 40,
+      "isAllowedToLoadMultiple": true
+    },
+    "EVehicleProfileType::BeachableShip": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": true,
+      "ramDamageDealtFlags": 0,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 30,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Ship": {
+      "usesRollTrace": false,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": true,
+      "ramDamageDealtFlags": 37,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 0,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::CombatShip": {
+      "usesRollTrace": true,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": true,
+      "ramDamageDealtFlags": 37,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 0,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Construction": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 5,
+      "usesGas": true,
+      "drivingSpeedThreshold": 50,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 475,
+      "damageDrivingOverIce": 60,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Bicycle": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 0,
+      "usesGas": false,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Rail": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 103,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::RailCar": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 103,
+      "usesGas": false,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Trailer": {
+      "usesRollTrace": true,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 0,
+      "usesGas": false,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 25,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::Aircraft": {
+      "usesRollTrace": false,
+      "canTriggerMine": false,
+      "canTriggerInfantryMine": false,
+      "canTriggerWaterMine": false,
+      "ramDamageDealtFlags": 7,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 800,
+      "damageDrivingOverIce": 100,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::LandingCraft": {
+      "usesRollTrace": true,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": true,
+      "ramDamageDealtFlags": 7,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 45,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 800,
+      "damageDrivingOverIce": 100,
+      "isAllowedToLoadMultiple": false
+    },
+    "EVehicleProfileType::LargeCombatShip": {
+      "usesRollTrace": true,
+      "canTriggerMine": true,
+      "canTriggerInfantryMine": true,
+      "canTriggerWaterMine": true,
+      "ramDamageDealtFlags": 165,
+      "usesGas": true,
+      "drivingSpeedThreshold": 100,
+      "maxVehicleAngle": 0,
+      "enableStealth": false,
+      "damageDrivingOverStructures": 0,
+      "damageDrivingOverIce": 0,
+      "isAllowedToLoadMultiple": false
+    }
+  },
+  "structureProfiles": {
+    "EStructureProfileType::GarrisonHouse": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::BuildSite": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::DestroyedFort": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": true,
+      "canOverlapNonBlockingFoliage": false,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": false,
+      "verticalEjectionDistance": 160,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::DestroyedFortBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": true,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::DestroyedForwardBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::VehicleProxy": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::ResourceField": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::ResourceMine": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::ItemStash": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": true,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::DeployableWeapon": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": true,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::ForwardBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::LogiStructure": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::StaticBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::DestroyedStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::DestroyedRuinableStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": true,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::Shippable": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::LogiStructureWithValuableStorage": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FieldGate": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FieldDefenseStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FieldLogiStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FieldStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::Bridge": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::FortForwardBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": true,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": true,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FortRotatableUpgrade": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": true,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FortUpgrade": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::Fort": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": true,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::FortBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::Trench": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::SignPost": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": false,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::GenericWorldStructure": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::MiscellaneousDefault": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::EmplacedWeapon": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": true,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::Crater": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": false,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::EmplacedArtillery": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::EmplacementHouse": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::BorderBase": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": true,
+      "usesImpactsMaterial": false,
+      "isBurnable": true
+    },
+    "EStructureProfileType::Fill": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": true,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::FieldBridge": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": false
+    },
+    "EStructureProfileType::RocketMisc": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": false,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": false,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": false,
+      "isBurnable": false
+    },
+    "EStructureProfileType::FortRotatableUpgradeRestricted": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": false,
+      "isUpgradeRotationAllowed": true,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": true,
+      "includeInStructureIslands": true,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": true
+    },
+    "EStructureProfileType::LandMine": {
+      "hasDynamicStartingCondition": false,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": true,
+      "isRuinable": false,
+      "bypassesRapidDecayForNearbyStructures": false,
+      "usesImpactsMaterial": true,
+      "isBurnable": false
+    }
+  },
+  "itemProfiles": {
+    "EItemProfileType::RawResource": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": false,
+      "isCratable": false,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 4,
+      "retrieveQuantity": 100,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::UnstackableRawResource": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": false,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 5,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::RefinedResourceFastRetrieve": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 5,
+      "retrieveQuantity": 20,
+      "reserveStockpileMaxQuantity": 300
+    },
+    "EItemProfileType::RefinedResource": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 2,
+      "retrieveQuantity": 10,
+      "reserveStockpileMaxQuantity": 300
+    },
+    "EItemProfileType::OnSiteResources": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": false,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 2,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::RefinedFuel": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": true,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::Throwable": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::HandheldWeapon": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::LightAmmo": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 2,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::HeavyAmmo": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::LargeItemAmmo": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 2,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::Supplies": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 10,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::Accessory": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::Tool": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::StackableTool": {
+      "isStockpilable": true,
+      "isStackable": true,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::UniqueItem": {
+      "isStockpilable": false,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": false,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::Uniform": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::LargeResource": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 3,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::LiquidAmmo": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": true,
+      "isStockpiledWithAmmo": true,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::TorpedoAmmo": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": false,
+      "isCratable": false,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": true,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::ReserveableUniform": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    },
+    "EItemProfileType::ReservableAircraftPart": {
+      "isStockpilable": true,
+      "isStackable": false,
+      "isConvertibleToCrate": true,
+      "isCratable": true,
+      "isStockpiledWithAmmo": false,
+      "usableInVehicle": false,
+      "stackTransferLimit": 1,
+      "retrieveQuantity": 1,
+      "reserveStockpileMaxQuantity": 100
+    }
+  },
+  "damageProfiles": {
+    "LightKinetic": {
+      "LightVehicle": 0.4,
+      "Tier1Tank": 0.99,
+      "Tier2Tank": 0.99,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.99,
+      "Tier1Ship": 0.99,
+      "Tier2Ship": 0.99,
+      "WorldStructureHusk": 1,
+      "Ice": 0.99,
+      "Tier1Aircraft": 0.8
+    },
+    "HeavyKinetic": {
+      "LightVehicle": 0.4,
+      "Tier1Tank": 0.85,
+      "Tier2Tank": 0.99,
+      "Tier0Structure": 0.75,
+      "Tier1Structure": 0.95,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.99,
+      "Tier1Ship": 0.99,
+      "Tier2Ship": 0.99,
+      "WorldStructureHusk": 1,
+      "Ice": 0.99,
+      "Tier1Aircraft": 0.8
+    },
+    "AntiTankKinetic": {
+      "LightVehicle": 0.5,
+      "Tier1Tank": 0.35,
+      "Tier2Tank": 0.85,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.99,
+      "Tier1Ship": 0.85,
+      "Tier2Ship": 0.85,
+      "WorldStructureHusk": 1,
+      "Ice": 0.9,
+      "Tier1Aircraft": 0.7
+    },
+    "AntiTankKineticStructure": {
+      "LightVehicle": 0.5,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.75,
+      "Tier1Ship": 0.75,
+      "Tier2Ship": 0.75,
+      "WorldStructureHusk": 1,
+      "Ice": 0.9,
+      "Tier1Aircraft": 0.5
+    },
+    "AntiTankExplosive": {
+      "LightVehicle": 0.25,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.5,
+      "Tier1Ship": 0.5,
+      "Tier2Ship": 0.5,
+      "WorldStructureHusk": 1,
+      "Ice": 0.8,
+      "Tier1Aircraft": 0.25
+    },
+    "Explosive": {
+      "LightVehicle": 0.3,
+      "Tier1Tank": 0.15,
+      "Tier2Tank": 0.15,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0.25,
+      "Tier2Structure": 0.35,
+      "Tier2BStructure": 0.75,
+      "Tier3Structure": 0.75,
+      "Tier3BStructure": 0.93,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0.6,
+      "Tier2GarrisonHouse": 0.8,
+      "Tier3GarrisonHouse": 0.9,
+      "Trench": 0.75,
+      "Tier1LargeShip": 0.75,
+      "Tier1Ship": 0.5,
+      "Tier2Ship": 0.5,
+      "WorldStructureHusk": 1,
+      "Ice": 0.15,
+      "Tier1Aircraft": 0.3
+    },
+    "HighExplosive": {
+      "LightVehicle": 0.7,
+      "Tier1Tank": 0.7,
+      "Tier2Tank": 0.7,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0.25,
+      "Tier2Structure": 0.35,
+      "Tier2BStructure": 0.75,
+      "Tier3Structure": 0.75,
+      "Tier3BStructure": 0.5,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0.2,
+      "Tier2GarrisonHouse": 0.6,
+      "Tier3GarrisonHouse": 0.9,
+      "Trench": 0.97,
+      "Tier1LargeShip": 0.25,
+      "Tier1Ship": 0.25,
+      "Tier2Ship": 0.25,
+      "WorldStructureHusk": 1,
+      "Ice": 0.3,
+      "Tier1Aircraft": 0.7
+    },
+    "ArmourPiercing": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 0.75,
+      "Tier1Structure": 0.75,
+      "Tier2Structure": 0.75,
+      "Tier2BStructure": 0.87,
+      "Tier3Structure": 0.93,
+      "Tier3BStructure": 0.95,
+      "HeavyBuildSite": 0.495,
+      "Tier1GarrisonHouse": 0.75,
+      "Tier2GarrisonHouse": 0.85,
+      "Tier3GarrisonHouse": 0.93,
+      "Trench": 0.93,
+      "Tier1LargeShip": 0.75,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0.5,
+      "WorldStructureHusk": 1,
+      "Ice": 0.4,
+      "Tier1Aircraft": 0.6
+    },
+    "Demolition": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0.7,
+      "Tier2Tank": 0.7,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0,
+      "Tier2Structure": 0,
+      "Tier2BStructure": 0,
+      "Tier3Structure": 0,
+      "Tier3BStructure": 0,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 0,
+      "Tier1LargeShip": 0.7,
+      "Tier1Ship": 0.7,
+      "Tier2Ship": 0.7,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "Karate": {
+      "LightVehicle": 1,
+      "Tier1Tank": 1,
+      "Tier2Tank": 1,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 1,
+      "Tier1LargeShip": 1,
+      "Tier1Ship": 1,
+      "Tier2Ship": 1,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 1
+    },
+    "Shrapnel": {
+      "LightVehicle": 0.85,
+      "Tier1Tank": 0.85,
+      "Tier2Tank": 0.99,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 0.99,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 0.99,
+      "Tier1Ship": 0.99,
+      "Tier2Ship": 0.99,
+      "WorldStructureHusk": 1,
+      "Ice": 0.9,
+      "Tier1Aircraft": 0.66
+    },
+    "PoisonGas": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0,
+      "Tier2Structure": 0,
+      "Tier2BStructure": 0,
+      "Tier3Structure": 0,
+      "Tier3BStructure": 0,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 0,
+      "Tier1LargeShip": 0,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "Environment": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 0.99,
+      "Tier1Structure": 0.99,
+      "Tier2Structure": 0.99,
+      "Tier2BStructure": 0,
+      "Tier3Structure": 0.99,
+      "Tier3BStructure": 0.99,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 0.99,
+      "Tier1LargeShip": 0,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "GroundZero": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0,
+      "Tier2Structure": 0,
+      "Tier2BStructure": 0,
+      "Tier3Structure": 0,
+      "Tier3BStructure": 0,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 0,
+      "Tier1LargeShip": 0,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "Decay": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0,
+      "Tier2Tank": 0,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0,
+      "Tier2Structure": 0,
+      "Tier2BStructure": 0,
+      "Tier3Structure": 0,
+      "Tier3BStructure": 0,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0,
+      "Tier2GarrisonHouse": 0,
+      "Tier3GarrisonHouse": 0,
+      "Trench": 0,
+      "Tier1LargeShip": 0,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "Fire": {
+      "LightVehicle": 0,
+      "Tier1Tank": 0.8,
+      "Tier2Tank": 0.99,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0.2,
+      "Tier2Structure": 0.4,
+      "Tier2BStructure": 0.4,
+      "Tier3Structure": 0.95,
+      "Tier3BStructure": 0.95,
+      "HeavyBuildSite": 0.5,
+      "Tier1GarrisonHouse": 0.2,
+      "Tier2GarrisonHouse": 0.4,
+      "Tier3GarrisonHouse": 0.6,
+      "Trench": 0.95,
+      "Tier1LargeShip": 0.99,
+      "Tier1Ship": 0.99,
+      "Tier2Ship": 0.99,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "Incendiary": {
+      "LightVehicle": 0,
+      "Tier1Tank": 1,
+      "Tier2Tank": 1,
+      "Tier0Structure": 1,
+      "Tier1Structure": 1,
+      "Tier2Structure": 1,
+      "Tier2BStructure": 1,
+      "Tier3Structure": 1,
+      "Tier3BStructure": 1,
+      "HeavyBuildSite": 1,
+      "Tier1GarrisonHouse": 1,
+      "Tier2GarrisonHouse": 1,
+      "Tier3GarrisonHouse": 1,
+      "Trench": 1,
+      "Tier1LargeShip": 1,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0
+    },
+    "IncendiaryHighExplosive": {
+      "LightVehicle": 0.7,
+      "Tier1Tank": 0.7,
+      "Tier2Tank": 0.7,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0.25,
+      "Tier2Structure": 0.35,
+      "Tier2BStructure": 0.5,
+      "Tier3Structure": 0.75,
+      "Tier3BStructure": 0.93,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0.2,
+      "Tier2GarrisonHouse": 0.6,
+      "Tier3GarrisonHouse": 0.9,
+      "Trench": 0.95,
+      "Tier1LargeShip": 0.7,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 1,
+      "Ice": 0,
+      "Tier1Aircraft": 0.7
+    },
+    "Extinguishing": {
+      "LightVehicle": 1,
+      "Tier1Tank": 1,
+      "Tier2Tank": 1,
+      "Tier0Structure": 0.99,
+      "Tier1Structure": 0.66,
+      "Tier2Structure": 0.33,
+      "Tier2BStructure": 0.33,
+      "Tier3Structure": 0,
+      "Tier3BStructure": 0,
+      "HeavyBuildSite": 0.5,
+      "Tier1GarrisonHouse": 0.8,
+      "Tier2GarrisonHouse": 0.6,
+      "Tier3GarrisonHouse": 0.4,
+      "Trench": 0,
+      "Tier1LargeShip": 1,
+      "Tier1Ship": 0,
+      "Tier2Ship": 0,
+      "WorldStructureHusk": 0,
+      "Ice": 0,
+      "Tier1Aircraft": 1
+    },
+    "BombHighExplosive": {
+      "LightVehicle": 0.7,
+      "Tier1Tank": 0.7,
+      "Tier2Tank": 0.7,
+      "Tier0Structure": 0,
+      "Tier1Structure": 0.25,
+      "Tier2Structure": 0.35,
+      "Tier2BStructure": 0.75,
+      "Tier3Structure": 0.75,
+      "Tier3BStructure": 0.5,
+      "HeavyBuildSite": 0,
+      "Tier1GarrisonHouse": 0.2,
+      "Tier2GarrisonHouse": 0.6,
+      "Tier3GarrisonHouse": 0.9,
+      "Trench": 0.97,
+      "Tier1LargeShip": 0.65,
+      "Tier1Ship": 0.25,
+      "Tier2Ship": 0.25,
+      "WorldStructureHusk": 1,
+      "Ice": 0.3,
+      "Tier1Aircraft": 0.7
+    }
+  },
+  "factoryOperations": {
+    "Factory": {
+      "maxQueueSize": 6,
+      "maxCompletedOrders": 30
+    },
+    "MassProduction": {
+      "maxOrderSize": 9,
+      "maxQueueSize": 25,
+      "maxCompletedOrders": 200,
+      "completedOrderExpiryTime": 180000,
+      "productionTimeMultiplier": 10,
+      "massProductionDiscountPerItem": 0.1,
+      "massProductionMaxDiscount": 0.5,
+      "isMassProductionSupported": true,
+      "autoAddVehicleProductionCategory": true,
+      "autoAddStructureProductionCategory": true
+    }
+  },
+  "facilityStandaloneMods": {
+    "PowerPole": {
+      "Light": {
+        "displayName": "Lamp",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "A light that illuminates the surrounding area. Requires at least a minimum amount of power to function.",
+        "buildCostsByTier": {
+          "T1": {
+            "FacilityMaterials1": 5
+          }
+        }
+      }
+    },
+    "FacilitySiloOil": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    },
+    "FacilityPipeValve": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    },
+    "FacilityPipeUnderground": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    },
+    "FacilityPipeTransfer": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    },
+    "FacilityPipeOverhead": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    },
+    "FacilityPipe": {
+      "Insulation": {
+        "displayName": "Insulated Pipe",
+        "isRemovable": false,
+        "vehicleBlocksRemoval": false,
+        "hiddenByDefault": false,
+        "infrastructureAmount": 0,
+        "techId": "None",
+        "infrastructureType": "None",
+        "description": "An insulating material to keep the pipe from freezing during harsh weather conditions.",
+        "buildCostsByTier": {
+          "T1": {
+            "PipeMaterials": 1
+          }
+        }
+      }
+    }
+  },
+  "mpfPacks": {
+    "TruckW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TruckResourceW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 360
+        }
+      ],
+      "baseWorkSeconds": 18000
+    },
+    "TruckResourceC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 360
+        }
+      ],
+      "baseWorkSeconds": 18000
+    },
+    "TruckC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TrailerResource": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TrailerMaterial": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TrailerLiquid": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TanketteC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 105
+        }
+      ],
+      "baseWorkSeconds": 5250
+    },
+    "SubmarineLightW": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "SubmarineLightC": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "ScoutVehicleW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 30
+        }
+      ],
+      "baseWorkSeconds": 1500
+    },
+    "ScoutVehicleMobilityC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 30
+        }
+      ],
+      "baseWorkSeconds": 1500
+    },
+    "ScoutTankW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 210
+        }
+      ],
+      "baseWorkSeconds": 10500
+    },
+    "MotorcycleW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 255
+        }
+      ],
+      "baseWorkSeconds": 12750
+    },
+    "MotorcycleC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 255
+        }
+      ],
+      "baseWorkSeconds": 12750
+    },
+    "LightTank2InfantryC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "MineBoat": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "MediumTankW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 480
+        }
+      ],
+      "baseWorkSeconds": 24000
+    },
+    "MediumTankC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 405
+        }
+      ],
+      "baseWorkSeconds": 20250
+    },
+    "MediumTank3C": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "MediumTank2W": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "MediumTank2C": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 495
+        }
+      ],
+      "baseWorkSeconds": 24750
+    },
+    "MediumBoatW": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 1350
+        }
+      ],
+      "baseWorkSeconds": 67500
+    },
+    "MediumBoatC": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 1500
+        }
+      ],
+      "baseWorkSeconds": 75000
+    },
+    "TruckLiquidW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "TruckLiquidC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "Freighter": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 1500
+        }
+      ],
+      "baseWorkSeconds": 75000
+    },
+    "FlatbedTruck": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 90
+        }
+      ],
+      "baseWorkSeconds": 4500
+    },
+    "Crane": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "Construction": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "BusW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "BusC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "Barge": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "AmbulanceW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "AmbulanceC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "LightTankW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 360
+        }
+      ],
+      "baseWorkSeconds": 18000
+    },
+    "LightTankC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 345
+        }
+      ],
+      "baseWorkSeconds": 17250
+    },
+    "LightTank3W": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "LightTank3C": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "LightBoatSonarW": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 900
+        }
+      ],
+      "baseWorkSeconds": 45000
+    },
+    "LightBoatSonarC": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 900
+        }
+      ],
+      "baseWorkSeconds": 45000
+    },
+    "LightBoatInfantryW": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 750
+        }
+      ],
+      "baseWorkSeconds": 37500
+    },
+    "LightBoatInfantryC": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 600
+        }
+      ],
+      "baseWorkSeconds": 30000
+    },
+    "FreighterLight": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "HalfTrackW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 180
+        }
+      ],
+      "baseWorkSeconds": 9000
+    },
+    "HalfTrackC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 165
+        }
+      ],
+      "baseWorkSeconds": 8250
+    },
+    "GunboatW": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 420
+        }
+      ],
+      "baseWorkSeconds": 21000
+    },
+    "Gunboat2W": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "GunboatC": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 420
+        }
+      ],
+      "baseWorkSeconds": 21000
+    },
+    "Gunboat2C": {
+      "queueType": "Vehicles",
+      "buildType": "Shipyard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "LargeFieldLightArtilleryC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 150
+        }
+      ],
+      "baseWorkSeconds": 7500
+    },
+    "FieldMortarW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 105
+        }
+      ],
+      "baseWorkSeconds": 5250
+    },
+    "FieldMortarC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 105
+        }
+      ],
+      "baseWorkSeconds": 5250
+    },
+    "FieldMGW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 60
+        }
+      ],
+      "baseWorkSeconds": 3000
+    },
+    "FieldMGC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 60
+        }
+      ],
+      "baseWorkSeconds": 3000
+    },
+    "FieldCannonW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 60
+        }
+      ],
+      "baseWorkSeconds": 3000
+    },
+    "FieldATW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 60
+        }
+      ],
+      "baseWorkSeconds": 3000
+    },
+    "FieldATC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 60
+        }
+      ],
+      "baseWorkSeconds": 3000
+    },
+    "DestroyerTankW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 480
+        }
+      ],
+      "baseWorkSeconds": 24000
+    },
+    "ArmoredCarW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 75
+        }
+      ],
+      "baseWorkSeconds": 3750
+    },
+    "ArmoredCarC": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 75
+        }
+      ],
+      "baseWorkSeconds": 3750
+    },
+    "ArmoredCar2TwinW": {
+      "queueType": "Vehicles",
+      "buildType": "VehicleFactory",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 120
+        }
+      ],
+      "baseWorkSeconds": 6000
+    },
+    "ShippingContainer": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "ResourceContainer": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 150
+        }
+      ],
+      "baseWorkSeconds": 7500
+    },
+    "MaterialPlatform": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 75
+        }
+      ],
+      "baseWorkSeconds": 3750
+    },
+    "LiquidContainer": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "ConstructionEquipment": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 150
+        }
+      ],
+      "baseWorkSeconds": 7500
+    },
+    "ConcreteMixer": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 225
+        }
+      ],
+      "baseWorkSeconds": 11250
+    },
+    "EmplacedLightArtilleryW": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 105
+        }
+      ],
+      "baseWorkSeconds": 5250
+    },
+    "EmplacedInfantryW": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 225
+        }
+      ],
+      "baseWorkSeconds": 11250
+    },
+    "EmplacedInfantryC": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 300
+        }
+      ],
+      "baseWorkSeconds": 15000
+    },
+    "EmplacedIndirectC": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 375
+        }
+      ],
+      "baseWorkSeconds": 18750
+    },
+    "EmplacedHeavyArtilleryW": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 525
+        }
+      ],
+      "baseWorkSeconds": 26250
+    },
+    "EmplacedHeavyArtilleryC": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 585
+        }
+      ],
+      "baseWorkSeconds": 29250
+    },
+    "EmplacedATW": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Cloth",
+          "quantity": 450
+        }
+      ],
+      "baseWorkSeconds": 22500
+    },
+    "EmplacedAAW": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 525
+        }
+      ],
+      "baseWorkSeconds": 26250
+    },
+    "EmplacedAAC": {
+      "queueType": "Structures",
+      "buildType": "ConstructionYard",
+      "basePackSize": 3,
+      "baseInputs": [
+        {
+          "codeName": "Wood",
+          "quantity": 525
+        }
+      ],
+      "baseWorkSeconds": 26250
+    }
+  }
+}

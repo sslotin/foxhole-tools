@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractVehicleComponents } from './vehicle-components.mjs';
+import { extractAircraftParts, extractVehicleComponents, vehicleComponentProfiles } from './vehicle-components.mjs';
 
 const component = (Type, Name, Properties) => ({ Type, Name, Properties });
 const cdo = (codeName, props = {}) => component(`${codeName}_C`, `Default__${codeName}_C`, { CodeName: codeName, ...props });
@@ -10,12 +10,13 @@ const curve = 'War/Content/Blueprints/Vehicles/Aircraft/TestCurve.0';
 const ctx = {
   roomRows: {
     UniformProfile: { RepairCost: 0, LargeRepairCost: 35, LeakChance: 0.5, FloodedMass: 165000 },
+    Unbound: { RepairCost: 50 },
   },
   aircraftPartRows: {
     Slot: { Health: 500, DamagedThreshold: 0.6, RepairCost: 50, CollisionSpeedDamageCurve: { ObjectPath: curve }, bDestructionDestroysAircraft: false },
     Installed: { Health: 900 },
   },
-  airSurfaceRows: { Wing: { PositiveStallAngle: 25, ZeroLiftAngleOfAttack: 0 } },
+  airSurfaceRows: { Wing: { PositiveStallAngle: 25, ZeroLiftAngleOfAttack: 0 }, RefWing: { LiftCurveSlope: 5 } },
 };
 
 describe('public vehicle components', () => {
@@ -32,6 +33,7 @@ describe('public vehicle components', () => {
       { componentName: 'LoadingRoom', componentType: 'RampRoomComponent', codeName: 'UniformProfile', index: 1,
         dynamic: { repairCost: 0, largeRepairCost: 35, leakChance: 0.5, floodedMass: 165000 }, geometry: { hullThickness: 60 } },
     ]);
+    expect(vehicleComponentProfiles(ctx).shipRooms.Unbound).toEqual({ repairCost: 50 });
   });
 
   it('preserves physical slots, uses the slot code for damage and distinguishes table vs serialized surface params', () => {
@@ -57,6 +59,8 @@ describe('public vehicle components', () => {
       { index: 1, profileCodeName: 'MissingTableRow', serializedParams: { skinFriction: 0.02 } },
     ]);
     expect(surfaces[1].profile).toBeUndefined();
+    expect(vehicleComponentProfiles(ctx).airSurfaces.RefWing).toEqual({ liftCurveSlope: 5 });
+    expect(extractAircraftParts(data)).toEqual([['Installed', 2]]);
   });
 
   it('walks actual blueprint parents for surfaces, respects a leaf override, and guards against cycles', () => {
@@ -70,8 +74,10 @@ describe('public vehicle components', () => {
     expect(extractVehicleComponents(data, { ...ctx, resolveRef: () => data })).toEqual({});
   });
 
-  it('does not substitute the installed part profile for a missing slot profile', () => {
+  it('does not replace a missing slot profile or produce a partial assembly BOM', () => {
     const data = [cdo('Aircraft'), slot('Complete', { BasePartCodeName: 'Installed' }), slot('Incomplete', { BasePartCodeName: 'None' })];
     expect(extractVehicleComponents(data, ctx).aircraftComponents.slots[0].dynamic).toBeUndefined();
+    expect(extractAircraftParts(data)).toBeNull();
+    expect(extractAircraftParts([])).toBeNull();
   });
 });

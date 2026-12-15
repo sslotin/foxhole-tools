@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { combatDefinitionDetails } from './combat-definitions.mjs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { combatDefinitions, combatDefinitionDetails } from './combat-definitions.mjs'
 
 const ROOT = 'War/Content/Blueprints/'
 const ref = (path, type, name, i = 0) => ({ ObjectPath: `${ROOT}${path}.${i}`, ObjectName: `${type}'${name}'` })
@@ -13,8 +15,47 @@ const fixture = sources => {
   return { resolveRef }
 }
 
+// Synthetic cooked assets, written only to the project scratch directory.
+function withRoot(sources, fn) {
+  mkdirSync('tmp', { recursive: true })
+  const root = mkdtempSync('tmp/combat-definitions-')
+  try {
+    for (const [file, contents] of Object.entries(sources)) {
+      mkdirSync(join(root, file.split('/').slice(0, -1).join('/')), { recursive: true })
+      writeFileSync(join(root, `${file}.json`), JSON.stringify(contents))
+    }
+    return fn({ blueprintsRoot: root, ...fixture(sources) })
+  } finally { rmSync(root, { force: true, recursive: true }) }
+}
+
 describe('public combat definitions', () => {
-  it('resolves inherited structure seats by GUID and retains explicit false and zero overrides', () => {
+  it('uses the game subsystem names and retains unbound rows, typed zero/false, and missing slots', () => {
+    const damage = {
+      'DamageTypes/BPAlphaDamageType': blueprint('BPAlphaDamageType', { DisplayName: { SourceString: 'Alpha' },
+        Type: 'EDamageType::Alpha', VehicleSubsystemDisableMultipliers: 0, 'VehicleSubsystemDisableMultipliers[2]': 3,
+        bApplyDamageFalloff: false, LeakChanceMultiplier: '0.5', Miscellaneous: 'unused' }),
+    }
+    withRoot(damage, env => {
+      const out = combatDefinitions({ ...env,
+        ammoData: {
+          OnlyInTable: { Damage: 0, DamageType: ref('DamageTypes/BPAlphaDamageType', 'BlueprintGeneratedClass', 'BPAlphaDamageType_C') },
+          Native: { Damage: 1, DamageType: { ObjectPath: '/Script/War', ObjectName: "Class'NativeDamageType'" } },
+        },
+        vehicleData: { Unbound: { MaxHealth: 0, bHasTierUpgrades: false, VehicleSubsystemDisableChances: [0, 0.3],
+          'VehicleSubsystemDisableChances[2]': 0.5, 'VehicleSubsystemRepairCost[4]': 10 } },
+        mountData: { UnboundMount: { FiringConeInfo: { StabilityFloorFromMovement: 0, BadField: 7 }, MaxAmmo: 0 } },
+      })
+      expect(out.damageTypes.AlphaDamageType).toEqual({ displayName: 'Alpha', type: 'EDamageType::Alpha', applyDamageFalloff: false,
+        subsystemDisableMultipliers: { track: 0, turret: 3 } })
+      expect(out.vehicles.Unbound).toEqual({ maxHealth: 0, hasTierUpgrades: false,
+        subsystemDisableChances: { track: 0, fuelTank: 0.3, turret: 0.5 }, subsystemRepairCosts: { turret3: 10 } })
+      expect(out.ammo.OnlyInTable).toEqual({ damage: 0, damageTypeCodeName: 'AlphaDamageType' })
+      expect(out.ammo.Native).toEqual({ damage: 1, nativeDamageType: 'NativeDamageType' })
+      expect(out.mountPoints.UnboundMount).toEqual({ maxAmmo: 0, firingCone: { stabilityFloorFromMovement: 0 } })
+    })
+  })
+
+  it('resolves inherited structure seats by GUID and normalizes owners, base templates, and mount CDOs separately', () => {
     const p = 'Structures/Base', c = 'Structures/Derived', m = 'Structures/Mount'
     const base = blueprint('Base', {}, [
       { Name: 'SCS', Properties: { AllNodes: [ref(p, 'SCS_Node', 'Node', 3)] } },
@@ -26,10 +67,20 @@ describe('public combat definitions', () => {
       { Name: 'Handler', Properties: { Records: [{ ComponentKey: { AssociatedGuid: 'GUID', SCSVariableName: 'Station' }, ComponentTemplate: ref(c, 'StructureSeatComponent', 'SeatOverride', 3) }] } },
       { Type: 'StructureSeatComponent', Name: 'SeatOverride', Properties: { bIsWoundable: false, bCanFireWeapon: true } },
     ], { SuperStruct: ref(p, 'BlueprintGeneratedClass', 'Base_C'), Properties: { InheritableComponentHandler: ref(c, 'InheritableComponentHandler', 'Handler', 2) } })
-    const options = { ...fixture({ [p]: base, [c]: derived }), mountData: { MORTAR: {} } }
-    const expected = { station: 'Station', mountCodeName: 'Mortar', mountRowCodeName: 'MORTAR', index: 0, canFireWeapon: true,
-      isWoundable: false, isExposed: false, mountComponentKey: `${ROOT}${m}#Mount_C` }
-    expect(combatDefinitionDetails(derived, { ...options, codeName: 'Derived', item: { itemType: 'structure' } })).toEqual({ mountSeatDefinitions: [expected] })
+    const mount = blueprint('Mount', { DisplayName: { SourceString: 'Mortar station' }, MultiAmmo: { CompatibleAmmoNames: ['AmmoA'], AmmoSlotFilterAmounts: [0] },
+      'ActivityStateInfos[3]': { Duration: 0.5, IsLooping: false }, DamageDelay: 0 })
+    withRoot({ [p]: base, [c]: derived, [m]: mount }, env => {
+      const options = { ...env, mountData: { MORTAR: {} } }
+      const global = combatDefinitions(options)
+      const key = `${ROOT}${m}#Mount_C`
+      const expected = { station: 'Station', mountCodeName: 'Mortar', mountRowCodeName: 'MORTAR', index: 0, canFireWeapon: true,
+        isWoundable: false, isExposed: false, mountComponentKey: key }
+      expect(global.mountSeats.Derived[c]).toEqual([expected])
+      expect(global.mountSeatTemplates[p][0].isWoundable).toBe(true)
+      expect(global.mountComponents[key]).toEqual({ componentClass: 'Mount', damageDelay: 0, displayName: 'Mortar station',
+        compatibleAmmoNames: ['AmmoA'], ammoSlotFilterAmounts: [0], activities: { firing: { duration: 0.5, isLooping: false } } })
+      expect(combatDefinitionDetails(derived, { ...options, codeName: 'Derived', item: { itemType: 'structure' } })).toEqual({ mountSeatDefinitions: [expected] })
+    })
   })
 
   it('joins a grenade through explicit component references and keeps gas, impulse, and projectile fuse separate', () => {

@@ -1,11 +1,41 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { routingVehicles } from './src/war-map/vehicle-projection.mjs';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import ViteRestart from 'vite-plugin-restart';
 import { warFeedsPlugin } from './parser/scripts/refresh-war.mjs';
+import { localSiteServices } from './build/dev-services.mjs';
+import { localMap } from './build/local-map.mjs';
+import { catalogMetadata } from './build/catalog.mjs';
+
+// Both the worker and its main-thread fallback use the routing roster. Neither
+// should load the full catalog. Re-read the file after a data rebuild instead
+// of returning stale metadata from Node's module cache on a Vite restart.
+function mapVehicleData() {
+  return {
+    name: 'routing-vehicles',
+    async load(id) {
+      if (!id.endsWith('/src/war-map/routing-vehicles.mjs')) return;
+      const file = resolve(dirname(id), '../../parser/data/metadata.json');
+      this.addWatchFile(file);
+      const vehicles = routingVehicles(JSON.parse(await readFile(file, 'utf8')));
+      return `export default ${JSON.stringify(vehicles)}`;
+    },
+  };
+}
 
 export default defineConfig({
+  define: { __BUILD_TIME__: JSON.stringify(Date.now()) },
+  worker: { plugins: () => [mapVehicleData()] },
+  // Research copies and raw game exports are not frontend inputs; walking them can exhaust inotify.
+  server: { watch: { ignored: ['**/tmp/**', '**/game_data/**'] } },
   plugins: [
     vue(),
+    mapVehicleData(),
+    catalogMetadata(),
+    localSiteServices(),
+    localMap(),
     warFeedsPlugin(),
     // Keep the browser in sync with generated / static artifacts so the user
     // never has to manually restart the dev server. Source edits in `src/`

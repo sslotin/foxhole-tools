@@ -1,99 +1,95 @@
 <script setup>
-import { ref, provide, inject, reactive, computed, watch } from 'vue'
+import { ref, provide, inject, reactive, computed, useId, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useDisclosure } from '../site/use-disclosure.mjs'
 import Crate from './Crate.vue'
 import Filter from './Filter.vue'
 import Shippable from './Shippable.vue'
 import { metadata } from '../game-data.mjs'
-import { relevantItems, relevantCrates, getTarget } from './items.js'
+import { relevantCrates, getTarget, stockpileCrateCodes, matchesFaction, isCrateCounted } from './items.js'
+import { eligibleCodes, rowPreference } from './report-settings.mjs'
+import { midlineOrder, crateTypes, defaultFilters } from '../reports/layout.mjs'
+import { catalog, rowGroups } from '../reports/profiles.mjs'
+import { DEFAULT_AUTOFILL, MAX_CRATES } from '../reports/quantities.mjs'
+import { planCrateAutofill } from './stockpile-autofill.mjs'
 
-const settings = inject('settings');
-const submissions = inject('submissions');
-const targetStockpiles = inject('targetStockpiles');
-const sourceStockpiles = inject('sourceStockpiles');
+const props = defineProps({ profile: Object, configuring: Boolean });
+const emit = defineEmits(['toggle-empty', 'toggle-filtered'])
+const { panel, toggle, open:showTools, escape } = useDisclosure()
+const toolsId = useId()
+const totals = ref(null)
+const headerHeight = inject('stockpileHeaderHeight', null)
+let headerObserver
+onMounted(() => {
+  if (!headerHeight || !globalThis.ResizeObserver) return
+  // Paused lines can make the counts taller. In a narrow report the filter
+  // controls also move above them, even with the scan rail alongside.
+  headerObserver = new ResizeObserver(() => {
+    headerHeight.value = totals.value.getBoundingClientRect().height +
+      (toggle.value?.offsetHeight ? panel.value.getBoundingClientRect().height : 0)
+  })
+  headerObserver.observe(totals.value, { box: 'border-box' })
+  headerObserver.observe(panel.value, { box: 'border-box' })
+})
+onBeforeUnmount(() => headerObserver?.disconnect())
 
-function mergeStockpiles(indices) {
-  let result = {};
-
-  for (const name of Object.keys(metadata)) {
-    if (metadata[name].itemType == 'item') {
-      let countPublic = 0;
-      let countTotal = 0;
-
-      for (const idx of indices) {
-        const report = submissions.value[idx].report;
-        
-        if (report.items.hasOwnProperty(name + '-crated')) {
-          const count = report.items[name + '-crated'].count;
-          countTotal += count;
-          if (report.stockpileName == 'Public') {
-            countPublic += count;
-          }
-        }
-      }
-      
-      if (countTotal > 0) {
-        result[name] = { countPublic, countTotal };
-      }
-    } else {
-      let countSingular = 0;
-      let countCrated = 0;
-
-      for (const idx of indices) {
-        const report = submissions.value[idx].report;
-        
-        if (report.items.hasOwnProperty(name)) {
-          countSingular += report.items[name].count;
-        }
-        
-        if (report.items.hasOwnProperty(name + '-crated')) {
-          countCrated += report.items[name + '-crated'].count;
-        }
-      }
-      if (countSingular + countCrated > 0) {
-        result[name] = { countSingular, countCrated };
-      }
-    }
-  }
-
-  return result;
+async function toggleTools() {
+  showTools.value = !showTools.value
+  if (!showTools.value) return
+  await nextTick()
+  // The scan rail may occupy most of the first screen on a short phone.
+  const tools = panel.value?.querySelector('.filters')
+  if (tools?.getBoundingClientRect().bottom > window.innerHeight) toggle.value.scrollIntoView({block:'start'})
 }
 
-function countCrates(stockpile) {
-  let s = 0;
-  for (const [name, data] of Object.entries(stockpile)) {
-    if (!settings.hiddenCrates.includes(name) && relevantCrates.includes(name) && (settings.configure || (!metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden))) {
-      s += data.countTotal || 0;
+const settings = inject('settings');
+const submissions = inject('submissions', ref([]));
+const targetStockpiles = inject('targetStockpiles', ref([]));
+const sourceStockpiles = inject('sourceStockpiles', ref([]));
+
+function mergeStockpiles(indices) {
+  const stock = {}
+  const inventories = indices.map(index => submissions.value[index].report.items)
+  if (!inventories.length) return stock
+  // Shared inventories omit zero rows; local CSVs normally include them.
+  const total = code => inventories.reduce((sum, items) => sum + (items[code]?.count ?? 0), 0)
+  for (const [name, data] of Object.entries(metadata)) {
+    // Some vehicle/structure entries are item crates, not shippables.
+    if (data.quantityPerCrate > 0) {
+      const countTotal = total(`${name}-crated`)
+      if (countTotal) stock[name] = { countTotal }
+    } else if (data.itemType === 'vehicle' || data.itemType === 'structure') {
+      const countSingular = total(name), countCrated = total(`${name}-crated`)
+      if (countSingular || countCrated) stock[name] = { countSingular, countCrated }
     }
   }
-  return s;
+  return stock
+}
+
+const crateCodes = computed(() => props.profile ? props.profile.order.filter(Boolean) : stockpileCrateCodes(settings));
+const addedCrates = computed(() => crateCodes.value.slice(relevantCrates.length));
+const countedCrates = computed(() => crateCodes.value.filter(name => isCrateCounted(name, settings)));
+
+function countCrates(stockpile) {
+  return countedCrates.value.reduce((sum, name) => sum + (stockpile[name]?.countTotal ?? 0), 0);
 }
 
 const targetStockpile = mergeStockpiles(targetStockpiles.value);
 const sourceStockpile = mergeStockpiles(sourceStockpiles.value);
-const shoppingList = reactive({});
+const shoppingList = inject('workspaceShoppingList', reactive({}));
 
-let autofillCount = ref(310);
-
-// Apply restored shopping list from JSON import
-const pendingRestore = inject('pendingRestore', ref(null));
-if (pendingRestore.value) {
-  for (const [key, count] of Object.entries(pendingRestore.value.shoppingList)) {
-    shoppingList[key] = count;
-  }
-  autofillCount.value = pendingRestore.value.autofillCount ?? 310;
-}
+const autofillCount = inject('workspaceAutofillCount', ref(DEFAULT_AUTOFILL));
 
 const targets = computed(() => {
   const obj = {};
-  for (const name of relevantCrates) {
-    obj[name] = Math.ceil(
-      (relevantItems.hasOwnProperty(name) ? getTarget(name, settings) : 0)
+  for (const name of props.configuring ? catalog.midline : crateCodes.value) {
+    obj[name] = props.profile?.targets[name] ?? (settings.targetShirts > 0 ? Math.ceil(
+      getTarget(name, settings)
       / metadata[name].quantityPerCrate
       / settings.targetShirts
       * settings.targetShirtCrates
       * 10
       - 0.001
-    );
+    ) : 0);
   }
   return obj;
 });
@@ -103,173 +99,116 @@ provide('targetStockpile', targetStockpile);
 provide('sourceStockpile', sourceStockpile);
 provide('shoppingList', shoppingList);
 
-const needed = computed(() => {
-  return Array.from(Object.entries(shoppingList)).reduce((sum, [, value]) => sum + value, 0);
-});
+// Display preferences suspend a line without destroying its manually planned quantity.
+const activeShopping = computed(() => countedCrates.value
+  .filter(name => shoppingList[name] > 0)
+  .map(name => [name, shoppingList[name]]));
+const needed = computed(() => activeShopping.value.reduce((sum, [, value]) => sum + value, 0));
+const paused = computed(() => Object.values(shoppingList)
+  .reduce((sum, quantity) => sum + (quantity > 0 ? quantity : 0), 0) - needed.value);
 
-const filteredCrates = computed(() => {
-  return relevantCrates.filter((name) => {
-    return !settings.hiddenCrates.includes(name) && (!metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden);
-  });
-});
+const filteredCrates = computed(() => countedCrates.value.filter(name => matchesFaction(name, settings)));
 
-// todo: find a way to join these two
-const missingCount = computed(() => {
-  let s = 0;
-  for (const name of filteredCrates.value) {
-    s += Math.max(targets.value[name] - (targetStockpile[name]?.countTotal || 0), 0);
-  }
-  return s;
-});
+const plannerCrates = computed(() => filteredCrates.value.map(name => ({
+  name,
+  target: targets.value[name],
+  onHand: targetStockpile[name]?.countTotal ?? 0,
+  inSource: sourceStockpile[name]?.countTotal ?? 0,
+})));
+const autofillIssue = computed(() => {
+  const targeted = plannerCrates.value.filter(row => row.target > 0)
+  if (!targeted.length) return 'set a target in the shirts row or in settings'
+  if (sourceStockpiles.value.length && !targeted.some(row => row.inSource)) return 'no targeted crates in the selected sources'
+  return ''
+})
 
-const availableCount = computed(() => {
-  let s = 0;
-  for (const name of filteredCrates.value) {
-    const missing = Math.max(targets.value[name] - (targetStockpile[name]?.countTotal || 0), 0);
-    s += Math.min(missing, sourceStockpile[name]?.countTotal || 0);
-  }
-  return s;
-});
-
-function autofill() {
-  const targetedCrates = filteredCrates.value.filter(name => targets.value[name] > 0);
-
-  let limit = 0;
-  for (const name of filteredCrates.value) {
-    if (targets.value[name] > 0) {
-      limit += sourceStockpile[name]?.countTotal || 0;
-      //console.log(name, limit);
-    }
-  }
-
-  if (sourceStockpiles.value.length == 0) {
-    limit = 9999;
-  }
-
-  autofillCount.value = Math.max(0, Math.min(autofillCount.value, limit));
-
-  for (const name of Object.keys(shoppingList)) {
-    shoppingList[name] = 0;
-  }
-  for (let i = 0; i < autofillCount.value; i++) {
-    let bestItem = undefined;
-    let bestRatio = Infinity; // targetStockpile + shoppingList / targets
-
-    for (const name of targetedCrates) {
-      if (sourceStockpiles.value.length == 0 || shoppingList[name] < (sourceStockpile[name]?.countTotal || 0)){
-        const ratio = ((targetStockpile[name]?.countTotal || 0) + shoppingList[name]) / targets.value[name];
-        if (ratio < bestRatio || (ratio == bestRatio && name < bestItem)) {
-          bestRatio = ratio;
-          bestItem = name;
-        }
-        //console.log(name, ratio, targets.value[name]);
-      }
-    }
-
-    if (bestItem === undefined) {
-      // no crates available
-      break;
-    }
-
-    shoppingList[bestItem]++;
+function autofill(input, requested = autofillCount.value) {
+  // An incomplete number also reads as empty, but only a real blank means zero.
+  if (autofillIssue.value || input?.validity.badInput) return
+  const { count, plan } = planCrateAutofill(plannerCrates.value, requested, sourceStockpiles.value.length > 0);
+  if (input) input.value = count
+  autofillCount.value = count
+  // Replace the counted plan, leaving paused lines alone.
+  for (const name of countedCrates.value) {
+    const quantity = plan.get(name) ?? 0;
+    if ((shoppingList[name] ?? 0) !== quantity) shoppingList[name] = quantity;
   }
 }
 
-const resources = ['MaintenanceSupplies', 'Wood', 'Explosive', 'HeavyExplosive', 'GroundMaterials'];
-const matfac = ['SandbagMaterials', 'BarbedWireMaterials', 'MetalBeamMaterials'];
-const mines = ['InfantryMine', 'TankMine'];
-const arty = ['LightArtilleryAmmo', 'HeavyArtilleryAmmo', 'MortarTankAmmo', 'AAAmmo'];
-const tripods = [
-  'Tripod', 'MGTC', 'MGTW', 'ISGTC', 'RPGTW',
-  'ATRPGTW', 'ATRifleTC', 'GrenadeLauncherTC', 'WindsockT', 'BannerTW', 'BannerTC'
-];
-const uniforms = [
-  'AmmoUniformW', 'GrenadeUniformC', 'ArmourUniformC', 'ArmourUniformW', 'EngineerUniformW', 'EngineerUniformC',
-  'MedicUniformW', 'MedicUniformC', 'OfficerUniformW', 'OfficerUniformC', 'RainUniformC',
-  'ScoutUniformW', 'ScoutUniformC', 'SnowUniformW', 'SnowUniformC', 'TankUniformW', 'TankUniformC',
-  'NavalUniformW', 'NavalUniformC', 'PilotUniformW', 'PilotUniformC', 'ParatrooperUniformW', 'ParatrooperUniformC'
-];
-const SAW = [
-  'ATGrenadeW', 'ATRPGLightC', 'MortarAmmoFL', 'MortarAmmoSH', 'MortarAmmo',
-  'StickyBomb', 'ATRifleAmmo', 'SmokeGrenade'
-];
-const HMF = [
-  'ATRPGAmmo', 'ATRPGIndirectAmmo', 'RpgAmmo', 'MiniTankAmmo', 'LightTankAmmo',
-  'ATAmmo', 'HELaunchedGrenade', 'ATLaunchedGrenadeW'
-];
-const SIFA = ['ATRifleAssaultW', 'ATRifleAutomaticW', 'ATRifleLightC', 'ATRifleSniperC', 'MortarAmmoFlame', 'SniperRifleW', 'SniperRifleC'];
-const naval = ['SurfaceWaterMine', 'WaterWallMaterials', 'NavalUniformW', 'NavalUniformC'];
-const air = ['MiniTorpedoAmmo', 'AircraftTorpedoAmmo', 'PilotMask', 'ParatrooperBackpack', 'PilotUniformW', 'PilotUniformC', 'ParatrooperUniformW', 'ParatrooperUniformC'];
-const facility = [...mines, ...arty, ...tripods, ...uniforms, ...SAW, ...HMF, ...SIFA, ...matfac, 'AircraftAmmo', 'MiniTorpedoAmmo', 'AircraftTorpedoAmmo', 'ParatrooperBackpack', 'SurfaceWaterMine', 'WaterWallMaterials'];
+const planOnly = defineModel('transfer', { default: false })
+const editing = ref(null)
+const plannedCodes = computed(() => new Set(activeShopping.value.map(([name]) => name)))
+const groups = computed(() => rowGroups(props.profile?.order ?? [...midlineOrder, null, ...addedCrates.value])
+  .map(group => group.filter(name => {
+    if (!props.profile) return true;
+    // Clearing the field to type a replacement must not unmount the editor.
+    if (name === editing.value) return true
+    if (planOnly.value) return plannedCodes.value.has(name)
+    const filtered = settings.hiddenCrates.includes(name);
+    if (props.profile.hideFiltered && filtered) return false;
+    return !props.profile.hideZero || sourceStockpile[name] || targetStockpile[name] ||
+      (!filtered && shoppingList[name] > 0);
+  })).filter(group => group.length));
+const filters = computed(() => [{ name: 'everything', codes: crateCodes.value }, ...(props.profile?.filters ?? defaultFilters)]);
+function categoryItems(items) {
+  return items.filter(name => crateCodes.value.includes(name) && rowPreference(settings, 'stockpile', name) !== 'hide');
+}
 
-let vehicles = [];
-let structures = [];
-
-for (const [name, data] of Object.entries(metadata)) {
-  if (sourceStockpile.hasOwnProperty(name) || targetStockpile.hasOwnProperty(name)) {
-    if (data.itemType == 'vehicle') {
-      vehicles.push(name);
-    } else if (data.itemType == 'structure') {
-      structures.push(name);
+const eligibleShippables = new Set(eligibleCodes.stockpile);
+const shippables = computed(() => {
+  const groups = { vehicle: [], structure: [] };
+  if (planOnly.value) return groups
+  for (const [name, data] of Object.entries(metadata)) {
+    if (data.quantityPerCrate > 0 || !groups[data.itemType]) continue;
+    if (sourceStockpile[name] || targetStockpile[name] || (
+      eligibleShippables.has(name) && rowPreference(settings, 'stockpile', name) === 'show'
+    )) {
+      groups[data.itemType].push(name);
     }
   }
-}
+  return groups;
+});
 
-const copied = ref(false);
-
-function exportText() {
-  const entries = Object.entries(shoppingList)
-    .filter(([, count]) => count > 0)
-    .sort((a, b) => b[1] - a[1]);
-
-  const text = entries.map(([key, count]) => `${count} ${metadata[key].displayName}`).join('\n') + `\n\n${needed.value} total\n`;
-
-  navigator.clipboard.writeText(text);
-  copied.value = true;
-  setTimeout(() => copied.value = false, 1000);
-}
-
-function exportJson() {
-  const obj = {
-    version: 1,
-    type: 'foxhole-stockpile-state',
-    submissions: submissions.value.map(s => ({
-      report: s.report,
-      time: s.time.toISOString()
-    })),
-    targetIndices: [...targetStockpiles.value],
-    sourceIndices: [...sourceStockpiles.value],
-    shoppingList: Object.fromEntries(
-      Object.entries(shoppingList).filter(([, count]) => count > 0)
-    ),
-    settings: {
-      warden: settings.warden,
-      configure: settings.configure,
-      hiddenCrates: settings.hiddenCrates,
-      targetShirts: settings.targetShirts,
-      targetShirtCrates: settings.targetShirtCrates
-    },
-    autofillCount: autofillCount.value
-  };
-
-  const json = JSON.stringify(obj, null, 2);
-  
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'foxhole-stockpile-state.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+function toggleView(view) {
+  showTools.value = false
+  if (view === 'transfer') planOnly.value = !planOnly.value
+  else emit(view === 'empty' ? 'toggle-empty' : 'toggle-filtered')
 }
 </script>
 
 <template>
-  <div class='stockpile-report'>
+  <div class='stockpile-report' :class='{ compact: profile }'>
+    <div class='wrapper' ref="panel" @keydown.esc="escape">
+      <button v-if="profile" ref="toggle" type="button" class="planner-toggle" :aria-controls="toolsId" :aria-expanded="showTools" @click="toggleTools">
+        {{ showTools ? '▾' : '▸' }} {{ configuring ? 'filters & order' : 'filters' }}
+      </button>
+      <div :id="toolsId" class='filters' :class="{ expanded:showTools }">
+        <slot v-if="configuring" name="tools" :category-items="categoryItems" />
+        <template v-else>
+        <div class="filter-list">
+          <Filter v-for="(filter, index) in filters" :key="index" class="stockpile-filter" :text="filter.name" :items="categoryItems(filter.codes)" />
+        </div>
+        <div class="autofill">
+          <div class="autofill-button">
+            <button type="button" class="button" :disabled="!!autofillIssue" @click="autofill()">autofill</button>
+            <input type="number" inputmode="numeric" min="0" :max="MAX_CRATES" aria-label="Crates to autofill" :value="autofillCount" :disabled="!!autofillIssue"
+              @wheel.passive="$event.currentTarget.blur()" @blur="$event.target.value = autofillCount"
+              @input="autofill($event.target, $event.target.valueAsNumber)" @click="!needed && autofill($event.target)" @keydown.enter.prevent="autofill($event.target)">
+            crates
+            <span v-if="autofillIssue" class="fill-hint">{{ autofillIssue }}</span>
+          </div>
+        </div>
+
+        </template>
+      </div>
+      <div v-if="profile && !configuring" class="report-options">
+        <button type="button" :aria-pressed="!profile.hideZero" title="show empty rows" @click="toggleView('empty')">empty</button>
+        <button type="button" :aria-pressed="!profile.hideFiltered" title="show filtered rows" @click="toggleView('filtered')">filtered</button>
+        <button type="button" :aria-pressed="planOnly" title="show only planned transfers" @click="toggleView('transfer')">transfer</button>
+      </div>
+    </div>
     <div class='wrapper2'>
-      <div class='totals'>
+      <div ref="totals" class='totals'>
         <span class='source-count'>{{ countCrates(sourceStockpile) }}<br><i>source</i></span>
         <span class='needed'>{{ needed }}<br>
           <i v-if="needed > 60">
@@ -278,279 +217,24 @@ function exportJson() {
           </i>
           <i v-else>→</i>
         </span>
-        <span class='target-count'>{{  countCrates(targetStockpile) }}<br><i>target</i></span>
+        <span class='target-count'>{{ countCrates(targetStockpile) }}<br><i>target</i></span>
+        <div v-if="paused > 0" class="paused-plan" role="status">
+          {{ paused }} paused {{ paused === 1 ? 'crate' : 'crates' }} · not counted
+        </div>
       </div>
       <div class='crate-list'>
-        <div class="section">
-          <Crate name="SoldierSupplies" />
-          <Crate name="Cloth" />
-        </div>
+        <slot name="crates">
+          <p v-if="planOnly && !groups.length" class="empty-plan">no active crates. turn off “transfer” to add items.</p>
+          <div v-for="(group, index) in groups" :key="index" class="section">
+            <Crate v-for="name in group" :key="name" :name="name" :type="crateTypes[name]" @editing="editing = $event" />
+          </div>
+        </slot>
 
-        <div class="section">
-          <Crate name="Bandages" type="meds" />
-          <Crate name="BloodPlasma" type="meds" />
-          <Crate name="FirstAidKit" type="meds" />
-          <Crate name="TraumaKit" type="meds" />
-          <Crate name="MedicUniformW" />
-          <Crate name="MedicUniformC" />
-        </div>
+        <h2 v-if="!profile || shippables.vehicle.length">{{ profile ? 'vehicles' : 'Vehicles' }}</h2>
+        <Shippable v-for="name in shippables.vehicle" :key="name" :name="name" />
 
-        <div class="section">
-          <Crate name="AssaultRifleAmmo" type="small" />
-          <Crate name="AssaultRifleHeavyC" type="small" />
-          <Crate name="AssaultRifleHeavyW" type="small" />
-          <Crate name="AssaultRifleW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="MGAmmo" type="small" />
-          <Crate name="AssaultRifleC" type="small" />
-          <Crate name="MGC" type="small" />
-          <Crate name="MGW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="RevolverAmmo" type="small" />
-          <Crate name="RifleHeavyW" type="small" />
-          <Crate name="Revolver" type="small" />
-          <Crate name="PistolLightW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="RifleAmmo" type="small" />
-          <Crate name="RifleAutomaticC" type="small" />
-          <Crate name="RifleAutomaticW" type="small" />
-          <Crate name="RifleC" type="small" />
-          <Crate name="RifleHeavyC" type="small" />
-          <Crate name="RifleLightC" type="small" />
-          <Crate name="RifleLightW" type="small" />
-          <Crate name="RifleLongC" type="small" />
-          <Crate name="RifleLongW" type="small" />
-          <Crate name="RifleShortW" type="small" />
-          <Crate name="RifleW" type="small" />
-          <Crate name="SniperRifleC" type="small" />
-          <Crate name="SniperRifleW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="ShotgunAmmo" type="small" />
-          <Crate name="ShotgunC" type="small" />
-          <Crate name="ShotgunW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="SMGAmmo" type="small" />
-          <Crate name="SMGC" type="small" />
-          <Crate name="SMGHeavyC" type="small" />
-          <Crate name="SMGHeavyW" type="small" />
-          <Crate name="SMGW" type="small" />
-        </div>
-
-        <div class="section">
-          <Crate name="GrenadeC" type="small" />
-          <Crate name="GrenadeW" type="small" />
-          <Crate name="GreenAsh" type="small" />
-          <Crate name="HEGrenade" type="heavy"  />
-          <Crate name="SmokeGrenade" />
-          <Crate name="ATGrenadeW" />
-          <Crate name="ATLaunchedGrenadeW" />
-          <Crate name="ATRPGLightC" />
-          <Crate name="StickyBomb" />
-        </div>
-
-        <div class="section">
-          <Crate name="ATRifleAmmo" />
-          <Crate name="ATRifleW" type="heavy" />
-          <Crate name="ATRifleAssaultW" />
-          <Crate name="ATRifleAutomaticW" />
-          <Crate name="ATRifleLightC" />
-          <Crate name="ATRifleSniperC" />
-        </div>
-
-        <div class="section">
-          <Crate name="ATRPGAmmo" />
-          <Crate name="ATRPGC" type="heavy" />
-          <Crate name="ATRPGHeavyC" type="heavy" />
-          <Crate name="ATRPGHeavyW" type="heavy" />
-          <Crate name="ATRPGIndirectAmmo" />
-          <Crate name="ATRPGW" type="heavy" />
-          <Crate name="RpgAmmo" />
-          <Crate name="RpgW" type="heavy" />
-          <Crate name="AmmoUniformW" />
-          <Crate name="HELaunchedGrenade" />
-          <Crate name="GrenadeLauncherC" type="heavy" />
-          <Crate name="GrenadeUniformC" />
-        </div>
-
-        <div class="section">
-          <Crate name="Mortar" type="heavy" />
-          <Crate name="MortarAmmoFlame" />
-          <Crate name="MortarAmmoFL" />
-          <Crate name="MortarAmmoSH" />
-          <Crate name="MortarAmmo" />
-        </div>
-
-        <div class="section">
-          <Crate name="MiniTankAmmo" />
-          <Crate name="LightTankAmmo" />
-          <Crate name="ATAmmo" />
-          <Crate name="LightArtilleryAmmo" type="arty" />
-          <Crate name="HeavyArtilleryAmmo" type="arty" />
-          <Crate name="MortarTankAmmo" type="arty" />
-          <Crate name="MortarTankAmmoBR" />
-          <Crate name="DemolitionRocketAmmo" />
-        </div>
-
-        <div class="section">
-          <Crate name="SandbagMaterials" />
-          <Crate name="BarbedWireMaterials" />
-          <Crate name="MetalBeamMaterials" />
-          <Crate name="InfantryMine" />
-          <Crate name="TankMine" />
-        </div>
-
-        <div class="section">
-          <Crate name="Bayonet" type="tools" />
-          <Crate name="Binoculars" type="tools" />
-          <Crate name="ExplosiveLightC" type="tools" />
-          <Crate name="ExplosiveTripod" type="tools" />
-          <Crate name="SatchelChargeT" type="tools" />
-          <Crate name="ListeningKit" type="tools" />
-          <Crate name="RadioBackpack" type="tools" />
-          <Crate name="SatchelChargeW" type="tools" />
-          <Crate name="Shovel" type="tools" />
-          <Crate name="WorkWrench" type="tools" />
-          <Crate name="WaterBucket" type="tools" />
-          <Crate name="GasMask" type="tools" />
-          <Crate name="GasMaskFilter" type="tools" />
-          <Crate name="GrenadeAdapter" type="tools" />
-          <Crate name="Radio" type="tools" />
-        </div>
-
-        <div class="section">
-          <Crate name="Tripod" />
-          <Crate name="MGTC" />
-          <Crate name="MGTW" />
-          <Crate name="ISGTC" />
-          <Crate name="RPGTW" />
-          <Crate name="ATRPGTW" />
-          <Crate name="ATRifleTC" />
-          <Crate name="GrenadeLauncherTC" />
-          <Crate name="WindsockT" />
-          <Crate name="BannerTW" />
-          <Crate name="BannerTC" />
-        </div>
-
-        <div class="section">
-          <Crate name="FlameTorchW" type="heavy" />
-          <Crate name="FlameBackpackW" type="tools" />
-          <Crate name="FlameTorchC" type="heavy" />
-          <Crate name="FlameBackpackC" type="tools" />
-          <Crate name="MaceW" type="tools" />
-          <Crate name="SwordC" type="tools" />
-        </div>
-
-        <div class="section">
-          <Crate name="AircraftAmmo" />
-          <Crate name="LightAAAmmo" />
-          <Crate name="AAAmmo" type="arty" />
-          <Crate name="AirSirenT" />
-        </div>
-
-        <div class="section">
-          <Crate name="MiniTorpedoAmmo" />
-          <Crate name="AircraftTorpedoAmmo" />
-          <Crate name="PilotMask" />
-          <Crate name="ParatrooperBackpack" />
-          <Crate name="PilotUniformW" />
-          <Crate name="PilotUniformC" />
-          <Crate name="ParatrooperUniformW" />
-          <Crate name="ParatrooperUniformC" />
-        </div>
-
-        <div class="section">
-          <Crate name="SurfaceWaterMine" />
-          <Crate name="WaterWallMaterials" />
-          <Crate name="NavalUniformW" />
-          <Crate name="NavalUniformC" />
-        </div>
-
-        <div class="section">
-          <Crate name="ArmourUniformC" />
-          <Crate name="ArmourUniformW" />
-          <Crate name="EngineerUniformW" />
-          <Crate name="EngineerUniformC" />
-          <Crate name="TankUniformW" />
-          <Crate name="TankUniformC" />
-          <Crate name="ScoutUniformW" />
-          <Crate name="ScoutUniformC" />
-          <Crate name="RainUniformC" />
-          <Crate name="SnowUniformW" />
-          <Crate name="SnowUniformC" />
-          <Crate name="OfficerUniformW" />
-          <Crate name="OfficerUniformC" />
-        </div>
-
-        <div class="section">
-          <Crate name="MaintenanceSupplies" />
-          <Crate name="Wood" />
-          <Crate name="Explosive" />
-          <Crate name="HeavyExplosive" />
-          <Crate name="GroundMaterials" />
-        </div>
-
-        <h2>Vehicles</h2>
-
-        <Shippable v-for="name in vehicles" :name="name" />
-
-        <h2>Structures</h2>
-
-        <Shippable v-for="name in structures" :name="name" />
-      </div>
-    </div>
-    <div class='wrapper'>
-      <div class='filters' :key="settings">
-        <Filter text="everything" :items="relevantCrates" />
-        <Filter text="resources" :items="resources" />
-        <Filter text="facility" :items="facility" />
-        
-        <Filter text="matfac" :items="matfac" />
-        <Filter text="mines" :items="mines" />
-        <Filter text="arty shells" :items="arty" />
-        <Filter text="tripods" :items="tripods" />
-        <Filter text="uniforms" :items="uniforms" />
-        <Filter text="SAW" :items="SAW" />
-        <Filter text="HMF" :items="HMF" />
-        <Filter text="SIFA" :items="SIFA" />
-
-        <Filter text="air" :items="air" />
-        <Filter text="navy" :items="naval" />
-
-        <div class="autofill">
-          <input type="range" min="0" max="1000" step="10" v-model="settings.targetShirtCrates">
-          <div><b>{{ settings.targetShirtCrates }}</b> shirts target</div>
-          <div><b>{{ availableCount }}</b>/<b>{{ missingCount }}</b> available</div>
-
-          <div class="autofill-button">autofill <input type="number" min="0" max="9999" v-model="autofillCount" @input="autofill()" @click="autofill()"> crates</div>
-        </div>
-
-        <div class="export-buttons">
-          export
-          <span class="button" @click="exportText()">text</span>
-          /
-          <span class="button" @click="exportJson()">json</span>
-          <div v-if="copied" style="text-align: center">(copied)</div>
-        </div>
-
-        <!--
-       fill <input type="number" min="0" max="9999"
-      v-model="shoppingList[name]"
-      @input="shoppingList[name] = Math.max(Math.min(shoppingList[name], 999), 0);"
-      :class='{ full: shoppingList[name] >= sourceTotal }'> crates-->
-        <!--<div>hide filtered items</div>
-        <div>hide if source is empty</div>
-        <div>hide if target is empty</div>
-        <div>hide if both are empty</div>-->
+        <h2 v-if="!profile || shippables.structure.length">{{ profile ? 'structures' : 'Structures' }}</h2>
+        <Shippable v-for="name in shippables.structure" :key="name" :name="name" />
       </div>
     </div>
   </div>
@@ -564,21 +248,17 @@ h2
   margin-bottom: 20px
 
 .stockpile-report
-  width: 870px
-  margin: auto
-  margin-top: 6px
+  display: grid
+  grid-template-columns: minmax(0, 1fr) 190px
 
-  display: flex
+  > .wrapper2
+    order: -1
 
   .totals
     position: sticky
-    z-index: 100
-    opacity: 0.9
+    z-index: 2
     top: 0
   
-    padding-bottom: 0
-    padding-top: 4px
-
     background: #222
     border-bottom: 1px solid #555
 
@@ -610,35 +290,61 @@ h2
       font-size: 12px
       position: relative
       top: -6px
-  
-    target-count:
-      width: 100px
+
+    .paused-plan
+      color: #bbb
+      font-size: 12px
+      padding: 0 6px 4px
+
+  .planner-toggle
+    display: none
+
+  > .wrapper
+    display: flex
+    flex-direction: column
+    position: sticky
+    align-self: start
+    top: calc(var(--report-sticky-top, var(--bar-height, 0px)) + 50px)
+    margin-top: 50px
+    max-height: calc(100dvh - var(--report-sticky-top, var(--bar-height, 0px)) - 56px)
+    overflow-y: auto
 
   .filters
-    position: sticky
-    top: 50px
-    margin-top: 50px
     margin-left: 16px
+    overflow-wrap: anywhere
 
     user-select: none
 
     //background: #000
     padding: 2px 8px
 
+  .filter-list
+    display: contents
+
+  // On phones both groups remain inside the single filters disclosure.
+  @container report (min-width: 560px)
+    .filters:has(.autofill)
+      display: contents
+      .filter-list
+        display: block
+        margin-left: 16px
+        padding: 2px 8px
+      .autofill
+        order: 1
+        margin-left: 16px
+
   .autofill
     margin-top: 10px
-    font-size: 16px
-    text-align: left
+    font-size: 15px
+    text-align: center
 
-    input[type="range"]
-      width: 100%
-    
-    div
-      margin-left: 8px
-      opacity: 0.75
-    
     .autofill-button
-      margin-top: 8px
+      display: flex
+      justify-content: center
+      align-items: center
+      flex-wrap: wrap
+      opacity: .75
+      gap: 4px
       padding: 8px 0
       border-top: 1px solid #444
       border-bottom: 1px solid #444
@@ -651,7 +357,8 @@ h2
         color: #ddd
         border: none
         text-align: center
-        width: 35px
+        width: 39px
+        box-sizing: border-box
         font-weight: bold
         position: relative
         top: -1px
@@ -665,23 +372,252 @@ h2
           background: #555
 
         &:focus
-          outline: none
+          outline: 1px solid #bf9e5e
           background: #555
-
-  .crate-list
-    width: 680px
+      .button
+        background: none
+        padding: 0
+        &:enabled:hover
+          text-decoration: underline
+      .fill-hint
+        font-size: .79rem
+        flex-basis: 100%
+    @container report (min-width: 560px)
+      &:not(:hover, :focus-within) .fill-hint
+        display: none
   
-  .export-buttons
-    font-size: 16px
-    opacity: 0.75
-    margin-left: 8px
-    margin-top: 10px
+  .button
+    background: #444
+    border: none
+    border-radius: 4px
+    padding: 0 4px
+    color: inherit
+    font: inherit
+    &:enabled
+      cursor: pointer
+    &:hover:enabled
+      background: #555
 
-    .button
-      background: #444
-      border-radius: 4px
-      padding: 0px 4px
-
+  .report-options
+    display: flex
+    gap: 3px
+    margin: 6px 0 0 16px
+    button
+      flex: 1 0 auto
+      font: inherit
+      font-size: 13px
+      color: #aaa
+      cursor: pointer
+      border: 0
+      padding: 3px 0
+      border-radius: 3px
+      background: #191919
       &:hover
-        background: #555
+        color: white
+      &[aria-pressed=true]
+        background: #424242
+        color: #eee
+
+  @media (pointer: coarse)
+    .report-options button
+      min-height: 40px
+
+  .empty-plan
+    font-size: .92rem
+    color: #bbb
+
+.stockpile-report.compact .totals
+  top: var(--report-sticky-top, var(--bar-height, 50px))
+  box-shadow: 0 -6px #222
+
+// Preserve the original count columns and expand only rows needing more space.
+.stockpile-report .crate-list :deep(.line)
+  display: flex
+  align-items: center
+  min-height: 41px
+
+  .name
+    width: auto
+    flex: 1 1 0
+    min-width: 0
+    overflow-wrap: anywhere
+
+  > span, > input
+    position: static
+
+  > .target-count
+    position: relative
+    top: auto
+
+  input, button
+    flex-shrink: 0
+    scroll-margin-top: 3.5rem
+
+  .source-count, .target-count
+    flex-shrink: 0
+    display: flex
+    flex-wrap: wrap
+    align-items: baseline
+    line-height: 1.15
+    white-space: normal
+    overflow-wrap: anywhere
+
+    > span
+      position: static
+      max-width: 100%
+
+    .total
+      width: auto
+      min-width: 34px
+      box-sizing: border-box
+
+    .resources
+      flex-basis: 100%
+      br
+        display: none
+
+  .target-count:last-child
+    margin-right: 3px
+
+  &:not(:has(input)) .source-count
+    justify-content: flex-end
+
+@container report (width < 700px)
+  .stockpile-report.compact
+    grid-template-columns: minmax(0, 1fr) 166px
+    .filters
+      margin: 0
+    .report-options, .filters:has(.autofill) :is(.autofill, .filter-list)
+      margin-left: 0
+
+// The scan rail reappears at tablet widths. Size the planner to the space
+// remaining beside it, not to the full window.
+@container report (width < 560px)
+  .stockpile-report.compact
+    display: block
+
+    // Keep the view toggles in reach at the bottom of a long resupply list.
+    > .wrapper
+      display: flex
+      flex-direction: row
+      margin-top: 0
+      align-items: center
+      gap: .5rem
+      overflow: visible
+      z-index: 3
+      top: var(--report-sticky-top, var(--bar-height))
+      box-shadow: 0 -14px #222
+      padding-block: 2px
+      background: #222
+
+    .report-options
+      margin: 0
+      flex: 2 1 auto
+      button
+        min-height: 40px
+        font-size: 14px
+
+    .planner-toggle
+      flex: 1 0 auto
+      white-space: nowrap
+      display: block
+      height: 40px
+      background: #222
+      border: 1px solid #555
+      color: inherit
+      font: inherit
+      text-align: left
+      font-size: .92rem
+      &[aria-expanded=true]
+        border-color: #bf9e5e
+
+    .filters
+      display: none
+      position: absolute
+      overscroll-behavior: contain
+      inset: 100% 0 auto
+      margin: 0
+      padding: .5rem
+      border: 1px solid #494949
+      background: #222
+      box-shadow: 0 .45rem 1rem #0008
+      max-height: calc(100dvh - var(--report-sticky-top, var(--bar-height)) - 5rem)
+      overflow-y: auto
+      flex-wrap: wrap
+      align-items: flex-start
+      gap: .25rem .4rem
+      &.expanded
+        display: flex
+      .stockpile-filter
+        min-height: 40px
+        padding-inline: .35rem
+        background: #2e2e2e
+        border-radius: .25rem
+      .autofill
+        flex: 1 1 100%
+        margin: .25rem 0 0
+        font-size: .9rem
+      .autofill-button
+        opacity: 1
+      .button, input
+        min-height: 40px
+        font-size: 1rem
+      .button
+        min-width: 44px
+
+    .totals
+      top: calc(var(--report-sticky-top, var(--bar-height)) + 44px)
+      box-shadow: none
+      display: grid
+      grid-template-columns: minmax(0, 1fr) 50px 146px 53px
+      font-variant-numeric: tabular-nums
+      > span
+        width: auto
+        overflow-wrap: anywhere
+      .source-count
+        grid-column: 2
+      .paused-plan
+        grid-column: 1 / -1
+
+    .crate-list :deep(.line)
+      gap: 3px
+      .name
+        margin: 0
+      .source-count, .target-count
+        margin: 0
+        justify-content: center
+        width: 48px
+        font-size: .79rem
+      > input
+        width: 56px
+      button, input
+        min-height: 40px
+        scroll-margin-top: calc(var(--report-sticky-top, var(--bar-height)) - var(--bar-height) + 7rem)
+      > button
+        width: 40px
+        color: #ddd
+        font-size: 1.35rem
+      .name
+        font-size: .875rem
+
+// Keep the full name above its controls, rather than wrapping every few letters.
+@container report (width < 365px)
+  .stockpile-report.compact
+    .totals
+      grid-template-columns: 39px minmax(0,1fr) 146px minmax(0,1fr)
+    .crate-list :deep(.line:has(> input[type=number]))
+      display: grid
+      grid-template-columns: 36px 1fr 40px 56px 40px 1fr
+      row-gap: 0
+      justify-items: center
+      padding-block: 3px
+      img
+        grid-row: 1 / 3
+      .name
+        grid-column: 2 / -1
+        justify-self: start
+      .source-count
+        justify-self: center
+      > button
+        width: 100%
 </style>

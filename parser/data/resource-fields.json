@@ -1,0 +1,626 @@
+{
+  "gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
+  "fields": {
+    "CoalField": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCoalField.1",
+      "displayName": "Coal Field",
+      "primaryNodeId": "BPCoalResource_C",
+      "settings": {
+        "spawnPeriodSeconds": 6.4185,
+        "maxConcurrentNodes": 25,
+        "minSpawnDistanceCm": 450,
+        "resourcesPerReplenishment": 250,
+        "timeToReplenishSeconds": 2700,
+        "chanceToSpawnSecondaryNormalized": 0.02
+      }
+    },
+    "ComponentsField": {
+      "objectPath": "War/Content/Blueprints/Resources/BPComponentsField.1",
+      "displayName": "Component Field",
+      "primaryNodeId": "BPComponentsResource_C",
+      "settings": {
+        "spawnPeriodSeconds": 16,
+        "minSpawnDistanceCm": 450,
+        "resourcesPerReplenishment": 167,
+        "timeToReplenishSeconds": 10800
+      }
+    },
+    "OilField": {
+      "objectPath": "War/Content/Blueprints/Resources/BPOilField.1",
+      "displayName": "Oil Field",
+      "primaryNodeId": "BPOilResource_C",
+      "settings": {
+        "spawnPeriodSeconds": 16,
+        "maxConcurrentNodes": 0,
+        "minSpawnDistanceCm": 100,
+        "maxSpawnDistanceCm": 550,
+        "resourcesPerReplenishment": 0,
+        "timeToReplenishSeconds": 10800
+      }
+    },
+    "SalvageField": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSalvageField.1",
+      "displayName": "Salvage Field",
+      "primaryNodeId": "BPSalvageResource_C",
+      "settings": {
+        "spawnPeriodSeconds": 6.4185,
+        "maxConcurrentNodes": 25,
+        "minSpawnDistanceCm": 450,
+        "resourcesPerReplenishment": 250,
+        "timeToReplenishSeconds": 2700,
+        "checkTechForSecondaryResource": true,
+        "chanceToSpawnSecondaryNormalized": 0.02
+      },
+      "secondaryPickups": [
+        {
+          "pickup": {
+            "objectPath": "War/Content/Blueprints/ItemPickups/BPIronPickup.0",
+            "codeName": "Iron",
+            "displayName": "Iron"
+          },
+          "weight": 33
+        },
+        {
+          "pickup": {
+            "objectPath": "War/Content/Blueprints/ItemPickups/BPAluminumPickup.0",
+            "codeName": "Aluminum",
+            "displayName": "Aluminum"
+          },
+          "weight": 33
+        },
+        {
+          "pickup": {
+            "objectPath": "War/Content/Blueprints/ItemPickups/BPRareMetalPickup.0",
+            "codeName": "RareMetal",
+            "displayName": "Rare Metal"
+          },
+          "weight": 33
+        }
+      ]
+    },
+    "SulfurField": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSulfurField.1",
+      "displayName": "Sulfur Field",
+      "primaryNodeId": "BPSulfurResource_C",
+      "settings": {
+        "spawnPeriodSeconds": 16,
+        "minSpawnDistanceCm": 450,
+        "resourcesPerReplenishment": 167,
+        "timeToReplenishSeconds": 10800
+      }
+    }
+  },
+  "nodes": {
+    "BPAluminumTier2Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPAluminumTier2Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPAluminumPickup.0",
+        "codeName": "Aluminum",
+        "displayName": "Aluminum"
+      },
+      "settings": {
+        "baseAmount": 6,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPAluminumTier3Resource_C"
+      ]
+    },
+    "BPAluminumTier3Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPAluminumTier3Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPAluminumPickup.0",
+        "codeName": "Aluminum",
+        "displayName": "Aluminum"
+      },
+      "settings": {
+        "baseAmount": 4,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPCoalResourceTier2_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCoalResourceTier2.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/Facilities/BPCoalPickup.0",
+        "codeName": "Coal",
+        "displayName": "Coal"
+      },
+      "settings": {
+        "baseAmount": 50,
+        "baseAmountPerGather": 10,
+        "bonusAmountOnFinalGather": 30,
+        "numNextTierResourcesToSpawn": 1,
+        "gatherXp": 2
+      },
+      "nextTierNodeIds": [
+        "BPCoalResourceTier3_C"
+      ]
+    },
+    "BPCoalResourceTier3_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCoalResourceTier3.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/Facilities/BPCoalPickup.0",
+        "codeName": "Coal",
+        "displayName": "Coal"
+      },
+      "settings": {
+        "baseAmount": 60,
+        "baseAmountPerGather": 15,
+        "bonusAmountOnFinalGather": 40,
+        "numNextTierResourcesToSpawn": 0,
+        "gatherXp": 2
+      },
+      "nextTierNodeIds": []
+    },
+    "BPCoalResource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCoalResource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/Facilities/BPCoalPickup.0",
+        "codeName": "Coal",
+        "displayName": "Coal"
+      },
+      "settings": {
+        "baseAmount": 50,
+        "baseAmountPerGather": 5,
+        "bonusAmountOnFinalGather": 20,
+        "gatherXp": 2
+      },
+      "nextTierNodeIds": [
+        "BPCoalResourceTier2_C"
+      ]
+    },
+    "BPComponentsResourceTier2_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPComponentsResourceTier2.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPComponentsPickup.0",
+        "codeName": "Components",
+        "displayName": "Components"
+      },
+      "settings": {
+        "baseAmount": 32,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 20,
+        "resourceLevel": 1,
+        "chanceForRareResource": 0.002813,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPComponentsResourceTier3_C"
+      ]
+    },
+    "BPComponentsResourceTier3_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPComponentsResourceTier3.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPComponentsPickup.0",
+        "codeName": "Components",
+        "displayName": "Components"
+      },
+      "settings": {
+        "baseAmount": 32,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 24,
+        "resourceLevel": 1,
+        "chanceForRareResource": 0.002813,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPComponentsResource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPComponentsResource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPComponentsPickup.0",
+        "codeName": "Components",
+        "displayName": "Components"
+      },
+      "settings": {
+        "baseAmount": 26,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 10,
+        "resourceLevel": 1,
+        "chanceForRareResource": 0.002813
+      },
+      "nextTierNodeIds": [
+        "BPComponentsResourceTier2_C"
+      ]
+    },
+    "BPCopperTier2Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCopperTier2Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPCopperPickup.0",
+        "codeName": "Copper",
+        "displayName": "Copper"
+      },
+      "settings": {
+        "baseAmount": 6,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPCopperTier3Resource_C"
+      ]
+    },
+    "BPCopperTier3Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPCopperTier3Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPCopperPickup.0",
+        "codeName": "Copper",
+        "displayName": "Copper"
+      },
+      "settings": {
+        "baseAmount": 4,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPIronTier2Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPIronTier2Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPIronPickup.0",
+        "codeName": "Iron",
+        "displayName": "Iron"
+      },
+      "settings": {
+        "baseAmount": 6,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPIronTier3Resource_C"
+      ]
+    },
+    "BPIronTier3Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPIronTier3Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPIronPickup.0",
+        "codeName": "Iron",
+        "displayName": "Iron"
+      },
+      "settings": {
+        "baseAmount": 4,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPOilResource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPOilResource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/Facilities/BPOilPickup.1",
+        "codeName": "Oil",
+        "displayName": "Oil"
+      },
+      "settings": {
+        "baseAmount": 2,
+        "numNextTierResourcesToSpawn": 0,
+        "gatherXp": 2
+      }
+    },
+    "BPRareMetalTier2Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPRareMetalTier2Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPRareMetalPickup.0",
+        "codeName": "RareMetal",
+        "displayName": "Rare Metal"
+      },
+      "settings": {
+        "baseAmount": 6,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPRareMetalTier3Resource_C"
+      ]
+    },
+    "BPRareMetalTier3Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPRareMetalTier3Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPRareMetalPickup.0",
+        "codeName": "RareMetal",
+        "displayName": "Rare Metal"
+      },
+      "settings": {
+        "baseAmount": 4,
+        "bonusAmountOnFinalGather": 2,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPSalvageResource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSalvageResource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPMetalPickup.0",
+        "codeName": "Metal",
+        "displayName": "Salvage"
+      },
+      "settings": {
+        "baseAmount": 40,
+        "baseAmountPerGather": 5,
+        "bonusAmountOnFinalGather": 10,
+        "chanceForRareResource": 0.0019
+      },
+      "nextTierNodeIds": [
+        "BPSalvageTier2Resource_C",
+        "BPAluminumTier2Resource_C",
+        "BPIronTier2Resource_C",
+        "BPCopperTier2Resource_C",
+        "BPRareMetalTier2Resource_C"
+      ]
+    },
+    "BPSalvageTier2Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSalvageTier2Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPMetalPickup.0",
+        "codeName": "Metal",
+        "displayName": "Salvage"
+      },
+      "settings": {
+        "baseAmount": 40,
+        "baseAmountPerGather": 5,
+        "bonusAmountOnFinalGather": 20,
+        "chanceForRareResource": 0.0019,
+        "numNextTierResourcesToSpawn": 1
+      },
+      "nextTierNodeIds": [
+        "BPSalvageTier3Resource_C",
+        "BPAluminumTier3Resource_C",
+        "BPCopperTier3Resource_C",
+        "BPIronTier3Resource_C",
+        "BPRareMetalTier3Resource_C"
+      ]
+    },
+    "BPSalvageTier3Resource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSalvageTier3Resource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPMetalPickup.0",
+        "codeName": "Metal",
+        "displayName": "Salvage"
+      },
+      "settings": {
+        "baseAmount": 40,
+        "baseAmountPerGather": 5,
+        "bonusAmountOnFinalGather": 30,
+        "chanceForRareResource": 0.0019,
+        "numNextTierResourcesToSpawn": 0
+      }
+    },
+    "BPSulfurResourceTier2_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSulfurResourceTier2.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPSulfurPickup.0",
+        "codeName": "Sulfur",
+        "displayName": "Sulfur"
+      },
+      "settings": {
+        "baseAmount": 32,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 20,
+        "resourceLevel": 1,
+        "numNextTierResourcesToSpawn": 1,
+        "gatherXp": 2
+      },
+      "nextTierNodeIds": [
+        "BPSulfurResourceTier3_C"
+      ]
+    },
+    "BPSulfurResourceTier3_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSulfurResourceTier3.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPSulfurPickup.0",
+        "codeName": "Sulfur",
+        "displayName": "Sulfur"
+      },
+      "settings": {
+        "baseAmount": 32,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 24,
+        "resourceLevel": 1,
+        "numNextTierResourcesToSpawn": 0,
+        "gatherXp": 2
+      }
+    },
+    "BPSulfurResource_C": {
+      "objectPath": "War/Content/Blueprints/Resources/BPSulfurResource.1",
+      "pickup": {
+        "objectPath": "War/Content/Blueprints/ItemPickups/BPSulfurPickup.0",
+        "codeName": "Sulfur",
+        "displayName": "Sulfur"
+      },
+      "settings": {
+        "baseAmount": 26,
+        "baseAmountPerGather": 2,
+        "bonusAmountOnFinalGather": 10,
+        "resourceLevel": 1,
+        "gatherXp": 2
+      },
+      "nextTierNodeIds": [
+        "BPSulfurResourceTier2_C"
+      ]
+    }
+  },
+  "byCode": {
+    "Aluminum": {
+      "fields": [
+        {
+          "fieldId": "SalvageField",
+          "roles": [
+            "secondaryPickup",
+            "nextTierCandidate"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPAluminumTier2Resource_C",
+        "BPAluminumTier3Resource_C"
+      ]
+    },
+    "Coal": {
+      "fields": [
+        {
+          "fieldId": "CoalField",
+          "roles": [
+            "primary"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPCoalResourceTier2_C",
+        "BPCoalResourceTier3_C",
+        "BPCoalResource_C"
+      ]
+    },
+    "Components": {
+      "fields": [
+        {
+          "fieldId": "ComponentsField",
+          "roles": [
+            "primary"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPComponentsResourceTier2_C",
+        "BPComponentsResourceTier3_C",
+        "BPComponentsResource_C"
+      ]
+    },
+    "Copper": {
+      "fields": [
+        {
+          "fieldId": "SalvageField",
+          "roles": [
+            "nextTierCandidate"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPCopperTier2Resource_C",
+        "BPCopperTier3Resource_C"
+      ]
+    },
+    "Iron": {
+      "fields": [
+        {
+          "fieldId": "SalvageField",
+          "roles": [
+            "secondaryPickup",
+            "nextTierCandidate"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPIronTier2Resource_C",
+        "BPIronTier3Resource_C"
+      ]
+    },
+    "Metal": {
+      "fields": [
+        {
+          "fieldId": "SalvageField",
+          "roles": [
+            "primary"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPSalvageResource_C",
+        "BPSalvageTier2Resource_C",
+        "BPSalvageTier3Resource_C"
+      ]
+    },
+    "Oil": {
+      "fields": [
+        {
+          "fieldId": "OilField",
+          "roles": [
+            "primary"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPOilResource_C"
+      ]
+    },
+    "RareMetal": {
+      "fields": [
+        {
+          "fieldId": "SalvageField",
+          "roles": [
+            "secondaryPickup",
+            "nextTierCandidate"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPRareMetalTier2Resource_C",
+        "BPRareMetalTier3Resource_C"
+      ]
+    },
+    "Sulfur": {
+      "fields": [
+        {
+          "fieldId": "SulfurField",
+          "roles": [
+            "primary"
+          ]
+        }
+      ],
+      "nodeIds": [
+        "BPSulfurResourceTier2_C",
+        "BPSulfurResourceTier3_C",
+        "BPSulfurResource_C"
+      ]
+    }
+  },
+  "outsideCatalog": {
+    "worldSpawners": {
+      "BPWorldResourceSpawner_C": {
+        "objectPath": "War/Content/Blueprints/Resources/BPWorldResourceSpawner.0",
+        "nodeId": "BPRareResource_C"
+      }
+    },
+    "worldNodes": {
+      "BPRareResource_C": {
+        "objectPath": "War/Content/Blueprints/Resources/BPRareResource.1",
+        "pickup": {
+          "objectPath": "War/Content/Blueprints/ItemPickups/BPWreckagePickup.0",
+          "codeName": "Wreckage",
+          "displayName": "Wreckage"
+        },
+        "settings": {
+          "baseAmount": 5,
+          "numNextTierResourcesToSpawn": 0
+        },
+        "nextTierNodeIds": [
+          "BPRareTier2Resource_C"
+        ]
+      },
+      "BPRareTier2Resource_C": {
+        "objectPath": "War/Content/Blueprints/Resources/BPRareTier2Resource.1",
+        "settings": {
+          "baseAmount": 19,
+          "bonusAmountOnFinalGather": 15,
+          "numNextTierResourcesToSpawn": 1
+        },
+        "nextTierNodeIds": [
+          "BPRareTier3Resource_C"
+        ]
+      },
+      "BPRareTier3Resource_C": {
+        "objectPath": "War/Content/Blueprints/Resources/BPRareTier3Resource.1",
+        "settings": {
+          "baseAmount": 22,
+          "bonusAmountOnFinalGather": 20,
+          "numNextTierResourcesToSpawn": 0
+        }
+      }
+    },
+    "unlinkedNodes": {}
+  }
+}

@@ -1,0 +1,370 @@
+<script setup>
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue'
+import { groupScans, scopeLabel } from './selection.mjs'
+import DayClock from './DayClock.vue'
+import { timestamp } from '../war-replay/model.mjs'
+import { metadata } from '../game-data.mjs'
+import { isCrateCounted, matchesFaction } from '../components/items.js'
+import { localStamp } from '../local-time.mjs'
+
+const props = defineProps({ mode: String, scans: Array, profile: Object, targetIds: Array, sourceIds: Array, shared: Boolean, focusedId: String, repeat: Object })
+const emit = defineEmits(['select', 'remove', 'height'])
+const frontline = computed(() => props.mode === 'frontline')
+const groups = computed(() => groupScans(props.scans))
+const canManage = scan => !props.shared && scan.shared !== true
+// Keep local groups as direct children of the history list.
+const UnwrappedGroups = (_, { slots }) => slots.default()
+// Like the original scan cards, count only the equipment included in this report.
+const crateRows = computed(() => props.profile?.order.filter(code => code && (props.mode === 'midline'
+  ? isCrateCounted(code, props.profile)
+  : metadata[code]?.quantityPerCrate && (matchesFaction(code, props.profile) || !code.includes('Uniform') || props.profile.zero[code]))))
+function crates({ items }) {
+  const midline = props.mode === 'midline'
+  return Math.round(crateRows.value.reduce((sum, code) => sum + (midline
+    ? items[code + '-crated']?.count ?? 0
+    : (items[code]?.count ?? 0) / metadata[code].quantityPerCrate), 0))
+}
+const expanded = reactive(new Map())
+const aside = ref(null)
+const groupList = ref(null)
+const listId = useId()
+const width = ref(0)
+const mobile = ref(false)
+const selectedOnly = ref(false)
+const roles = computed(() => new Map([
+  ...props.sourceIds.map(id => [id, props.mode === 'frontline' ? 'reference' : 'source']),
+  ...props.targetIds.map(id => [id, 'target']),
+]))
+const hasSelection = computed(() => groups.value.some(group => group.scans.some(scan => roles.value.has(scan.id))))
+watch(hasSelection, value => { if (!value) selectedOnly.value = false })
+
+let observer, media
+function updateMobile() {
+  mobile.value = !!media?.matches
+  if (!mobile.value) selectedOnly.value = false
+}
+onMounted(() => {
+  media = globalThis.matchMedia?.('(max-width: 675px)')
+  media?.addEventListener('change', updateMobile)
+  updateMobile()
+  if (repeatId.value) revealSelection()
+  document.fonts?.ready?.then(fitLocations)
+  if (!globalThis.ResizeObserver) return
+  observer = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === aside.value) emit('height', entry.borderBoxSize[0].blockSize)
+      else width.value = entry.contentRect.width
+    }
+  })
+  if (!frontline.value) observer.observe(aside.value)
+  if (groupList.value) observer.observe(groupList.value)
+})
+onUnmounted(() => {
+  media?.removeEventListener('change', updateMobile)
+  observer?.disconnect()
+})
+watch(groupList, (node, previous) => {
+  if (previous) observer?.unobserve(previous)
+  if (node) observer?.observe(node)
+})
+
+// Use one size for the whole timeline. Measure the actual typeface, not the
+// number of characters: the widest hex/subhex isn't necessarily the longest.
+function fitLocations() {
+  const list = groupList.value
+  if (!list) return
+  list.style.removeProperty('--location-size')
+  let size = 12
+  for (const location of list.querySelectorAll('.site-meta')) {
+    const room = location.parentElement.clientWidth
+    if (room && location.scrollWidth > room) size = Math.min(size, 12 * (room - 1) / location.scrollWidth)
+  }
+  if (size < 12) list.style.setProperty('--location-size', `${size}px`)
+}
+const disclosure = Symbol('scan disclosure')
+function toggleGroup(group, entry, event) {
+  const button = event.currentTarget
+  const focused = document.activeElement === button
+  if (entry.open) expanded.delete(group.key)
+  else expanded.set(group.key, new Set(group.entries.filter(item => item.scan).map(item => item.key)))
+  // Re-pinning on collapse can move the focused toggle in the DOM.
+  if (focused) nextTick(() => {
+    if (button.isConnected && document.activeElement === document.body) button.focus()
+  })
+}
+watch(groups, current => {
+  const keys = new Set(current.map(group => group.key))
+  for (const key of expanded.keys()) if (!keys.has(key)) expanded.delete(key)
+})
+function stampOf(scan) {
+  if (scan.exportedAt) {
+    const [day, clock] = scan.exportedAt.split('-')
+    const date = day.replaceAll('.', '-'), time = clock.replaceAll('.', ':')
+    return { date, time, label: `exported ${date} ${time} (timezone unknown)` }
+  }
+  const [date, time] = localStamp(scan.savedAt).split(' ')
+  return { date, time, label: `${scan.temporary ? 'pasted' : 'saved'} ${date} ${time}` }
+}
+// Only borrow the local zone to compare CSV wall times and format their day.
+// Keep the literal CSV clock even during a skipped daylight-saving hour.
+const dayMs = 86_400_000
+const now = ref(Date.now())
+const captures = computed(() => new Map(props.scans.map(scan => {
+  const stamp = stampOf(scan)
+  const at = scan.exportedAt ? Date.parse(`${stamp.date}T${stamp.time}`) : scan.savedAt
+  return [scan.id, { ...stamp, at }]
+})))
+watch(captures, (stamps, _, cleanup) => {
+  if (!stamps.size) return
+  let timer
+  function refresh() {
+    const current = now.value = Date.now()
+    let next = new Date(new Date(current).getFullYear() + 1, 0, 1).getTime()
+    for (const { at } of stamps.values()) {
+      if (at + dayMs >= current) next = Math.min(next, at + dayMs + 1)
+    }
+    timer = setTimeout(refresh, Math.min(dayMs, next - current))
+  }
+  refresh()
+  cleanup(() => clearTimeout(timer))
+}, { immediate: true })
+// Once the flash is over, remember the user's next selection, not the last paste.
+const flashed = ref(null)
+const repeatId = computed(() => props.repeat?.revision !== flashed.value && props.repeat?.id)
+function scanEntry(scan) {
+  const { label, time, at } = captures.value.get(scan.id)
+  const role = roles.value.get(scan.id)
+  const date = now.value - at > dayMs ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
+  return { key: scan.id, scan, role, time, date, label: `${label}${role ? `, ${role}` : ''}` }
+}
+const rows = computed(() => groups.value.flatMap(group => {
+  const filtersHistory = !frontline.value && selectedOnly.value && hasSelection.value
+  const scans = filtersHistory ? group.scans.filter(scan => roles.value.has(scan.id) || scan.id === repeatId.value) : group.scans
+  if (!scans.length) return []
+  const { hex, subhex, stockpileType, stockpileName, coords } = group.scans[0].report
+  const target = frontline.value && scans.find(scan => roles.value.get(scan.id) === 'target')
+  const site = {
+    ...group, type: `${stockpileType || (frontline.value ? 'base' : 'stockpile')}${group.number ? ` #${group.number}` : ''}`,
+    location: [hex, subhex].filter(Boolean).join(' · ') || 'unknown location',
+    name: frontline.value ? '' : stockpileName, coords, scope: frontline.value ? '' : scopeLabel(group.scans[0]),
+    // Groups are newest-first. Selecting an older scan doesn't reset this base's timer.
+    lastScan: target ? target.latestAt ?? group.latestAt : null,
+  }
+  const entries = scans.map(scanEntry)
+  if (filtersHistory) return [{ ...site, entries }]
+  // Preserve the preview while open so role changes do not move a scan out
+  // from under the pointer or shift the disclosure in the tab order.
+  const previous = expanded.get(group.key)
+  const count = mobile.value ? 2 : 4
+  if (!previous && entries.length <= count) return [{ ...site, entries }]
+  const pinned = previous ?? new Set(entries.filter(entry => entry.role || entry.key === repeatId.value).map(entry => entry.key))
+  if (!previous) for (const entry of entries) {
+    if (pinned.size >= count) break
+    pinned.add(entry.key)
+  }
+  const first = entries.filter(entry => pinned.has(entry.key))
+  const rest = entries.filter(entry => !pinned.has(entry.key))
+  if (!rest.length) return [{ ...site, entries: first }]
+  const action = first.every((entry, i) => entry === entries[i]) ? 'show older scans' : 'show more scans'
+  const more = { key: disclosure, open: !!previous, count: rest.length, label: previous ? 'collapse scan history'
+    : mobile.value ? `${action} (${rest.length})` : action }
+  return [{ ...site, entries: [...first, more, ...(previous ? rest : [])] }]
+}))
+const sections = computed(() => [true, false].map(shared => ({ shared, groups: rows.value.filter(group => group.shared === shared) }))
+  .filter(section => section.groups.length))
+watch([width, rows, mobile], fitLocations, { flush: 'post' })
+
+let historyScroll = 0
+function toggleSelectedOnly() {
+  if (!selectedOnly.value) historyScroll = groupList.value.scrollTop
+  selectedOnly.value = !selectedOnly.value
+}
+watch(selectedOnly, filtered => {
+  if (!mobile.value || !groupList.value) return
+  groupList.value.scrollTop = filtered ? 0 : historyScroll
+  if (filtered) revealSelection()
+}, { flush: 'post' })
+
+// Keep the active timestamp in the phone's history window after a paste,
+// regrouping or draft restore, without scrolling the report or moving focus.
+function revealSelection() {
+  const list = mobile.value ? groupList.value : aside.value
+  if (!list || (!repeatId.value && (!mobile.value || !hasSelection.value))) return
+  const buttons = [...list.querySelectorAll('.time-box')]
+  // On deselection leave the still-focused timestamp in view, not another site.
+  const active = buttons.find(button => button.dataset.scanId === (repeatId.value || props.focusedId))
+    ?? buttons.find(button => button.getAttribute('aria-pressed') === 'true')
+  if (!active) return
+  const bounds = list.getBoundingClientRect()
+  const group = active.closest('.scan-group').getBoundingClientRect()
+  const stamp = active.getBoundingClientRect()
+  const top = stamp.bottom - group.top <= bounds.height ? group.top : stamp.top
+  if (top < bounds.top) list.scrollTop += top - bounds.top
+  else if (stamp.bottom > bounds.bottom) list.scrollTop += stamp.bottom - bounds.bottom + 4
+}
+watch([mobile, width, groups, roles, repeatId, () => props.repeat?.revision], revealSelection, { flush: 'post' })
+function selectScan(event, scan, alternate) {
+  const button = event.currentTarget
+  const focused = document.activeElement === button
+  const more = button.closest('.scan-times').querySelector('.more-scans')
+  emit('select', scan, alternate)
+  if (focused) nextTick(() => {
+    if (button.isConnected || document.activeElement !== document.body) return
+    const fallback = more?.isConnected ? more : aside.value?.querySelector('.selected-only') ?? aside.value
+    fallback?.focus()
+  })
+}
+// A long press on a button need not dispatch contextmenu. Handle the release
+// and cancel its synthetic click so it cannot also replace the target.
+let press
+function startPress(event) {
+  press = event.touches.length === 1 && { at:event.timeStamp, point:event.touches[0] }
+}
+function endPress(event, scan) {
+  const start = press
+  press = null
+  if (!start || event.touches.length) return
+  const point = event.changedTouches[0]
+  if (Math.hypot(point.clientX - start.point.clientX, point.clientY - start.point.clientY) > 10) return
+  if (event.timeStamp - start.at >= 450) {
+    event.preventDefault()
+    selectScan(event, scan, true)
+  }
+}
+function suppressTouchMenu(event) {
+  if (press || event.pointerType === 'touch') event.preventDefault()
+}
+function modifiedKey(event, scan) {
+  if (!(event.shiftKey || event.altKey) || !['Enter', ' '].includes(event.key)) return
+  event.preventDefault()
+  if (!event.repeat) selectScan(event, scan, true)
+}
+</script>
+
+<template>
+  <aside class="scan-rail" :class="{ frontline }" ref="aside" :aria-label="shared ? 'shared scans' : 'scans'" tabindex="-1">
+    <button v-if="!frontline && mobile && hasSelection" type="button" class="selected-only" :aria-controls="listId"
+      :aria-pressed="selectedOnly" @click="toggleSelectedOnly">selected only ({{ roles.size }})</button>
+    <div v-if="rows.length" class="scan-groups" ref="groupList" :id="listId">
+      <component v-for="section in sections" :key="section.shared ? 'shared' : 'local'" :is="section.shared ? 'section' : UnwrappedGroups"
+        v-bind="section.shared ? { class: 'shared-scans', 'aria-label': 'shared' } : {}">
+        <div v-if="section.shared" class="shared-label" aria-hidden="true">shared</div>
+        <section v-for="group in section.groups" :key="group.key" class="scan-group">
+          <div class="base">
+            <strong>{{ group.type }}<span v-if="group.name" class="stockpile-name">{{ group.name }}</span></strong>
+            <button v-if="canManage(group.scans[0]) && group.scans.length > 1" type="button" class="remove remove-base"
+              :aria-label="`delete all ${group.scans.length} scans of ${group.name || group.type} at ${group.location}`"
+              @click="emit('remove', group.scans)">×</button>
+            <div class="site-meta">{{ group.location }}</div>
+            <DayClock v-if="group.lastScan != null" :at="group.lastScan" />
+            <div v-if="group.scope" class="scope" :title="group.coords">{{ group.scope }}</div>
+          </div>
+          <div class="scan-times">
+            <template v-for="(entry, index) in group.entries" :key="entry.key">
+              <div v-if="entry.scan" class="scan-entry">
+                <button class="time-box" type="button" :title="entry.label" :aria-label="entry.label"
+                  :aria-pressed="!!entry.role" :data-scan-id="entry.scan.id"
+                  :class="{ target: entry.role === 'target', source: entry.role && entry.role !== 'target' }"
+                  @click="selectScan($event, entry.scan, $event.shiftKey || $event.altKey)" @keydown="modifiedKey($event, entry.scan)"
+                  @touchstart.passive="startPress" @touchend="endPress($event, entry.scan)" @touchcancel="press = null" @contextmenu="suppressTouchMenu">
+                  <small v-if="entry.date && entry.date !== group.entries[index - 1]?.date" class="scan-date">{{ entry.date }}</small>
+                  <span class="scan-time">{{ entry.time }}</span>
+                  <small v-if="profile" class="scan-crates">{{ crates(entry.scan.report) }}c</small>
+                  <span v-if="entry.key === repeatId" :key="repeat.revision" class="repeat-flash" aria-hidden="true" @animationend="flashed = repeat.revision"></span>
+                </button>
+                <button v-if="canManage(entry.scan)" type="button" class="remove remove-scan" :aria-label="`delete scan ${entry.label}`" @click="emit('remove', entry.scan)">×</button>
+              </div>
+              <button v-else type="button" class="more-scans" :aria-expanded="entry.open" :aria-label="entry.label" :title="entry.label"
+                @click="toggleGroup(group, entry, $event)">
+                <span class="more-desktop">{{ entry.open ? '−' : '…' }}</span><span class="more-mobile">{{ entry.open ? '−' : `+${entry.count}` }}</span>
+              </button>
+            </template>
+          </div>
+        </section>
+      </component>
+    </div>
+  </aside>
+</template>
+
+<style scoped>
+.scan-rail { min-width: 0; padding: 0 6px 6px 0; box-sizing: border-box; }
+@media (min-width: 676px) {
+  .scan-rail { overflow-y: auto; }
+}
+.scan-group { padding: 7px 0; }
+.shared-scans { border: 1px solid #444; border-radius: 4px; padding: 3px 6px 0; }
+.shared-label { color: #aaa; font-size: 11px; line-height: 1.2; }
+.shared-scans > .scan-group { padding-block: 4px; }
+.base { position: relative; line-height: 1.28; min-width: 0; }
+.base strong { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.base:has(.remove) strong { padding-right: 23px; }
+.site-meta { margin-top: 1px; color: #aaa; white-space: nowrap; font-size: var(--location-size, 12px); }
+.stockpile-name { font-weight: 400; }
+.stockpile-name::before { content: ' · '; color: #999; }
+.scope { color: #aaa; font-size: 11px; overflow-wrap: anywhere; }
+.scan-entry { position: relative; }
+.scan-times { margin: 5px 0 0 5px; border-left: 1px solid #505050; }
+.scan-rail .scan-times button {
+  width: 100%; padding: .22rem 0; border: 0; background: transparent; color: #eee;
+  box-sizing: border-box; font-variant-numeric: tabular-nums; min-height: 26px; line-height: 1.1;
+}
+.scan-rail .scan-times button:hover { background: #303030; }
+.scan-rail .scan-times .time-box {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; column-gap: 4px; padding: 4px 3px 4px 14px; min-width: 0;
+  font-size: 13px; white-space: nowrap;
+}
+.scan-time { position: relative; }
+.scan-time::before {
+  content: ''; position: absolute; left: -18px; top: calc(50% - 3.5px);
+  width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1px solid #888; background: #222;
+}
+.scan-rail .scan-times .target { color: #89d4a0; }
+.scan-rail .scan-times .source { color: #e8b871; }
+[aria-pressed=true] .scan-time::before { background: currentColor; border-color: currentColor; box-shadow: 0 0 0 2px #222; }
+.scan-date { width: 100%; text-align: left; font-size: 11px; color: #aaa; white-space: normal; margin-bottom: 4px; }
+.scan-crates { background: #303030; border-radius: 3px; padding: 2px 5px; color: #bbb; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+[aria-pressed=true] .scan-crates { color: inherit; }
+.scan-rail button.remove {
+  position: absolute; right: 0; padding: 0; background: transparent; border: 0;
+  width: 26px; height: 24px; min-height: 0; font-size: 18px; line-height: 1;
+  color: #aaa; opacity: 0; pointer-events: none;
+}
+.scan-rail button.remove-base { top: -3px; }
+.scan-rail .scan-times button.remove-scan { bottom: 0; width: 34px; height: 26px; padding: 0; font-size: 18px; }
+:is(.scan-entry,.base):is(:hover,:has(.remove:focus-visible)) > .remove { opacity: 1; pointer-events: auto; }
+.scan-entry:has(.remove):is(:hover,:has(.remove:focus-visible)) .scan-crates { visibility: hidden; }
+.scan-rail button.remove:is(:hover,:focus-visible) { color: #f39989; }
+.scan-times button:focus-visible, .selected-only:focus-visible { outline: 2px solid #ddd; outline-offset: -2px; }
+.scan-rail .selected-only[aria-pressed=true] { border-color: #090; }
+.more-mobile { display: none; }
+@media (pointer: coarse) {
+  .scan-rail button.remove-base { opacity: 1; pointer-events: auto; width: 40px; height: 40px; top: -7px; }
+  .base:has(.remove) strong { padding-right: 38px; }
+  /* Touch has no hover: keep deletion separate from taps and long presses. */
+  .scan-entry { display: flex; }
+  .scan-rail .scan-times button.remove-scan { position: static; flex: 0 0 40px; height: auto; min-height: 40px; opacity: 1; pointer-events: auto; }
+  .scan-entry:has(.remove):is(:hover,:has(.remove:focus-visible)) .scan-crates { visibility: visible; }
+}
+.repeat-flash { position: absolute; inset: 0; pointer-events: none; animation: flash 950ms ease-out; }
+@keyframes flash { from { background: rgb(255 210 95 / 55%); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .repeat-flash { animation-timing-function: step-end; }
+}
+@media (max-width: 675px) {
+  .scan-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(136px, 42%); gap: 6px; align-items: start; }
+  .scan-times { margin-top: 0; }
+  .base { padding-top: 4px; }
+  .scan-rail { padding: 2px 0 4px; }
+  .scan-groups { max-height: max(112px, 35svh - 110px); overflow-y: auto; }
+  .scan-rail .scan-times .time-box { font-size: .9rem; }
+  .scan-rail .scan-times button, .scan-rail .selected-only[type='button'] { min-height: 44px; }
+  .more-mobile { display: block; }
+  .more-desktop { display: none; }
+}
+/* Keep some rows visible below the fixed totals on short landscape screens. */
+@media (500px <= width <= 675px) and (height < 500px) {
+  .scan-group { display: block; }
+  .scan-groups { max-height: calc(100dvh - var(--bar-height) - var(--scan-offset, 0px) - 62px); }
+}
+</style>

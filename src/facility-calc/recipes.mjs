@@ -125,7 +125,10 @@ const CANON = {
   LargeShipBattleShipC: 'LargeShipBattleshipC',
   LargeShipBattleShipAircraftW: 'LargeShipBattleshipAircraftW',
 }
-const canon = c => CANON[c] || c
+export const canonicalRecipeCode = code => Object.hasOwn(CANON, code) ? CANON[code] : code
+const recipeEdge = ({ codeName, quantity, channel }) => ({
+  codeName: canonicalRecipeCode(codeName), quantity, ...(channel ? { channel } : {}),
+})
 
 // For multi-output recipes, determine which output is the "primary" product.
 // The primary product defines where the recipe appears in the calculator's
@@ -190,14 +193,12 @@ export const recipesByOutput = {}
 const _facilityProduced = new Set()
 const _recipesByInput = {}
 
-// Items produced or consumed as crates by the Infantry Kit Factory and its
-// modifications. These represent crate-form items where the recipe quantity
-// means "X crates" rather than "X individual units".
+// A facility can handle both loose and crated items. Use the actual recipe
+// channel, not the building or item class, for the aggregated quantity suffix.
 const _crateItems = new Set()
 
 for (const [facKey, fac] of Object.entries(recipesData.facilities)) {
   if (SKIP_FACILITIES.has(facKey)) continue
-  const isCrateFacility = facKey === 'FacilityFactorySmallArms'
   // In-game modification display names (e.g. enum "Recycler" → "Assembly Bay",
   // "RocketFactory" → "Rocket Battery Workshop") sourced from the
   // *_UpgradeSlotComponent file by the parser. Falls back to the camelCase key.
@@ -220,8 +221,8 @@ for (const [facKey, fac] of Object.entries(recipesData.facilities)) {
       facility: fac.displayName,
       mod: mod || null,
       modName: modDispName,
-      inputs: (r.inputs || []).map(i => ({ codeName: canon(i.codeName), quantity: i.quantity })),
-      outputs: outputs.map(o => ({ codeName: canon(o.codeName), quantity: o.quantity })),
+      inputs: (r.inputs || []).map(recipeEdge),
+      outputs: outputs.map(recipeEdge),
       duration: r.duration || 0,
       powerDelta: r.powerDelta || 0,
       consumeResourceNodes: !!r.consumeResourceNodes,
@@ -229,23 +230,21 @@ for (const [facKey, fac] of Object.entries(recipesData.facilities)) {
     // Primary output: for multi-output recipes this dictates grouping;
     // for single-output recipes it's the only output.
     recipe.primaryOutput = determinePrimaryOutput(recipe)
+    // Loaded plans share canonical recipes by identity, never editable recipe data.
+    for (const list of [recipe.inputs, recipe.outputs]) {
+      for (const edge of list) {
+        if (edge.channel === 'crate') _crateItems.add(edge.codeName)
+        Object.freeze(edge)
+      }
+      Object.freeze(list)
+    }
+    Object.freeze(recipe)
     for (const o of recipe.outputs) {
       ;(recipesByOutput[o.codeName] ||= []).push(recipe)
       _facilityProduced.add(o.codeName)
     }
     for (const i of recipe.inputs) {
       ;(_recipesByInput[i.codeName] ||= []).push(recipe)
-    }
-    // If this is a crate facility, mark its outputs and crate-form inputs
-    if (isCrateFacility) {
-      for (const o of recipe.outputs) _crateItems.add(o.codeName)
-      for (const i of recipe.inputs) {
-        // Skip bulk material inputs — only crate-form items get the suffix
-        const cn = i.codeName
-        if (!cn.startsWith('FacilityMaterial') && cn !== 'Explosive' && cn !== 'HeavyExplosive') {
-          _crateItems.add(cn)
-        }
-      }
     }
   }
   for (const r of fac.baseRecipes) push(null, null, r)
@@ -255,9 +254,9 @@ for (const [facKey, fac] of Object.entries(recipesData.facilities)) {
 
 export const facilityProduced = _facilityProduced
 
-// Set of items whose quantities represent crate counts (from the Infantry Kit
-// Factory and its modifications). Used to decide when to show the "c" suffix.
 export const crateItems = _crateItems
+const resourceContainer = metadata.ResourceContainer.stockpileComponents.flatMap(c => c.configs)
+  .find(config => config.type === 'Items')
 
 export function isLiquid (codeName) {
   return metadata[codeName]?.itemProfileType === 'RefinedFuel'
@@ -268,7 +267,7 @@ export function isLiquid (codeName) {
 //   - liquids: recipes give liters; the container holds 100 canisters, not 100 liters.
 //   - crated (crateItems):              q / 60              -> "scs"  (1 SC = 60 crates)
 //   - pallet-able (metadata.palletAmount set): q / palletAmount  -> "pallets"
-//   - everything else (raw/refined resources): q / 5000     -> "rcs"  (1 RC = 5000)
+//   - only resources accepted by the native Resource Container use its limit.
 // Precedence is liquid > crate > pallet > resource. Returns { count, unit } or
 // null for non-shippable pseudo-resources (e.g. Energy) or non-positive q. The
 // caller does the 1-dp rounding / <0.5 suppression; `count` is the raw divisor.
@@ -282,7 +281,9 @@ export function shippable (codeName, q) {
   if (crateItems.has(codeName)) return { count: q / 60, unit: 'sc' }
   const pallet = metadata[codeName]?.palletAmount
   if (pallet != null) return { count: q / pallet, unit: 'plt' }
-  return { count: q / 5000, unit: 'rc' }
+  if (resourceContainer?.validEntries.includes(codeName) && resourceContainer.totalLimit > 0)
+    return { count: q / resourceContainer.totalLimit, unit: 'rc' }
+  return null
 }
 
 // Vehicle/structure assembly pads run one production order, like power plants.

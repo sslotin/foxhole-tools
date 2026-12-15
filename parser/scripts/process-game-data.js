@@ -30,11 +30,13 @@ import { makeStockpileLookup } from './stockpile-details.mjs';
 import { vehicleArmaments } from './vehicle-armaments.mjs';
 import { vehicleDetails } from './vehicle-details.mjs';
 import { wikiGapVehicleIntel } from './wiki-gap-vehicle-intel.mjs';
-import { refineryDetails } from './refinery-details.mjs';
-import { extractVehicleComponents } from './vehicle-components.mjs';
+import { catalogDefinitions, refineryDetails, worldDetails } from './sheet-coverage.mjs';
+import { extractVehicleComponents, extractAircraftParts, vehicleComponentProfiles } from './vehicle-components.mjs';
+import { extractResourceFields } from './resource-fields.mjs';
 import { deployedMount } from './deployed-mount.mjs';
-import { combatDefinitionDetails } from './combat-definitions.mjs';
-import { logisticsItemDetails } from './logistics-definitions.mjs';
+import { mpfDefinitions } from './mpf-definitions.mjs';
+import { combatDefinitions, combatDefinitionDetails } from './combat-definitions.mjs';
+import { logisticsDefinitions, logisticsItemDetails, factoryDefinitions, nonProductionFacilityDefinitions, parseFacilityConversion, facilityAssemblyFields, facilityModificationFields } from './logistics-definitions.mjs';
 
 // ── Paths ──────────────────────────────────────────────────────────
 
@@ -503,18 +505,6 @@ const metadata = {};
 const missingIssues = [];
 const aircraftPartsByPlane = new Map();
 const stockpileDetails = makeStockpileLookup({ resolveRef });
-
-function extractAircraftParts(data) {
-  const slots = data.filter(e => e.Type === 'AircraftPartSlotComponent' || e.Type === 'AircraftRoofPartSlotComponent');
-  if (!slots.length) return null;
-  const counts = new Map();
-  for (const slot of slots) {
-    const part = slot.Properties?.BasePartCodeName;
-    if (!part || part === 'None') return null; // No partial recipe from incomplete exports.
-    counts.set(part, (counts.get(part) || 0) + 1);
-  }
-  return [...counts];
-}
 
 const facilityFiles = [];
 const garrisonSizes = new Map();
@@ -1283,23 +1273,7 @@ for (const [codeName, row] of Object.entries(itemData)) {
 const canonMap = new Map(Object.keys(metadata).map(c => [c.toLowerCase(), c]));
 const canon = c => canonMap.get(c.toLowerCase()) ?? c;
 
-function parseConversion(entry) {
-  return {
-    inputs: [
-      ...(entry.ItemInput || []).map(i => ({ codeName: canon(i.CodeName), quantity: i.Quantity, limit: i.Limit || 0 })),
-      ...(entry.CrateInput || []).map(c => ({ codeName: canon(c.CodeName), quantity: c.Quantity, limit: c.Limit || 0 })),
-      ...(entry.LiquidInput || []).map(l => ({ codeName: canon(l.CodeName), quantity: l.Quantity, limit: l.Limit || 0 })),
-    ],
-    outputs: [
-      ...(entry.ItemOutput || []).map(o => ({ codeName: canon(o.CodeName), quantity: o.Quantity, limit: o.Limit || 0 })),
-      ...(entry.CrateOutput || []).map(c => ({ codeName: canon(c.CodeName), quantity: c.Quantity, limit: c.Limit || 0 })),
-      ...(entry.LiquidOutput || []).map(l => ({ codeName: canon(l.CodeName), quantity: l.Quantity, limit: l.Limit || 0 })),
-    ],
-    duration: entry.Duration,
-    powerDelta: entry.PowerDelta,
-    consumeResourceNodes: entry.bConsumeResourceNodes,
-  };
-}
+const parseConversion = entry => parseFacilityConversion(entry, canon);
 
 // Vehicle factory data: Build costs are in BPVehicleDynamicData.json ResourceAmounts
 // AssemblyItems style: {CodeName, Duration, CrateCodeName, RequiredCodeName}
@@ -1383,6 +1357,7 @@ function extractStructureAltResourceInputs(codeName) {
 
 function buildRecipeWithInputs(item, resourceInputs, upgradeInputs) {
   const recipe = {
+    ...facilityAssemblyFields(item, canon),
     outputs: [{ codeName: item.CodeName, quantity: 1 }],
     duration: item.Duration || 0,
     inputs: [],
@@ -1479,7 +1454,7 @@ for (const { path, key } of facilityFiles.sort((a,b) => a.key.localeCompare(b.ke
   // "Assembly Bay", "RocketFactory" → "Rocket Battery Workshop") instead of a
   // prettified enum key.
   const slotPath = `Structures/Facilities/Modifications/Data/BP${key}_UpgradeSlotComponent.json`;
-  const modNames = {};
+  const modNames = {}, modDetails = {};
   const modCosts = {}; // The slot asset supplies build prices per fort tier; do not confuse recipe I/O with upgrade costs.
   if (fs.existsSync(GAME_DATA + '/' + slotPath)) {
     const slotData = readJSON(GAME_DATA + '/' + slotPath);
@@ -1488,6 +1463,7 @@ for (const { path, key } of facilityFiles.sort((a,b) => a.key.localeCompare(b.ke
       const mk = m.Key ? m.Key.replace('EFortModificationType::', '') : '?';
       const name = m.Value?.DisplayName?.SourceString;
       if (name && mk !== 'Default') modNames[mk] = name;
+      modDetails[mk] = facilityModificationFields(m.Value, canon);
       for (const tier of m.Value?.Tiers ?? []) {
         const amounts = buildCostFromResourceAmounts(tier.Value?.ResourceAmounts);
         if (amounts) (modCosts[mk] ??= {})[tier.Key.split('::').pop()] = Object.fromEntries(amounts.map(r => [canon(r.codeName), r.quantity]));
@@ -1530,6 +1506,9 @@ for (const { path, key } of facilityFiles.sort((a,b) => a.key.localeCompare(b.ke
           .map(r => ({ ...r, powerDelta: r.powerDelta || buildingPower })),
       };
     }
+  }
+  for (const [mk, details] of Object.entries(modDetails)) {
+    if (facility.modifications[mk]) Object.assign(facility.modifications[mk], details);
   }
   for (const [mk, costsByTier] of Object.entries(modCosts)) {
     if (facility.modifications[mk]) facility.modifications[mk].buildCostsByTier = costsByTier;
@@ -1628,6 +1607,19 @@ if (fs.existsSync(oldIcons)) fs.renameSync(oldIcons, path.join(scratch, 'previou
 fs.renameSync(path.join(scratch, 'icons'), oldIcons);
 fs.writeFileSync(path.join(outputData, 'missing.txt'), ['# Unresolved source references', ...missingIssues.sort(), ''].join('\n'));
 fs.writeFileSync(path.join(outputData, 'damage-payloads.json'), JSON.stringify({ gameBuild, blastPayloads }, null, 2));
+// Keep global definitions and unbound component profiles separate from catalog pages.
+for (const [file, records] of Object.entries({
+  'resource-fields': extractResourceFields({ blueprintsRoot: GAME_DATA, resolveRef, metadata }),
+  world: worldDetails({ resolveRef }),
+  definitions: {
+    ...catalogDefinitions({ resolveRef }), factoryOperations: factoryDefinitions({ resolveRef }),
+    facilityStandaloneMods: nonProductionFacilityDefinitions({ resolveRef, metadata, facilities, canon }),
+    mpfPacks: mpfDefinitions({ gameBuild, resolveRef, metadata, vehicleData, structureData }),
+  },
+  'logistics-definitions': logisticsDefinitions({ structureData, itemData, resolveRef, metadata }),
+  'vehicle-component-profiles': vehicleComponentProfiles(componentTables),
+  'combat-definitions': combatDefinitions({ blueprintsRoot: GAME_DATA, resolveRef, ammoData, weaponData, mountData, grenadeData, meleeData, vehicleData, shipData, airData }),
+})) fs.writeFileSync(path.join(outputData, `${file}.json`), JSON.stringify({ gameBuild, ...records }, null, 2) + '\n');
 fs.writeFileSync(OUTPUT_METADATA, JSON.stringify(metadata, null, 2));
 fs.writeFileSync(OUTPUT_RECIPES, JSON.stringify(recipesOutput, null, 2));
 console.log(`Catalog: ${iconAudit.coverage.metadata.covered}/${Object.keys(metadata).length} icons; ${missingIssues.length} unresolved references (parser/data/missing.txt)`);

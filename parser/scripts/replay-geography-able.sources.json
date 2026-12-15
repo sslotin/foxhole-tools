@@ -1,0 +1,464 @@
+{
+  "nativeAtlasSha256": "0b8f6ce4760bad7abb64fc094770cbaa17322ba1e19aa20b620ad14777507142",
+  "eras": [
+    {
+      "firstWar": 1,
+      "lastWar": 9,
+      "label": "Launch mainland · 9 square regions",
+      "sources": [
+        {
+          "label": "Siege Camp launch diagram: mainland 3×3 square grid",
+          "url": "https://static.wixstatic.com/media/dbafb3_740f8cff36224d53bf639818d53b8be7~mv2.jpg",
+          "file": "tmp/replay-geography/wc1.jpg",
+          "sha256": "76c3ea179c529da4397e337779fa541ef3b4d020b32d3c75df5d9178e3946799",
+          "publication": "https://www.foxholegame.com/post/first-one-world-war-begins-on-march-14"
+        },
+        {
+          "label": "0.10 release notes: nine-region World Conquest",
+          "url": "https://www.foxholegame.com/post/0-10-release-notes"
+        },
+        {
+          "label": "War history: WC9 ran on Update 0.13",
+          "url": "https://foxhole.wiki.gg/wiki/World_Conquest#Wars_after_Update_0.10_(World_Conquest)"
+        },
+        {
+          "label": "0.14 release notes: optional Conquest regions",
+          "url": "https://www.foxholegame.com/post/0-14-release-notes"
+        },
+        {
+          "label": "Pre-hex map package names (official War API assets)",
+          "url": "https://github.com/clapfoot/warapi/tree/90f64866e351c9476c694c3644c130a076d50032/Images/Maps"
+        }
+      ],
+      "shape": "square",
+      "note": "Developer launch diagram of the 3×3 mainland; excludes separately illustrated Skirmish islands. Not a recording of opening control.",
+      "squareRows": [
+        [
+          [
+            "MooringCounty",
+            "Mooring County"
+          ],
+          [
+            "CallahansPassage",
+            "Callahan’s Passage"
+          ],
+          [
+            "WeatheredExpanse",
+            "Weathered Expanse"
+          ]
+        ],
+        [
+          [
+            "Farranac",
+            "Farranac Coast"
+          ],
+          [
+            "Deadlands",
+            "Deadlands"
+          ],
+          [
+            "EndlessShore",
+            "Endless Shore"
+          ]
+        ],
+        [
+          [
+            "Westgate",
+            "Westgate"
+          ],
+          [
+            "Heartlands",
+            "Upper Heartlands"
+          ],
+          [
+            "UmbralWildwood",
+            "Umbral Wildwood"
+          ]
+        ]
+      ]
+    },
+    {
+      "firstWar": 10,
+      "lastWar": 29,
+      "label": "Square-map era · layout unavailable",
+      "sources": [
+        {
+          "label": "0.14 release notes: optional Conquest regions",
+          "url": "https://www.foxholegame.com/post/0-14-release-notes"
+        },
+        {
+          "label": "0.23 Relics of War release notes",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.23"
+        },
+        {
+          "label": "0.26 War Machine release notes: first hex regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.26"
+        }
+      ],
+      "shape": "square",
+      "note": "0.14 allowed extended Conquest scenarios and regions opening days after a war started. No complete source pins the selected square layout across these wars; the later hex grid is not a substitute."
+    },
+    {
+      "firstWar": 30,
+      "lastWar": 82,
+      "label": "War Machine · 23-hex footprint",
+      "sources": [
+        {
+          "label": "0.26 War Machine release notes: first hex regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.26"
+        },
+        {
+          "label": "Developer’s original War Machine hex map assets",
+          "url": "https://github.com/clapfoot/warapi/tree/42d87c9b409348967396015948237e6f8783a1cb/Images/Maps"
+        },
+        {
+          "file": "tmp/replay-openings/early-31.png",
+          "url": "https://foxhole.wiki.gg/images/War_31_Starting_Conditions.png?d66125",
+          "sha256": "786e60d69a3233c18a767aa8fd9e66e5924885402b82c9083146dfb676c2d3a0",
+          "label": "WC31 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_31_Starting_Conditions.png"
+        },
+        {
+          "label": "WC34 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC34.mp4",
+          "file": "tmp/replay-geography/WC34.mp4",
+          "sha256": "faa71adea406355b89db064b34cdaf30a590fe75c45d093a006313bc3de0f468"
+        },
+        {
+          "file": "tmp/replay-openings/early-40.png",
+          "url": "https://foxhole.wiki.gg/images/War_40_Starting_Conditions.png?fbe041",
+          "sha256": "fbaf4b1b469d3cee0f951a0dc8b22dc645845043e8b5ae0ab82f1ac5e12faef2",
+          "label": "WC40 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_40_Starting_Conditions.png"
+        },
+        {
+          "label": "WC82 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC82.mp4",
+          "file": "tmp/replay-geography/WC82.mp4",
+          "sha256": "7f35f9aced1176569fbfbccfa994de86a9d61ecbb9e2962d95d899202c97abfd"
+        }
+      ],
+      "add": [
+        "AllodsBightHex",
+        "CallahansPassageHex",
+        "DeadLandsHex",
+        "DrownedValeHex",
+        "EndlessShoreHex",
+        "FarranacCoastHex",
+        "FishermansRowHex",
+        "GodcroftsHex",
+        "GreatMarchHex",
+        "HeartlandsHex",
+        "LinnMercyHex",
+        "LochMorHex",
+        "MarbanHollow",
+        "MooringCountyHex",
+        "OarbreakerHex",
+        "ReachingTrailHex",
+        "ShackledChasmHex",
+        "StonecradleHex",
+        "TempestIslandHex",
+        "UmbralWildwoodHex",
+        "ViperPitHex",
+        "WeatheredExpanseHex",
+        "WestgateHex"
+      ],
+      "move": {
+        "EndlessShoreHex": [
+          2,
+          0
+        ],
+        "FarranacCoastHex": [
+          -2,
+          0
+        ],
+        "FishermansRowHex": [
+          -3,
+          1
+        ],
+        "GodcroftsHex": [
+          3,
+          -1
+        ],
+        "OarbreakerHex": [
+          -3,
+          -1
+        ],
+        "TempestIslandHex": [
+          3,
+          1
+        ],
+        "WestgateHex": [
+          -2,
+          2
+        ]
+      }
+    },
+    {
+      "firstWar": 83,
+      "lastWar": 104,
+      "label": "Entrenched · 37-hex footprint",
+      "sources": [
+        {
+          "label": "0.46 Entrenched release notes: 14 added regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_0.46"
+        },
+        {
+          "label": "WC83 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC83.mp4",
+          "file": "tmp/replay-openings/video/WC83.mp4",
+          "sha256": "c40bb3255d90b744212eccd900c2703121d0fa899ac94afa1cf472ab730bef77"
+        },
+        {
+          "label": "WC95 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC95.mp4",
+          "file": "tmp/replay-openings/video/WC95.mp4",
+          "sha256": "acc6c439e654151fbd0902793e187509896548f2e3216f18e565d000b43987ec"
+        },
+        {
+          "file": "tmp/replay-openings/early-96.png",
+          "url": "https://foxhole.wiki.gg/images/War_96_Starting_Conditions.png?bbb553",
+          "sha256": "0e27822012fdf6fcb74308bc9fc4bc59fd0e41e026d413b09214e7293931336b",
+          "label": "WC96 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_96_Starting_Conditions.png"
+        },
+        {
+          "file": "tmp/replay-openings/early-104.png",
+          "url": "https://foxhole.wiki.gg/images/War_104_Starting_Conditions.png?83bfd9",
+          "sha256": "541336d080cd238089ae4e459ea61a667f3feaf4d123f64af8ff264b36eedab1",
+          "label": "WC104 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_104_Starting_Conditions.png"
+        }
+      ],
+      "add": [
+        "AcrithiaHex",
+        "AshFieldsHex",
+        "BasinSionnachHex",
+        "CallumsCapeHex",
+        "ClansheadValleyHex",
+        "HowlCountyHex",
+        "KalokaiHex",
+        "MorgensCrossingHex",
+        "NevishLineHex",
+        "OriginHex",
+        "RedRiverHex",
+        "SpeakingWoodsHex",
+        "TerminusHex",
+        "TheFingersHex"
+      ],
+      "move": {
+        "TheFingersHex": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "firstWar": 105,
+      "lastWar": 107,
+      "label": "Spring 2023 · 37-hex footprint",
+      "sources": [
+        {
+          "label": "Spring 2023 devblog: western map changes",
+          "url": "https://www.foxholegame.com/post/devblog-spring-update-2023"
+        },
+        {
+          "label": "1.53 release notes: two replaced, two relocated",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.53"
+        },
+        {
+          "file": "tmp/replay-openings/early-105.png",
+          "url": "https://foxhole.wiki.gg/images/War_105_Starting_Conditions.png?fcc531",
+          "sha256": "30023446a52f1b4ac77017a6e38ca026a8ac85de6ac1c8918da7e46a722b923b",
+          "label": "WC105 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_105_Starting_Conditions.png"
+        },
+        {
+          "file": "tmp/replay-openings/early-106.png",
+          "url": "https://foxhole.wiki.gg/images/War_106_Starting_Conditions.png?ed7254",
+          "sha256": "2654fb7f53378b5f271dbc269daffbf7fd99e32889d763911a3fd13536b7dba9",
+          "label": "WC106 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_106_Starting_Conditions.png"
+        },
+        {
+          "file": "tmp/replay-openings/early-107.png",
+          "url": "https://foxhole.wiki.gg/images/War_107_Starting_Conditions.png?3342e2",
+          "sha256": "b9621be338e5c68021e8fedda66ae67d3b3d47dd118e623f9d4a517f028e5d53",
+          "label": "WC107 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_107_Starting_Conditions.png"
+        },
+        {
+          "label": "WC105 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC105.mp4",
+          "file": "tmp/replay-geography/WC105.mp4",
+          "sha256": "f32234e6cc8d475db12eaed44c1dad7f2fa8f031f986194cb82d4481260230e4"
+        },
+        {
+          "label": "WC106 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC106.mp4",
+          "file": "tmp/replay-geography/WC106.mp4",
+          "sha256": "854423a88af42cc28775eb1ef9582969bdf1923ba63bcec308f8e2de1bfeae72"
+        },
+        {
+          "label": "WC107 FoxholeStats video (old basemap shown)",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC107.mp4",
+          "file": "tmp/replay-geography/WC107.mp4",
+          "sha256": "4c420d970b5b32a24833b2a5805ef21ed9779ccdaf6a79b3079a2dd1bc8d1380"
+        }
+      ],
+      "note": "The archived FoxholeStats videos for this period use the older western basemap, not the playable spring geography. Use the original opening images and release notes for this footprint.",
+      "add": [
+        "KingsCageHex",
+        "SableportHex"
+      ],
+      "remove": [
+        "FishermansRowHex",
+        "OarbreakerHex"
+      ],
+      "move": {
+        "FarranacCoastHex": null,
+        "WestgateHex": null
+      }
+    },
+    {
+      "firstWar": 108,
+      "lastWar": 131,
+      "label": "Naval Warfare · 43-hex footprint",
+      "sources": [
+        {
+          "label": "1.54 Naval Warfare notes: additions and coastal moves",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.54"
+        },
+        {
+          "file": "tmp/replay-openings/early-108.png",
+          "url": "https://foxhole.wiki.gg/images/War_108_Starting_Conditions.png?374568",
+          "sha256": "85c83e9378bf7443689d5929b1ef32a9b63f05bfc857a2abae1d50bbc702993e",
+          "label": "WC108 original starting map",
+          "publication": "https://foxhole.wiki.gg/wiki/File:War_108_Starting_Conditions.png"
+        },
+        {
+          "label": "WC108 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC108.mp4",
+          "file": "tmp/replay-geography/WC108.mp4",
+          "sha256": "a1fbb33f4eba6d476c960bbf55d10aef9e0098ad67128b4c5dce985e21c84198"
+        },
+        {
+          "file": "tmp/replay-openings/Able-wc128-start-with-resources.svg",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae",
+          "label": "WC128 War API map rendering",
+          "sha256": "8d8ed0b925b72af5626430ef0103189b3d68349bef12d450af1206a19293b9d7",
+          "svgHexSteps": [
+            513.5,
+            296.5
+          ]
+        },
+        {
+          "label": "WC131 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC131.mp4",
+          "file": "tmp/replay-geography/WC131.mp4",
+          "sha256": "2f3b4ec7506bc2b6d5628c831ac04edef73c8f5d001ed03f176925039c630f32"
+        }
+      ],
+      "add": [
+        "ClahstraHex",
+        "FishermansRowHex",
+        "OarbreakerHex",
+        "ReaversPassHex",
+        "StemaLandingHex",
+        "StlicanShelfHex"
+      ],
+      "move": {
+        "EndlessShoreHex": null,
+        "FishermansRowHex": null,
+        "GodcroftsHex": null,
+        "OarbreakerHex": [
+          -4,
+          -2
+        ],
+        "TempestIslandHex": null,
+        "TheFingersHex": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "firstWar": 132,
+      "lastWar": 143,
+      "label": "Airborne · 53-hex footprint",
+      "sources": [
+        {
+          "label": "1.63 Airborne release notes: 10 added regions",
+          "url": "https://foxhole.wiki.gg/wiki/Update_1.63"
+        },
+        {
+          "label": "Region change notes: island relocations",
+          "url": "https://foxhole.wiki.gg/wiki/Regions#Update_History"
+        },
+        {
+          "file": "tmp/replay-openings/Able-wc132-start-with-resources.svg",
+          "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677",
+          "label": "WC132 War API map rendering",
+          "sha256": "6549c13c0fc68435b5287075623dd83c5dd0f4993a0786d0183d0aeed131385b",
+          "svgHexSteps": [
+            511.875,
+            295.5
+          ]
+        },
+        {
+          "label": "WC143 FoxholeStats video",
+          "url": "https://raw.githubusercontent.com/hayden-t/foxholestats-resources/cb723b79b282bb11d93cf6ec6113ab8bb71da8cd/videos/WC143.mp4",
+          "file": "tmp/replay-geography/WC143.mp4",
+          "sha256": "74ac981ef0180ac2337d0c5430681762e0d34c38984ac585b59d12f909ac6c65"
+        }
+      ],
+      "add": [
+        "GutterHex",
+        "KuuraStrandHex",
+        "LykosIsleHex",
+        "OlavisWakeHex",
+        "OnyxHex",
+        "PalantineBermHex",
+        "PariPeakHex",
+        "PipersEnclaveHex",
+        "TyrantFoothillsHex",
+        "WrestaHex"
+      ],
+      "move": {
+        "OarbreakerHex": null,
+        "TheFingersHex": null
+      }
+    }
+  ],
+  "aliases": {
+    "CallahansPassageHex": [
+      "Callahans Passage"
+    ],
+    "DeadLandsHex": [
+      "Dead Lands"
+    ],
+    "DrownedValeHex": [
+      "Drowned Vale"
+    ],
+    "HeartlandsHex": [
+      "Heartlands"
+    ],
+    "LinnMercyHex": [
+      "Linn of Mercy"
+    ],
+    "LochMorHex": [
+      "Loch Mor"
+    ],
+    "MooringCountyHex": [
+      "Moors",
+      "Mooring County"
+    ],
+    "OarbreakerHex": [
+      "Oarbreaker",
+      "Oarbreaker Isles"
+    ],
+    "ClahstraHex": [
+      "Clahstra"
+    ]
+  }
+}

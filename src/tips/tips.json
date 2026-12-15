@@ -1,0 +1,261 @@
+[
+  {
+    "id": "priorities", "title": "Choosing a run", "tips": [
+      "Check the destination’s stockpile before pulling from the source depot.",
+      "Read map posts and logi chat before duplicating a delivery already on its way.",
+      "Check the next hex over: a quiet front may need shirts more than a busy one.",
+      "Learn one supply lane well enough to recognize its usual shortages.",
+      "Time the whole run, including pulls, crane work, border queues, and the trip home.",
+      "Make cheap, bulky crates near the front when the raw materials take fewer trips.",
+      "Use a quieter factory town if you spend more time waiting than hauling.",
+      "Pick up mine output on an empty trip back to the refinery."
+    ]
+  },
+  {
+    "id": "frontline", "title": "Frontline deliveries", "tips": [
+      "Start a new base with Soldier Supplies (shirts), basic materials (bmats), and medical supplies.",
+      "Tell region chat when shirts arrive at a new spawn.",
+      "Check whether players are spawning there before sending a second load.",
+      "Match ammo to the guns already in the base, including captured weapons.",
+      "Deliver filters with gas masks, bandages with first aid kits, and plasma with trauma kits.",
+      "Try one crate of missing specialty gear before sending a truckload.",
+      "Wait for a request before taking bulky specialty ammo, such as 250 mm shells, to a spawn.",
+      "Keep replacement stock at the depot; a forward bunker can disappear before its crates are used.",
+      "Carry a radio and check map intel before taking cargo across a border.",
+      "Bring a wrench and a few bmats so a stuck or damaged truck needn’t end the run.",
+      "Build missing watchtowers on the return trip, after the delivery.",
+      "Bring stranded refined materials back from the front instead of driving home empty.",
+      "Return borrowed radios, wrenches, and binoculars to a base before redeploying."
+    ]
+  },
+  {
+    "id": "depots", "title": "Depots and stockpiles", "tips": [
+      "Stock the depot that gives frontline truckers the shortest usable route, not necessarily the shortest map distance.",
+      "Refill a midline depot according to how fast crates leave, not how much room is left.",
+      "Pool partial loads at a midline depot before calling for a train.",
+      "Relay containers by flatbed when the last depot has neither water nor rail access.",
+      "Keep public shirts and bmats available to drivers outside your regiment.",
+      "Check that crates are reservable before loading a truck bound for a private stockpile.",
+      "Refresh reserve stockpiles before their timers expire.",
+      "Make a reserve stockpile visible if others need to inspect it without withdrawing from it.",
+      "Treat a public submission as one-way; don’t use public storage as a temporary private buffer.",
+      "At a depot or seaport, crate Rare Metal, Rare Alloys, or Rare Materials for a reserve stockpile.",
+      "Repair damaged vehicle armor before storage. HP damage alone is fine above the disable threshold.",
+      "Check public capacity before releasing a large reserve stockpile.",
+      "Pin a stockpile and compare counts between visits to see what the lane actually consumes.",
+      "Check a container yard’s local color key; white and green don’t mean ‘full’ everywhere."
+    ]
+  },
+  {
+    "id": "loading", "title": "Crates and loading", "tips": [
+      "Use Retrieve Custom and read the maximum shown for that transfer; don’t split every load into batches of 15.",
+      "Allow extra loading time when pulling from a public stockpile.",
+      "A shipping container holds 60 crates. Count containers before calling a freighter.",
+      "Fill containers beside the seaport, not on the loading pad.",
+      "Put compatible crates straight into a shipping container instead of submitting and pulling them again.",
+      "Use resource containers for bulk raw materials; save shipping containers for crates.",
+      "Move bulk fuel in liquid containers rather than filling a shipping container with fuel crates.",
+      "Bring shells on pallets for unloading guns, or in crates for a destination that accepts crated shells.",
+      "Ship eligible base vehicles in MPF crates and upgrade them near the receiving depot.",
+      "For a one-off delivery truck, compare building at the destination garage with shipping a crate of trucks.",
+      "Preload shipping containers before the train arrives, not while it blocks the seaport.",
+      "Use the return containers for maintenance supplies if the route passes a producer."
+    ]
+  },
+  {
+    "id": "road", "title": "Trucks and barges", "tips": [
+      "Start with a Dunne or an R-1 for ordinary frontline crate runs.",
+      "Use petrol in a truck when the speed gain is worth the fuel supply trip.",
+      "Allow more braking distance with a full truck or trailer.",
+      "Use a heavy truck for towing jobs that slow a regular truck to a crawl.",
+      "Use low gear to get a heavy truck moving; switch up once it has speed.",
+      "Mud dragging your truck down? Drive on a dry road, or wash it with water.",
+      "Keep right and leave turning room at garages and depot exits.",
+      "A jeep can beat a truck for a tiny load on a mostly off-road route.",
+      "Take a loaded truck across on a barge when the water route cuts out a long drive.",
+      "Check for a usable landing at both ends before driving onto a barge.",
+      "Use the barge’s own 15 inventory slots as well as the truck on deck.",
+      "Park a shared truck off the pad and leave it unlocked for the next driver."
+    ]
+  },
+  {
+    "id": "water", "title": "Freighters and ports", "tips": [
+      "Use the Ironship’s ten inventory slots for extra crates alongside its shippable cargo.",
+      "Give an Ironship room to turn before entering a crowded seaport.",
+      "Slow down before opening a bridge; close it behind you for road or rail traffic.",
+      "Compare replacing empty containers with spending a long return voyage hauling air.",
+      "Build a one-off Ironship at a shipyard if the MPF vehicle queue is already busy.",
+      "Arrange a mobile crane and flatbeds before landing containers on a shore without a seaport.",
+      "Unload a visiting Bluefin’s scarce crates into the seaport before the ship leaves.",
+      "Leave both sides of the seaport accessible when parking a large ship.",
+      "For a Das Krokodil transfer, choose a seaport at each end.",
+      "For bulk fuel by sea, plan a Tümmler run between pipeline transfer points.",
+      "Check the active cross-ocean ship crossings before routing a long east–west haul overland."
+    ]
+  },
+  {
+    "id": "rail", "title": "Large trains and railways", "tips": [
+      "Count the locomotive when planning a train’s length and the siding it needs.",
+      "Split a train delivery between a driver and a crane operator.",
+      "Tell the engineer ‘two cars forward’ rather than ‘a bit more.’",
+      "Have a crewmate set switches ahead of the locomotive on an unfamiliar route.",
+      "Announce the train’s route in region chat so other crews can plan a meeting point.",
+      "Check for parked trucks and mobile cranes before moving a train through a loading area.",
+      "Bring extra coal for stops and detours; stage a reserve at busy junctions.",
+      "Carry a little reserve coal in a flatbed car if a dedicated coal car isn’t worth the space.",
+      "Supply the caboose with repair materials before running over decaying track.",
+      "Arrange a return load before sending a freight train halfway across the map.",
+      "Use a short train for frequent field-to-refinery trips; more cars mean more loading work.",
+      "Keep the loading siding off the main line, with room for the entire train.",
+      "Build a turnaround loop where a single-ended train would otherwise reverse a long way.",
+      "Test tight curves and clearances with a locomotive before sending the loaded train.",
+      "Add a passing siding where two busy routes share a single track.",
+      "Keep switches close enough together that the driver can set a junction without a long walk.",
+      "Use Town Track for a depot yard on cobbles or bricks.",
+      "At a region border, start track on your side and snap its far end to the existing track across the border.",
+      "Leave a future rail corridor when placing facility foundations."
+    ]
+  },
+  {
+    "id": "small-rail", "title": "Small trains and cranes", "tips": [
+      "Use a Railtruck for loose field resources and a Stowheel for mixed cargo.",
+      "A Tinderbox holds 50 liquid units; a Linerunner holds up to 100 compatible large items.",
+      "Test both ends of a small-rail shuttle before building the rest of the facility around it.",
+      "Rework misplaced small-gauge track within its seven-day demolition window; don’t apply that timer to large rail.",
+      "Point the locomotive forward on the loaded leg of a back-and-forth shuttle.",
+      "Keep gates off a frequently used small-rail line so drivers don’t have to dismount.",
+      "Put a pallet beside the Linerunner when transferring shells or concrete.",
+      "Use a Stowheel to supply an off-road Maintenance Tunnel on an existing rail line.",
+      "Skip the dedicated railway if a truck only needs to make the transfer occasionally.",
+      "Back a flatbed into loading position to shorten the crane’s swing.",
+      "Hold Shift to override crane placement near a structure’s interaction area.",
+      "Use Shift+E in the crane to choose a nearby building after setting cargo on its pad.",
+      "Test the crane’s nearest pickup point as well as its farthest reach before laying track.",
+      "Mark shared crane parking with a sign so the crane is there for the next delivery."
+    ]
+  },
+  {
+    "id": "resources", "title": "Mines, fields, and refining", "tips": [
+      "Refuel busy resource mines with petrol when available instead of making more diesel trips.",
+      "Stage petrol beside a busy mine before its tank runs dry.",
+      "Take a sledgehammer or mobile harvester to component and sulfur fields, not an ordinary hammer.",
+      "Check the field’s reserve count before waiting around for more nodes.",
+      "Harvest salvage by hand tool or mobile harvester when looking for tech materials or rares.",
+      "Take damaged components from an excavator to a Metalworks Factory with a Recycler.",
+      "Use the closest salvage to feed the refinery; source facility salvage elsewhere if that field is busy.",
+      "Collect public refinery output before the stockpile fills.",
+      "Choose Squad output when refining for a group; squadmates collect it at the same refinery.",
+      "Size your field buffer at 30,000 resources per Resource Transfer Station, not per mine.",
+      "Bring salvage to the refinery while waiting for another factory queue slot.",
+      "Check that a train can actually unload at the refinery before connecting a field by rail.",
+      "Pick up sulfur or components on return trips from ammunition or kit facilities."
+    ]
+  },
+  {
+    "id": "manufacturing", "title": "Factories and facilities", "tips": [
+      "Pull materials straight from the refinery for nearby factory orders; skip the depot detour.",
+      "Use a full Mass Production Factory batch when the per-crate discount matters more than a quick delivery.",
+      "Save a long factory order for the end of your session; run short orders while you’re nearby.",
+      "Check Factory and MPF order status from the map before driving back for pickup.",
+      "Hold Shift when adding or removing matching Factory order entries to fill or clear them together.",
+      "Look for an underused factory queue for shirts and medical supplies.",
+      "Stock public container yards with usable pairs, such as rifles and their matching ammo.",
+      "Place input-heavy processes near their raw materials; place bulky outputs near their receiving depot.",
+      "Check existing public facilities before building a second copy of an expensive upgrade.",
+      "Plan the loading spots and crane reach before pouring foundations.",
+      "Separate cmat and maintenance-supply production when public orders compete for the same building.",
+      "Post the intended recipe at a public facility so visitors know which order to set.",
+      "Keep shared infrastructure accessible to the people who may need to repair or reconnect it.",
+      "Fill parallel orders for the same recipe before powering a second building.",
+      "Five parallel orders make five batches per cycle; a single order still takes the full cycle.",
+      "Include the station’s crane in your power budget, not just its production buildings.",
+      "Keep simultaneous loads within 30 MW per network; more generators on the same grid won’t raise that limit."
+    ]
+  },
+  {
+    "id": "power", "title": "Fuel, power, and pipes", "tips": [
+      "Put a coal-fired generator near its coal source when a power line is easier to supply than a fuel route.",
+      "Compare imported fuels by energy per container, not just by liters.",
+      "Collect sulfur from a Sulfuric Reactor for recipes that would otherwise need imported sulfur.",
+      "Use a water container for an isolated Power Station if it doesn’t justify a pipeline.",
+      "Use overhead or underground pipe at crossings; leave clearance for trucks and trains.",
+      "Check total demand on a shared pipe network before blaming its length for low flow.",
+      "Fit a Pipeline Valve on the supply side, not directly on an input socket.",
+      "Insulate exposed pipelines where freezing would interrupt the facility.",
+      "Pipe crude oil to the destination if it needs several different refined fuels.",
+      "Allow time for a Liquid Transfer Station to refill between trainloads.",
+      "Check water access before committing to a coal-refining or steel site."
+    ]
+  },
+  {
+    "id": "production", "title": "Materials, pads, and big orders", "tips": [
+      "Make cmats from salvage alone, or stretch the salvage with local petrol or coke.",
+      "Compare importing heavy oil for pcons with hauling finished pcons by train.",
+      "Use a Coal Liquefier for component-free concrete if coal and water are available.",
+      "Build pallets at a Small Assembly Station beside a busy shell facility.",
+      "Put the pallet pad, Material Transfer Station, and truck loading spot within reach of one crane.",
+      "Compare hauling pallets of shells with hauling explosive materials and making shells near the front.",
+      "Use an Assembly Bay for sandbags, barbed wire, and metal beams near a construction site.",
+      "Use a Tripod Factory for tripods when the regular factory queues are backed up.",
+      "Make uniforms at a base Infantry Kit Factory before buying a specialist modification.",
+      "Take disassembled Infantry Kit Factory crates to a depot or seaport before sending them to bases.",
+      "Stage base rifle crates at a Special-Issue Firearms Assembly for Clancy-Raca or Auger orders; don’t queue them at the MPF.",
+      "Ship assembly materials to a forward upgrade pad; make its cmats locally when salvage is plentiful.",
+      "Compare vetting one vehicle with building another before spending scarce assembly materials.",
+      "Budget rare metals for the Naval Works and Dry Dock, not just the ship.",
+      "Prepare ship parts before tying up a Dry Dock with the hull."
+    ]
+  },
+  {
+    "id": "upkeep", "title": "Building and upkeep", "tips": [
+      "Read hourly maintenance-supply consumption at the base or Maintenance Tunnel before packing a load.",
+      "Set the tunnel’s range and filters so your msupps go to the structures you maintain.",
+      "Mark a controlled-decay project with a sign so another driver doesn’t resupply it.",
+      "Produce maintenance supplies by a salvage source instead of trucking loose salvage to the factory.",
+      "Deliver crated maintenance supplies by truck when loose supplies would take too many slots.",
+      "Feed gravel and construction materials to Construction Equipment for unattended building work.",
+      "If coal is out of the way, make gravel from salvage at a Concrete Mixer or Refinery.",
+      "Use a small flatbed railcar to deliver large construction materials straight to a blueprint.",
+      "Leave extra rail clearance beside bunkers you plan to upgrade to concrete.",
+      "Share a fire truck with neighboring facilities and tell people where it’s parked.",
+      "Plan upkeep for shared defenses before building a separate perimeter around each facility."
+    ]
+  },
+  {
+    "id": "tech", "title": "Technology and early war", "tips": [
+      "During Resistance, scout the next war’s logistics towns at the State of the War Tent in Home Region.",
+      "Check the Engineering Center’s upcoming unlocks; don’t schedule production around a fixed war day.",
+      "Refine tech materials into alloys and take them to the Engineering Center to make prototype kits.",
+      "Making the prototype kit advances tech; you don’t have to build the finished item for that credit.",
+      "Bring vehicle prototype kits to a garage near the front instead of driving the finished vehicles across the map.",
+      "Inspect the starting stock at midline depots before queuing more rifles and ammunition.",
+      "Check whether the front has a weapon unlocked before delivering crates of its ammunition.",
+      "Until pipes unlock, move oil between the well and refinery by fuel truck or small train.",
+      "Check a town’s Industry progress before promising deliveries from a depot that hasn’t been rebuilt.",
+      "Post your early facility plan on a sign or map post before neighboring builders pour foundations."
+    ]
+  },
+  {
+    "id": "air", "title": "Aircraft logistics", "tips": [
+      "Wear an Engineer Uniform when handling small aircraft parts; you can submit and assemble them by hand.",
+      "Use the Aircraft Depot to store or repackage small aircraft parts before sending them onward.",
+      "Before a transport aircraft takes off, count seats and check every passenger’s Pilot or Paratrooper Uniform.",
+      "Don’t give a large item to a passenger wearing a Paratrooper Uniform."
+    ]
+  },
+  {
+    "id": "teamwork", "title": "Queues and shared logistics", "tips": [
+      "Put labor-intensive factories behind the front so staffing them doesn’t eat slots in a queued hex.",
+      "While waiting at a border, restock a nearby mine or tunnel; watch your queue notification.",
+      "For urgent cargo, ask a returning driver about a truck handoff at the border.",
+      "Using Return Home to redeploy in the same region? Your reserved slot lasts two minutes.",
+      "Ask before using a private facility’s stored inputs, even if its production line is idle.",
+      "Leave access from a public resource field to the road when laying out your facility.",
+      "Ask neighboring builders about their planned tracks and foundations before placing your own.",
+      "Trade for a one-off batch of steel or pcons instead of building a line you won’t use again.",
+      "Ask an existing train builder for a locomotive before setting up your own production chain.",
+      "Pair a new player with an experienced crane operator or engineer on a freight run.",
+      "Use the facility calculator to compare raw inputs and energy before committing to a recipe."
+    ]
+  }
+]

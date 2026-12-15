@@ -1,33 +1,19 @@
 import { describe, it, expect } from 'vitest'
-import { mpfLine, mpfLine5, productionRecipes, buildingRecipes } from './production-recipes.js'
+import { productionRecipes, buildingRecipes } from './production-recipes.js'
 import meta from '../../parser/data/metadata.json' with { type: 'json' }
 
-describe('MPF discount math', () => {
-  it('never zeroes out a 1-unit material (regression: Coke Cloth)', () => {
-    // Coke's Factory crate recipe needs exactly 1 Cloth; per-crate flooring
-    // (floor(1*0.9)…) summed to 0 and dropped the required input entirely.
-    const out = mpfLine([{ codeName: 'Cloth', quantity: 1 }])
-    expect(out).toEqual([{ codeName: 'Cloth', quantity: 5 }])
+describe('catalog recipes use the same logistics plan as the calculator', () => {
+  it('uses the verified shippable pack price, including the Freighter’s five build cycles', () => {
+    const row = productionRecipes('Freighter', meta.Freighter).find(r => r.kind === 'mpf-veh')
+    expect(row.baseInputs).toEqual([{ codeName: 'Cloth', quantity: 7500 }])
+    expect(row.inputs[0].codeName).toBe('Cloth')
+    expect(row.inputs[0].quantity).toBeCloseTo(5250)
+    expect(row.outputs).toEqual([{ codeName: 'Freighter', quantity: 15, disp: '5c' }])
+    expect(productionRecipes('RelicTruck', meta.RelicTruck).some(r => r.kind === 'mpf-veh')).toBe(false)
   })
-
-  it('discounts a 2-unit material across the whole order', () => {
-    const out = mpfLine([{ codeName: 'Water', quantity: 2 }])
-    expect(out).toEqual([{ codeName: 'Water', quantity: 11 }])
-  })
-
-  it('applies the shippable-crate multiplier for vehicles/structures', () => {
-    // 1 unit * 3 units-per-shippable-crate * 3.5 discount total = 10.5 -> 10
-    const out = mpfLine5([{ codeName: 'Steel', quantity: 1 }])
-    expect(out).toEqual([{ codeName: 'Steel', quantity: 10 }])
-  })
-
-  it('real FacilityCoal1 (Coke) MPF needs > 0 Cloth', () => {
-    const cr = meta.FacilityCoal1?.crateCost
-    expect(cr && cr.length).toBeTruthy()
-    const out = mpfLine(cr)
-    const cloth = out.find(o => o.codeName === 'Cloth')
-    expect(cloth, 'Coke MPF must require Cloth').toBeTruthy()
-    expect(cloth.quantity, 'Cloth must not be dropped to 0').toBeGreaterThan(0)
+  it('applies each successive MPF discount separately to each material', () => {
+    const row = productionRecipes('ATRifleTC', meta.ATRifleTC).find(r => r.kind === 'mpf-item')
+    expect(row.inputs).toEqual([{ codeName: 'Cloth', quantity: 550 }, { codeName: 'Wood', quantity: 24 }])
   })
 })
 describe('Factory/MPF rows only for genuine Factory/MPF items', () => {
@@ -105,6 +91,12 @@ describe('energy output + icons in recipe rows', () => {
 describe('build facility is data-driven (not blanket Garage)', () => {
   const buildRow = (code) => productionRecipes(code, meta[code]).find(r => r.kind === 'build')
 
+  it('shows the same Sky-Hauler build on the vehicle and its crane track', () => {
+    const row = buildRow('LargeCrane')
+    expect(row).toMatchObject({ iconKey:'CraneRailTrackSpline', label:'Crane Railway Track',
+      inputs:[{ codeName:'FacilityMaterials2', quantity:250 }] })
+    expect(buildingRecipes('CraneRailTrackSpline')).toContainEqual(row)
+  })
   it('boats (Barge) build at the Shipyard', () => {
     const r = buildRow('Barge')
     expect(r.iconKey).toBe('Shipyard')
@@ -129,6 +121,9 @@ describe('build facility is data-driven (not blanket Garage)', () => {
     const r = buildRow('TruckW')
     expect(r.iconKey).toBe('MapIconVehicle')
     expect(r.label).toBe('Garage')
+  })
+  it('applies the shipyard build cycles to the catalog cost', () => {
+    expect(buildRow('Freighter').inputs).toEqual([{ codeName: 'Cloth', quantity: 500 }])
   })
   it('construction-yard structures (ShippingContainer) keep Construction Yard', () => {
     const r = buildRow('ShippingContainer')
@@ -170,13 +165,14 @@ describe('MPF eligibility for shippable structures', () => {
       const recs = productionRecipes(code, meta[code])
       const mpf = recs.find(r => r.kind === 'mpf-veh' && r.label === 'Mass Production Factory')
       expect(mpf, `${code} should have an MPF build row`).toBeTruthy()
-      expect(mpf.outputs).toEqual([{ codeName: code, quantity: 1, disp: '5c' }])
+      expect(mpf.outputs).toEqual([{ codeName: code, quantity: 15, disp: '5c' }])
     })
   }
   it('Shipping Container MPF cost = 100 Cloth * 3 units * 3.5 discount = 1050', () => {
     const mpf = productionRecipes('ShippingContainer', meta.ShippingContainer)
       .find(r => r.kind === 'mpf-veh')
-    expect(mpf.inputs).toEqual([{ codeName: 'Cloth', quantity: 1050 }])
+    expect(mpf.inputs[0].codeName).toBe('Cloth')
+    expect(mpf.inputs[0].quantity).toBeCloseTo(1050)
   })
 })
 describe('world structures without a known build location are not mislabeled', () => {
@@ -291,10 +287,14 @@ describe('buildingRecipes — RECIPES infobox for production buildings', () => {
     expect(recs.every(r => r.kind === 'facility-out')).toBe(true)
     expect(recs.every(r => r.iconKey === 'FacilityRefinery1')).toBe(true)
   })
-  it('pure-power recipes (Energy only) are excluded from a building\'s RECIPES', () => {
-    // Power Station base recipe outputs only Energy → not listed.
+  it('preserves the authored crate output channel', () => {
+    const recipe = buildingRecipes('FacilityFactorySmallArms').find(r => r.outputs.some(o => o.codeName === 'ArmourUniformC'))
+    expect(recipe.outputs[0]).toMatchObject({ channel: 'crate', quantity: 10 })
+    expect(recipe.inputs[0]).toMatchObject({ channel: 'item' })
+  })
+  it('lists a generator recipe with its power output rather than a synthetic item', () => {
     const recs = buildingRecipes('FacilityPowerOil', meta.FacilityPowerOil)
-    expect(recs.every(r => r.outputs.length > 0)).toBe(true)
+    expect(recs.some(r => !r.outputs.length && r.powerDelta > 0)).toBe(true)
     expect(recs.every(r => r.outputs.some(o => o.codeName === 'Energy'))).toBe(false)
   })
   it('Factory lists its crate items (gated by productionCategories)', () => {
@@ -310,6 +310,11 @@ describe('buildingRecipes — RECIPES infobox for production buildings', () => {
     expect(recs.length).toBeGreaterThan(0)
     expect(recs.some(r => r.outputs[0].disp === '9c')).toBe(true)
     expect(recs.some(r => r.outputs[0].disp === '5c')).toBe(true)
+  })
+  it('lists Construction Yard container builds from the same native plan', () => {
+    const recipes = buildingRecipes('ConstructionYard')
+    expect(recipes.find(r => r.outputs[0].codeName === 'ShippingContainer')?.inputs)
+      .toEqual([{ codeName: 'Cloth', quantity: 100 }])
   })
   it('a non-production building returns no recipes', () => {
     const recs = buildingRecipes('WatchTower', meta.WatchTower)

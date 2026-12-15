@@ -1,92 +1,69 @@
 <script setup>
-import { inject, computed } from 'vue'
-import { metadata } from '../game-data.mjs'
-const props = defineProps(['text', 'items']);
+import { computed, inject } from 'vue'
+import { matchesFaction } from './items.js'
 
-const settings = inject('settings');
-const shoppingList = inject('shoppingList');
-
-const factionCrates = computed(() => {
-  return props.items.filter((name) => {
-    return !metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden;
-  });
-});
-
+const props = defineProps(['text', 'items', 'editing'])
+const settings = inject('settings')
+const shoppingList = inject('shoppingList')
+const target = inject('targetStockpile')
+const source = inject('sourceStockpile')
+const both = Object.keys(source).length > 0 && Object.keys(target).length > 0
+const crates = computed(() => props.items.filter(name => matchesFaction(name, settings)))
+const count = stock => crates.value.reduce((sum, code) => sum + (stock[code]?.countTotal ?? 0), 0)
 const status = computed(() => {
-  if (props.items.every((name) => !settings.hiddenCrates.includes(name))) {
-    return true;
-  } else if (props.items.every((name) => settings.hiddenCrates.includes(name))) {
-    return false;
-  }
-  return undefined;
-});
+  const hidden = props.items.filter(code => settings.hiddenCrates.includes(code)).length
+  if (!hidden) return true
+  return hidden === props.items.length ? false : 'mixed'
+})
 
-function processClick() {
-  const remove = status.value; // status will be updated after updating settings
-  settings.hiddenCrates = settings.hiddenCrates.filter((name) => !props.items.includes(name));
-  if (remove) {
-    settings.hiddenCrates = settings.hiddenCrates.concat(props.items);
-    for (const name of props.items) {
-      shoppingList[name] = 0;
-    }
-  }
-  //console.log(remove, settings.hiddenCrates);
+function toggle() {
+  const hide = status.value === true
+  const hidden = settings.hiddenCrates.filter(code => !props.items.includes(code))
+  settings.hiddenCrates = hide ? hidden.concat(props.items) : hidden
+  if (hide) for (const code of props.items) shoppingList[code] = 0
 }
-
-const targetStockpile = inject('targetStockpile');
-const sourceStockpile = inject('sourceStockpile');
-
-function categoryCount(stockpile) {
-  let sum = 0;
-  for (const item of factionCrates.value) {
-    if (stockpile[item]) {
-      sum += stockpile[item].countTotal;
-    }
-  }
-  return sum;
-}
-
-//console.log(factionCrates.value, targetStockpile, sourceStockpile)
 </script>
 
 <template>
-  <div @click="processClick()">
-    <span :style="{ color: { true: '#090', false: '#900', undefined: 'orange' }[status] }">
-      {{ { true: '+', false: '−', undefined: '~' }[status] }}
-    </span>
+  <button type="button" :aria-pressed="editing ? undefined : status" :disabled="!editing && !items.length" @click="!editing && toggle()">
+    <span aria-hidden="true">{{ status === 'mixed' ? '~' : status ? '+' : '−' }}</span>
     {{ text }}
-
-    <i class="count">
-      <template v-if="Object.keys(sourceStockpile).length > 0 && Object.keys(targetStockpile).length > 0">
-        {{ categoryCount(sourceStockpile) }}+{{ categoryCount(targetStockpile) }}
-      </template>
-      <template v-else>
-        {{ categoryCount(sourceStockpile) + categoryCount(targetStockpile) }}
-      </template>
-    </i>
-  </div>
+    <i v-if="both">{{ count(source) }}+{{ count(target) }}</i>
+    <i v-else>{{ count(source) + count(target) }}</i>
+  </button>
 </template>
 
 <style scoped lang="sass">
-div
-  opacity: 0.75
+button.stockpile-filter
+  display: block
+  max-width: 100%
+  background: none
+  border: none
+  padding: 0
   cursor: pointer
+  opacity: .75
+  color: inherit
+  font: inherit
   font-style: italic
-  white-space: nowrap
-
+  text-align: left
+  white-space: normal
+  overflow-wrap: anywhere
   span
+    color: #090
     font-weight: bold
     font-size: 20px
-    position: relative
     margin-right: 2px
+    position: relative
     top: 2px
-  
-  .count
+  &[aria-pressed='false'] span
+    color: #900
+  &[aria-pressed='mixed'] span
+    color: orange
+  i
     color: #999
     font-size: 10px
     position: relative
     top: -1px
-
-  &:hover
+  &:hover, &:focus-visible
     opacity: 1
 </style>

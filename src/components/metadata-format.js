@@ -9,25 +9,8 @@ import { vehicleArmamentRows } from './vehicle-armament-rows.mjs'
 // extracts the fields the official Foxhole wiki shows in its infoboxes
 // (fetched via the wiki.gg API) and labels them cleanly with units.
 
-const NOISE_TOP = new Set([
-  'objectPath', 'iconPath', 'subTypeIconPath', 'mapIconType', 'uiCategory',
-  'chassisName', 'itemProfileType', 'vehicleProfileType',
-  'vehicleMovementProfileType', 'profileType', 'itemCategory',
-  'equipmentSlot', 'itemType', 'displayName', 'description',
-  'isLarge', 'canBeCrated', 'vehiclesPerCrateBonus', 'boostSpeedModifier',
-  'boostGasUsageModifier', 'depthCutoffForSwimDamage', 'shippableType',
-  'vehicleBuildType', 'canUseStructures', 'supportsVehicleMounts',
-  'buildLocationType', 'maxHealth', 'blueprintSeats',
-])
-
-// Sub-objects that are fully internal / physics detail.
-const NOISE_SUBS = new Set([
-  'itemProfile', 'vehicleProfile', 'vehicleMovementProfile', 'structureProfile',
-  'productionCategories', 'fuelTank',
-])
-
 function crateLine(v) {
-  return v.quantityPerCrate != null ? v.quantityPerCrate : null
+  return v.quantityPerCrate > 0 ? v.quantityPerCrate : null
 }
 
 const enumLabel = v => v?.replace(/^[^:]+::/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -50,17 +33,15 @@ function accuracyCone(v) {
   return `${lo}°–${hi}°`
 }
 
-// Returns { class, rows:[{label,value}], usedPaths:Set }.
+// Each row retains its source path for semantic grouping in detail-layout.mjs.
 export function formatEntry(codeName, v) {
-  const used = new Set()
   const rows = []
   const push = (label, value, path, link) => {
     if (value === undefined || value === null || value === '') return
-    const row = { label, value }
+    const row = { label, value, path }
     if (typeof link === 'string') row.code = link
     else if (Array.isArray(link)) row.items = link
     rows.push(row)
-    if (path) used.add(path)
   }
 
   const cls = classify(v)
@@ -118,33 +99,8 @@ export function formatEntry(codeName, v) {
       if (v.equipmentSlot && v.equipmentSlot !== 'None') push('Slot', v.equipmentSlot, 'equipmentSlot')
       break
     }
-    case 'Land Vehicle':
-    case 'Ship':
-    case 'Aircraft': {
-      const vd = v.vehicleData
-      // Health + disable moved to the "Resistances" block (ItemDetail renders
-      // item.resistances). Mark used so they aren't listed as unformatted.
-      if (vd?.maxHealth != null) {
-        used.add('vehicleData.maxHealth')
-        used.add('minorDamagePercent')
-      }
-      // Armour: rendered in the Resistances block (ItemDetail), not the main
-      // infobox. Keep the fields marked used so they aren't listed as unformatted.
-      if (vd?.tankArmour != null || v.armourType) {
-        used.add('vehicleData.tankArmour')
-        used.add('armourType')
-      }
-      // Operational values are rendered once, from the joined vehicle details.
-      break
-    }
     case 'Structure': {
       const sd = v.structureData
-      // Health + armour type moved to the "Resistances" block (ItemDetail
-      // renders item.resistances). Mark used so they aren't unformatted.
-      if (sd?.maxHealth != null) {
-        used.add('structureData.maxHealth')
-        used.add('armourType')
-      }
       if (sd?.decayStartHours != null && sd.decayStartHours !== 0) push('Decay starts', `${sd.decayStartHours.toFixed(1).replace(/\.0$/, '')}h`, 'structureData.decayStartHours')
       if (sd?.decayDurationHours != null && sd.decayDurationHours !== 0) push('Decay over', `${sd.decayDurationHours.toFixed(1).replace(/\.0$/, '')}h`, 'structureData.decayDurationHours')
       if (sd?.storedItemCapacity != null && sd.storedItemCapacity !== 0) push('Inventory', `${sd.storedItemCapacity}`, 'structureData.storedItemCapacity')
@@ -156,7 +112,7 @@ export function formatEntry(codeName, v) {
     }
   }
 
-  if (v.itemType === 'item') {
+  if (v.itemType === 'item' || cls === 'Ammunition') {
     itemDetailRows(v, push, rows)
     if ((v.ammoData ?? v.ammoStats)?.explosionRadius > 0) {
       const damage = rows.find(r => r.label === 'Damage')
@@ -170,12 +126,6 @@ export function formatEntry(codeName, v) {
   else if (v.itemType === 'vehicle') { vehicleDetailRows(v, push); vehicleArmamentRows(v, push) }
   if (v.itemType === 'structure') structureDetailRows(v, push)
   stockpileDetailRows(v, push)
-
-  // Build / MPF / Factory costs are surfaced in the dedicated "Production"
-  // infobox (see production-recipes.js), not here. Mark the fields used so they
-  // don't appear in the unformatted-fields list.
-  if (v.buildCost && v.buildCost.length) used.add('buildCost')
-  if (v.crateCost && v.crateCost.length) used.add('crateCost')
 
   // Repair cost (unified for vehicles + structures): paid in Basic Materials
   // (Cloth); rendered above the Upgrade from row (or alone when no build cost).
@@ -199,7 +149,7 @@ export function formatEntry(codeName, v) {
   if (v.singleRetrieveTime > 0) push('Single retrieval time', `${v.singleRetrieveTime} s`, 'singleRetrieveTime')
   if (v.crateRetrieveTime > 0) push('Crate retrieval time', `${v.crateRetrieveTime} s`, 'crateRetrieveTime')
 
-  return { class: subhead, rows, used, missing: missingFields(cls, new Set(rows.map(r => r.label))) }
+  return { class: subhead, rows }
 }
 
 // Behavourial class from itemType + which combat/transport sub-objects exist.
@@ -207,12 +157,15 @@ export function formatEntry(codeName, v) {
 // firearms that merely also carry a grenadeData sub-object with zeroed fields.
 export function classify(v) {
   if (v.frameOf) return 'Aircraft frame'
+  // Some ammo pickups are cooked under Vehicles but carry an item profile and no vehicle stats.
+  if (v.itemCategory !== 'Parts' && v.itemProfileType?.endsWith('Ammo') && !v.vehicleData && !v.weaponData && !v.grenadeData) return 'Ammunition'
   if (v.itemType === 'structure') return 'Structure'
   if (v.itemType === 'vehicle') {
     if (v.airData) return 'Aircraft'
     if (v.shipData) return 'Ship'
     return 'Land Vehicle'
   }
+  if (v.deployedMount) return 'Mount/Deployed'
   if (v.weaponData?.maxAmmo === 0 && v.grenadeData) return 'Grenade/Thrown'
   if (v.weaponData && v.ammoData) return 'Firearm'
   if (v.weaponData && v.meleeData) return 'Melee Weapon'
@@ -252,26 +205,4 @@ export function missingFields(cls, surfacedLabels) {
   const want = WIKI_FIELDS[cls]
   if (!want) return []
   return want.filter(f => !surfacedLabels.has(f)).sort()
-}
-
-// List raw fields that were NOT surfaced by the infobox, with their values.
-export function unformattedFields(codeName, v, used) {
-  const fmtVal = x => (typeof x === 'object' && x !== null) ? JSON.stringify(x) : String(x)
-  const out = []
-  for (const [k, val] of Object.entries(v)) {
-    if (NOISE_TOP.has(k)) continue
-    if (NOISE_SUBS.has(k)) continue
-    if (used.has(k)) continue
-    if (typeof val === 'object' && val !== null) {
-      // nested object: list its own keys if not consumed
-      for (const sk of Object.keys(val)) {
-        if (used.has(`${k}.${sk}`)) continue
-        out.push({ k: `${k}.${sk}`, v: fmtVal(val[sk]) })
-      }
-    } else if (!used.has(k)) {
-      out.push({ k, v: fmtVal(val) })
-    }
-  }
-  out.sort((a, b) => a.k.localeCompare(b.k))
-  return out
 }

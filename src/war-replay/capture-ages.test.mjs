@@ -1,0 +1,92 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils'
+import { expect, it, vi } from 'vitest'
+import MapSubhexNames from '../war-map/MapSubhexNames.vue'
+import { nativeSites } from '../war-map/subregions.mjs'
+import { nativeHistory } from './native-history.mjs'
+import { captureAges } from './capture-ages.mjs'
+import { mapAt, readWar } from './model.mjs'
+
+const region = 'DeadLandsHex', site = nativeSites(region)[0]
+const w = 'WARDENS', c = 'COLONIALS'
+const visible = (observations, time) => mapAt([{ ...site, observations }], time).get(region)?.sites[0]
+
+it('times only confirmed changes between opposing owners and ignores upgrades, losses and neutral interludes', () => {
+  const rows = [[1,'NONE','opening'],[10,w],[20,null],[30,w],[40,'NONE'],[50,c],[70,c],[80,null],[90,c],[100,w]]
+  for (const [t, expected] of [[10],[30],[40],[49],[50,50],[79,50],[80],[90,50],[100,100]]) {
+    expect(visible(rows,t).takenAt).toBe(expected)
+  }
+  expect(visible([[1,w,'opening'],[33,c]],33).takenAt).toBe(33)
+  expect(visible([[1,null],[33,c]],33).takenAt).toBeUndefined()
+})
+
+it('uses a dated Lost actor even when the previous capture is missing, never a later loss', () => {
+  const entry = { id:'able-143', shard:'able', war:143, startAt:1, endAt:100 }
+  const { sites } = readWar({ ...entry, schemaVersion:1, regions:[{ id:region }],
+    sites:[{ ...site, region:0, lostBy:{ 10:w, 70:c } }], graph:[], map:[[10,0,null],[33,0,c],[44,0,c],[70,0,null]] },entry)
+  const at = t => mapAt(sites,t).get(region)?.sites[0]
+  expect(at(9)).toBeUndefined()
+  expect(at(10).takenAt).toBeUndefined()
+  expect(at(49).takenAt).toBe(33)
+  expect(at(70).takenAt).toBeUndefined()
+})
+
+it('keeps in-tab changes through neutral/build polls and minute compaction, resetting on a new war', () => {
+  let points = []
+  const step = (t, teamId, flags=0, warId='live') => {
+    const marker = { ...site.coordinates, iconType:45, teamId, flags }
+    points = nativeHistory(points, { warId, anchorMs:1000, phase:'Conquest', capturedAt:new Date(t*1000).toISOString(),
+      regions:{ [region]:{ mapItems:[marker], casualties:{ wardens:0, colonials:0 } } } })
+    return points.at(-1).controls
+  }
+  const event = mapAt([{ ...site, observations:[[1,w],[50,c]] }],70)
+  const age = (controls, at=100, reports=event) => captureAges(controls,reports,at).times.get(site.id)
+  expect(age(step(10,w))).toBeUndefined()
+  expect(age(step(20,c,4))).toBeUndefined()
+  expect(age(step(30,'NONE'))).toBeUndefined()
+  const first = step(55,c)
+  expect(age(first,55,new Map())).toBe(55)
+  expect(age(first)).toBe(50)
+  step(56,w)
+  expect(age(step(58,c))).toBe(58)
+  expect(age(step(7400,c),7400)).toBe(58)
+  expect(age(first)).toBe(50)
+  expect(age(step(7401,c,0,'next'),7401,new Map())).toBeUndefined()
+})
+
+it('ticks each live age at its own minute boundary and freezes immediately on rewind', async () => {
+  vi.useFakeTimers({ now:159500 })
+  const wrapper = mount(MapSubhexNames, { props:{ live:true, time:159, places:[
+    {name:'North',px:80,py:100,takenAt:100}, {name:'South',px:220,py:100,takenAt:120}],
+    view:[0,0,300,200], pixelsPerUnit:1, icons:[] } })
+  const ages = () => wrapper.findAll('tspan').map(t => t.text())
+  try {
+    expect(ages()).toEqual(['0m','0m'])
+    await vi.advanceTimersByTimeAsync(500)
+    expect(ages()).toEqual(['1m','0m'])
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(ages()).toEqual(['1m','1m'])
+    await wrapper.setProps({live:false,time:165})
+    await vi.advanceTimersByTimeAsync(120000)
+    expect(ages()).toEqual(['1m','0m'])
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { wrapper.unmount(); vi.useRealTimers() }
+})
+
+it('shows days, hours and minutes below the name at the selected time, not the wall clock', async () => {
+  const wrapper = mount(MapSubhexNames, { props:{ places:[{name:'Town Town Base T2',px:150,py:100,takenAt:100}],
+    view:[0,0,300,200], pixelsPerUnit:1, icons:[] } })
+  for (const [time, elapsed] of [[99,''],[100,'0m'],[3699,'59m'],[3700,'1h'],[5500,'1h 30m'],[86500,'1d'],[94240,'1d 2h 9m']]) {
+    await wrapper.setProps({ time })
+    const name = wrapper.get('text')
+    expect(name.element.firstChild.textContent).toBe('Town')
+    expect(name.find('tspan').exists()).toBe(!!elapsed)
+    if (elapsed) {
+      const line = name.get('tspan')
+      expect(line.text()).toBe(elapsed)
+      expect(line.attributes('x')).toBe(name.attributes('x'))
+      expect(Number(line.attributes('dy'))).toBeGreaterThan(10)
+    }
+  }
+  wrapper.unmount()
+})

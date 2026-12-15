@@ -305,6 +305,9 @@ def generate(root, examples, version='current'):
                 if labels != [row[2]['DisplayName']['SourceString'] for row in section]:
                     raise ValueError(f'U68 {kind} witness mismatch in section {i + 1}')
         extra['seaportVehicles'] = [r[0] for r in seaport_vehicles]
+        # A check for recognizable English rows, never a translation or position lookup.
+        extra['englishNames'] = {row[0]: row[2]['DisplayName']['SourceString']
+                                 for section in (*rows, seaport_vehicles) for row in section}
         scope = 'Standard full public Town Base, land Storage Depot and Seaport; U68 Town Base and Seaport captures verified.'
     else:
         scope = SCOPE.format(version=version.upper())

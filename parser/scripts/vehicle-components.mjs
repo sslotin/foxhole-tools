@@ -29,6 +29,16 @@ const airParams = row => pick(row, {
   positiveStallAngle: 'PositiveStallAngle', negativeStallAngle: 'NegativeStallAngle', skinFriction: 'SkinFriction',
 });
 
+// Keep unreferenced cooked rows accessible, without inferring vehicle ownership from key prefixes.
+export function vehicleComponentProfiles({ roomRows, aircraftPartRows, airSurfaceRows }) {
+  const project = (rows, normalize) => Object.fromEntries(Object.entries(rows ?? {}).map(([key, row]) => [key, normalize(row) ?? {}]));
+  return {
+    shipRooms: project(roomRows, roomDynamic),
+    aircraftParts: project(aircraftPartRows, partDynamic),
+    airSurfaces: project(airSurfaceRows, airParams),
+  };
+}
+
 function rowFor(rows, key) {
   if (key !== undefined && rows && Object.hasOwn(rows, key)) return rows[key];
 }
@@ -115,4 +125,17 @@ export function extractVehicleComponents(data, { roomRows, aircraftPartRows, air
     ...(shipRooms.length ? { shipRooms } : {}),
     ...(slots.length || surfaces.length ? { aircraftComponents: { slots, surfaces } } : {}),
   };
+}
+
+/** Aircraft Depot assembly BOM: reject partial exports instead of returning partial ingredients. */
+export function extractAircraftParts(data) {
+  const slots = entriesOfType(data, SLOT_TYPES);
+  if (!slots.length) return null;
+  const counts = new Map();
+  for (const slot of slots) {
+    const part = gameKey(slot.Properties?.BasePartCodeName);
+    if (!part) return null;
+    counts.set(part, (counts.get(part) || 0) + 1);
+  }
+  return [...counts];
 }

@@ -4,31 +4,20 @@ import { gameIconUrl } from '../game-icon.mjs'
 import { relevantItems, getTarget, isDisplayed } from './items.js'
 import { metadata } from '../game-data.mjs'
 
-const props = defineProps(['name', 'stat']);
+const props = defineProps({ name: String, shortName: String, workspace: Boolean, editing: Boolean, displayAtZero: Boolean, formulaTarget: Number });
 const name = props.name;
 
 const activeReport = inject('activeReport');
 const referenceReport = inject('referenceReport');
 const settings = inject('settings');
 
-const data = {...activeReport.items[name], ...relevantItems[name], ...metadata[name]};
-
-data.count = (data.count === undefined ? 0 : data.count);
-
-function formatChange(count) {
-    if (count > 0) {
-        return "+" + count;
-    } else {
-        return "−" + (-count);
-    }
-}
-
-let countChange = 0;
-
-if (referenceReport !== undefined) {
-  const prevCount = referenceReport.items[name];
-  countChange = data.count - (prevCount === undefined ? 0 : prevCount.count);
-}
+// InventoryReport remounts on a scan change. A missing row in a sparse
+// shared scan is a zero, even when the comparison still has that item.
+const data = metadata[name]
+const short = data.short ?? relevantItems[name]?.short
+const count = activeReport.items[name]?.count ?? 0
+const countChange = referenceReport ? count - (referenceReport.items[name]?.count ?? 0) : 0
+const delta = (countChange > 0 ? '+' : '−') + Math.abs(countChange)
 
 function interpolate(a, b, t) {
   function f(x, y) {
@@ -42,31 +31,21 @@ const gold = [255, 221, 0];
 const grey = [221, 221, 221];
 
 const color = computed(() => {
-  //console.log('!!! computed !!!');
-  const target = getTarget(name, settings);
-  const percentage = (target == 0 ? 1 : Math.min(data.count == 0 ? 0 : data.count / target + 0.2, 1));
-  return (percentage < 0.5 ? interpolate(red, gold, percentage * 2) : interpolate(gold, grey, percentage * 2 - 1));  
-  //return getTarget(data, settings);
-});
+  const target = props.workspace ? props.formulaTarget : getTarget(name, settings)
+  const percentage = target === 0 ? 1 : count === 0 ? 0 : Math.min(count / target + 0.2, 1)
+  return percentage < 0.5 ? interpolate(red, gold, percentage * 2) : interpolate(gold, grey, percentage * 2 - 1)
+})
 
-/*
-let s = 0;
-
-for (const [name, itemData] of Object.entries(relevantItems)) {
-  if (getTarget(itemData, settings.warden) > 0 && metadata[name].hasOwnProperty('quantityPerCrate') && (!metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden)) {
-    //console.log(name, getTarget(itemData, settings.warden), metadata[name].quantityPerCrate);
-    s += getTarget(itemData, settings.warden) / metadata[name].quantityPerCrate;
-  }
+if (!props.workspace && name === 'SoldierSupplies' && count > settings.targetShirts) {
+  settings.targetShirts = count
 }
 
-console.log('Total:', s);
-*/
+const shown = computed(() => props.workspace
+  ? props.displayAtZero || count > 0 || countChange !== 0
+  : isDisplayed(name, count, settings));
 
-if (name == 'SoldierSupplies' && data.count > settings.targetShirts) {
-  settings.targetShirts = data.count;
-}
-
-function isConfigurable() {
+const configurable = computed(() => {
+  if (props.editing) return false;
   // this mostly can be replaced with return !!metadata[name]?.requiresTech
   // but it wouldn't cover ammo which can be produced from day 1 but is useless until guns are unlocked
   const nonConfigurable = [
@@ -77,40 +56,40 @@ function isConfigurable() {
     'SandbagMaterials', 'BarbedWireMaterials', 'MetalBeamMaterials',
     'RareMetal', 'Wood', 'Wreckage', 'Components', 'Sulfur', 'HeavyExplosive', 'Explosive'
   ]
-  return !nonConfigurable.includes(name);
-}
+  return !nonConfigurable.includes(name)
+})
 
 function processClick() {
-  if (isConfigurable()) {
-    if (settings.hiddenItems.includes(name)) {
-      settings.hiddenItems = settings.hiddenItems.filter(x => x != name);
-    } else {
-      settings.hiddenItems.push(name);
-    }
-  }
+  if (!configurable.value) return
+  if (settings.hiddenItems.includes(name)) settings.hiddenItems = settings.hiddenItems.filter(x => x !== name)
+  else settings.hiddenItems.push(name)
 }
-
-//console.log(settings);
 </script>
 
 <template>
-  <div class="item" v-if="settings.configure || isDisplayed(name, data.count, settings)" :class='{ dimmed: settings.hiddenItems.includes(name), configurable: isConfigurable() }' @click="processClick()">
-    <img :src="gameIconUrl(name)">
-    <span class='change' v-if="countChange != 0" :class="{ negative: countChange < 0 }">{{ formatChange(countChange) }}</span>
-    <span class='name' :class='{ warden: (data.warden !== undefined) && data.warden && (!settings.warden || settings.configure), collie: (data.warden !== undefined) && !data.warden && (settings.warden || settings.configure) }'>{{ data.short }}</span>
-    <span class='stat'>{{ props.stat }}</span>
+  <div class="item" v-if="shown" :class='{ dimmed: settings.hiddenItems.includes(name), configurable }' @click="processClick()">
+    <img :src="gameIconUrl(name)" :class="{ grip: editing }" :draggable="editing ? false : undefined">
+    <span class='change' v-if="countChange != 0" :class="{ negative: countChange < 0 }">{{ delta }}</span>
+    <span class='name' :class='{ long: !!shortName || !short, tight: (shortName || short)?.length > 10, warden: (data.warden !== undefined) && data.warden && (!settings.warden || settings.configure), collie: (data.warden !== undefined) && !data.warden && (settings.warden || settings.configure) }'
+      :data-item-code="editing ? undefined : name" :tabindex="editing ? undefined : 0" :role="configurable ? 'button' : undefined"
+      @keydown.enter.prevent="processClick()" @keydown.space.prevent="processClick()">{{ shortName || short || data.displayName }}</span>
     <span class='count' :style="{ color: color }">
-      {{ data.count }}
-      <span class="target" v-if="name == 'SoldierSupplies'"> / {{ settings.targetShirts == 1000 ? '1k' : settings.targetShirts }}</span>
+      {{ count }}
+      <slot name="target">
+        <span class="target" v-if="name == 'SoldierSupplies'"> / {{ settings.targetShirts == 1000 ? '1k' : settings.targetShirts }}</span>
+        <span class="target" v-else-if="workspace && formulaTarget > 0"> / {{ formulaTarget }}</span>
+      </slot>
     </span>
     <template v-if="name == 'SoldierSupplies'">
-      <div class="bar" :style="{ width: (Math.min(data.count / 10, 100) * 1.12 - 4) + 'px' }"></div>
-      <input type="range" min="50" max="1000" step="50" v-model="settings.targetShirts" />
+      <div class="bar" :style="{ width: (Math.min(count / 10, 100) * 1.12 - 4) + 'px' }"></div>
+      <input v-if="!editing" type="range" min="50" max="1000" step="50" aria-label="Shirt target" v-model.number="settings.targetShirts" />
     </template>
   </div>
 </template>
 
 <style scoped lang="sass">
+@use './shirt-slider'
+
 .item
   margin: 6px auto
   background: black
@@ -123,7 +102,7 @@ function processClick() {
   *
     display: inline-block
   
-  &:hover
+  &:hover:not([draggable])
     .target
       display: inline-block
 
@@ -131,37 +110,25 @@ function processClick() {
       opacity: 0.3
 
 .target
-  //text-shadow: 1px 1px black
   display: none
+
+// Keep the current count centered whether or not its target is visible.
+.target, :slotted(.computed-target)
   font-size: 10px
   color: #999
   margin-top: 8px
   margin-left: 1px
   text-align: left
   position: absolute
-  width: 100px
-  //background: red
+  white-space: nowrap
 
 input
-  appearance: none
+  @include shirt-slider.fill
   background: black
   width: 112px
   height: 50px
   margin-top: -2px
   margin-left: -42px
-  opacity: 0.2
-  position: absolute
-  cursor: ew-resize // pointer
-  overflow: hidden
-
-  &::-webkit-slider-runnable-track
-    height: 100%
-
-  &::-webkit-slider-thumb
-    appearance: none
-    width: 0
-    box-shadow: -200px 0 0 200px white
-    height: 100%
 
 .bar
   position: absolute
@@ -201,17 +168,16 @@ img
   text-align: center
   width: 70px
 
-.stat
-  font-size: 10px
-  font-style: italic
-  color: #999
+  &.long
+    overflow: hidden
+    white-space: nowrap
+    text-overflow: ellipsis
 
-  width: 108px
-  text-align: center
-
-  position: absolute
-  margin-top: -22px
-  margin-left: -40px  
+// Keep “medic armor” on one line even when the compact grid enlarges labels.
+.item .name.tight
+  font-size: 11px
+  letter-spacing: -.3px
+  white-space: nowrap
 
 .warden
   &::before

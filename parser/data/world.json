@@ -1,0 +1,787 @@
+{
+  "gameBuild": {
+    "steamBuildId": "26986104",
+    "branch": "public",
+    "clientVersion": "1.68.13.0",
+    "steamDepotId": "505461",
+    "steamDepotManifestId": "8700757778037661243",
+    "pakSha256": "435552a005ebf03456a6cd46a51533f9d187dbce7c2d6d3328a4df50c3241bc5",
+    "clientSha256": "a7f1ec8b2c0efb533a9b5e8390538a6057eee6306164a2a4e624e2a3a16a52a7"
+  },
+  "maps": [
+    {
+      "codeName": "Sandbox",
+      "worldConquestMapId": "EWorldConquestMapId::Invalid",
+      "displayName": "Sandbox",
+      "gridCoord": {
+        "x": -1,
+        "y": -1
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/MapHeartlands.0"
+    },
+    {
+      "codeName": "HomeRegionC",
+      "worldConquestMapId": "EWorldConquestMapId::HomeRegionC",
+      "displayName": "Colonial Home Region",
+      "gridCoord": {
+        "x": 0,
+        "y": 0
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapHomeRegionC.0"
+    },
+    {
+      "codeName": "HomeRegionW",
+      "worldConquestMapId": "EWorldConquestMapId::HomeRegionW",
+      "displayName": "Warden Home Region",
+      "gridCoord": {
+        "x": 0,
+        "y": 0
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapHomeRegionW.0"
+    },
+    {
+      "codeName": "ShootingRange",
+      "worldConquestMapId": "EWorldConquestMapId::ShootingRange",
+      "displayName": "Shooting Range",
+      "gridCoord": {
+        "x": -1,
+        "y": -1
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Editor/MapShootingRange"
+    },
+    {
+      "codeName": "DeadLandsHex",
+      "worldConquestMapId": "EWorldConquestMapId::DeadLandsHex",
+      "displayName": "Deadlands",
+      "gridCoord": {
+        "x": 0,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapDeadlandsHex.0"
+    },
+    {
+      "codeName": "CallahansPassageHex",
+      "worldConquestMapId": "EWorldConquestMapId::CallahansPassageHex",
+      "displayName": "Callahan's Passage",
+      "gridCoord": {
+        "x": 0,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapCallahansPassageHex.0"
+    },
+    {
+      "codeName": "MarbanHollow",
+      "worldConquestMapId": "EWorldConquestMapId::MarbanHollow",
+      "displayName": "Marban Hollow",
+      "gridCoord": {
+        "x": 1,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapMarbanHollowHex.0"
+    },
+    {
+      "codeName": "UmbralWildwoodHex",
+      "worldConquestMapId": "EWorldConquestMapId::UmbralWildwoodHex",
+      "displayName": "Umbral Wildwood",
+      "gridCoord": {
+        "x": 0,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapUmbralWildwoodHex.0"
+    },
+    {
+      "codeName": "MooringCountyHex",
+      "worldConquestMapId": "EWorldConquestMapId::MooringCountyHex",
+      "displayName": "The Moors",
+      "gridCoord": {
+        "x": -1,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapMooringCountyHex.0"
+    },
+    {
+      "codeName": "HeartlandsHex",
+      "worldConquestMapId": "EWorldConquestMapId::HeartlandsHex",
+      "displayName": "The Heartlands",
+      "gridCoord": {
+        "x": -1,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapHeartlandsHex.0"
+    },
+    {
+      "codeName": "LochMorHex",
+      "worldConquestMapId": "EWorldConquestMapId::LochMorHex",
+      "displayName": "Loch Mór",
+      "gridCoord": {
+        "x": -1,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapLochMorHex.0"
+    },
+    {
+      "codeName": "LinnMercyHex",
+      "worldConquestMapId": "EWorldConquestMapId::LinnMercyHex",
+      "displayName": "The Linn of Mercy",
+      "gridCoord": {
+        "x": -1,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapLinnMercyHex.0"
+    },
+    {
+      "codeName": "ReachingTrailHex",
+      "worldConquestMapId": "EWorldConquestMapId::ReachingTrailHex",
+      "displayName": "Reaching Trail",
+      "gridCoord": {
+        "x": 0,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapReachingTrailHex.0"
+    },
+    {
+      "codeName": "StonecradleHex",
+      "worldConquestMapId": "EWorldConquestMapId::StonecradleHex",
+      "displayName": "Stonecradle",
+      "gridCoord": {
+        "x": -2,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapStonecradleHex.0"
+    },
+    {
+      "codeName": "FarranacCoastHex",
+      "worldConquestMapId": "EWorldConquestMapId::FarranacCoastHex",
+      "displayName": "Farranac Coast",
+      "gridCoord": {
+        "x": -3,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapFarranacCoastHex.0"
+    },
+    {
+      "codeName": "WestgateHex",
+      "worldConquestMapId": "EWorldConquestMapId::WestgateHex",
+      "displayName": "Westgate",
+      "gridCoord": {
+        "x": -3,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapWestgateHex.0"
+    },
+    {
+      "codeName": "GreatMarchHex",
+      "worldConquestMapId": "EWorldConquestMapId::GreatMarchHex",
+      "displayName": "Great March",
+      "gridCoord": {
+        "x": 0,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapGreatMarchHex.0"
+    },
+    {
+      "codeName": "TempestIslandHex",
+      "worldConquestMapId": "EWorldConquestMapId::TempestIslandHex",
+      "displayName": "Tempest Island",
+      "gridCoord": {
+        "x": 4,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapTempestIslandHex.0"
+    },
+    {
+      "codeName": "GodcroftsHex",
+      "worldConquestMapId": "EWorldConquestMapId::GodcroftsHex",
+      "displayName": "Godcrofts",
+      "gridCoord": {
+        "x": 4,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapGodcroftsHex.0"
+    },
+    {
+      "codeName": "EndlessShoreHex",
+      "worldConquestMapId": "EWorldConquestMapId::EndlessShoreHex",
+      "displayName": "Endless Shore",
+      "gridCoord": {
+        "x": 3,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapEndlessShoreHex.0"
+    },
+    {
+      "codeName": "AllodsBightHex",
+      "worldConquestMapId": "EWorldConquestMapId::AllodsBightHex",
+      "displayName": "Allod's Bight",
+      "gridCoord": {
+        "x": 2,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapAllodsBightHex.0"
+    },
+    {
+      "codeName": "WeatheredExpanseHex",
+      "worldConquestMapId": "EWorldConquestMapId::WeatheredExpanseHex",
+      "displayName": "Weathered Expanse",
+      "gridCoord": {
+        "x": 2,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapWeatheredExpanseHex.0"
+    },
+    {
+      "codeName": "DrownedValeHex",
+      "worldConquestMapId": "EWorldConquestMapId::DrownedValeHex",
+      "displayName": "The Drowned Vale",
+      "gridCoord": {
+        "x": 1,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapDrownedValeHex.0"
+    },
+    {
+      "codeName": "ShackledChasmHex",
+      "worldConquestMapId": "EWorldConquestMapId::ShackledChasmHex",
+      "displayName": "Shackled Chasm",
+      "gridCoord": {
+        "x": 1,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapShackledChasmHex.0"
+    },
+    {
+      "codeName": "ViperPitHex",
+      "worldConquestMapId": "EWorldConquestMapId::ViperPitHex",
+      "displayName": "Viper Pit",
+      "gridCoord": {
+        "x": 1,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapViperPitHex.0"
+    },
+    {
+      "codeName": "FishermansRowHexFCL",
+      "worldConquestMapId": "EWorldConquestMapId::FishermansRowFCL",
+      "displayName": "FCL Map",
+      "gridCoord": {
+        "x": 0,
+        "y": 0
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapFishermansRowHexFCL.0"
+    },
+    {
+      "codeName": "FoxholeFestivalMap",
+      "worldConquestMapId": "EWorldConquestMapId::FoxholeFestivalMap",
+      "displayName": "Festival Map",
+      "gridCoord": {
+        "x": 0,
+        "y": 0
+      },
+      "isInHexGrid": false,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/FoxholeFestivalMap.0"
+    },
+    {
+      "codeName": "NevishLineHex",
+      "worldConquestMapId": "EWorldConquestMapId::NevishLineHex",
+      "displayName": "Nevish Line",
+      "gridCoord": {
+        "x": -3,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapNevishLineHex.0"
+    },
+    {
+      "codeName": "AcrithiaHex",
+      "worldConquestMapId": "EWorldConquestMapId::AcrithiaHex",
+      "displayName": "Acrithia",
+      "gridCoord": {
+        "x": 1,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapAcrithiaHex.0"
+    },
+    {
+      "codeName": "RedRiverHex",
+      "worldConquestMapId": "EWorldConquestMapId::RedRiverHex",
+      "displayName": "Red River",
+      "gridCoord": {
+        "x": -1,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapRedRiverHex.0"
+    },
+    {
+      "codeName": "CallumsCapeHex",
+      "worldConquestMapId": "EWorldConquestMapId::CallumsCapeHex",
+      "displayName": "Callum's Cape",
+      "gridCoord": {
+        "x": -2,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapCallumsCapeHex.0"
+    },
+    {
+      "codeName": "SpeakingWoodsHex",
+      "worldConquestMapId": "EWorldConquestMapId::SpeakingWoodsHex",
+      "displayName": "Speaking Woods",
+      "gridCoord": {
+        "x": -1,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapSpeakingWoodsHex.0"
+    },
+    {
+      "codeName": "BasinSionnachHex",
+      "worldConquestMapId": "EWorldConquestMapId::BasinSionnachHex",
+      "displayName": "Basin Sionnach",
+      "gridCoord": {
+        "x": 0,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapBasinSionnachHex.0"
+    },
+    {
+      "codeName": "HowlCountyHex",
+      "worldConquestMapId": "EWorldConquestMapId::HowlCountyHex",
+      "displayName": "Howl County",
+      "gridCoord": {
+        "x": 1,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapHowlCountyHex.0"
+    },
+    {
+      "codeName": "ClansheadValleyHex",
+      "worldConquestMapId": "EWorldConquestMapId::ClansheadValleyHex",
+      "displayName": "Clanshead Valley",
+      "gridCoord": {
+        "x": 2,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapClansheadValleyHex.0"
+    },
+    {
+      "codeName": "MorgensCrossingHex",
+      "worldConquestMapId": "EWorldConquestMapId::MorgensCrossingHex",
+      "displayName": "Morgen's Crossing",
+      "gridCoord": {
+        "x": 3,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapMorgensCrossingHex.0"
+    },
+    {
+      "codeName": "TheFingersHex",
+      "worldConquestMapId": "EWorldConquestMapId::TheFingersHex",
+      "displayName": "The Fingers",
+      "gridCoord": {
+        "x": 5,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapTheFingersHex.0"
+    },
+    {
+      "codeName": "TerminusHex",
+      "worldConquestMapId": "EWorldConquestMapId::TerminusHex",
+      "displayName": "Terminus",
+      "gridCoord": {
+        "x": 2,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapTerminusHex.0"
+    },
+    {
+      "codeName": "KalokaiHex",
+      "worldConquestMapId": "EWorldConquestMapId::KalokaiHex",
+      "displayName": "Kalokai",
+      "gridCoord": {
+        "x": 0,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapKalokaiHex.0"
+    },
+    {
+      "codeName": "AshFieldsHex",
+      "worldConquestMapId": "EWorldConquestMapId::AshFieldsHex",
+      "displayName": "Ash Fields",
+      "gridCoord": {
+        "x": -2,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapAshFieldsHex.0"
+    },
+    {
+      "codeName": "OriginHex",
+      "worldConquestMapId": "EWorldConquestMapId::OriginHex",
+      "displayName": "Origin",
+      "gridCoord": {
+        "x": -3,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapOriginHex.0"
+    },
+    {
+      "codeName": "SableportHex",
+      "worldConquestMapId": "EWorldConquestMapId::SableportHex",
+      "displayName": "Sableport",
+      "gridCoord": {
+        "x": -2,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapSableportHex.0"
+    },
+    {
+      "codeName": "KingsCageHex",
+      "worldConquestMapId": "EWorldConquestMapId::KingsCageHex",
+      "displayName": "King's Cage",
+      "gridCoord": {
+        "x": -2,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapKingsCageHex.0"
+    },
+    {
+      "codeName": "StlicanShelfHex",
+      "worldConquestMapId": "EWorldConquestMapId::StlicanShelfHex",
+      "displayName": "Stlican Shelf",
+      "gridCoord": {
+        "x": 3,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapStlicanShelfHex.0"
+    },
+    {
+      "codeName": "ReaversPassHex",
+      "worldConquestMapId": "EWorldConquestMapId::ReaversPassHex",
+      "displayName": "Reaver's Pass",
+      "gridCoord": {
+        "x": 3,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapReaversPassHex.0"
+    },
+    {
+      "codeName": "StemaLandingHex",
+      "worldConquestMapId": "EWorldConquestMapId::StemaLandingHex",
+      "displayName": "Stema Landing",
+      "gridCoord": {
+        "x": -4,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapStemaLandingHex.0"
+    },
+    {
+      "codeName": "ClahstraHex",
+      "worldConquestMapId": "EWorldConquestMapId::ClahstraHex",
+      "displayName": "The Clahstra",
+      "gridCoord": {
+        "x": 2,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapClahstraHex.0"
+    },
+    {
+      "codeName": "OarbreakerHex",
+      "worldConquestMapId": "EWorldConquestMapId::OarbreakerHex",
+      "displayName": "The Oarbreaker Isles",
+      "gridCoord": {
+        "x": -5,
+        "y": 3
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapOarbreakerHex.0"
+    },
+    {
+      "codeName": "FishermansRowHex",
+      "worldConquestMapId": "EWorldConquestMapId::FishermansRowHex",
+      "displayName": "Fisherman's Row",
+      "gridCoord": {
+        "x": -4,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapFishermansRowHex.0"
+    },
+    {
+      "codeName": "OlavisWakeHex",
+      "worldConquestMapId": "EWorldConquestMapId::OlavisWakeHex",
+      "displayName": "Olavi's Wake",
+      "gridCoord": {
+        "x": -6,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapOlavisWakeHex.0"
+    },
+    {
+      "codeName": "PariPeakHex",
+      "worldConquestMapId": "EWorldConquestMapId::PariPeakHex",
+      "displayName": "Pari Peak",
+      "gridCoord": {
+        "x": -5,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapPariPeakHex.0"
+    },
+    {
+      "codeName": "KuuraStrandHex",
+      "worldConquestMapId": "EWorldConquestMapId::KuuraStrandHex",
+      "displayName": "Kuura Strand",
+      "gridCoord": {
+        "x": -4,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapKuuraStrandHex.0"
+    },
+    {
+      "codeName": "PalantineBermHex",
+      "worldConquestMapId": "EWorldConquestMapId::PalantineBermHex",
+      "displayName": "Palantine Berm",
+      "gridCoord": {
+        "x": -5,
+        "y": 2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapPalantineBermHex.0"
+    },
+    {
+      "codeName": "GutterHex",
+      "worldConquestMapId": "EWorldConquestMapId::GutterHex",
+      "displayName": "The Gutter",
+      "gridCoord": {
+        "x": -4,
+        "y": 1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapGutterHex.0"
+    },
+    {
+      "codeName": "LykosIsleHex",
+      "worldConquestMapId": "EWorldConquestMapId::LykosIsleHex",
+      "displayName": "Lykos Isle",
+      "gridCoord": {
+        "x": 5,
+        "y": -3
+      },
+      "isInHexGrid": true,
+      "isIsland": true,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapLykosIsleHex.0"
+    },
+    {
+      "codeName": "WrestaHex",
+      "worldConquestMapId": "EWorldConquestMapId::WrestaHex",
+      "displayName": "Wresta",
+      "gridCoord": {
+        "x": 4,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapWrestaHex.0"
+    },
+    {
+      "codeName": "OnyxHex",
+      "worldConquestMapId": "EWorldConquestMapId::OnyxHex",
+      "displayName": "Ónyx",
+      "gridCoord": {
+        "x": 4,
+        "y": 0
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapOnyxHex.0"
+    },
+    {
+      "codeName": "TyrantFoothillsHex",
+      "worldConquestMapId": "EWorldConquestMapId::TyrantFoothillsHex",
+      "displayName": "Tyrant Foothills",
+      "gridCoord": {
+        "x": 5,
+        "y": -1
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapTyrantFoothillsHex.0"
+    },
+    {
+      "codeName": "PipersEnclaveHex",
+      "worldConquestMapId": "EWorldConquestMapId::PipersEnclaveHex",
+      "displayName": "Piper's Enclave",
+      "gridCoord": {
+        "x": 6,
+        "y": -2
+      },
+      "isInHexGrid": true,
+      "isIsland": false,
+      "imageObjectPath": "War/Content/Textures/UI/HexMaps/Processed/MapPipersEnclaveHex.0"
+    }
+  ],
+  "surfaceMovementModifiers": {
+    "vehicle": [
+      {
+        "material": "RoadPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/RoadPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1
+      },
+      {
+        "material": "T1RoadPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/T1RoadPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1
+      },
+      {
+        "material": "T2RoadPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/T2RoadPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1.025
+      },
+      {
+        "material": "T3RoadPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/T3RoadPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1.05
+      },
+      {
+        "material": "StonePhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/StonePhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1
+      },
+      {
+        "material": "TownStone",
+        "materialObjectPath": "War/Content/PhysicalMaterials/TownStone.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1
+      },
+      {
+        "material": "HighwayPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/HighwayPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 1
+      },
+      {
+        "material": "FoundationPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/FoundationPhys.0",
+        "staminaDrainModifier": 1,
+        "movementSpeedModifier": 0.4
+      },
+      {
+        "material": "FacilityRoadPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/FacilityRoadPhys.0",
+        "staminaDrainModifier": 1,
+        "movementSpeedModifier": 0.45
+      }
+    ],
+    "motorboat": [
+      {
+        "material": "WetSandPhys",
+        "materialObjectPath": "War/Content/PhysicalMaterials/WetSandPhys.0",
+        "staminaDrainModifier": 0,
+        "movementSpeedModifier": 0.1
+      }
+    ]
+  }
+}

@@ -110,14 +110,14 @@ describe('buildingCosts (base + modifications per used building)', () => {
     expect(totals.get('FacilityMaterials2')).toBe(20)
   })
 
-  it('each distinct modification on a building is summed once', () => {
-    // Oil Refinery with two modifications: Cracking Unit (20 Processed Cmats)
-    // + Petrochemical Plant (25 Steel Cmats), base charged once.
+  it('charges a separate Oil Refinery for each incompatible upgrade, not for each recipe', () => {
     const totals = buildingCosts(planOf(
+      recipe('FacilityRefineryOil', null),
+      recipe('FacilityRefineryOil', 'CrackingUnit'),
       recipe('FacilityRefineryOil', 'CrackingUnit'),
       recipe('FacilityRefineryOil', 'PetrochemicalPlant'),
     ))
-    expect(totals.get('FacilityMaterials1')).toBe(50)
+    expect(totals.get('FacilityMaterials1')).toBe(100)
     expect(totals.has('Cloth')).toBe(false)
     expect(totals.get('FacilityMaterials2')).toBe(20) // Cracking Unit
     expect(totals.get('FacilityMaterials3')).toBe(25) // Petrochemical Plant

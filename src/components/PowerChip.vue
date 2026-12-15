@@ -21,6 +21,7 @@ const props = defineProps({
 <template>
   <span class="fac-item power-chip" :class="{ in: props.recipe.powerDelta < 0, out: props.recipe.powerDelta > 0 }" :title="recipeTimingHelp(props.recipe)">
     <img :src="gameIconUrl('Energy')" class="energy-icon"
+         :alt="props.recipe.powerDelta < 0 ? 'Consumes' : 'Generates'"
          @error="$event.target.style.visibility = 'hidden'" />
     <span class="qty">{{ formatPower(props.recipe) }}</span>
   </span>

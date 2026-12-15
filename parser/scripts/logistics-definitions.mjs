@@ -1,6 +1,11 @@
+import gameEnums from './overrides/game-enums.json' with { type: 'json' }
+
+const BLUEPRINTS = 'War/Content/Blueprints/'
 const entries = value => Array.isArray(value) ? value : []
 const code = value => typeof value === 'string' && value !== '' && value.toLowerCase() !== 'none'
 const enumMember = value => typeof value === 'string' && value ? value.split('::').at(-1) : undefined
+const cdo = data => data?.find(entry => entry.Name?.startsWith('Default__'))
+const identity = key => key
 const hasFields = value => Object.keys(value).length > 0
 const present = value => Number.isFinite(value) || typeof value === 'boolean'
 
@@ -14,10 +19,10 @@ function fields(source, keys) {
   return out
 }
 
-function resourceCost(bundle) {
+function resourceCost(bundle, canon = identity) {
   return [bundle?.Resource, ...entries(bundle?.OtherResources)].flatMap(material =>
     code(material?.CodeName) && Number.isFinite(material.Quantity) && material.Quantity > 0
-      ? [{ codeName: material.CodeName, quantity: material.Quantity }] : [])
+      ? [{ codeName: canon(material.CodeName), quantity: material.Quantity }] : [])
 }
 
 function exportObject(ref, local, resolveRef) {
@@ -32,6 +37,57 @@ function exportObject(ref, local, resolveRef) {
 }
 
 const ITEM_ROW_FIELDS = ['QuantityPerCrate', 'CrateProductionTime', 'SingleRetrieveTime', 'CrateRetrieveTime', 'ResearchLevel']
+const STRUCTURE_ROW_FIELDS = [
+  'MaxHealth', 'DecayStartHours', 'DecayDurationHours', 'RepairCost', 'StructuralIntegrity', 'StoredItemCapacity',
+  'RamDamageReceivedFlags', 'bCanBeHarvested', 'IsVaultable',
+]
+const UNIFORM_TEMPLATE_FIELDS = [
+  'ItemHolderCapacity', 'StackSize', 'StackFilter', 'EncumbranceFilter', 'EncumbranceModifier', 'DetectionChance',
+  'SnowStormMitigation', 'RainStormMitigation', 'BleedChanceModifier', 'DeepWaterSpeedModifier',
+  'bAllowRegimentFriendlyFire', 'bAllowPilotingAircraft', 'bAllowWalkingInPlane',
+]
+
+function rawCosts(materials, codeField) {
+  return materials.flatMap(material => code(material?.[codeField]) && Number.isFinite(material.Quantity)
+    ? [{ codeName: material[codeField], quantity: material.Quantity }] : [])
+}
+
+function unboundUniformTemplates(resolveRef, metadata) {
+  const bound = new Set(Object.values(metadata).map(item => item.uniformData?.type).filter(code))
+  const templates = cdo(resolveRef(`${BLUEPRINTS}Character/BPUniforms.0`))?.Properties
+  return Object.fromEntries(Object.entries(gameEnums.EUniformType).flatMap(([type, index]) => {
+    if (type === 'MAX' || bound.has(type)) return []
+    const row = templates?.[`Data[${index}]`] ?? templates?.Data?.[index]
+    if (!row) return []
+    const template = fields(row, UNIFORM_TEMPLATE_FIELDS)
+    const damageMitigation = entries(row.DamageMitigation).flatMap(({ Key, Value }) => {
+      const damageType = enumMember(Key)
+      return code(damageType) && Number.isFinite(Value?.Mitigation) ? [{ damageType, mitigation: Value.Mitigation }] : []
+    })
+    if (damageMitigation.length) template.damageMitigation = damageMitigation
+    return hasFields(template) ? [[type, template]] : []
+  }))
+}
+
+/** Raw table records are independent of actor/item catalog eligibility. Keys are the original FNames. */
+export function logisticsDefinitions({ structureData, itemData, resolveRef, metadata }) {
+  const structures = Object.fromEntries(Object.entries(structureData).map(([rowCode, row]) => {
+    const detail = fields(row, STRUCTURE_ROW_FIELDS)
+    if (typeof row.bIsDamagedWhileDrivingOver === 'boolean') detail.damagedWhileDrivingOver = row.bIsDamagedWhileDrivingOver
+    for (const [field, key] of [['ResourceAmounts', 'buildCost'], ['AltResourceAmounts', 'alternateBuildCost']]) {
+      const bundle = row[field]
+      if (bundle) detail[key] = rawCosts([bundle.Resource, ...entries(bundle.OtherResources)], 'CodeName')
+    }
+    return [rowCode, detail]
+  }))
+  const items = Object.fromEntries(Object.entries(itemData).map(([rowCode, row]) => [rowCode, {
+    ...fields(row, ITEM_ROW_FIELDS),
+    ...(Array.isArray(row.CostPerCrate) ? { crateCost: rawCosts(row.CostPerCrate, 'ItemCodeName') } : {}),
+  }]))
+  const uniformTemplates = resolveRef && metadata ? unboundUniformTemplates(resolveRef, metadata) : {}
+  return { structures, items, ...(hasFields(uniformTemplates) ? { uniformTemplates } : {}) }
+}
+
 
 const BUILD_FLAGS = ['bRequiresShovelToBuild', 'bAllowNearEnemy', 'bDisableModificationSlotValidation', 'bClearModificationsOnDowngrade', 'bIsBlankFortPiece']
 const OPERATING_FIELDS = [
@@ -145,4 +201,92 @@ export function logisticsItemDetails(data, { item, codeName, itemData = {}, stru
     if (components.some((component, i) => component !== item.stockpileComponents[i])) out.stockpileComponents = components
   }
   return out
+}
+
+/** Shared station settings: join with the item's existing productionCategories, not a second catalog of queue membership. */
+export function factoryDefinitions({ resolveRef }) {
+  const out = {}
+  for (const codeName of ['Factory', 'MassProduction']) {
+    const data = resolveRef(`${BLUEPRINTS}Structures/BP${codeName}.0`)
+    const ref = cdo(data)?.Properties?.SpecializedFactoryComponent
+    if (!ref) continue
+    const component = exportObject(ref, data, resolveRef)
+    if (component?.Type !== 'SpecializedFactoryComponent') continue
+    const definition = fields(component.Properties, [
+      'MaxOrderSize', 'MaxQueueSize', 'MaxCompletedOrders', 'CompletedOrderExpiryTime', 'ProductionTimeMultiplier',
+      'MassProductionDiscountPerItem', 'MassProductionMaxDiscount', 'bIsMassProductionSupported',
+      'bAutoAddVehicleProductionCategory', 'bAutoAddStructureProductionCategory',
+    ])
+    if (hasFields(definition)) out[codeName] = definition
+  }
+  return out
+}
+
+function modTierCosts(slot, field, canon) {
+  return Object.fromEntries(entries(slot.Tiers).flatMap(({ Key, Value }) => {
+    const tier = enumMember(Key)
+    const amounts = resourceCost(Value?.[field], canon)
+    return code(tier) && amounts.length ? [[tier, Object.fromEntries(amounts.map(r => [r.codeName, r.quantity]))]] : []
+  }))
+}
+
+export function facilityModificationFields(slot, canon = identity) {
+  if (!slot) return {}
+  const detail = fields(slot, ['bIsRemovable', 'bVehicleBlocksRemoval', 'bHiddenByDefault', 'InfrastructureAmount'])
+  if (slot.TechID) detail.techId = enumMember(slot.TechID)
+  if (slot.InfrastructureType) detail.infrastructureType = enumMember(slot.InfrastructureType)
+  if (slot.Description?.SourceString) detail.description = slot.Description.SourceString
+  const removal = modTierCosts(slot, 'RemoveCostOverride', canon)
+  if (hasFields(removal)) detail.removeCostsByTier = removal
+  return detail
+}
+
+/** Catalog joins for slot modifications with no corresponding facility recipe bucket. */
+export function nonProductionFacilityDefinitions({ resolveRef, metadata, facilities, canon = identity }) {
+  const out = {}
+  for (const [codeName, item] of Object.entries(metadata)) {
+    if (item.itemType !== 'structure') continue
+    const data = resolveRef(`${BLUEPRINTS}Structures/Facilities/BP${codeName}.0`)
+    const owner = cdo(data)?.Properties
+    if (owner?.CodeName !== codeName) continue
+    const slot = exportObject(owner.UpgradeSlotComponent, data, resolveRef)
+    const mods = {}
+    for (const component of new Set([slot, ...scsTemplates(data, resolveRef)])) {
+      if (component?.Type !== 'ModificationSlotComponent') continue
+      const path = component.Properties?.DataClass?.ObjectPath
+      if (!path?.startsWith('War/Content/')) continue
+      for (const { Key, Value } of entries(cdo(resolveRef(path))?.Properties?.Modifications)) {
+        const mod = enumMember(Key)
+        if (!code(mod) || mod === 'Default' || !Value || Object.hasOwn(facilities[codeName]?.modifications ?? {}, mod)) continue
+        const cost = modTierCosts(Value, 'ResourceAmounts', canon)
+        const name = Value.DisplayName?.SourceString
+        mods[mod] = { ...(name ? { displayName: name } : {}), ...facilityModificationFields(Value, canon),
+          ...(hasFields(cost) ? { buildCostsByTier: cost } : {}) }
+      }
+    }
+    if (hasFields(mods)) out[codeName] = mods
+  }
+  return out
+}
+
+const CHANNELS = [['Item', 'item'], ['Crate', 'crate'], ['Liquid', 'liquid']]
+
+/** Same normalized recipe edges as before, with the original inventory channel intact. */
+export function parseFacilityConversion(entry, canon = identity) {
+  const direction = side => CHANNELS.flatMap(([field, channel]) => entries(entry[field + side])
+    .map(edge => ({ codeName: canon(edge.CodeName), quantity: edge.Quantity, limit: edge.Limit || 0, channel })))
+  return {
+    inputs: direction('Input'), outputs: direction('Output'), duration: entry.Duration,
+    powerDelta: entry.PowerDelta, consumeResourceNodes: entry.bConsumeResourceNodes,
+    ...(Number.isFinite(entry.PowerDelta) ? { configuredPowerDelta: entry.PowerDelta } : {}),
+  }
+}
+
+/** Roles before calculator aggregation and synthetic aircraft-frame/depot normalizations. */
+export function facilityAssemblyFields(assembly, canon = identity) {
+  const detail = {}
+  for (const [field, key] of [['CodeName', 'outputCodeName'], ['RequiredCodeName', 'requiredCodeName'], ['CrateCodeName', 'crateCodeName']]) {
+    if (code(assembly[field])) detail[key] = canon(assembly[field])
+  }
+  return hasFields(detail) ? { assembly: detail } : {}
 }

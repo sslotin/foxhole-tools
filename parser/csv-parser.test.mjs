@@ -22,6 +22,19 @@ describe('current public CSV layout', () => {
       expect(rows).toHaveLength(size)
       expect(rows).toEqual(raw.trim().split(/\r?\n/).slice(1).filter(Boolean))
     })
+  it.each(['base','stockpile'])('rejects reordered U68 %s rows even when the section sizes match', kind => {
+    const rows = readFileSync(new URL(`./examples/u68_${kind}.csv`, import.meta.url), 'utf8').trim().split(/\r?\n/)
+    const first = rows.findIndex((line, i) => i > 0 && line.trim())
+    ;[rows[first], rows[first + 1]] = [rows[first + 1], rows[first]]
+    expect(() => parseCSV(rows.join('\n'))).toThrow(/Unexpected item order at row 1/)
+  })
+  it.each(['base', 'stockpile'])('accepts a fully quoted %s export without weakening the order check', kind => {
+    const raw = readFileSync(new URL(`./examples/u68_${kind}.csv`, import.meta.url), 'utf8')
+    const rows = raw.trim().split(/\r?\n/).map(line => line && line.split(',').map(s => `"${s.replaceAll('"', '""')}"`).join(','))
+    expect(parseCSV(rows.join('\r\n'))).toEqual(parseCSV(raw))
+    ;[rows[1], rows[2]] = [rows[2], rows[1]]
+    expect(() => parseCSV(rows.join('\n'))).toThrow(/Unexpected item order at row 1/)
+  })
   it('parses a localized base by position, not name', () => {
     const report = parseCSV(csv([231], 87))
     expect(report.isStockpile).toBe(false)
@@ -43,6 +56,9 @@ describe('current public CSV layout', () => {
   })
   it.each([221, 425, 230, 443, 445, 459, 461])('rejects unsupported full or compact exports with %i rows', rows => {
     expect(() => parseCSV(csv([rows], 1))).toThrow(/Export Empty Stockpile Entries/)
+  })
+  it.each(['', 'abc', '7abc', '-7', '1.2', '"-7"', '"7', '7"', '"1,2"', '999999999999999999999'])('rejects incomplete or invalid counts (%s) even with the right row count', bad => {
+    expect(() => parseCSV(csv([231], 1).replace('предмет,7', `предмет,${bad}`))).toThrow(/Invalid quantity/)
   })
   it('rejects different depot section lengths even if the total matches', () => {
     expect(() => parseCSV(csv([210, 109, 79, 31, 15], 1))).toThrow(/sections/)

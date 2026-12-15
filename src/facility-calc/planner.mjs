@@ -8,8 +8,8 @@
 //   * BASIC_RESOURCES are terminal: they are never auto-assigned a recipe
 //     (they stay imported). They are: salvage(Metal), coal, components,
 //     sulfur, oil, energy.
-//   * Evaluation runs in a FIXED ORDER (topological, respecting PRODUCED_BEFORE
-//     plus consumer->input and producer->byproduct edges). A recipe's
+//   * Evaluation runs in a FIXED ORDER (topological, respecting recipe edges
+//     and non-conflicting PRODUCED_BEFORE hints). A recipe's
 //     by-products are added to a supply pool that reduces the demand of
 //     resources processed LATER, so "produce X before Y" can drive Y's runs
 //     to zero. Leftover supply is reported as byproducts.
@@ -39,7 +39,7 @@ export const BASIC_RESOURCES = new Set([
   'Metal', 'Coal', 'Sulfur', 'Components', 'Oil', 'Energy'
 ])
 
-// Fixed partial order: process `before` BEFORE `after` so that `before`'s
+// Order hints: process `before` BEFORE `after` so that `before`'s
 // by-products reduce `after`'s demand. Resource names mapped to codeNames.
 //   SandbagMaterials/BarbedWireMaterials/MetalBeamMaterials before Cmats
 //   Heavy oil (FacilityOil1) before Coke (FacilityCoal1)
@@ -82,6 +82,9 @@ export function expandState (desired, selectedRecipes = {}, imported = new Set()
   }
 
   const queue = desired.map(d => d.codeName)
+  // Generator fuel can itself have a pinned recipe. Walk through overrides
+  // just as for ordinary targets, rather than treating them as terminal.
+  if (assigned.Energy) queue.push('Energy')
   const seen = new Set()
   while (queue.length) {
     const R = queue.shift()
@@ -112,36 +115,14 @@ export function expandState (desired, selectedRecipes = {}, imported = new Set()
       assigned[d.codeName] = imported.has(d.codeName) ? null : defaultRecipe(d.codeName)
     }
   }
-  // Energy is a pseudo-resource: if it was manually assigned a power recipe
-  // (via selectedRecipes.Energy), its inputs must also be expanded so they
-  // become resolvable nodes. (In produce mode resolvePlan assigns the default
-  // power recipe after this and calls expandInputs again.)
-  if (assigned.Energy) expandInputs(assigned, imported, assigned.Energy)
   return assigned
-}
-
-// Expand a recipe's inputs into `assigned` (default recipe, or null if imported /
-// no recipe), recursing through their inputs. Does NOT override an existing
-// assignment. Used to pull a manually/produced power recipe's fuel requirements
-// into the plan so evaluate() can resolve them.
-function expandInputs (assigned, imported, recipe) {
-  const queue = []
-  for (const inp of recipe.inputs) if (!(inp.codeName in assigned)) queue.push(inp.codeName)
-  while (queue.length) {
-    const R = queue.shift()
-    if (R in assigned) continue
-    if (imported.has(R) || recipesFor(R).length === 0) { assigned[R] = null; continue }
-    const rec = defaultRecipe(R)
-    assigned[R] = rec
-    for (const inp of rec.inputs) if (!(inp.codeName in assigned)) queue.push(inp.codeName)
-  }
 }
 
 // Deterministic topological order over the resources present in `assigned`
 // plus the targets. Edges:
-//   * explicit PRODUCED_BEFORE constraints,
 //   * for each assigned recipe:  resource -> each INPUT   (consumer before input)
 //   * for each assigned recipe:  resource -> each BYPRODUCT (producer before byproduct)
+//   * PRODUCED_BEFORE hints, unless they would introduce a cycle.
 // Priority: targets first, then non-basic, then basic; ties broken by name.
 export function topoOrder (assigned, desired) {
   const nodes = new Set([...Object.keys(assigned), ...desired.map(d => d.codeName)])
@@ -151,11 +132,28 @@ export function topoOrder (assigned, desired) {
     if (!edges.has(a)) edges.set(a, new Set())
     edges.get(a).add(b)
   }
-  for (const [a, b] of PRODUCED_BEFORE) link(a, b)
   for (const [R, rec] of Object.entries(assigned)) {
     if (!rec) continue
     for (const i of rec.inputs) link(R, i.codeName) // process R before its input
     for (const o of rec.outputs) if (o.codeName !== R) link(R, o.codeName) // producer before byproduct
+  }
+
+  const hasPath = (from, to) => {
+    const pending = [from]
+    const seen = new Set()
+    while (pending.length) {
+      const n = pending.pop()
+      if (n === to) return true
+      if (seen.has(n)) continue
+      seen.add(n)
+      for (const next of edges.get(n) ?? []) pending.push(next)
+    }
+    return false
+  }
+  // Recipe inputs must receive demand before evaluation. In a fixed order,
+  // honoring a conflicting by-product reuse hint can drop that demand.
+  for (const [a, b] of PRODUCED_BEFORE) {
+    if (!hasPath(b, a)) link(a, b)
   }
 
   const indeg = new Map()
@@ -182,7 +180,7 @@ export function topoOrder (assigned, desired) {
       if (indeg.get(b) === 0) available.add(b)
     }
   }
-  // Append any nodes left in a cycle (shouldn't happen for a valid DAG).
+  // Preserve the fallback for cycles in the recipe edges themselves.
   for (const n of nodes) if (!order.includes(n)) order.push(n)
   return order
 }
@@ -283,20 +281,10 @@ export function evaluate (assigned, desired, imported = new Set(), opts = {}) {
 
 // Public entry — compatible with the old resolver.mjs call shape.
 export function resolvePlan (desired, selectedRecipes = {}, imported = new Set(), opts = {}) {
-  const assigned = expandState(desired, selectedRecipes, imported)
-  // Energy import/produce toggle. In IMPORT mode energy is always imported
-  // (no power plant runs) — any manually-selected power recipe is ignored but
-  // preserved in selectedRecipes so it reactivates when switched back to
-  // produce. In PRODUCE mode a manual selection is kept, else the default
-  // power recipe is used.
-  if (opts.energyImported === false) {
-    if (!('Energy' in assigned)) assigned.Energy = defaultPowerRecipe()
-  } else {
-    assigned.Energy = null
-  }
-  // Pull the power recipe's fuel/input requirements into the plan so evaluate
-  // can resolve them. (In import mode assigned.Energy is null, so skipped.)
-  if (assigned.Energy) expandInputs(assigned, imported, assigned.Energy)
+  // Include the active generator before expansion without mutating saved choices.
+  const Energy = opts.energyImported !== false ? null
+    : selectedRecipes.Energy === undefined ? defaultPowerRecipe() : selectedRecipes.Energy
+  const assigned = expandState(desired, { ...selectedRecipes, Energy }, imported)
   // Size the power plant so it covers ALL consumption, including its own fuel
   // chain (a power consumer the fixed-order pass would otherwise order after
   // Energy and omit from the demand). Pass 1 yields the item solution with a
@@ -304,7 +292,9 @@ export function resolvePlan (desired, selectedRecipes = {}, imported = new Set()
   // measured consumption and re-evaluate until the reactor size converges.
   let plan = evaluate(assigned, desired, imported)
   if (assigned.Energy) {
-    for (let i = 0; i < 4; i++) {
+    // Four passes still leave measurable deficits with the Advanced Coal Liquefier.
+    // Stop at convergence, with a bound for unsustainable fuel chains.
+    for (let i = 0; i < 32; i++) {
       let D = 0
       for (const p of plan.processes) {
         const e = energyMWh(p.recipe) * p.runs

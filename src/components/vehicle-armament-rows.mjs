@@ -38,7 +38,10 @@ export function vehicleArmamentRows(v, push) {
     const stats = []
     if (positive(arm.magazineSize)) stats.push(`Magazine: ${number(arm.magazineSize)}`)
     if (positive(arm.payloadCapacity)) stats.push(`${number(arm.payloadCapacity)} payload capacity`)
-    if (positive(arm.reloadSeconds)) stats.push(`${number(arm.reloadSeconds)} s reload`)
+    if (positive(arm.reloadSeconds)) stats.push(`${number(arm.reloadSeconds)} s ${arm.requiresExternalReload || arm.onlyExternalReload ? 'external ' : ''}reload`)
+    else if (arm.externalReloadUnresolved) stats.push('External reload (duration unknown)')
+    if (positive(arm.ammoPerReloadOverride)) stats.push(`${number(arm.ammoPerReloadOverride)} rounds per reload`)
+    if (arm.allowsMultiBarrelReload) stats.push('Multi-barrel reload supported')
     if (positive(arm.firingDurationSeconds)) stats.push(`${number(arm.firingDurationSeconds)} s firing duration`)
     if (positive(arm.shotIntervalSeconds)) stats.push(`${number(arm.shotIntervalSeconds)} s between shots`)
     if (positive(arm.releaseCooldownSeconds)) stats.push(`${number(arm.releaseCooldownSeconds)} s release cooldown`)

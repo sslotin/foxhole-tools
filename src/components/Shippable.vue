@@ -1,33 +1,29 @@
 <script setup>
 import { inject } from 'vue'
 import { gameIconUrl } from '../game-icon.mjs'
-import ShippableCount from './ShippableCount.vue'
 import { metadata } from '../game-data.mjs'
-
+import { shippableUnitsPerCrate } from './crate-size.mjs'
+import { rowPreference } from './report-settings.mjs'
 
 const props = defineProps(['name']);
-const name = props.name;
-
 const targetStockpile = inject('targetStockpile');
 const sourceStockpile = inject('sourceStockpile');
+const settings = inject('settings');
 
-const sourceSingular = sourceStockpile[name]?.countSingular || 0;
-const sourceCrated = sourceStockpile[name]?.countCrated || 0;
-
-const targetSingular = targetStockpile[name]?.countSingular || 0;
-const targetCrated = targetStockpile[name]?.countCrated || 0;
-
-const multiple = (name == 'MediumTankC' ? 5 : 3); // falchion
+function uncratedTotal(stockpile) {
+  const counts = stockpile[props.name];
+  return (counts?.countSingular ?? 0) + (counts?.countCrated ?? 0) * shippableUnitsPerCrate(props.name);
+}
 </script>
 
 <template>
-  <div class="line">
+  <div class="line" v-if="rowPreference(settings, 'stockpile', name) !== 'hide'">
     <img :src="gameIconUrl(name)">
-    <span class='name'>{{ metadata[name].displayName }}</span>
+    <span class='name' :data-item-code="name" tabindex="0">{{ metadata[name].displayName }}</span>
 
-    <ShippableCount :singular="sourceSingular" :crated="sourceCrated" :multiple="multiple" class="source-count" />
+    <span class="source-count">{{ uncratedTotal(sourceStockpile) }}</span>
 
-    <ShippableCount :singular="targetSingular" :crated="targetCrated" :multiple="multiple" class="target-count" />
+    <span class="target-count">{{ uncratedTotal(targetStockpile) }}</span>
   </div>
 </template>
 

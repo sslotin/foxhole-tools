@@ -4,7 +4,7 @@ import { inject } from 'vue'
 import FactionToggle from './FactionToggle.vue'
 import Timer from './Timer.vue'
 import { metadata } from '../game-data.mjs'
-import { relevantItems, relevantCrates, isDisplayed } from './items.js'
+import { isDisplayed, stockpileCrateCodes, isCrateCounted } from './items.js'
 
 const submissions = inject('submissions');
 const targetStockpiles = inject('targetStockpiles');
@@ -13,12 +13,13 @@ const isInventory = inject('isInventory');
 const settings = inject('settings');
 const errorMessage = inject('errorMessage');
 
+defineProps({ historical: Boolean });
+
 // how many crates of equipment are in a base
 function countInventoryCrates(report) {
   let s = 0;
   for (const [name, item] of Object.entries(report.items)) {
-    if (metadata[name].quantityPerCrate > 0 && relevantItems.hasOwnProperty(name) && isDisplayed(name, item.count, settings)) {
-      //console.log('count', name);
+    if (metadata[name]?.quantityPerCrate > 0 && isDisplayed(name, item.count, settings)) {
       s += item.count / metadata[name].quantityPerCrate;
     }
   }
@@ -27,15 +28,16 @@ function countInventoryCrates(report) {
 
 function countStockpileCrates(report) {
   let s = 0;
-  for (const name of relevantCrates) {
-    if (report.items.hasOwnProperty(name + '-crated') && (settings.configure || !metadata[name].hasOwnProperty('warden') || metadata[name].warden == settings.warden) && !settings.hiddenCrates.includes(name)) {
-      s += report.items[name + '-crated'].count;
+  for (const name of stockpileCrateCodes(settings)) {
+    if (isCrateCounted(name, settings)) {
+      s += report.items[name + '-crated']?.count ?? 0;
     }
   }
   return s;
 }
 
 function handleClick(event, index) {
+  if (!submissions.value[index]?.report) return;
   if (!event.shiftKey) {
     const sourceIndex = sourceStockpiles.value.indexOf(index);
     if (sourceIndex !== -1) {
@@ -115,15 +117,22 @@ function handleClose(event, index) {
         <div v-else>
           …
         </div>
-        <div class="time">
-          {{ screenshot.time.toLocaleTimeString('en-US', { hour12: false }) }}
-        </div>
-        <div class="crate-count">
+        <template v-if="historical && screenshot.scan?.exportedAt">
+          <div class="scan-date" title="Export date">{{ screenshot.scan.exportedAt.split('-')[0] }}</div>
+          <div class="time" title="Export time (timezone unknown)">{{ screenshot.scan.exportedAt.split('-')[1].replaceAll('.', ':') }}</div>
+        </template>
+        <template v-else>
+          <div v-if="historical" class="scan-date" title="Date saved">{{ screenshot.time.toLocaleDateString() }}</div>
+          <div class="time" :title="screenshot.time.toLocaleString()">
+            {{ screenshot.time.toLocaleTimeString('en-US', { hour12: false }) }}
+          </div>
+        </template>
+        <div v-if="screenshot.report" class="crate-count">
           {{ isInventory ? Math.round(countInventoryCrates(screenshot.report)) : countStockpileCrates(screenshot.report) }}c
         </div>
       </div>
     </div>
-    <Timer />
+    <Timer v-if="!historical" />
   </div>
 </template>
 
@@ -201,6 +210,11 @@ function handleClose(event, index) {
 
     .subhex
       font-size: 12px
+
+    .scan-date
+      position: absolute
+      top: 29px
+      color: #999
 
     .time,
     .crate-count

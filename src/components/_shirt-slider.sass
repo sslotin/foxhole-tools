@@ -1,0 +1,21 @@
+// A full-height fill instead of a thumb, leaving the numbers readable beneath it.
+@mixin fill
+  appearance: none
+  position: absolute
+  cursor: ew-resize
+  overflow: hidden
+  opacity: .2
+  &::-webkit-slider-runnable-track
+    height: 100%
+  &::-webkit-slider-thumb
+    appearance: none
+    width: 0
+    // The midline track spans the whole row, not just a small tile.
+    box-shadow: -100vw 0 0 100vw white
+    height: 100%
+  &::-moz-range-progress
+    height: 100%
+    background: white
+  &::-moz-range-thumb
+    width: 0
+    border: 0

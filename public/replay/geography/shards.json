@@ -1,0 +1,6603 @@
+{
+  "schemaVersion": 1,
+  "wars": {
+    "baker-24": {
+      "label": "Baker S2W24",
+      "complete": true,
+      "note": "The 19 October 2021 opening map and archived in-war map show the same eight disabled regions.",
+      "sources": [
+        {
+          "label": "19 October 2021 starting map (community repost)",
+          "url": "https://i.redd.it/w0geq0ejj9u71.jpg",
+          "publication": "https://www.reddit.com/r/foxholegame/comments/qaugtb/"
+        },
+        {
+          "label": "Archived Baker live map · 3 November 2021",
+          "url": "https://web.archive.org/web/20211103140343id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "disabled"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "disabled"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "baker-26": {
+      "label": "Baker · September 2022 (FoxholeStats WC26)",
+      "complete": true,
+      "note": "The replay is the campaign launched 28 September 2022 (developer’s Baker War 25, FoxholeStats WC26), not the separate developer-numbered Baker War 26 that began 9 November.",
+      "sources": [
+        {
+          "label": "28 September 2022 Baker starting map (developer post)",
+          "url": "https://static.wixstatic.com/media/dbafb3_58bd9b400c8c40b2866e621a625c01e5~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-and-baker-starting-conditions"
+        },
+        {
+          "label": "Archived Baker live map · 4 October 2022",
+          "url": "https://web.archive.org/web/20221004094619id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "baker-3": {
+      "label": "Baker S2W3",
+      "complete": true,
+      "note": "All slots have named region links and matching live state in the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Baker live map · 18 April 2021",
+          "url": "https://web.archive.org/web/20210418211802id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "baker-20": {
+      "label": "Baker S2W20",
+      "complete": true,
+      "note": "All slots have named region links and matching live state in the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Baker live map · 2 August 2021",
+          "url": "https://web.archive.org/web/20210802181214id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "baker-23": {
+      "label": "Baker S2W23",
+      "complete": true,
+      "note": "All slots have named region links and matching live state in the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Baker live map · 24 September 2021",
+          "url": "https://web.archive.org/web/20210924095343id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-15": {
+      "label": "Charlie WC15",
+      "complete": true,
+      "note": "The official opening map and the 11 and 23 August 2025 live maps agree on region availability.",
+      "sources": [
+        {
+          "label": "Developer-published World Conquest starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_82e6e5b1908b44f0a5c3c341b093f763~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-15-starting-conditions"
+        },
+        {
+          "label": "Classic 43-cell coordinate reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        },
+        {
+          "label": "Archived Charlie live map · 11 August 2025",
+          "url": "https://web.archive.org/web/20250811183556id_/https://shard3.foxholestats.com/"
+        },
+        {
+          "label": "Archived Charlie live map · 23 August 2025",
+          "url": "https://web.archive.org/web/20250823192402id_/https://shard3.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-20": {
+      "label": "Charlie WC20",
+      "complete": true,
+      "note": "The official opening map and the 29 and 31 January 2026 live maps agree on region availability.",
+      "sources": [
+        {
+          "label": "Developer-published World Conquest starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_5be93e854709461c9144cd2989f3f333~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-20-starting-conditions"
+        },
+        {
+          "label": "Classic 43-cell coordinate reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        },
+        {
+          "label": "Archived Charlie live map · 29 January 2026",
+          "url": "https://web.archive.org/web/20260129053110id_/https://shard3.foxholestats.com/?map=GreatMarchHex&days=3"
+        },
+        {
+          "label": "Archived Charlie live map · 31 January 2026",
+          "url": "https://web.archive.org/web/20260131145106id_/https://shard3.foxholestats.com/?days=3&map=CallumsCapeHex"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        }
+      ]
+    },
+    "charlie-3": {
+      "label": "Charlie WC3",
+      "complete": true,
+      "note": "Active regions and explicitly inactive slots from the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Charlie live map · 12 December 2022",
+          "url": "https://web.archive.org/web/20221212123834id_/https://shard3.foxholestats.com/"
+        },
+        {
+          "label": "37-cell coordinate reference",
+          "url": "https://web.archive.org/web/20221004094619id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-4": {
+      "label": "Charlie WC4",
+      "complete": true,
+      "note": "Active regions and explicitly inactive slots from the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Charlie live map · 24 December 2022",
+          "url": "https://web.archive.org/web/20221224163129id_/https://shard3.foxholestats.com/"
+        },
+        {
+          "label": "37-cell coordinate reference",
+          "url": "https://web.archive.org/web/20221004094619id_/https://shard2.foxholestats.com/"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-5": {
+      "label": "Charlie WC5",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 5 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_b5602ad09c2348889e5d0be426433c01~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-charlie-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-6": {
+      "label": "Charlie WC6",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 6 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_b5602ad09c2348889e5d0be426433c01~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-7": {
+      "label": "Charlie WC7",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 7 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_9612d2bdda934dcf8fe3ca5f6f3d3e7c~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-charlie-war-starting-conditions-1"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-8": {
+      "label": "Charlie WC8",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 8 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_88bdad99ea3c46638792e2b7488c93d2~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-8-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        }
+      ]
+    },
+    "charlie-9": {
+      "label": "Charlie WC9",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 9 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_5557e8cf077d4775ab9ebad68ebb1648~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-war-119-and-charlie-war-9-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-10": {
+      "label": "Charlie WC10",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 10 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_d1ceeae7ccd545459b5cc796b811da24~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-10-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-11": {
+      "label": "Charlie WC11",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 11 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_fdb6fa3649da4c389b9f4f2c52f6e28d~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-11-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-12": {
+      "label": "Charlie WC12",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 12 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_b459903c92de4b4d8ecdd4007a974e8c~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-war-123-and-charlie-war-12-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "disabled"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "disabled"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-13": {
+      "label": "Charlie WC13",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 13 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_0668859b38354442897cc7fde8ccc04a~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-13-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "disabled"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "disabled"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-14": {
+      "label": "Charlie WC14",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 14 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_325581768cba46f596bbd5e67c247273~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-war-126-and-charlie-war-14-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-16": {
+      "label": "Charlie WC16",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 16 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_9cd54ce0aa644a8588ed487b4edb099e~mv2.png",
+          "publication": "https://www.foxholegame.com/post/able-war-127-and-charlie-war-16-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "disabled"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "disabled"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        }
+      ]
+    },
+    "charlie-17": {
+      "label": "Charlie WC17",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 17 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_e94cc27252ab462f9945c24410b57d84~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-17-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        }
+      ]
+    },
+    "charlie-18": {
+      "label": "Charlie WC18",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 18 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_386c271d2a3d4779873a5afb4517a2cc~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-18-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "disabled"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "disabled"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "disabled"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "disabled"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-19": {
+      "label": "Charlie WC19",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 19 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_a11cf0cff8a04892959e4b7453ecc2a2~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-19-starting-conditions"
+        },
+        {
+          "label": "43-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794417,
+          "status": "disabled"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254037,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762113,
+          "status": "disabled"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302493,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762113,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540379,
+          "status": "disabled"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048455,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540379,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508075,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "disabled"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794417,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        }
+      ]
+    },
+    "charlie-21": {
+      "label": "Charlie WC21",
+      "complete": true,
+      "note": "Active regions and explicitly inactive slots from the archived in-war grid.",
+      "sources": [
+        {
+          "label": "Archived Charlie live map · 10 February 2026",
+          "url": "https://web.archive.org/web/20260210163403id_/https://shard3.foxholestats.com/"
+        },
+        {
+          "label": "53-cell coordinate reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048454,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254038,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "GutterHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508076,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302492,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "KuuraStrandHex",
+          "cx": 400.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "LykosIsleHex",
+          "cx": 1750.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 250.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "OlavisWakeHex",
+          "cx": 100.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "OnyxHex",
+          "cx": 1600.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "PalantineBermHex",
+          "cx": 250.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "PariPeakHex",
+          "cx": 250.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "PipersEnclaveHex",
+          "cx": 1900.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048454,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508076,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1750.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "TyrantFoothillsHex",
+          "cx": 1750.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "WrestaHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    },
+    "charlie-22": {
+      "label": "Charlie WC22",
+      "complete": true,
+      "note": "Region availability on the developer’s starting map; later changes are not established.",
+      "sources": [
+        {
+          "label": "Developer-published Charlie War 22 starting map",
+          "url": "https://static.wixstatic.com/media/dbafb3_3944bf15d02d4935be2ad07e982c8cd7~mv2.png",
+          "publication": "https://www.foxholegame.com/post/charlie-war-22-starting-conditions"
+        },
+        {
+          "label": "53-cell terrain reference",
+          "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677"
+        }
+      ],
+      "regions": [
+        {
+          "id": "AcrithiaHex",
+          "cx": 1150.0,
+          "cy": 1039.23048454,
+          "status": "active"
+        },
+        {
+          "id": "AllodsBightHex",
+          "cx": 1300.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "AshFieldsHex",
+          "cx": 700.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "BasinSionnachHex",
+          "cx": 1000.0,
+          "cy": 86.60254038,
+          "status": "active"
+        },
+        {
+          "id": "CallahansPassageHex",
+          "cx": 1000.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "CallumsCapeHex",
+          "cx": 700.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "ClahstraHex",
+          "cx": 1300.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "ClansheadValleyHex",
+          "cx": 1300.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "DeadLandsHex",
+          "cx": 1000.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "DrownedValeHex",
+          "cx": 1150.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "EndlessShoreHex",
+          "cx": 1450.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "FarranacCoastHex",
+          "cx": 550.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "FishermansRowHex",
+          "cx": 400.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "GodcroftsHex",
+          "cx": 1600.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "GreatMarchHex",
+          "cx": 1000.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "GutterHex",
+          "cx": 400.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "HeartlandsHex",
+          "cx": 850.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "HowlCountyHex",
+          "cx": 1150.0,
+          "cy": 173.20508076,
+          "status": "active"
+        },
+        {
+          "id": "KalokaiHex",
+          "cx": 1000.0,
+          "cy": 1125.83302492,
+          "status": "active"
+        },
+        {
+          "id": "KingsCageHex",
+          "cx": 700.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "KuuraStrandHex",
+          "cx": 400.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "LinnMercyHex",
+          "cx": 850.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "LochMorHex",
+          "cx": 850.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "LykosIsleHex",
+          "cx": 1750.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "MarbanHollow",
+          "cx": 1150.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "MooringCountyHex",
+          "cx": 850.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "MorgensCrossingHex",
+          "cx": 1450.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "NevishLineHex",
+          "cx": 550.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "OarbreakerHex",
+          "cx": 250.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "OlavisWakeHex",
+          "cx": 100.0,
+          "cy": 433.01270189,
+          "status": "disabled"
+        },
+        {
+          "id": "OnyxHex",
+          "cx": 1600.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "OriginHex",
+          "cx": 550.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "PalantineBermHex",
+          "cx": 250.0,
+          "cy": 519.61524227,
+          "status": "disabled"
+        },
+        {
+          "id": "PariPeakHex",
+          "cx": 250.0,
+          "cy": 346.41016151,
+          "status": "disabled"
+        },
+        {
+          "id": "PipersEnclaveHex",
+          "cx": 1900.0,
+          "cy": 779.42286341,
+          "status": "disabled"
+        },
+        {
+          "id": "ReachingTrailHex",
+          "cx": 1000.0,
+          "cy": 259.80762114,
+          "status": "active"
+        },
+        {
+          "id": "ReaversPassHex",
+          "cx": 1450.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "RedRiverHex",
+          "cx": 850.0,
+          "cy": 1039.23048454,
+          "status": "active"
+        },
+        {
+          "id": "SableportHex",
+          "cx": 700.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ShackledChasmHex",
+          "cx": 1150.0,
+          "cy": 866.02540378,
+          "status": "active"
+        },
+        {
+          "id": "SpeakingWoodsHex",
+          "cx": 850.0,
+          "cy": 173.20508076,
+          "status": "active"
+        },
+        {
+          "id": "StemaLandingHex",
+          "cx": 400.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "StlicanShelfHex",
+          "cx": 1450.0,
+          "cy": 519.61524227,
+          "status": "active"
+        },
+        {
+          "id": "StonecradleHex",
+          "cx": 700.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "TempestIslandHex",
+          "cx": 1600.0,
+          "cy": 606.21778265,
+          "status": "active"
+        },
+        {
+          "id": "TerminusHex",
+          "cx": 1300.0,
+          "cy": 952.62794416,
+          "status": "active"
+        },
+        {
+          "id": "TheFingersHex",
+          "cx": 1750.0,
+          "cy": 692.82032303,
+          "status": "disabled"
+        },
+        {
+          "id": "TyrantFoothillsHex",
+          "cx": 1750.0,
+          "cy": 866.02540378,
+          "status": "disabled"
+        },
+        {
+          "id": "UmbralWildwoodHex",
+          "cx": 1000.0,
+          "cy": 779.42286341,
+          "status": "active"
+        },
+        {
+          "id": "ViperPitHex",
+          "cx": 1150.0,
+          "cy": 346.41016151,
+          "status": "active"
+        },
+        {
+          "id": "WeatheredExpanseHex",
+          "cx": 1300.0,
+          "cy": 433.01270189,
+          "status": "active"
+        },
+        {
+          "id": "WestgateHex",
+          "cx": 550.0,
+          "cy": 692.82032303,
+          "status": "active"
+        },
+        {
+          "id": "WrestaHex",
+          "cx": 1600.0,
+          "cy": 779.42286341,
+          "status": "active"
+        }
+      ]
+    }
+  }
+}
