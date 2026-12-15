@@ -282,6 +282,49 @@ it('follows direct captures, graphs and rewinds tab observations on a static hos
   expect(fetch.mock.calls.some(([url]) => url.includes('/map/live-'))).toBe(false)
 })
 
+function productionCapture(second) {
+  const frame = directCapture(second)
+  frame.charts = { war:frame.war, snapshot:frame.snapshot, remote:true }
+  return frame
+}
+
+it('rewinds the current war from cached history without replacing direct counts or requesting all regions', async () => {
+  const tab = productionCapture(7300)
+  const url = liveChartUrl(tab.charts)
+  expect(url.split('#')[0]).toBe('/.netlify/functions/history')
+  expect(liveChartUrl(tab.charts,region.id).split('#')[0]).toBe(`/.netlify/functions/history?region=${region.id}`)
+  expect(liveOverviewUrl(tab.charts)).toBeNull()
+  const fetch = await load({}, { ...nativeFrame,[url]:currentHistory })
+  await showCapture(tab)
+  await showCapture(productionCapture(7303))
+  expect(timeline().attributes('min')).toBe(String(startAt))
+  expect(cursor()).toBe(startAt + 7303)
+  expect(wrapper.get('.graphs').text()).toContain('wardens — (7303 total)')
+  await timeline().setValue(String(startAt + 6600))
+  expect(projection().observations.get(region.id).sites).toMatchObject([{name:'Abandoned Ward',owner:'WARDENS'}])
+  expect(wrapper.get('.graphs').text()).toContain('wardens 3904 (123,321 total)')
+  expect(projection().hasRegional).toBe(false)
+  await step('End')
+  expect(projection()).toBeUndefined()
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/functions/history'))).toHaveLength(1)
+  await showCapture(productionCapture(8300)) // A failed refresh must not erase a verified earlier interval.
+  expect(timeline().attributes('min')).toBe(String(startAt))
+  expect(cursor()).toBe(startAt+8300)
+})
+
+it('binds cached world and hex history to the native conquest clock and cuts off future rows', () => {
+  const { charts } = productionCapture(7200)
+  const newer = { ...currentHistory, capturedAt:at(7210), graph:[...currentHistory.graph,[startAt+7201,1,1,9,9,9,9]] }
+  const world = readLiveCharts(newer,charts)
+  expect(world.entry.rewind.mapTimes).toEqual([startAt+30,startAt+7000])
+  expect(world.graph).toEqual(currentHistory.graph)
+  expect(readLiveCharts({...newer,region:region.id},charts,region.id).graph).toEqual(currentHistory.graph)
+  for (const patch of [{warId:'other'}, {anchorMs:currentHistory.anchorMs+1}, {start:startAt-1}, {capturedAt:'invalid'}]) {
+    expect(() => readLiveCharts({...newer,...patch},charts)).toThrow()
+  }
+  expect(liveChartUrl(charts,'ForeignHex')).toBeNull()
+})
+
 it('borrows the verified regional feed during warm-up, without refetching on every native poll', async () => {
   vi.useFakeTimers({ toFake:['setTimeout','clearTimeout'] })
   const path = liveOverviewUrl(currentMap)

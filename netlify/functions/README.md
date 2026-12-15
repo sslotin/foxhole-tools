@@ -17,3 +17,7 @@ The Vite-only `localSiteServices()` middleware uses `tmp/site-services/` instead
 ## Able casualties
 
 Every five minutes `sample-casualties` reads cumulative public War API reports for all active maps during Conquest. Only complete polls with a stable war and roster update the single rolling two-hour record in `site-casualties-v1`. Parameterless `GET /.netlify/functions/casualties` serves the samples oldest first (epoch milliseconds, Warden then Colonial totals), or 204 without recent data. Netlify’s durable CDN cache holds responses for five minutes. Clients calculate rates.
+
+## Current-war history
+
+`GET /.netlify/functions/history` checks the current Able Conquest and map roster against the War API, then extracts dated charts and base events from FoxholeStats. `?region=` accepts one active region ID and returns its charts only. The browser requests a region only when selected. The CDN caches each successful response for 15 minutes; this function writes no Blobs. History is optional and cannot supply current ownership, totals or live rates.

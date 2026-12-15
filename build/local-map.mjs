@@ -1,16 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { regionalHistory } from './live-overview.mjs'
-import { liveEvents } from './live-events.mjs'
+import { chartIdentity, counter, nativeRegion, parsePage, statsPage } from './live-charts.mjs'
 import { refreshMap } from '../parser/scripts/refresh-map.mjs'
 
 // Refresh the optional local chart seed independently of the browser's five-minute counters.
 const cadence = 16 * 60_000
 const retry = 2 * 60_000
 
-const statsUrl = region => `https://foxholestats.com/index.php?map=${region ?? 'Conquest_Total'}&days=999`
 const hour = 3_600_000
-const counter = value => typeof value === 'string' && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null
 
 // The War API only serves counters. During warm-up, accept the public map's
 // own reported rates, never a delta between providers. Fail closed on markup
@@ -37,77 +35,16 @@ export function reportedRates(page, snapshot, now) {
   if (Object.keys(rates).length) return rates
 }
 
-function nativeRegion(map, region) {
-  return /^[A-Za-z][A-Za-z0-9]{0,62}$/.test(region) && Object.hasOwn(map.regions ?? {}, region)
-}
-
-// Both live Able chart types have this prefix. The tooltip columns separate
-// the reported hourly rates; counters are not rates.
-const columns = ['Time', 'Warden Players', 'Collie Players', 'Warden Captures', 'Collie Captures',
-  'Warden Casualties', 'Collie Casualties', 'Warden Casualty Rate', 'tooltip', 'Collie Casualty Rate', 'tooltip']
 export function reportedCharts(page, snapshot, cache, region = null) {
-  const identity = chartIdentity(snapshot, cache)
+  const identity = cachedIdentity(snapshot, cache)
   return identity && parsePage(page, snapshot, identity, region)?.charts
 }
 
-function chartIdentity(snapshot, cache) {
-  const { warId, warNumber, shard, capturedAt, phase } = snapshot
+function cachedIdentity(snapshot, cache) {
   const key = JSON.parse(cache?.war ?? 'null')
-  if (!warId || shard !== 'Able' || phase !== 'Conquest' || cache?.schemaVersion !== 1 || !Array.isArray(key) ||
-      key[0] !== warId || key[1] !== warNumber || key[5] !== phase || !Number.isSafeInteger(key[2]) ||
-      key[2] <= 0 || !(Date.parse(capturedAt) >= key[2])) return
-  return { source: 'FoxholeStats', warId, warNumber, shard, capturedAt, start: Math.ceil(key[2] / 1000), anchorMs: key[2] }
-}
-
-function parsePage(page, snapshot, identity, region) {
-  const { warNumber, anchorMs, capturedAt } = identity
-  const end = Date.parse(capturedAt)
-  const wars = [...page.matchAll(/World Conquest\s+(\d+)\b/g)]
-  if (!wars.length || wars.some(m => Number(m[1]) !== warNumber)) return
-  if (region !== null) {
-    const maps = [...page.matchAll(/window\.location\.href = "\/index\.php\?map=([^&"]+)&days=/g)]
-    const selections = [...page.matchAll(/<option selected='selected' value='([^']+)'>([^<]+)<\/option>/g)]
-    if (!nativeRegion(snapshot, region) || maps.length !== 1 || maps[0][1] !== region ||
-        !page.includes(`<a class='active' href="https://foxholestats.com/">ABLE</a>`) ||
-        selections.length !== 1 || selections[0][1] !== '999' || selections[0][2] !== `WC${warNumber}`) return
-  }
-  const labels = [...page.matchAll(/data1\.addColumn\(([^\n]*?)\);/g)].map(([, spec]) =>
-    spec === "{type: 'string', role: 'tooltip'}" ? 'tooltip' : /^(?:'datetime'|'number'), '([^']+)'$/.exec(spec)?.[1])
-  if (columns.some((name, i) => labels[i] !== name)) return
-  const graph = [], activity = []
-  for (const match of page.matchAll(/data1\.addRow\(\[new Date\((\d+)\),([^\r\n]{1,2048}?)\]\);/g)) {
-    const millis = counter(match[1])
-    if (millis == null || millis % 1000 !== 0) return
-    if (millis < anchorMs || millis > end) continue
-    const fields = match[2].split(',').map(s => s.trim())
-    const t = millis / 1000
-    if (fields.length < 10 || graph.length >= 10_000 || t <= graph.at(-1)?.[0]) return
-    const [w, c, wt, ct, wr, cr] = [2, 3, 4, 5, 6, 8].map(i =>
-      fields[i] === '' || fields[i] === 'null' ? null : counter(fields[i]) ?? NaN)
-    if ([w, c, wr, cr].some(Number.isNaN)) return
-    const totals = [Number.isNaN(wt) ? null : wt, Number.isNaN(ct) ? null : ct]
-    graph.push([t, w, c, wr, cr, ...totals])
-    if (region !== null) activity.push([t, ...totals, wr, cr])
-  }
-  if (graph.length < 2) return
-  if (region !== null) return { charts: { ...identity, graph, region }, activity }
-  return { charts: { ...identity, graph, ...liveEvents(page, snapshot.regions, anchorMs, end) } }
-}
-
-async function statsPage(region, cancel) {
-  const timeout = AbortSignal.timeout(6000)
-  const signal = cancel ? AbortSignal.any([cancel, timeout]) : timeout
-  const response = await fetch(statsUrl(region), { redirect: 'error', signal })
-  if (!response.ok) { await response.body?.cancel(); return }
-  let bytes = 0
-  const chunks = []
-  for await (const chunk of response.body) {
-    bytes += chunk.length
-    // The full event feed grows throughout conquest; match the archive parser cap.
-    if (bytes > 16 * 1024 * 1024) return
-    chunks.push(chunk)
-  }
-  return Buffer.concat(chunks).toString('utf8')
+  if (cache?.schemaVersion !== 1 || !Array.isArray(key) || key[0] !== snapshot.warId ||
+      key[1] !== snapshot.warNumber || key[5] !== snapshot.phase) return
+  return chartIdentity(snapshot, key[2])
 }
 
 export function localMap() {
@@ -155,7 +92,7 @@ export function localMap() {
           history?.stop()
           const names = Object.keys(map.regions).filter(name => nativeRegion(map, name))
           history = regionalHistory(identity, names, async (region, signal) => {
-            const page = await statsPage(region, signal)
+            const page = await statsPage(region, AbortSignal.any([signal, AbortSignal.timeout(6000)]))
             return page && parsePage(page, map, identity, region)
           }, history?.reports)
           historyMap = map
@@ -176,7 +113,7 @@ export function localMap() {
             (region === null || (!overview && query.getAll('region').length === 1 && nativeRegion(map, region)))) {
           try {
             const saved = await readFile(resolve(cacheDir, 'able-v1.json'), 'utf8')
-            const identity = chartIdentity(map, JSON.parse(saved))
+            const identity = cachedIdentity(map, JSON.parse(saved))
             if (identity && snapshot === map) {
               let result
               if (overview) result = regionsFor(map, identity).overview()

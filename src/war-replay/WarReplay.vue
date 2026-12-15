@@ -27,7 +27,7 @@ const requested = ref(''), at = ref(null), from = ref(null), hex = ref('')
 const requests = new Set()
 async function json(path, controller = new AbortController()) {
   requests.add(controller)
-  const timeout = setTimeout(() => controller.abort(), 12_000)
+  const timeout = setTimeout(() => controller.abort(), path.startsWith('/.netlify/functions/history') ? 18_000 : 12_000)
   try {
     const response = await fetch(path, { signal:controller.signal })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -66,7 +66,7 @@ const { data:historyFeed, loading:historyPending, error:feedError, retry:retryFe
 const feed = computed(previous => {
   const map = points.value.at(-1)?.map
   if (map && previous?.entry?.anchorMs === map.anchorMs && previous.warId === map.warId && previous.end <= points.value.at(-1).t &&
-      (!chartCapture.value || historyPending.value)) return previous
+      (!chartCapture.value || historyPending.value || feedError.value && chartCapture.value.remote)) return previous
   return historyFeed.value
 })
 const choices = computed(() => {
@@ -74,7 +74,7 @@ const choices = computed(() => {
   if (!captureId.value) return entries
   const existing = entries.find(w => w.id === captureId.value)
   const current = snapshot.value.historical ? existing : feed.value?.entry
-  // Direct War API captures know the Conquest clock, but only tab observations are seekable.
+  // Without a matching history feed only tab observations are seekable.
   const entry = current ?? { id:captureId.value, war:snapshot.value.warNumber, shard:'able',
     anchorMs:points.value[0]?.map.anchorMs, startAt:points.value[0]?.t }
   return [entry, ...entries.filter(w => w.id !== captureId.value)]
@@ -192,7 +192,7 @@ const historyMap = computed(() => {
   if (atCapture.value || recorded.value || !mapAtlas.value?.regions.length || cursor.value == null) return
   return { atlas:mapAtlas.value, observations:observations.value, anchors:anchors.value, openingSites:openingSites.value,
     useNativeSeeds:!!modern.value, cursor:cursor.value, warNumber:selected.value.war, shard:selected.value.shard,
-    hasRegional:!!regional.value?.[warId.value] || !!selected.value?.rewind,
+    hasRegional:!!regional.value?.[warId.value] || !!liveOverview.value,
     casualties:selected.value?.rewind ? liveCasualtySnapshot(liveOverview.value, cursor.value) : casualtySnapshot(overview.value, cursor.value) }
 })
 const useCanvas = computed(() => atCapture.value || !!recorded.value || !!(historyMap.value && modern.value))
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
           @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
         <ReplayGraphs paired :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
           :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length"
-          :rate-report="atCapture && points.length ? (hex ? hexFeed : feed)?.graph?.at(-1) : undefined"
+          :rate-report="atCapture && points.length && !chartCapture?.remote ? (hex ? hexFeed : feed)?.graph?.at(-1) : undefined"
           :inspect-only="end == null" @seek="seek" />
       </aside>
     </div>

@@ -181,12 +181,14 @@ const ageHours=computed(()=>selectedReport.value ? Math.floor((Date.parse(snapsh
 const archivedAt=computed(()=>snapshot.value?date(snapshot.value.capturedAt):'')
 watch([current, published], ([value, seed]) => {
   if (!props.unified || !value) return
-  // Vite's optional historical observations are tied to the slower published
-  // capture. A CDN build needs no chart endpoint or War API proxy.
-  const charts = import.meta.env.DEV && seed?.warId && seed.warId === value.warId && seed.warNumber === value.warNumber &&
-    seed.phase === value.phase && Date.parse(seed.capturedAt) <= Date.parse(value.capturedAt)
-    ? { war:`WC${seed.warNumber}`, snapshot:seed } : null
-  emit('capture', { war:`WC${value.warNumber}`, at:timestamp(Math.floor(Date.parse(value.capturedAt) / 1000)), snapshot:value, charts })
+  const war = `WC${value.warNumber}`
+  // Vite binds history to a local capture. Netlify caches it independently of
+  // the browser's direct War API clock; never request it for the offline map.
+  let charts = null
+  if (import.meta.env.PROD && value === direct.value) charts = { war, snapshot:value, remote:true }
+  if (import.meta.env.DEV && seed?.warId && seed.warId === value.warId && seed.warNumber === value.warNumber &&
+      seed.phase === value.phase && Date.parse(seed.capturedAt) <= Date.parse(value.capturedAt)) charts = { war, snapshot:seed }
+  emit('capture', { war, at:timestamp(Math.floor(Date.parse(value.capturedAt) / 1000)), snapshot:value, charts })
 })
 const captureLabel=computed(()=>historical.value?'Historical snapshot':checkedAt.value-Date.parse(snapshot.value?.capturedAt)>60*60_000?'Last published snapshot · over 1 h old':'Published snapshot')
 function loadArchive() {

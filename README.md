@@ -28,4 +28,4 @@ npm run build
 
 See [the extraction workflow](parser/scripts/README.md) to generate metadata, recipes, icons and CSV positions from the installed Steam build. The current CSV parser expects a full public Town Base, land Storage Depot, or Seaport export with **Export Empty Stockpile Entries** enabled.
 
-The production site builds `main` on Netlify. The map reads live Able data directly from the public War API and keeps recent observations in the tab. Vite can also supply [local history](parser/scripts/map-data.md). A dated snapshot is labeled when used instead of live data.
+The production site builds `main` on Netlify. The map reads live Able data directly from the public War API and keeps recent observations in the tab. Netlify and Vite both load [current-war history](parser/scripts/map-data.md) separately from FoxholeStats for rewind and charts. A dated snapshot is labeled when used instead of live data.

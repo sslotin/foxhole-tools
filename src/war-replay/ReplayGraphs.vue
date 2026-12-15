@@ -56,7 +56,7 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
   })
   const source = props.directRates || isRegional.value || props.overview ? 'Deaths/hour as reported by FoxholeStats.' : 'Hourly average between consecutive archive reports.'
   const detail = metric.detail ?? (props.native
-    ? 'War API deaths/hour over the last 30 minutes. Each 10-minute interval gets twice the weight of the previous one (4:2:1, newest first).'
+    ? 'Live War API deaths/hour over the last 30 minutes (10-minute intervals weighted 4:2:1, newest first). Earlier history uses rates reported by FoxholeStats where available.'
     : `${source} Lines smoothed with a one-hour half-life; figures show the original rates.`)
   const key = `${isRegional.value ? props.region : 'world'}:${metric.title}`
   const latest = activeRows.value[count.value - 1]
