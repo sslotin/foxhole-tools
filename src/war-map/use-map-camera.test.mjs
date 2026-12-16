@@ -69,9 +69,9 @@ it('retains the zoom and pan in both directions across a same-size present and W
   const { mode, time } = workspace()
   await size()
   const initial = view(surface())
-  await key('+'); await key('+'); await key('ArrowRight'); await key('ArrowUp')
+  await key('+'); await key('ArrowRight'); await key('ArrowUp')
   const present = view(surface())
-  expect(present[2]).toBeCloseTo(initial[2] / 4)
+  expect(present[2]).toBeCloseTo(initial[2] / 2)
   expect(present[2] / present[3]).toBeCloseTo(pane.width / pane.height)
 
   mode.value = 142; await nextTick()
@@ -89,13 +89,13 @@ it('retains the zoom and pan in both directions across a same-size present and W
   expect(view(surface())).toEqual(historic)
 })
 
-it.each(['present', 142])('keeps hex labels through 3.2× and switches to details by 3.8× on %s', async mode => {
+it.each(['present', 142])('switches from hex labels to subhex details at 4× on %s', async mode => {
   workspace(mode, false, null)
   await size()
-  await scroll(surface(), .5, .5, -240)
-  await scroll(surface(), .5, .5, -225)
+  // Cumulative wheel deltas of 554 and 555 straddle 4× at exp(delta * .0025).
+  for (const delta of [-200, -200, -154]) await scroll(surface(), .5, .5, delta)
   expect(surface().find('.hex-title').exists()).toBe(true)
-  await scroll(surface(), .5, .5, -68)
+  await scroll(surface(), .5, .5, -1)
   expect(surface().find('.hex-title').exists()).toBe(false)
   expect(surface().find('.subhex-names').exists()).toBe(true)
 })
@@ -218,7 +218,7 @@ it('fits and projects an older footprint without changing its report placement o
   expect([x, y + vh]).toEqual([expect.closeTo(left + (w - vw) / 2), expect.closeTo(top + h)])
   const deadlands = historical.regions.find(r => r.id === main)
   expect(surface().find('.site').exists()).toBe(false)
-  await key('+'); await key('+')
+  await key('+'); await key('+'); await key('+')
   expect(surface().get('.site').attributes('transform')).toContain(`translate(${point(deadlands, capture.get(main).sites[0].coordinates, historical.geometry.hexRadius).join(',')})`)
   await key('ArrowDown')
   const past = view(surface())

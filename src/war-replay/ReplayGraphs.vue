@@ -4,7 +4,7 @@ import { RATE_FRESHNESS_SECONDS, dayGrid, hourlyGraph, smoothRates, timestamp, u
 import { useGraphPointer } from './use-graph-pointer.mjs'
 import { formatMapCount as value } from '../war-map/model.mjs'
 
-const props = defineProps({ native:Boolean, rateReport:Array, paired: Boolean, victory: Array, inspectOnly:Boolean, directRates:Boolean, graph: Array, overview: Object, count: Number, start: Number, end: Number, from: Number, cursor: Number, beyondCoverage: Boolean, capabilities: Object, references: Array, referenceStart: Number, region: String, regionalRows: Array, regionalLoading: Boolean, regionalError: Boolean, regionSelected: Boolean })
+const props = defineProps({ native:Boolean, paired: Boolean, victory: Array, inspectOnly:Boolean, directRates:Boolean, graph: Array, overview: Object, count: Number, start: Number, end: Number, from: Number, cursor: Number, beyondCoverage: Boolean, capabilities: Object, references: Array, referenceStart: Number, region: String, regionalRows: Array, regionalLoading: Boolean, regionalError: Boolean, regionSelected: Boolean })
 const emit = defineEmits(['seek', 'retry-region'])
 const metrics = [
   { title: 'territory', detail: 'Share of captured locations. VP: held victory towns / required to win, where recorded.', columns: [1, 2], share:true },
@@ -61,12 +61,7 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
   const key = `${isRegional.value ? props.region : 'world'}:${metric.title}`
   const latest = activeRows.value[count.value - 1]
   const stale = latest && props.cursor - latest[0] > RATE_FRESHNESS_SECONDS
-  // A partial set of native regional rates is not a world rate. Keep a
-  // verified aggregate in the header only; don't fill gaps in the series.
-  const prior = props.rateReport
-  const fallback = metric.rate && !stale && prior && latest && prior[0] <= latest[0] && props.cursor - prior[0] <= RATE_FRESHNESS_SECONDS &&
-    columns.every(i => latest[i] == null && prior[i] != null && prior[i+2] != null && latest[i+2] >= prior[i+2]) ? prior : null
-  return { ...metric, key, detail, paths, ceiling, start:from.value, end:props.cursor, latest, fallback, stale }
+  return { ...metric, key, detail, paths, ceiling, start:from.value, end:props.cursor, latest, stale }
 }))
 const ghosts = computed(()=> (count.value ? props.references ?? [] : []).map(rows=>{
   let previous, path=''
@@ -156,9 +151,9 @@ function keys(e, plot) {
     <section v-for="plot in plots" :key="plot.key" class="graph" :class="{ inspecting: preview?.title === plot.title }">
       <div class="heading"><h3 :title="plot.share && ghosts.length ? `${plot.detail} Gray: Warden share in ${ghosts.length} earlier wars on this shard, aligned by elapsed time.` : plot.detail">{{ plot.title }}</h3>
       </div>
-      <p class="values" :title="plot.fallback ? `Hourly rates reported ${timestamp(plot.fallback[0])} · totals updated ${timestamp(plot.latest[0])}` : undefined">
+      <p class="values">
         <span v-for="(column,i) in plot.columns" :key="column" :class="i ? 'colonial' : 'warden'">
-          {{ i ? 'colonials' : 'wardens' }} <strong>{{ value(plot.rate && plot.stale ? null : (plot.fallback ?? plot.latest)?.[column]) }}</strong>{{ extraStats(plot, plot.latest, column, cursor) }}
+          {{ i ? 'colonials' : 'wardens' }} <strong>{{ value(plot.rate && plot.stale ? null : plot.latest?.[column]) }}</strong>{{ extraStats(plot, plot.latest, column, cursor) }}
         </span>
       </p>
       <div class="plot">

@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { request as httpRequest } from 'node:http'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { createServer, preview } from 'vite'
 import { localSiteServices } from './dev-services.mjs'
 
@@ -47,6 +47,25 @@ async function post(origin, path, body, headers = {}) {
   return fetch(origin + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body), signal: AbortSignal.timeout(2000) })
 }
+
+it('proxies only the deployed public casualty history, without any local request data', async () => {
+  const { origin } = await start(false, await testDirectory())
+  const url = origin + base + 'casualties'
+  const client = globalThis.fetch
+  const history = { warNumber:143, samples:[] }
+  const upstream = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(history))
+    .mockResolvedValueOnce(new Response(null, { status:204 }))
+  clean.push(() => upstream.mockRestore())
+  expect((await client(url, { method:'POST' })).status).toBe(405)
+  expect((await client(url + '?region=DeadLandsHex')).status).toBe(400)
+  const result = await client(url, { headers:{ 'x-local-only':'test' } })
+  expect(await result.json()).toEqual(history)
+  expect(upstream).toHaveBeenCalledOnce()
+  expect(upstream).toHaveBeenCalledWith('https://foxhole-tools.netlify.app/.netlify/functions/casualties', {
+    credentials:'omit', redirect:'error', signal:expect.any(AbortSignal),
+  })
+  expect((await client(url)).status).toBe(204)
+})
 
 it('serves the same API through Vite dev and preview with durable private local storage', async () => {
   const directory = await testDirectory()

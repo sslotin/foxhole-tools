@@ -11,6 +11,6 @@ const logos = { all: '/component.png', warden: '/warden.webp', colonial: '/colli
 <style scoped>
 .faction-logo { display: block; object-fit: contain; }
 /* Balance the marks without moving the button as the faction changes. */
-.header-mark { scale: 1.075; }
+.header-mark { scale: .95; }
 .header-mark.component { scale: .925; }
 </style>

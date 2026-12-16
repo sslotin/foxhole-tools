@@ -64,7 +64,10 @@ export function readLiveCharts(raw, capture, region) {
       map.regions && regions.every(r => r?.id && Object.hasOwn(map.regions, r.id))) {
     const entry = { id:`able-${map.warNumber}`, shard:'able', war:map.warNumber, startAt, endAt:end, anchorMs, partial:true }
     const replay = readWar({ schemaVersion:1, ...entry, regions, sites, map:events, graph }, entry)
-    if (replay.mapTimes.length) result.entry = { ...entry, rewind:replay }
+    if (replay.mapTimes.length) {
+      result.entry = { ...entry, rewind:replay }
+      if (Array.isArray(raw.storage)) result.storage = raw.storage.filter(row => Array.isArray(row) && row[0] <= end)
+    }
   }
   return result
 }

@@ -13,7 +13,7 @@ const sortButton = label => table().findAll('thead button').find(button => butto
 const activeSort = () => table().findAll('thead th[aria-sort]').map(th => [buttonLabel(th.get('button')), th.attributes('aria-sort')])
 const column = label => {
   const index = sortButton(label).element.parentElement.cellIndex
-  return table().findAll('tbody tr').map(row => row.element.cells[index].lastElementChild.textContent.trim())
+  return table().findAll('tbody tr').map(row => row.element.cells[index].textContent.trim())
 }
 
 async function selectSort(label) {
@@ -33,9 +33,8 @@ afterEach(() => {
 it('sorts real ammunition by raw damage in both directions, separating visible zero from unlisted damage', async () => {
   open('ammunition')
   expect(activeSort()).toEqual([['Name', 'ascending']])
-  const layoutLabel = table().get('tbody td .cell-label')
-  expect(layoutLabel.text()).toBe('Faction')
-  expect(layoutLabel.attributes('aria-hidden')).toBe('true')
+  expect(table().find('tbody .cell-label').exists()).toBe(false)
+  expect(table().get('thead th:nth-child(2)').text()).toBe('Faction')
   expect(table().attributes('role')).toBe('table')
   expect(table().get('tbody th[role="rowheader"]').attributes('scope')).toBe('row')
   await selectSort('Base damage')

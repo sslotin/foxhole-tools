@@ -106,15 +106,29 @@ export function mapAt(sites, time) {
     if (!regions.has(s.region)) regions.set(s.region, { sites: [], WARDENS: 0, COLONIALS: 0, NONE: 0, unknown: 0, latest: 0 })
     const r = regions.get(s.region)
     const [at, owner, source] = row
-    let wasTeam
-    if (owner == null && source !== 'opening') {
-      let j = i - 1
-      while (j >= 0 && s.observations[j][1] == null) j--
-      const previous = s.observations[j]?.[1]
-      if (previous === 'WARDENS' || previous === 'COLONIALS') wasTeam = previous
+    let wasTeam, lastOwner, lastOwnerAt
+    if ((owner == null || owner === 'NONE') && source !== 'opening') {
+      // Keep the existing shading rule (the last non-null report), while
+      // labels can also use an explicit Lost actor or look across NONE rows.
+      let needsTint = owner == null, needsLabel = true
+      for (let j = i; j >= 0 && (needsTint || needsLabel); j--) {
+        const [seen, team, from, lostBy] = s.observations[j]
+        if (needsTint && j < i && team != null) {
+          if (team === 'WARDENS' || team === 'COLONIALS') wasTeam = team
+          needsTint = false
+        }
+        if (needsLabel) {
+          const previous = team ?? lostBy
+          if (previous === 'WARDENS' || previous === 'COLONIALS') {
+            lastOwner = previous
+            lastOwnerAt = seen
+          }
+          if (lastOwner || from === 'opening') needsLabel = false
+        }
+      }
     }
     r.sites.push({ id: s.id, name: s.name, kind: s.kind, coordinates: s.coordinates, seed: s.seed, at, owner, source, wasTeam,
-      takenAt: takeover(s.observations, i, owner) })
+      lastOwner, lastOwnerAt, takenAt: takeover(s.observations, i, owner) })
     r[owner ?? 'unknown']++
     r.latest = Math.max(r.latest, at)
   }

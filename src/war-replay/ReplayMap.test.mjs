@@ -56,6 +56,19 @@ it('uses present terrain, reported cell classes, typography, heat and marker siz
   replay.unmount()
 })
 
+it('fades only confirmed takeovers on the replay clock, without resetting on upgrades', async () => {
+  const hour = 3600, start = 10*hour
+  const sites = reports.map(site => ({...site, region:hex.id, observations:[[1,site.owner]]}))
+  sites[0].observations.push([start,'COLONIALS'],[start+hour,'COLONIALS'])
+  const replay = mount(ReplayMap, {props:{...props, cursor:1, observations:mapAt(sites,1)}})
+  for (const [hours,value] of [[-1,''],[0,'1'],[4,'0.5'],[18,'0.15'],[72,''],[100,''],[36,String(1/18)]]) {
+    const cursor = start + hours*hour
+    await replay.setProps({cursor, observations:mapAt(sites,cursor)})
+    expect(replay.findAll('.subhex').map(c=>c.element.style.getPropertyValue('--capture'))).toEqual([value,'',''])
+  }
+  replay.unmount()
+})
+
 it('keeps unified archive hexes passive while preserving keyboard camera controls and place search', async () => {
   const replay = mount(ReplayMap, { props:{ ...props, minimal:true, modernArt:false } })
   const surface = replay.get('.surface')

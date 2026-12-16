@@ -46,7 +46,7 @@ export function historyCells(regions, history) {
     function seedPoint(site, owner) {
       const seed = site.seed ?? (useNativeSeeds && matchSubregion(hex.id, site.kind, site.name, site.coordinates)?.seed)
       const [px, py] = point(hex, seed || site.coordinates, radius)
-      return { i:site.id, px, py, owner }
+      return { i:site.id, px, py, owner, takenAt:site.takenAt }
     }
     const seeds = [...hex.sites.map(s => seedPoint(s, s.teamId)), ...gaps.map(s => seedPoint(s, null))]
     const cells = territoryCells(hex, radius, seeds)

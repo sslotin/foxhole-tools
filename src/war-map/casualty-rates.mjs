@@ -18,7 +18,7 @@ export function casualtySample(map) {
 
 // The optional Netlify seed can finish after the War API. Only prepend older
 // observations, never overwrite a local sample or bridge a locally observed reset.
-export function earlierSamples(seed, map, before) {
+export function earlierSamples(seed, map, before, windowMs = historyWindow) {
   if (!seed || map.phase !== 'Conquest' || seed.warId !== map.warId || seed.warNumber !== map.warNumber ||
       seed.anchorMs !== map.anchorMs || !Array.isArray(seed.samples) || seed.samples.length > 30) return []
   const result = []
@@ -27,7 +27,7 @@ export function earlierSamples(seed, map, before) {
     if (!Number.isSafeInteger(sample?.at) || sample.at <= last || !sample.regions ||
         typeof sample.regions !== 'object' || Array.isArray(sample.regions)) return []
     if (sample.at >= before) break
-    if (before - sample.at <= historyWindow) result.push(sample)
+    if (before - sample.at <= windowMs) result.push(sample)
     last = sample.at
   }
   return result

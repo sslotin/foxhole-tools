@@ -46,7 +46,7 @@ it.each([null, hex])('serves only dated Able observations for %s with a shared d
     capturedAt: new Date(now).toISOString(), start: t - 3599, anchorMs: war.conquestStartTime,
     graph: [[t - 1800, 5, 6, 2, 3, 18, 16], [t, 5, 6, 2, 3, 18, 16]],
     ...(region ? { region } : { regions: [{ id: hex, name: 'Deadlands' }], sites: [{ region: 0, name: 'The Plaza', kind: 'town' }],
-      map: [[t - 50, 0, 'WARDENS']] }) })
+      map: [[t - 50, 0, 'WARDENS']], storage: [] }) })
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([base + 'war', base + 'maps', `https://foxholestats.com/index.php?map=${scope}&days=999`])
   for (const [, options] of fetch.mock.calls) {
     expect(options).toMatchObject({ credentials: 'omit', redirect: 'error' })

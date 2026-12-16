@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { afterEach, expect, it, vi } from 'vitest'
-import { localMap, reportedCharts, reportedRates } from './local-map.mjs'
+import { localMap, reportedCharts } from './local-map.mjs'
 import { refreshMap } from '../parser/scripts/refresh-map.mjs'
 
 vi.mock('../parser/scripts/refresh-map.mjs', () => ({ refreshMap: vi.fn() }))
@@ -9,10 +9,7 @@ vi.mock('node:fs/promises', () => ({ readFile: vi.fn(async path => JSON.stringif
 const now = Date.parse('2026-12-14T09:00:00Z')
 const snapshot = { schemaVersion: 1, warId: 'able-id', warNumber: 143, phase: 'Conquest', shard: 'Able', capturedAt: new Date(now).toISOString(),
   regions: { DeadLandsHex: { casualties: { wardens: 20, colonials: 7 } } } }
-const region = { mapName: 'DeadLandsHex', time: String(now / 1000 - 120), wardenCasualties: '20', colonialCasualties: '7', wardenRate: '0', colonialRate: '3' }
-function page(rows = [region], at = now) {
-  return `World Conquest 143\nvar jsStates = ${JSON.stringify([{ mapName: 'Conquest_Total', time: String(at / 1000) }, ...rows])};\n`
-}
+const page = () => 'World Conquest 143'
 function service() {
   vi.useFakeTimers({ toFake: ['Date'], now })
   const endpoints = {}
@@ -26,46 +23,18 @@ function service() {
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks() })
 
-it('uses only fresh, unambiguous reported rates with matching Able identity and both counters', () => {
-  expect(reportedRates(page(), snapshot, now)).toEqual({ DeadLandsHex: { source: 'FoxholeStats', at: now - 120_000, wardens: 0, colonials: 3 } })
-  for (const patch of [{ wardenRate: '' }, { colonialRate: '-1' }, { wardenCasualties: '19' }, { colonialCasualties: '8' },
-    { time: String(now / 1000 - 3601) }, { time: String(now / 1000 + 1) }, { mapName: 'Other' }]) {
-    expect(reportedRates(page([{ ...region, ...patch }]), snapshot, now)).toBeUndefined()
-  }
-  for (const text of [page().replace('143', '142'), page([region, region]), page([region], now - 3_601_000), 'missing']) {
-    expect(reportedRates(text, snapshot, now)).toBeUndefined()
-  }
-  expect(reportedRates(page(), { ...snapshot, phase: 'Resistance' }, now)).toBeUndefined()
-})
-
-it('serves the current snapshot while secondary and native requests run; never mixes their rates', async () => {
-  const read = service(), stats = Promise.withResolvers(), native = Promise.withResolvers()
-  const fetch = vi.fn(() => stats.promise)
-  vi.stubGlobal('fetch', fetch)
+it('refreshes only the marker snapshot, without sampling counters or supplementing rates from history', async () => {
+  const read = service(), native = Promise.withResolvers()
+  vi.stubGlobal('fetch', vi.fn())
   refreshMap.mockReturnValue(native.promise)
-  expect(await read()).toMatchObject({ ...snapshot, updating: true, nextRefreshAt: now + 960_000 })
-  expect((await read()).reportedRates).toBeUndefined()
-  stats.resolve(new Response(page()))
-  await vi.waitFor(async () => expect((await read()).reportedRates?.DeadLandsHex.wardens).toBe(0))
+  expect(await read()).toMatchObject({ ...snapshot, updating:false, nextRefreshAt:now + 960_000 })
   vi.setSystemTime(now + 960_000)
-  expect(await read()).toMatchObject({ ...snapshot, updating: true })
-  native.resolve({ ...snapshot, capturedAt: new Date(Date.now()).toISOString(),
-    regions: { DeadLandsHex: { ...snapshot.regions.DeadLandsHex, casualtyRate: { wardens: 5, colonials: 0, since: now, at: Date.now() } } } })
+  expect(await read()).toMatchObject({ ...snapshot, updating:true })
+  expect(refreshMap).toHaveBeenCalledWith(expect.objectContaining({ includeReports:false }))
+  native.resolve({ ...snapshot, capturedAt:new Date(Date.now()).toISOString(), regions:{DeadLandsHex:{}} })
   await vi.waitFor(async () => expect((await read()).updating).toBe(false))
-  const fresh = await read()
-  expect(fresh.reportedRates).toBeUndefined()
-  expect(fresh.regions.DeadLandsHex.casualtyRate.wardens).toBe(5)
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch).not.toHaveBeenCalled()
   expect(refreshMap).toHaveBeenCalledTimes(1)
-})
-
-it('keeps totals and the normal refresh schedule when the optional source fails', async () => {
-  const read = service()
-  vi.stubGlobal('fetch', vi.fn(async () => { throw Error('offline') }))
-  await read()
-  await vi.waitFor(async () => expect(await read()).toMatchObject({ ...snapshot, updating: false, nextRefreshAt: now + 960_000 }))
-  expect(fetch).toHaveBeenCalledTimes(1)
-  expect(refreshMap).not.toHaveBeenCalled()
 })
 
 const cache = { schemaVersion: 1, war: JSON.stringify(['able-id', 143, now - 3600_000, null, null, 'Conquest']) }
@@ -90,7 +59,7 @@ it('verifies war identity, native conquest start and chart column order, clippin
   }
 })
 
-it('serves charts only for the displayed snapshot and shares the cold-start request', async () => {
+it('serves charts only for the displayed snapshot and reuses the same page', async () => {
   const read = service()
   vi.stubGlobal('fetch', vi.fn(async () => new Response(observations)))
   const charts = (war, at) => read('/map/live-charts.json', `/?${new URLSearchParams({ war, at })}`)
@@ -98,7 +67,9 @@ it('serves charts only for the displayed snapshot and shares the cold-start requ
   expect(await charts(snapshot.warId, 'older')).toEqual({ available: false })
   expect(fetch).not.toHaveBeenCalled()
   await read()
-  expect(await charts(snapshot.warId, snapshot.capturedAt)).toEqual(reportedCharts(observations, snapshot, cache))
+  const first = await charts(snapshot.warId, snapshot.capturedAt)
+  expect(first).toEqual(reportedCharts(observations, snapshot, cache))
+  expect(await charts(snapshot.warId, snapshot.capturedAt)).toEqual(first)
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
@@ -131,6 +102,32 @@ it('retains the prior faction on loss and accepts a matching tier upgrade but no
   ].join(''), snapshot, cache)
   expect(result.sites[0].lostBy).toEqual({ [t-40]:'WARDENS' })
   expect(result.map).toEqual([[t-40,0,null],[t-10,0,'COLONIALS']])
+})
+
+it.each(['Someone', 'Colonials'])('retains the first explicit destruction timestamp reported by %s', actor => {
+  const t = now / 1000, team = actor.toUpperCase()
+  const result = reportedCharts(observations + link + [
+    report(1, t-40),
+    report(2, t-30, { team, icon:'TownBaseTier1', text:`The Plaza Town Base T1 was Nuked by ${actor}` }),
+    report(3, t-20, { team:'SOMEONE', icon:'TownBaseTier1Someone', text:'The Plaza Town Base T1 was Taken by Someone' }),
+  ].join(''), snapshot, cache)
+  expect(result.sites[0].scorchedAt).toBe(t-30)
+  expect(result.map).toEqual([[t-40,0,'WARDENS'],[t-30,0,null]])
+})
+
+it('adds only the first matching storage completion per hold, in event order, without changing map observations', () => {
+  const t = now / 1000
+  const depot = (id, offset, verb = 'Taken') => report(id, t-offset, { code:33,
+    icon:`StorageFacility${verb === 'Lost' ? '' : 'Warden'}`, text:`The Plaza Storage Facility was ${verb} by Wardens` })
+  const loss = (id, offset) => report(id, t-offset, { icon:'TownBaseTier1', text:'The Plaza Town Base T1 was Lost by Wardens' })
+  const result = reportedCharts(observations + link + [
+    report(1,t-90), depot(2,89,'Under Construction'), depot(3,88), depot(4,88,'Lost'),
+    depot(5,84), report(6,t-80,{code:57,icon:'TownBaseTier2Warden',text:'The Plaza Town Base T2 was Upgraded to T2 by Wardens'}),
+    depot(7,70,'Lost'), depot(8,60), loss(9,50), report(10,t-45), depot(11,44),
+    depot(12,40,'Lost'), loss(13,40), report(14,t-38), depot(15,38),
+  ].reverse().join(''), snapshot, cache)
+  expect(result.map).toHaveLength(6)
+  expect(result.storage).toEqual([[t-84,0,33,'WARDENS',t-90], [t-38,0,33,'WARDENS',t-38]])
 })
 
 it('rejects off-clock, unplaced, conflicting and inconsistent map reports without losing chart rows', () => {
@@ -179,8 +176,8 @@ it('admits only a single native region and keeps the shared world request separa
   expect(a).toEqual(reportedCharts(liveRegion, snapshot, cache, 'DeadLandsHex'))
   expect(b).toEqual(a)
   expect(await charts('')).toEqual(reportedCharts(observations, snapshot, cache))
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://foxholestats.com/index.php?map=Conquest_Total&days=999',
-    'https://foxholestats.com/index.php?map=DeadLandsHex&days=999'])
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://foxholestats.com/index.php?map=DeadLandsHex&days=999',
+    'https://foxholestats.com/index.php?map=Conquest_Total&days=999'])
 })
 
 const overview = '/map/live-overview.json'

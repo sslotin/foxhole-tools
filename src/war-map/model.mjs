@@ -3,6 +3,11 @@ import { rateWindow } from './casualty-rates.mjs'
 // Local coordinates are normalized War API coordinates, not latitude/longitude.
 export const layers = { all: 'All sites', victory: 'Victory towns', base: 'Bases', stockpile: 'Storage', industry: 'Industry', resource: 'Resources', other: 'Other' }
 export const teams = { WARDENS: 'Warden', COLONIALS: 'Colonial', NONE: 'Unclaimed' }
+export function elapsedLabel(seconds) {
+  const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24)
+  return [days && `${days}d`, hours % 24 && `${hours % 24}h`, minutes % 60 && `${minutes % 60}m`]
+    .filter(Boolean).join(' ') || '0m'
+}
 export const isVictory = site => !!(site.flags & 1)
 export const isScorched = site => !!(site.flags & 16)
 export const teamClass = team => ({ WARDENS: 'warden', COLONIALS: 'colonial', NONE: 'neutral' })[team] || 'unknown'

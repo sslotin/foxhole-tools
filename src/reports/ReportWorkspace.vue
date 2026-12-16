@@ -363,7 +363,7 @@ defineExpose({ selectedIds, shareState, shareView })
         </Teleport>
       </div>
     </Teleport>
-    <ScanRail :mode="mode" @height="railHeight = $event" :repeat="repeat" :scans="scansHere" :profile="profile" :target-ids="targetIds" :source-ids="sourceIds" :shared="shared"
+    <ScanRail :mode="mode" @height="railHeight = $event" :paste-revision="pasteRevision" :repeat="repeat" :scans="scansHere" :profile="profile" :target-ids="targetIds" :source-ids="sourceIds" :shared="shared"
       :focused-id="scansById.has(focusedId) ? focusedId : selectedIds[0]" @select="select" @remove="removeScan" />
     <section class="report-content" :style="{ '--rail-height': `${railHeight}px` }" :aria-label="`${mode} report`">
       <div v-if="profileUnsaved" role="status" class="report-notice profile-notice">
@@ -405,10 +405,14 @@ defineExpose({ selectedIds, shareState, shareView })
 
 <style scoped>
 /* Both modes share the inventory grid's width and center it whenever the rail fits in the left margin. */
-.report-workspace { --rail: clamp(145px, 15vw, 165px); --report: 944px; display: grid; grid-template-columns: var(--rail) minmax(0, var(--report)); align-items: start; gap: 12px; max-width: calc(var(--report) + 2 * (var(--rail) + 24px)); box-sizing: border-box; margin: auto; padding: 6px 12px; }
+.report-workspace { --rail: 112px; --report: 944px; display: grid; grid-template-columns: var(--rail) minmax(0, var(--report)); align-items: start; gap: 12px; max-width: calc(var(--report) + 2 * (var(--rail) + 24px)); box-sizing: border-box; margin: auto; padding: 6px 12px; }
 /* Inventory tiles already leave 6px below the last row. */
 @media (min-width: 676px) {
   .report-workspace[data-mode=frontline] { padding-bottom: 0; }
+}
+/* At half HD, allow for the scrollbar and the cards' own 3px side margins. */
+@media (676px <= width < 1100px) {
+  .report-workspace { padding-right: 6px; }
 }
 @media (min-width: 1360px) {
   /* Center against the viewport even when opening settings adds a scrollbar. */
@@ -416,26 +420,19 @@ defineExpose({ selectedIds, shareState, shareView })
 }
 /* Include the initial gaps in the sticky offsets so neither panel jumps on scroll. */
 @media (min-width: 676px), (min-width: 500px) and (height < 500px) {
-  .report-workspace { container: report-shell / inline-size; --report-sticky-top: calc(var(--bar-height) + 6px); --scan-offset: 0px; }
-  /* Reserve the tile offset even before selection: 20px stats + 6px gap
-     less the group's 7px padding. The inventory shrinks on smaller screens. */
-  .report-workspace[data-mode=frontline] { --scan-offset: 19px; }
-  /* Reserve the two count lines and divider even before a stockpile is selected. */
-  .report-workspace[data-mode=midline]:not(:has(.stockpile-report)) :deep(.scan-rail) { --scan-offset: calc(2lh + 1px + var(--tools-height, 0px)); }
-  /* Below 560px of report space, tools sit above the counts (145px rail + 12px gap). */
-  @container report-shell (width < 717px) {
+  /* Align both searches with the two lines of counts and their divider. */
+  .report-workspace { container: report-shell / inline-size; --report-sticky-top: calc(var(--bar-height) + 6px); }
+  .report-workspace:not(:has(.stockpile-report)) :deep(.scan-rail) { --scan-offset: calc(2lh + 1px + var(--tools-height, 0px)); }
+  /* Below 560px of report space, tools sit above the counts (112px rail + 12px gap). */
+  @container report-shell (width < 684px) {
     .report-workspace :deep(.scan-rail) { --tools-height: 44px; }
   }
   .report-workspace:has(.stockpile-report) { --scan-offset: var(--counts-height); }
   .report-workspace :deep(.scan-rail) {
-    position: sticky; margin-top: var(--scan-offset); top: calc(var(--report-sticky-top) + var(--scan-offset));
+    position: sticky; top: var(--report-sticky-top);
     /* Allow for rounding at the end of the page, beyond the 6px bottom padding. */
-    max-height: calc(100dvh - var(--report-sticky-top) - var(--scan-offset) - 7px);
+    max-height: calc(100dvh - var(--report-sticky-top) - 7px);
   }
-}
-/* Only the eight-column layout scales down; narrower grids reflow at full size. */
-@media (856px <= width < 1160px) {
-  .report-workspace[data-mode=frontline] { --scan-offset: clamp(11px, 2.75vw - 12.5px, 19px); }
 }
 /* When stacked, the history height varies with the selected stockpiles. */
 @media (max-width: 675px) and (min-height: 500px) {

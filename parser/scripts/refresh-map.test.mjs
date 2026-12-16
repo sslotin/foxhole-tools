@@ -63,6 +63,19 @@ async function expectUntouched() {
   await expect(readFile(cache)).rejects.toMatchObject({ code: 'ENOENT' })
 }
 
+it('keeps the Vite history capture marker-only, even after a full publish', async () => {
+  const full = await mock().run()
+  const local = mock()
+  time += 30 * 60_000
+  const capture = await local.run({ includeReports:false })
+  expect(local.calls.some(call => call.path.startsWith('warReport/'))).toBe(false)
+  const { casualties, ...markers } = full.regions.DeadLandsHex
+  expect(casualties).toBeDefined()
+  expect(capture.regions.DeadLandsHex).toEqual(markers)
+  expect(JSON.parse(await readFile(live,'utf8')).regions).toEqual(capture.regions)
+  expect(await readFile(cache,'utf8')).not.toContain('warReport/')
+})
+
 it('borrows only a unique coincident name, never the older tier, faction or neighboring label', () => {
   const base = { ...marker, iconType: 57, teamId: 'COLONIALS', flags: 1 }
   const reference = { shard: 'Able', regions: { DeadLandsHex: { mapItems: [{ ...base, iconType: 56, teamId: 'WARDENS', flags: 8, name: 'Test Town Base T1' }] } } }
@@ -276,6 +289,18 @@ function ownershipMock(state) {
 }
 
 describe('recent observed ownership changes', () => {
+  it('can compare marker-only Vite captures without treating them as casualty samples', async () => {
+    const state = { deadlands:[baseAt(0.1,warden)] }
+    const { run } = ownershipMock(state)
+    await run({ includeReports:false })
+    state.deadlands = [baseAt(0.1,colonial)]
+    time += 30 * 60_000
+    const result = await run({ includeReports:false })
+    expect(result.changes).toMatchObject([{ fromTeamId:warden, teamId:colonial }])
+    time += 30 * 60_000
+    expect((await run()).regions.DeadLandsHex.casualtyRate).toBeUndefined()
+  })
+
   it('uses exact region/coords and faction flags, not array order, icon tier, labels, or upstream update times', async () => {
     const xs = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.93, 0.95]
     const state = {

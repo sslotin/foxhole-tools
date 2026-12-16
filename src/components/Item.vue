@@ -40,8 +40,9 @@ if (!props.workspace && name === 'SoldierSupplies' && count > settings.targetShi
   settings.targetShirts = count
 }
 
+// A reference annotates visible tiles; it must not override display-at-zero.
 const shown = computed(() => props.workspace
-  ? props.displayAtZero || count > 0 || countChange !== 0
+  ? props.displayAtZero || count > 0
   : isDisplayed(name, count, settings));
 
 const configurable = computed(() => {

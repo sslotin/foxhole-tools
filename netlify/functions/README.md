@@ -16,7 +16,7 @@ The Vite-only `localSiteServices()` middleware uses `tmp/site-services/` instead
 
 ## Able casualties
 
-Every five minutes `sample-casualties` reads cumulative public War API reports for all active maps during Conquest. Only complete polls with a stable war and roster update the single rolling two-hour record in `site-casualties-v1`. Parameterless `GET /.netlify/functions/casualties` serves the samples oldest first (epoch milliseconds, Warden then Colonial totals), or 204 without recent data. Netlify’s durable CDN cache holds responses for five minutes. Clients calculate rates.
+Every five minutes `sample-casualties` reads cumulative public War API reports for all active maps during Conquest. Only complete polls with a stable war and roster update the single rolling two-hour record in `site-casualties-v1`. Parameterless `GET /.netlify/functions/casualties` serves the samples oldest first (epoch milliseconds, Warden then Colonial totals), or 204 without recent data. Netlify’s durable CDN cache holds responses for five minutes. Clients calculate rates. Vite forwards only this parameterless public GET to production, without local request headers. Shares and analytics remain local.
 
 ## Current-war history
 

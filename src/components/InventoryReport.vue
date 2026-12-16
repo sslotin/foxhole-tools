@@ -71,13 +71,35 @@ const configuredTargets = computed(() => {
     .compact
       zoom: $step * .025
 
-@container report (660.8px <= width < 802.4px)
+// Use every available pixel where CSS length division is supported. Older
+// browsers fall back to the stepped zoom above.
+@supports (zoom: calc(100cqw / 944px))
+  @container report (660.8px <= width < 944px)
+    .compact
+      zoom: calc(100cqw / 944px)
+
+@container report (660.8px <= width < 849.6px)
   .compact
     :deep(.count)
       font-size: 20px
     :deep(.name)
       font-size: 13px
       letter-spacing: -.3px
+
+// Tall, narrow windows have space for full-height tiles even after zooming
+// the eight columns down to fit. Keep the shirt slider over the entire tile.
+@media (min-height: 905px)
+  @container report (740px <= width < 849.6px)
+    .compact
+      :deep(.item)
+        padding-block: 6px
+      :deep(.item :is(input[type=range], .bar))
+        height: 58px
+        margin-top: -6px
+      :deep(.name)
+        margin-top: 29px
+      :deep(.change)
+        margin-top: -5px
 
 @container report (width < 660.8px)
   .compact

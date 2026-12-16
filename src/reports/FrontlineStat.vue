@@ -76,6 +76,6 @@ small { color: #ed9991; overflow-wrap: anywhere; }
 @container report (min-width: 660.8px) {
   .section:nth-child(n+9) .column-stat { margin-block: -5px; }
 }
-@container report (660.8px <= width < 802.4px) { .column-stat { font-size: 12px; } }
+@container report (660.8px <= width < 849.6px) { .column-stat { font-size: 12px; } }
 @media (pointer: coarse) { input { min-height: 40px; } }
 </style>

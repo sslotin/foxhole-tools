@@ -5,8 +5,11 @@
 :is(.subhex,.control-swatch):is(.warden,.estimate-warden){--control-fill:#31546d}
 :is(.subhex,.control-swatch):is(.colonial,.estimate-colonial){--control-fill:#4c6043}
 :is(.subhex,.control-swatch).neutral{--control-fill:#655c46}
+.subhex.warden{--fresh-fill:#193e9e}
+.subhex.colonial{--fresh-fill:#267316}
+.subhex:where(.warden,.colonial){fill:color-mix(in srgb,var(--fresh-fill) calc(var(--capture,0) * 100%),var(--control-fill));fill-opacity:calc(.48 + var(--capture,0) * .22)}
 .subhex.contested{fill:#fff;fill-opacity:.32}
-.subhex.highlight{fill:#ffdc91;fill-opacity:.52}
+.subhex.highlight,.hex-fill.highlight{fill:#ffdc91;fill-opacity:.52}
 .site,.region-name[role=button]{cursor:pointer}.site{fill:#bac6c7;stroke:#141f23;stroke-width:.42}.site.warden{fill:#76b9f4}.site.colonial{fill:#a1ce79}
 .region-name[role=button]:focus-visible{fill:#ffe0a6}
 .route-drawing circle,.ruler-anchor{fill:#fff0a8;stroke:#142331;stroke-width:1.5;vector-effect:non-scaling-stroke}

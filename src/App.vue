@@ -401,6 +401,12 @@ onBeforeUnmount(() => {
 @media (max-width: 1359px)
   :root:has(.report-workspace)
     scrollbar-gutter: stable
+    &::-webkit-scrollbar
+      width: 3px
+    &::-webkit-scrollbar-thumb
+      background: #555
+    @supports not selector(::-webkit-scrollbar)
+      scrollbar-width: thin
 body
   font-size: 18px
   font-family: 'Open Sans', sans-serif

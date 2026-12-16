@@ -61,6 +61,21 @@ it('keeps the original frontline groups, target slider and faction defaults unle
   expect(wrapper.find(item('MedicUniformC')).exists()).toBe(true)
 })
 
+it('uses the active scan and display-zero preference for visibility, not the reference delta', async () => {
+  const profile = reactive(defaultProfile('frontline'))
+  profile.zero.Cloth = false
+  const wrapper = mount(InventoryReport, {
+    props: { profile, activeReport: report({ Cloth: 0, RifleW: 2 }), referenceReport: report({ Cloth: 1, RifleC: 1, RifleW: 3 }) },
+    global: { provide: { settings: profile } },
+  })
+  expect(wrapper.find(item('Cloth')).exists()).toBe(false)
+  expect(wrapper.find(item('RifleC')).exists()).toBe(false)
+  expect(row(wrapper, 'RifleW').querySelector('.change').textContent).toBe('−1')
+  profile.zero.Cloth = true
+  await nextTick()
+  expect(row(wrapper, 'Cloth').querySelector('.change').textContent).toBe('−1')
+})
+
 it('pins ungrouped frontline rows with CSV counts, while preserving default groups and mode isolation', async () => {
   const settings = reactive(defaultSettings());
   const wrapper = mountReport('frontline', [report({ SoldierSupplies: 200, RifleW: 20, Diesel: 3, PilotUniformC: 4 })], settings, report({ Diesel: 1 }));

@@ -7,7 +7,7 @@ import { metadata } from '../game-data.mjs'
 import { isCrateCounted, matchesFaction } from '../components/items.js'
 import { localStamp } from '../local-time.mjs'
 
-const props = defineProps({ mode: String, scans: Array, profile: Object, targetIds: Array, sourceIds: Array, shared: Boolean, focusedId: String, repeat: Object })
+const props = defineProps({ mode: String, scans: Array, profile: Object, targetIds: Array, sourceIds: Array, shared: Boolean, focusedId: String, pasteRevision: Number, repeat: Object })
 const emit = defineEmits(['select', 'remove', 'height'])
 const frontline = computed(() => props.mode === 'frontline')
 const groups = computed(() => groupScans(props.scans))
@@ -31,6 +31,10 @@ const listId = useId()
 const width = ref(0)
 const mobile = ref(false)
 const selectedOnly = ref(false)
+const search = ref('')
+const query = computed(() => search.value.trim().toLowerCase())
+watch(query, () => { if (groupList.value) groupList.value.scrollTop = 0 })
+watch(() => props.pasteRevision, () => { search.value = '' })
 const roles = computed(() => new Map([
   ...props.sourceIds.map(id => [id, props.mode === 'frontline' ? 'reference' : 'source']),
   ...props.targetIds.map(id => [id, 'target']),
@@ -93,6 +97,7 @@ function toggleGroup(group, entry, event) {
   })
 }
 watch(groups, current => {
+  if (!current.length) search.value = ''
   const keys = new Set(current.map(group => group.key))
   for (const key of expanded.keys()) if (!keys.has(key)) expanded.delete(key)
 })
@@ -107,8 +112,7 @@ function stampOf(scan) {
 }
 // Only borrow the local zone to compare CSV wall times and format their day.
 // Keep the literal CSV clock even during a skipped daylight-saving hour.
-const dayMs = 86_400_000
-const now = ref(Date.now())
+const today = ref('')
 const captures = computed(() => new Map(props.scans.map(scan => {
   const stamp = stampOf(scan)
   const at = scan.exportedAt ? Date.parse(`${stamp.date}T${stamp.time}`) : scan.savedAt
@@ -118,12 +122,10 @@ watch(captures, (stamps, _, cleanup) => {
   if (!stamps.size) return
   let timer
   function refresh() {
-    const current = now.value = Date.now()
-    let next = new Date(new Date(current).getFullYear() + 1, 0, 1).getTime()
-    for (const { at } of stamps.values()) {
-      if (at + dayMs >= current) next = Math.min(next, at + dayMs + 1)
-    }
-    timer = setTimeout(refresh, Math.min(dayMs, next - current))
+    const current = Date.now()
+    today.value = localStamp(current).split(' ')[0]
+    const midnight = new Date(current).setHours(24, 0, 0, 0)
+    timer = setTimeout(refresh, midnight - current)
   }
   refresh()
   cleanup(() => clearTimeout(timer))
@@ -132,9 +134,9 @@ watch(captures, (stamps, _, cleanup) => {
 const flashed = ref(null)
 const repeatId = computed(() => props.repeat?.revision !== flashed.value && props.repeat?.id)
 function scanEntry(scan) {
-  const { label, time, at } = captures.value.get(scan.id)
+  const { label, time, at, date: day } = captures.value.get(scan.id)
   const role = roles.value.get(scan.id)
-  const date = now.value - at > dayMs ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
+  const date = day !== today.value ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
   return { key: scan.id, scan, role, time, date, label: `${label}${role ? `, ${role}` : ''}` }
 }
 const rows = computed(() => groups.value.flatMap(group => {
@@ -142,11 +144,14 @@ const rows = computed(() => groups.value.flatMap(group => {
   const scans = filtersHistory ? group.scans.filter(scan => roles.value.has(scan.id) || scan.id === repeatId.value) : group.scans
   if (!scans.length) return []
   const { hex, subhex, stockpileType, stockpileName, coords } = group.scans[0].report
+  const location = [subhex, hex].filter(Boolean)
+  const name = frontline.value ? '' : stockpileName
+  if (query.value && ![...location, name].some(field => field?.toLowerCase().includes(query.value))) return []
   const target = frontline.value && scans.find(scan => roles.value.get(scan.id) === 'target')
   const site = {
     ...group, type: `${stockpileType || (frontline.value ? 'base' : 'stockpile')}${group.number ? ` #${group.number}` : ''}`,
-    location: [hex, subhex].filter(Boolean).join(' · ') || 'unknown location',
-    name: frontline.value ? '' : stockpileName, coords, scope: frontline.value ? '' : scopeLabel(group.scans[0]),
+    location: location.length ? location : ['unknown location'],
+    name, coords, scope: frontline.value ? '' : scopeLabel(group.scans[0]),
     // Groups are newest-first. Selecting an older scan doesn't reset this base's timer.
     lastScan: target ? target.latestAt ?? group.latestAt : null,
   }
@@ -166,7 +171,7 @@ const rows = computed(() => groups.value.flatMap(group => {
   const rest = entries.filter(entry => !pinned.has(entry.key))
   if (!rest.length) return [{ ...site, entries: first }]
   const action = first.every((entry, i) => entry === entries[i]) ? 'show older scans' : 'show more scans'
-  const more = { key: disclosure, open: !!previous, count: rest.length, label: previous ? 'collapse scan history'
+  const more = { key: disclosure, date: first.at(-1)?.date, open: !!previous, count: rest.length, label: previous ? 'collapse scan history'
     : mobile.value ? `${action} (${rest.length})` : action }
   return [{ ...site, entries: [...first, more, ...(previous ? rest : [])] }]
 }))
@@ -188,7 +193,7 @@ watch(selectedOnly, filtered => {
 // Keep the active timestamp in the phone's history window after a paste,
 // regrouping or draft restore, without scrolling the report or moving focus.
 function revealSelection() {
-  const list = mobile.value ? groupList.value : aside.value
+  const list = groupList.value
   if (!list || (!repeatId.value && (!mobile.value || !hasSelection.value))) return
   const buttons = [...list.querySelectorAll('.time-box')]
   // On deselection leave the still-focused timestamp in view, not another site.
@@ -243,9 +248,15 @@ function modifiedKey(event, scan) {
 
 <template>
   <aside class="scan-rail" :class="{ frontline }" ref="aside" :aria-label="shared ? 'shared scans' : 'scans'" tabindex="-1">
-    <button v-if="!frontline && mobile && hasSelection" type="button" class="selected-only" :aria-controls="listId"
-      :aria-pressed="selectedOnly" @click="toggleSelectedOnly">selected only ({{ roles.size }})</button>
-    <div v-if="rows.length" class="scan-groups" ref="groupList" :id="listId">
+    <div v-if="groups.length" class="scan-filter">
+      <input v-model="search" type="search" :placeholder="frontline ? 'search bases' : 'search stockpiles'"
+        :aria-label="frontline ? 'search bases by hex or subhex' : 'search stockpiles by name, hex or subhex'"
+        :aria-controls="listId" @keydown.esc="search = ''" />
+      <button v-if="!frontline && mobile && hasSelection" type="button" class="selected-only" :aria-controls="listId"
+        :aria-pressed="selectedOnly" @click="toggleSelectedOnly">selected only ({{ roles.size }})</button>
+    </div>
+    <div v-if="groups.length" class="scan-groups" ref="groupList" :id="listId">
+      <div v-if="!rows.length" class="no-matches" role="status">no matching scans</div>
       <component v-for="section in sections" :key="section.shared ? 'shared' : 'local'" :is="section.shared ? 'section' : UnwrappedGroups"
         v-bind="section.shared ? { class: 'shared-scans', 'aria-label': 'shared' } : {}">
         <div v-if="section.shared" class="shared-label" aria-hidden="true">shared</div>
@@ -253,9 +264,9 @@ function modifiedKey(event, scan) {
           <div class="base">
             <strong>{{ group.type }}<span v-if="group.name" class="stockpile-name">{{ group.name }}</span></strong>
             <button v-if="canManage(group.scans[0]) && group.scans.length > 1" type="button" class="remove remove-base"
-              :aria-label="`delete all ${group.scans.length} scans of ${group.name || group.type} at ${group.location}`"
+              :aria-label="`delete all ${group.scans.length} scans of ${group.name || group.type} at ${group.location.join(', ')}`"
               @click="emit('remove', group.scans)">×</button>
-            <div class="site-meta">{{ group.location }}</div>
+            <div class="site-meta"><div v-for="(line, i) in group.location" :key="i">{{ line }}</div></div>
             <DayClock v-if="group.lastScan != null" :at="group.lastScan" />
             <div v-if="group.scope" class="scope" :title="group.coords">{{ group.scope }}</div>
           </div>
@@ -287,51 +298,59 @@ function modifiedKey(event, scan) {
 </template>
 
 <style scoped>
-.scan-rail { min-width: 0; padding: 0 6px 6px 0; box-sizing: border-box; }
-@media (min-width: 676px) {
-  .scan-rail { overflow-y: auto; }
+.scan-rail { display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; }
+.scan-filter { display: flex; align-items: center; gap: 6px; flex: none; height: var(--scan-offset, 36px); min-height: 28px; }
+.scan-filter input { flex: 1; min-width: 0; height: 28px; padding: 0 5px; font-size: 13px; }
+.scan-filter input::placeholder { font-size: 12px; }
+.scan-filter input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+.scan-groups { overflow-y: auto; scrollbar-gutter: stable; padding-right: 3px; }
+.scan-groups::-webkit-scrollbar { width: 3px; }
+.scan-groups::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+@supports not selector(::-webkit-scrollbar) {
+  .scan-groups { scrollbar-width: thin; scrollbar-color: #444 transparent; }
 }
-.scan-group { padding: 7px 0; }
-.shared-scans { border: 1px solid #444; border-radius: 4px; padding: 3px 6px 0; }
+.no-matches { padding-top: 6px; color: #aaa; font-size: 13px; }
+.scan-group { padding: 5px 0; }
+.shared-scans { border: 1px solid #444; border-radius: 4px; padding: 3px 3px 0; }
 .shared-label { color: #aaa; font-size: 11px; line-height: 1.2; }
 .shared-scans > .scan-group { padding-block: 4px; }
-.base { position: relative; line-height: 1.28; min-width: 0; }
-.base strong { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.base:has(.remove) strong { padding-right: 23px; }
+.base { position: relative; line-height: 1.18; min-width: 0; }
+.base strong { display: block; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.base:has(.remove) strong { padding-right: 17px; }
 .site-meta { margin-top: 1px; color: #aaa; white-space: nowrap; font-size: var(--location-size, 12px); }
-.stockpile-name { font-weight: 400; }
-.stockpile-name::before { content: ' · '; color: #999; }
+.stockpile-name { display: block; font-weight: 400; }
 .scope { color: #aaa; font-size: 11px; overflow-wrap: anywhere; }
 .scan-entry { position: relative; }
-.scan-times { margin: 5px 0 0 5px; border-left: 1px solid #505050; }
+.scan-times { margin: 3px 0 0 5px; border-left: 1px solid #505050; }
 .scan-rail .scan-times button {
-  width: 100%; padding: .22rem 0; border: 0; background: transparent; color: #eee;
-  box-sizing: border-box; font-variant-numeric: tabular-nums; min-height: 26px; line-height: 1.1;
+  width: 100%; padding: 1px 0; border: 0; background: transparent; color: #eee;
+  box-sizing: border-box; font-variant-numeric: tabular-nums; min-height: 21px; line-height: 1.1;
 }
 .scan-rail .scan-times button:hover { background: #303030; }
 .scan-rail .scan-times .time-box {
   position: relative; display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; column-gap: 4px; padding: 4px 3px 4px 14px; min-width: 0;
+  flex-wrap: wrap; column-gap: 3px; padding: 2px 1px 2px 9px; min-width: 0;
   font-size: 13px; white-space: nowrap;
 }
 .scan-time { position: relative; }
 .scan-time::before {
-  content: ''; position: absolute; left: -18px; top: calc(50% - 3.5px);
+  content: ''; position: absolute; left: -13px; top: calc(50% - 3.5px);
   width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1px solid #888; background: #222;
 }
 .scan-rail .scan-times .target { color: #89d4a0; }
 .scan-rail .scan-times .source { color: #e8b871; }
 [aria-pressed=true] .scan-time::before { background: currentColor; border-color: currentColor; box-shadow: 0 0 0 2px #222; }
-.scan-date { width: 100%; text-align: left; font-size: 11px; color: #aaa; white-space: normal; margin-bottom: 4px; }
-.scan-crates { background: #303030; border-radius: 3px; padding: 2px 5px; color: #bbb; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.scan-date { width: 100%; text-align: left; font-size: 11px; color: #aaa; white-space: normal; margin-bottom: 2px; }
+.scan-crates { color: #bbb; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.shared-scans .scan-times .time-box { font-size: 12px; }
 [aria-pressed=true] .scan-crates { color: inherit; }
 .scan-rail button.remove {
   position: absolute; right: 0; padding: 0; background: transparent; border: 0;
   width: 26px; height: 24px; min-height: 0; font-size: 18px; line-height: 1;
   color: #aaa; opacity: 0; pointer-events: none;
 }
-.scan-rail button.remove-base { top: -3px; }
-.scan-rail .scan-times button.remove-scan { bottom: 0; width: 34px; height: 26px; padding: 0; font-size: 18px; }
+.scan-rail button.remove-base { top: -4px; width: 18px; }
+.scan-rail .scan-times button.remove-scan { bottom: 0; width: 34px; height: 21px; padding: 0; font-size: 18px; }
 :is(.scan-entry,.base):is(:hover,:has(.remove:focus-visible)) > .remove { opacity: 1; pointer-events: auto; }
 .scan-entry:has(.remove):is(:hover,:has(.remove:focus-visible)) .scan-crates { visibility: hidden; }
 .scan-rail button.remove:is(:hover,:focus-visible) { color: #f39989; }
@@ -355,16 +374,32 @@ function modifiedKey(event, scan) {
   .scan-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(136px, 42%); gap: 6px; align-items: start; }
   .scan-times { margin-top: 0; }
   .base { padding-top: 4px; }
+  .base strong { font-size: 14px; }
+  .scan-crates { font-size: 12px; }
   .scan-rail { padding: 2px 0 4px; }
-  .scan-groups { max-height: max(112px, 35svh - 110px); overflow-y: auto; }
+  .scan-groups { max-height: max(112px, 35svh - 110px); }
+  .scan-filter { min-height: 44px; }
+  .scan-filter input { height: 40px; font-size: 16px; }
   .scan-rail .scan-times .time-box { font-size: .9rem; }
   .scan-rail .scan-times button, .scan-rail .selected-only[type='button'] { min-height: 44px; }
   .more-mobile { display: block; }
   .more-desktop { display: none; }
 }
-/* Keep some rows visible below the fixed totals on short landscape screens. */
+/* Leave room for HH:MM:SS beside the separate touch delete button. */
+@media (pointer: coarse) and (min-width: 676px), (pointer: coarse) and (min-width: 500px) and (height < 500px) {
+  .scan-rail .scan-times .scan-entry:has(.remove) .time-box { font-size: 12px; padding-left: 7px; }
+  .scan-entry:has(.remove) .scan-time::before { left: -11px; }
+}
+/* A side rail beside stacked tools needs two rows. A single line here left
+   only 32px for the search field in landscape with “selected only” visible. */
+@container report-shell (width < 684px) {
+  .scan-filter { display: grid; grid-template: var(--tools-height) 1fr / minmax(0, 1fr); gap: 0; }
+  .scan-filter input { grid-row: 2; }
+  .scan-filter .selected-only { grid-row: 1; }
+}
+/* The sticky rail already limits its height on short landscape screens. */
 @media (500px <= width <= 675px) and (height < 500px) {
   .scan-group { display: block; }
-  .scan-groups { max-height: calc(100dvh - var(--bar-height) - var(--scan-offset, 0px) - 62px); }
+  .scan-groups { max-height: none; }
 }
 </style>

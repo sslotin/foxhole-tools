@@ -88,6 +88,24 @@ it('searches globally without capturing text entry, and highlights a named base 
   expect(w.find('.marker,.subhex.highlight').exists()).toBe(false)
 })
 
+it('highlights a live event by its owning subhex rather than treating a replay ID as a marker index', async () => {
+  start({available:false})
+  await flushPromises()
+  const surface = () => w.get('svg.surface')
+  const view = surface().attributes('viewBox')
+  const event = { region:'DeadLandsHex', site:9999, name:'Abandoned Ward', icon:33 }
+  const highlighted = () => surface().findAll('.subhex.highlight')
+  await w.setProps({eventHighlight:event})
+  expect(highlighted()).toHaveLength(1)
+  await w.setProps({eventHighlight:{...event, name:'Unverified'}})
+  expect(highlighted()).toHaveLength(0)
+  await w.setProps({eventHighlight:{region:event.region}})
+  expect(highlighted().length).toBeGreaterThan(1)
+  await w.setProps({eventHighlight:null})
+  expect(highlighted()).toHaveLength(0)
+  expect(surface().attributes('viewBox')).toBe(view)
+})
+
 it('distinguishes a reported zero casualty rate from missing on hover', async()=>{
   const at = Date.now()
   const live={...archive,phase:'Conquest',capturedAt:new Date(at).toISOString(),regions:{DeadLandsHex:{...archive.regions.DeadLandsHex,casualtiesLastUpdated:at,casualtyRate:{since:at-1_800_000,at,wardens:0,colonials:0}}}}

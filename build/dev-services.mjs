@@ -69,6 +69,21 @@ async function writeResponse(res, result) {
   res.end(result.body ? Buffer.from(await result.arrayBuffer()) : undefined)
 }
 
+// Proxy only the public counters: Netlify doesn't allow cross-origin reads.
+// Never forward local headers, cookies, request bodies or query parameters.
+async function casualtyHistory(request) {
+  if (request.method !== 'GET') return json(405, null, { allow: 'GET' })
+  if (new URL(request.url).search) return json(400, null)
+  const response = await fetch('https://foxhole-tools.netlify.app/.netlify/functions/casualties', {
+    credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(7500),
+  })
+  if (response.status === 200 && response.headers.get('content-type')?.startsWith('application/json')) {
+    return json(200, await response.json())
+  }
+  await response.body?.cancel()
+  return json(204, null)
+}
+
 export function localSiteServices({ directory = 'tmp/site-services', now = Date.now, ocr = true, ocrTimeoutMs = 8_000 } = {}) {
   if (!/^tmp\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(directory)) throw new Error('Local service directory must be under tmp/')
   function configure(server) {
@@ -76,6 +91,7 @@ export function localSiteServices({ directory = 'tmp/site-services', now = Date.
     const shares = fileStore(resolve(root, 'shares'), isShareId)
     const events = fileStore(resolve(root, 'events'), isEventKey)
     const handlers = new Map([
+      [`${ENDPOINT}casualties`, casualtyHistory],
       [`${ENDPOINT}share`, shareHandler({ store: () => shares })],
       [`${ENDPOINT}events`, eventsHandler({ store: () => events, now })],
     ])

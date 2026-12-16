@@ -6,13 +6,27 @@ export const baseKind = code => [56, 57, 58].includes(code) ? 'town' : [45, 46, 
 export const controlTone = owner => ({ WARDENS: 'warden', COLONIALS: 'colonial', NONE: 'neutral' })[owner] ?? 'unknown'
 export const baseOwner = site => site.flags & 20 ? null : site.teamId // construction/scorched markers are not evidence of control
 
-export function currentControlSites(region, radius) {
+const fadeSeconds = 3 * 86_400
+
+// Use the same confirmed takeover and clock as the base label. Missing dates
+// and older holdings keep their normal tint; a replay never uses wall time.
+export function captureTint({ tone, takenAt }, at) {
+  if ((tone !== 'warden' && tone !== 'colonial') || !Number.isSafeInteger(takenAt)) return
+  const age = at - takenAt
+  if (age >= 0 && age < fadeSeconds) {
+    const t = age / fadeSeconds
+    // Half intensity after four hours, normal fill at 72 hours.
+    return { '--capture': (1 - t) / (1 + 16 * t) }
+  }
+}
+
+export function currentControlSites(region, radius, times) {
   return region.sites.flatMap(site => {
     const kind = baseKind(site.iconType)
     if (!kind) return []
     const match = matchSubregion(region.id, kind, site.name, site)
     const [px, py] = match ? point(region, match.seed, radius) : [site.px, site.py]
-    return [{ ...site, px, py, owner: baseOwner(site) }]
+    return [{ ...site, px, py, owner: baseOwner(site), takenAt: times?.get(match?.id) }]
   })
 }
 
@@ -21,11 +35,14 @@ export function territoryCells(region, radius, sites, square = false) {
   // FoxholeStats computes Euclidean distance in (0..1, 0..1), then stretches to the region.
   const cells = siteCells(region, radius, sites, square ? 1 : 4 / 3, square)
   const pointKey = ({ px, py }) => `${px},${py}`
-  const positions = new Map(), ids = new Map()
+  const positions = new Map()
   for (const site of sites) {
-    const p = pointKey(site), tone = controlTone(site.owner)
-    positions.set(p, positions.has(p) && positions.get(p) !== tone ? 'unknown' : tone)
-    ids.set(site.i, p)
+    const p = pointKey(site), tone = controlTone(site.owner), prior = positions.get(p)
+    // Co-located bases may agree on ownership but not on when it changed.
+    positions.set(p, {
+      tone: prior && prior.tone !== tone ? 'unknown' : tone,
+      takenAt: prior && prior.takenAt !== site.takenAt ? undefined : site.takenAt,
+    })
   }
-  return cells.map(cell => ({ ...cell, tone: cells.length < 2 ? 'unknown' : positions.get(ids.get(cell.id)) }))
+  return cells.map(cell => ({ ...cell, ...(cells.length < 2 ? { tone:'unknown' } : positions.get(pointKey(cell))) }))
 }

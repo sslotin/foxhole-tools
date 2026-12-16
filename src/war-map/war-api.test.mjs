@@ -117,6 +117,15 @@ describe('browser War API', () => {
 
   const sample = (age, w = 3, c = 7) => ({ at:start - age * minute, regions:{ A:[w,c] } })
   const seed = { warId:war.warId, warNumber:war.warNumber, anchorMs:war.conquestStartTime, samples:[sample(35,0,0),sample(30,3,0),sample(20,3,0),sample(10,3,7)] }
+  it('preserves the two-hour event seed across marker polls without extending the rate window', async () => {
+    const f = fixture()
+    const samples = [sample(90,0,0), sample(60,0,0)]
+    const first = await f.refresh({casualtyHistory:{...seed,samples}})
+    expect(first.reportSeed).toEqual(samples)
+    expect(first.regions.A.casualtyRate).toBeUndefined()
+    f.time += 3000
+    expect((await f.refresh()).reportSeed).toBe(first.reportSeed)
+  })
   it('uses the scheduled Able counters at startup or after a late response without retiming or replacing totals', async () => {
     for (const late of [false, true]) {
       const f = fixture()

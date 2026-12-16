@@ -2,18 +2,18 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { ref, shallowRef } from 'vue'
-import { useLiveMap, warmActivity, warmRates } from './use-live-map.mjs'
+import { useLiveMap, warmRates } from './use-live-map.mjs'
 import { captureRate } from './model.mjs'
 
 const refresh = vi.hoisted(() => vi.fn())
-vi.mock('./war-api.mjs', () => ({ createWarApi: () => refresh }))
+vi.mock('./war-api.mjs', async original => ({ ...await original(), createWarApi: () => refresh }))
 const at = Date.parse('2026-12-14T11:00:00Z')
 const seed = { source:'api', phase:'Conquest', warId:'w', warNumber:143, capturedAt:new Date(at).toISOString(),
   regions:{ A:{ casualties:{ wardens:100, colonials:20 }, casualtyRate:{ since:at-1800000, at, wardens:12, colonials:0 } } } }
 const current = { ...seed, anchorMs:at-3600000, capturedAt:new Date(at+3000).toISOString(),
   regions:{ A:{ casualties:{ wardens:101, colonials:20 } } } }
 let wrapper
-afterEach(() => { wrapper?.unmount(); vi.useRealTimers(); vi.restoreAllMocks(); refresh.mockReset() })
+afterEach(() => { wrapper?.unmount(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); refresh.mockReset() })
 
 it('keeps the previous native rate dated, separate from the latest counters and never carries it across resets', () => {
   const latest = warmRates(current, seed)
@@ -40,17 +40,19 @@ it('retains independently dated supplemental rates across direct polls without r
   expect(warmRates(native, first)).toBe(native)
 })
 
-it('fills only gaps from matching, recent regional history without overwriting native totals or rates', () => {
-  const row = [at/1000,90,10,38,0]
-  const report = { warId:'w', anchorMs:current.anchorMs, regions:{ A:[row] } }
-  const result = warmActivity(current, report)
-  expect(captureRate(result,'A')).toEqual({ source:'FoxholeStats', at, wardens:38, colonials:0 })
-  expect(result.regions).toBe(current.regions)
-  const filled = warmRates(current, seed)
-  expect(warmActivity(filled, report)).toBe(filled)
-  for (const patch of [{ warId:'other' }, { anchorMs:at }, ...[
-    [at/1000+5,90,10,38,0], [at/1000-3600,90,10,38,0], [at/1000,102,10,38,0], [at/1000,90,10,null,0],
-  ].map(r => ({ regions:{ A:[r] } }))]) expect(warmActivity(current, { ...report, ...patch })).toBe(current)
+it('requests the same Netlify counter history in development without using a local baseline', async () => {
+  vi.useFakeTimers()
+  const history = { warId:'w', samples:[] }
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(history)))
+  refresh.mockResolvedValue(current)
+  wrapper = mount({ setup() {
+    useLiveMap(() => true, null, async () => seed)
+    return () => null
+  } })
+  await vi.advanceTimersByTimeAsync(6000)
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(fetch).toHaveBeenCalledWith('/.netlify/functions/casualties', expect.objectContaining({ credentials:'omit' }))
+  expect(refresh).toHaveBeenLastCalledWith(expect.objectContaining({ baseline:undefined, casualtyHistory:history }))
 })
 
 it('does not delay the first map for history or refetch it on marker updates', async () => {
@@ -59,7 +61,7 @@ it('does not delay the first map for history or refetch it on marker updates', a
   refresh.mockResolvedValue(current)
   let latest
   wrapper = mount({ setup() {
-    latest = useLiveMap(() => true, shallowRef(), async () => seed, undefined, load)
+    latest = useLiveMap(() => true, shallowRef(), async () => seed, load)
     return () => null
   } })
   await vi.advanceTimersByTimeAsync(0)
@@ -79,7 +81,7 @@ it('keeps the successful capture time on failure and does not revive rates after
     .mockResolvedValue({ ...current, capturedAt:new Date(at+12000).toISOString() })
   let latest
   wrapper = mount({ setup() {
-    latest = useLiveMap(() => true, shallowRef(seed), async () => seed)
+    latest = useLiveMap(() => true, shallowRef(seed), async () => seed, null)
     return () => null
   } })
   await vi.advanceTimersByTimeAsync(3001)
@@ -98,7 +100,7 @@ it('polls every three seconds, pausing and aborting on rewind, tab hide and unmo
   refresh.mockResolvedValue(current).mockResolvedValueOnce(current).mockReturnValueOnce(pending.promise)
   let latest
   wrapper = mount({ setup() {
-    latest = useLiveMap(() => active.value, shallowRef(seed), async () => seed)
+    latest = useLiveMap(() => active.value, shallowRef(seed), async () => seed, null)
     return () => null
   } })
   active.value = true

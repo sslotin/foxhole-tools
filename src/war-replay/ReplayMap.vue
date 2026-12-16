@@ -10,7 +10,7 @@ import CasualtyFigures from '../war-map/CasualtyFigures.vue'
 import MapSubhexNames from '../war-map/MapSubhexNames.vue'
 import MapSiteIcon from '../war-map/MapSiteIcon.vue'
 import MapRuler from '../war-map/MapRuler.vue'
-import { controlTone, territoryCells } from '../war-map/territory.mjs'
+import { captureTint, controlTone, territoryCells } from '../war-map/territory.mjs'
 import { siteIdentity } from './openings.mjs'
 import { matchSubregion } from '../war-map/subregions.mjs'
 import { timestamp } from './model.mjs'
@@ -19,7 +19,7 @@ import { historyShading } from './history-shading.mjs'
 import MapArt from '../war-map/MapArt.vue'
 import RdzOverlay from '../war-map/RdzOverlay.vue'
 
-const props = defineProps({ minimal: Boolean, atlas: Object, observations: Map, anchors: Map, openingSites: Array, useNativeSeeds: Boolean, region: String, observedAt: Number, cursor: Number, opening: Boolean, openingBasis: String, beyondCoverage: Boolean, casualties: Object, hasRegional: Boolean, casualtiesLoading: Boolean, casualtiesError: Boolean, inspectorTarget: Object, modernArt: Boolean, improved: Boolean, rdz: Boolean })
+const props = defineProps({ minimal: Boolean, eventHighlight: Object, atlas: Object, observations: Map, anchors: Map, openingSites: Array, useNativeSeeds: Boolean, region: String, observedAt: Number, cursor: Number, opening: Boolean, openingBasis: String, beyondCoverage: Boolean, casualties: Object, hasRegional: Boolean, casualtiesLoading: Boolean, casualtiesError: Boolean, inspectorTarget: Object, modernArt: Boolean, improved: Boolean, rdz: Boolean })
 const emit = defineEmits(['region','hover','retry-casualties'])
 const query = ref(''), svg = ref(null)
 const camera = useMapCamera(() => props.atlas, svg)
@@ -149,7 +149,8 @@ const markerId = computed(() => selectedPlace.value?.region === regionId.value ?
 const searchResults = computed(() => searchPlaces(ordered.value, query.value, props.observations))
 const searchCells = computed(() => {
   const selected = selectedPlace.value
-  const matches = query.value ? searchResults.value : selected && !selected.fromMap && selected.region === regionId.value ? [selected] : []
+  const matches = props.eventHighlight ? [props.eventHighlight] : query.value ? searchResults.value
+    : selected && !selected.fromMap && selected.region === regionId.value ? [selected] : []
   const result = new Set()
   for (const hit of matches) {
     const area = controls.value.get(hit.region)
@@ -176,7 +177,7 @@ function regionKey(event, id) {
 }
 function inspectRegion(id) {
   const hex = geography.value.find(r => r.id === id)
-  if (hex) camera.center(hex.cx, hex.cy, 3.8)
+  if (hex) camera.focus(hex.cx, hex.cy)
   selectRegion(id)
 }
 function pickSite(region, site) {
@@ -206,8 +207,8 @@ async function openPlace(hit) {
   selectedPlace.value = hit
   const region = geography.value.find(r => r.id === hit.region)
   const site = controls.value.get(hit.region)?.placed.find(s => s.id === hit.site)
-  if (site) camera.center(site.px, site.py, sameRegion ? Math.max(3.8, z.value) : 3.8)
-  else if (region && !sameRegion) camera.center(region.cx, region.cy, 3.8)
+  if (site) camera.focus(site.px, site.py, sameRegion)
+  else if (region && !sameRegion) camera.focus(region.cx, region.cy)
   if (!props.minimal) emit('region', hit.region)
   query.value = ''
   if (hit.site == null) return
@@ -277,8 +278,10 @@ const hexSummary = hex => availability(hex) || (!props.hasRegional ? summary(pro
         @pointerenter="$event.pointerType !== 'touch' && !drag && hoverRegion(hex.id)"
         v-on="minimal ? {} : { focus: () => hoverRegion(hex.id), keydown: e => regionKey(e, hex.id) }">
         <title>{{ hex.name }} · {{ hexSummary(hex) }}</title>
-        <polygon class="hex-fill" :points="hex.points" :class="{ missing: !observations.has(hex.id) }" />
+        <polygon class="hex-fill" :points="hex.points" :class="{ missing: !observations.has(hex.id),
+          highlight:eventHighlight?.region === hex.id && !eventHighlight.icon && !controls.get(hex.id).cells.length }" />
         <polygon v-for="cell in controls.get(hex.id).cells" :key="cell.id" class="subhex" :points="cell.points"
+          :style="captureTint(cell, cursor)"
           :class="[cell.tone, cell.estimate && `estimate-${cell.estimate}`, {estimated:cell.estimate,contested:cell.wasTeam,highlight:searchCells.has(cell)}]" />
         <polygon class="hex-outline" :points="hex.points" :class="{ missing: !observations.has(hex.id) }" />
       </g>
@@ -338,11 +341,11 @@ const hexSummary = hex => availability(hex) || (!props.hasRegional ? summary(pro
 <style scoped>
 .legend{display:flex;align-items:center;gap:.45rem}.note button,select{font:inherit;color:inherit;background:#333;border:1px solid #555;border-radius:.28rem;max-width:100%;padding:.23rem .5rem}
 h4,p{margin:0 0 .35rem}.observed,.region-field{font-size:.82rem}.region-field{display:grid;gap:.2rem;margin:.5rem 0}.replay-inspector{background:#1b2529;border:1px solid #38474d;border-radius:.4rem;padding:.8rem}
-.hex[role=button]{cursor:pointer;outline:none}.hex-fill,.legend .unknown{fill:#303b40;background:#303b40}.hex-fill.missing,.legend .missing{fill:#202b31;background:#202b31}
+.hex[role=button]{cursor:pointer;outline:none}.hex-fill,.legend .unknown{fill:#303b40;background:#303b40}.hex-fill:where(.missing),.legend .missing{fill:#202b31;background:#202b31}
 .hex-outline{pointer-events:none;fill:none;stroke:#82939a;stroke-width:.8;stroke-opacity:.55;vector-effect:non-scaling-stroke}
 .hex-outline.missing,.hex.unknown .hex-outline{stroke-dasharray:4 4}
 /* Art and observed cells use the unmodified present-map compositing. */
-.with-art .hex:not(.disabled,.unknown) .hex-fill{fill:transparent}
+.with-art .hex:not(.disabled,.unknown) .hex-fill:not(.highlight){fill:transparent}
 .with-art .hex:not(.disabled,.unknown,:focus-visible) .hex-outline:not(.missing){stroke:none}
 .hex:focus-visible .hex-outline{stroke:#ffdd98;stroke-width:2;stroke-opacity:1}
 .hex.disabled .hex-fill,.legend .disabled{fill:#15191c;background:#15191c}.hex.disabled .hex-outline{stroke-dasharray:none}.hex.disabled:not(:focus-visible) .hex-outline{stroke:#535b60}

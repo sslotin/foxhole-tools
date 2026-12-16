@@ -9,6 +9,7 @@ export function createMapCamera() {
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
 const overview = { z: 1, cx: null, cy: null }
 const minZoom = .5
+const detailZoom = 4
 const origin = atlas => atlas.cameraOrigin ?? [0, 0]
 
 function footprint(atlas) {
@@ -44,7 +45,7 @@ export function useMapCamera(atlas, svg) {
   }, { flush: 'post' })
   const pose = computed(() => poses.get(key.value) ?? overview)
   const z = computed(() => pose.value.z)
-  const details = computed(() => z.value >= 3.6)
+  const details = computed(() => z.value >= detailZoom)
   const view = computed(() => {
     const [x, y, w, h] = frame(atlas()), [ox, oy] = origin(atlas())
     const { z, cx, cy } = pose.value
@@ -55,6 +56,9 @@ export function useMapCamera(atlas, svg) {
   function center(cx, cy, next = z.value) {
     const [ox, oy] = origin(atlas())
     poses.set(key.value, { z: next, cx: cx + ox, cy: cy + oy })
+  }
+  function focus(x, y, keepZoom = false) {
+    center(x, y, keepZoom ? Math.max(z.value, detailZoom) : detailZoom)
   }
   // Preserve the world point under the cursor or the moving midpoint of a pinch.
   function zoom(factor, from, to = from) {
@@ -122,5 +126,5 @@ export function useMapCamera(atlas, svg) {
       (({ ArrowUp: -1, ArrowDown: 1 })[key] ?? 0) * view.value[3] / 5)
     return true
   }
-  return { restored, viewport, z, details, view, center, zoom, wheel, touch, pan, panKey, reset: () => poses.set(key.value, overview) }
+  return { restored, viewport, z, details, view, focus, zoom, wheel, touch, pan, panKey, reset: () => poses.set(key.value, overview) }
 }

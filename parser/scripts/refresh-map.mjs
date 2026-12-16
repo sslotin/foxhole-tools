@@ -63,7 +63,7 @@ function responsePolicy(headers, previousTtl, now) {
 
 export async function refreshMap({
   outputDir = defaultOutput, cacheDir = defaultCache, fetchImpl = globalThis.fetch,
-  referencePath = resolve(defaultOutput, 'snapshot.json'),
+  referencePath = resolve(defaultOutput, 'snapshot.json'), includeReports = true,
   now = Date.now, requestTimeoutMs = 8_000, runTimeoutMs = 90_000,
 } = {}) {
   const controller = new AbortController()
@@ -119,7 +119,7 @@ export async function refreshMap({
         // Static data is stable for the war, subject to explicit server cache headers.
         const staticLayer = await get(`maps/${name}/static`, data => validateLayer(data, true), { ttl: day })
         const dynamic = await get(`maps/${name}/dynamic/public`, data => validateLayer(data, false), { ttl: 3_000 })
-        const report = await get(`warReport/${name}`, validateReport, { ttl: 3_000 })
+        const report = includeReports ? await get(`warReport/${name}`, validateReport, { ttl: 3_000 }) : null
         rows[index] = regionRow(name, staticLayer, dynamic, report)
       }
     }))
@@ -128,7 +128,7 @@ export async function refreshMap({
     entries.delete('war')
     const previous = await readJsonFile(output)
     const snapshot = buildSnapshot(finalWar, key, captured, rows, previous, await readJsonFile(referencePath))
-    enrichCasualtyRates(previous, snapshot)
+    if (includeReports) enrichCasualtyRates(previous, snapshot)
     signal.throwIfAborted()
     await atomicJson(cacheFile, { schemaVersion: 1, war: key, entries: Object.fromEntries(entries) })
     signal.throwIfAborted()

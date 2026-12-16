@@ -207,6 +207,7 @@ it('selects markers in an adjacent region without recentering the map', async ()
     })
   } }))
   const svg = wrapper.get('svg')
+  await svg.trigger('keydown', {key:'ArrowUp'})
   const start = view(svg)
   await wrapper.findAll('.site').find(s => s.text().includes('Nearby base')).trigger('click')
   expect(wrapper.getComponent(MapCanvas).props('selected').name).toBe('Nearby base')
@@ -543,6 +544,25 @@ it('distinguishes disabled, unverified and absent history without leaking live o
   expect(svg.classes()).not.toContain('history-surface')
   expect(svg.find('.hex-fill').exists()).toBe(false)
   expect(wrapper.find('.canvas-help').exists()).toBe(true)
+})
+
+it('uses native location IDs for the live capture fade and the selected time when rewinding', async () => {
+  const [a,b] = nativeSites(main)
+  const sites = [b,a].map(s => marker(s.name,s.coordinates.x,s.coordinates.y,s.kind === 'town' ? 56 : 45))
+  const live = regionsIndex(atlas,{regions:{[main]:{mapItems:sites}}})
+  const times = new Map([[a.id,100]])
+  const {svg} = open({regions:live,ages:{at:100,times}})
+  const tint = () => svg.findAll('.region-overlay .subhex').map(c => c.element.style.getPropertyValue('--capture'))
+  expect(tint()).toEqual(['','1'])
+  await wrapper.setProps({ages:{at:100 + 36*3600,times}})
+  expect(tint()).toEqual(['',String(1/18)])
+  const history = {atlas,cursor:100 + 54*3600,observations:new Map([[main,{sites:[
+    {...a,owner:'COLONIALS',takenAt:100}, {...b,owner:'WARDENS'},
+  ]}]])}
+  await wrapper.setProps({history,regions:historyRows(atlas,history)})
+  expect(tint()).toEqual([String(1/52),''])
+  await wrapper.setProps({history:{...history,cursor:100 + 72*3600}})
+  expect(tint()).toEqual(['',''])
 })
 
 it('keeps the same native cells and camera when scrubbing from a report back to static geography', async () => {

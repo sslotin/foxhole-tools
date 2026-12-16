@@ -5,13 +5,14 @@ import ReplayMap from './ReplayMap.vue'
 import RandomTip from '../tips/RandomTip.vue'
 import ReplayGraphs from './ReplayGraphs.vue'
 import MapTimeline from './MapTimeline.vue'
+import RecentEvents from './RecentEvents.vue'
+import { eventKey, liveSignals, nativeFlips, recentEvents, siteEvents, victoryTowns } from './important-events.mjs'
 import { replaySites } from './openings.mjs'
 import { geographyFile, geographyFor, locateSites, replayAtlas } from './geography.mjs'
 import { liveChartUrl, liveOverviewUrl, readLiveCharts, readLiveOverview } from './live-charts.mjs'
 import { victorySeries } from './victory.mjs'
 import { baseControl, captureAges } from './capture-ages.mjs'
 import { nativeHistory, withNativeRows } from './native-history.mjs'
-import { captureRate } from '../war-map/model.mjs'
 import { useOpening } from './use-opening.mjs'
 import { useReplayFile, useReplayManifest } from './use-replay-file.mjs'
 import { createMapCamera, mapCameraKey } from '../war-map/use-map-camera.mjs'
@@ -106,11 +107,9 @@ const recorded = computed(() => {
 })
 const victory = computed(() => hex.value ? [] : victorySeries(scoreboards.value?.[warId.value], data.value,
   matching.value ? recorded.value ?? snapshot.value : null))
-// Reuse the optional rewind reports during native warm-up, only if the seed
-// left gaps. The URL stays tied to the slow chart capture, not each poll.
-const missingRates = computed(() => points.value.length && Object.keys(snapshot.value.regions).some(id => !captureRate(snapshot.value, id)))
+// Historical rates are for rewind only, never a substitute for live counters.
 const { data:liveOverview } = useReplayFile(json,
-  () => matching.value && selected.value?.rewind && !recorded.value && (!atCapture.value || missingRates.value) ? liveOverviewUrl(chartCapture.value) : null,
+  () => matching.value && selected.value?.rewind && !recorded.value && !atCapture.value ? liveOverviewUrl(chartCapture.value) : null,
   raw => readLiveOverview(raw, chartCapture.value, selected.value), { delay:150, pollWhilePending:2000, cacheSize:1 })
 const { data:overview } = useReplayFile(json, () => selected.value?.file && regional.value?.[warId.value]
   ? `/replay/regions/${warId.value}/overview.json` : null,
@@ -171,6 +170,25 @@ const mappedSites = computed(() => {
     return anchor ? { ...site, coordinates:site.coordinates ?? anchor.coordinates, seed:anchor.seed } : site
   })
 })
+const { data:storage } = useReplayFile(json, () => selected.value?.file ? '/replay/storage.json' : null,
+  raw => raw?.schemaVersion === 1 ? raw.wars : null, { cacheSize:1 })
+const { data:signals } = useReplayFile(json, () => selected.value?.file && shard.value === 'able' ? '/replay/civil-wars.json' : null,
+  raw => raw?.schemaVersion === 1 ? raw.wars : null, { cacheSize:1 })
+const reported = computed(() => siteEvents(mappedSites.value, feed.value?.storage ?? storage.value?.[warId.value]))
+const towns = computed(() => victoryTowns(scoreboards.value?.[warId.value], matching.value ? snapshot.value : null))
+const civil = computed(() => selected.value?.file ? signals.value?.[warId.value]
+  : liveSignals(points.value, liveOverview.value, hex.value, hexFeed.value))
+const eventLog = computed(() => [...reported.value, ...nativeFlips(points.value, reported.value)])
+// Sampler incidents can predate the first seekable tab frame. They are
+// evidence of losses, not map positions, so never extend the timeline for them.
+const eventStart = computed(() => points.value.length && !selected.value?.file
+  ? Math.ceil(points.value[0].map.anchorMs / 1000) : start.value)
+const recent = computed(() => recentEvents(eventLog.value, civil.value, towns.value,
+  (mapAtlas.value ?? atlas.value)?.regions ?? [], cursor.value, hex.value, eventStart.value))
+const hoveredEvent = ref(null)
+const eventHighlight = computed(() => hoveredEvent.value && recent.value.find(e => eventKey(e) === hoveredEvent.value))
+watch([warId, hex], () => { hoveredEvent.value = null })
+watch(eventHighlight, e => { if (!e) hoveredEvent.value = null })
 const withOpening = times => opening.value?.at == null ? times : [...new Set([...times, opening.value.at])].sort((a,b) => a-b)
 const moments = computed(() => points.value.length
   ? withOpening([...(data.value?.moments ?? []), ...points.value.map(p => p.t)].sort((a,b) => a-b))
@@ -263,11 +281,11 @@ onBeforeUnmount(() => {
     <div class="replay-board">
       <div class="map-slot">
         <div v-show="useCanvas" class="present-map">
-          <WarMap :embedded="props.embedded" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :activity="liveOverview" :history="modern ? historyMap : undefined"
+          <WarMap :embedded="props.embedded" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
             :vehicle-target="vehicleTarget" improved rdz managed unified minimal @capture="capture = $event" />
         </div>
         <template v-if="!useCanvas">
-          <ReplayMap v-if="historyMap" :key="warId" :atlas="historyMap.atlas" :observations="historyMap.observations"
+          <ReplayMap v-if="historyMap" :key="warId" :event-highlight="eventHighlight" :atlas="historyMap.atlas" :observations="historyMap.observations"
             :anchors="historyMap.anchors" :cursor="cursor" :opening-sites="openingSites" :observed-at="mapTime"
             :has-regional="historyMap.hasRegional" :casualties="historyMap.casualties" improved rdz minimal />
           <div v-else class="empty-map" role="status">
@@ -291,8 +309,8 @@ onBeforeUnmount(() => {
                 <dt>LMB click</dt><dd>ruler/waypoint</dd>
                 <dt>RMB click</dt><dd>delete waypoint</dd>
               </template>
-              <dt>esc</dt><dd>reset</dd>
               <dt>type</dt><dd>search</dd>
+              <dt>esc</dt><dd>reset</dd>
             </dl>
           </details>
           <RandomTip v-show="showNotes" class="map-note" />
@@ -319,9 +337,9 @@ onBeforeUnmount(() => {
         <small v-if="matching && atCapture && snapshot.historical" role="status">Live unavailable · showing historical snapshot</small>
         <MapTimeline :recent-only="!data && !!points.length" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
           @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
+        <RecentEvents :key="`${warId}:${hex}`" :events="recent" :cursor="cursor" @hover="hoveredEvent = $event" />
         <ReplayGraphs paired :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
           :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length"
-          :rate-report="atCapture && points.length && !chartCapture?.remote ? (hex ? hexFeed : feed)?.graph?.at(-1) : undefined"
           :inspect-only="end == null" @seek="seek" />
       </aside>
     </div>

@@ -76,20 +76,15 @@ it('marks only the actual top gridline of the casualty scale, recalculating it w
   expect(rates.find('.rate-ceiling').exists()).toBe(false)
 })
 
-it('uses a fresh complete aggregate for the live header, not as a fabricated chart sample', async () => {
+it('does not fill a missing live rate with the previous historical aggregate', async () => {
   const report = [start,2,3,300,0,500,700]
   const graph = [report,[start+200,2,3,null,null,502,710]]
-  const { wrapper, plots:[,rates], read } = charts({native:true, paired:true, directRates:true, graph, rateReport:report, count:2, cursor:start+200})
+  const { wrapper, plots:[,rates], read } = charts({native:true, paired:true, directRates:true, graph, count:2, cursor:start+200})
   const figures = wrapper.findAll('.graph > .values')[1]
-  expect(figures.text()).toContain('wardens 300 (502 total)')
-  expect(figures.text()).toContain('colonials 0 (710 total)')
-  expect(figures.attributes('title')).toContain(timestamp(start))
+  expect(figures.text()).toContain('wardens — (502 total)')
+  expect(figures.text()).toContain('colonials — (710 total)')
   await rates.trigger('pointermove',{clientX:61})
   expect(read()).toContain('Missing at this report')
-  await wrapper.setProps({rateReport:[start,2,3,300,0,999,700]})
-  expect(figures.text()).toContain('wardens —')
-  await wrapper.setProps({rateReport:report, cursor:start+3601})
-  expect(figures.text()).toContain('wardens —')
 })
 
 it('shows shares beside their counts without a second row, extra axes or zoom hints', async () => {

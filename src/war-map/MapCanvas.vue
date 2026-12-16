@@ -9,7 +9,7 @@ import MapSiteIcon from './MapSiteIcon.vue'
 import { historyCells } from './history-rows.mjs'
 import { nativeSites } from './subregions.mjs'
 import MapRuler from './MapRuler.vue'
-import { currentControlSites, territoryCells } from './territory.mjs'
+import { captureTint, currentControlSites, territoryCells } from './territory.mjs'
 import { maxSnapMetres, sourceKey } from './routing-graph.mjs'
 
 import MapArt from './MapArt.vue'
@@ -43,12 +43,13 @@ const sites = computed(() => modeDetails.value || props.waterStops ? visible.val
 }) : [])
 const visibleIcons = computed(() => sites.value.map(s => s.site))
 const names = computed(() => visible.value.flatMap(hex => {
-  function place(name, coordinates, takenAt) {
+  function place(name, coordinates, takenAt, lastOwner) {
     const [px,py] = point(hex,coordinates,radius.value)
-    return { name, px, py, takenAt }
+    return { name, px, py, takenAt, lastOwner }
   }
   return props.history ? [...hex.sites, ...hex.labels.map(label => place(label.name, label))]
-    : nativeSites(hex.id).map(site => place(site.name, site.coordinates, props.ages?.times.get(site.id)))
+    : nativeSites(hex.id).map(site => place(site.name, site.coordinates,
+      props.ages?.times.get(site.id), props.ages?.lastOwners?.get(site.id)))
 }))
 const unavailable = hex => props.history && (hex.status === 'disabled' || hex.status === 'unknown')
 const rdzRegions = computed(() => visible.value.filter(hex => !unavailable(hex)))
@@ -58,7 +59,7 @@ function summary(hex) {
   return casualtyLabel(hex.casualtyRate, hex.casualties)
 }
 const cells = computed(() => props.history ? historyCells(props.regions, props.history)
-  : new Map(props.regions.map(hex => [hex.id, territoryCells(hex, radius.value, currentControlSites(hex, radius.value))])))
+  : new Map(props.regions.map(hex => [hex.id, territoryCells(hex, radius.value, currentControlSites(hex, radius.value, props.ages?.times))])))
 const marker = computed(() => {
   if (props.selected) return props.selected
   if (!props.label || !props.region) return null
@@ -108,7 +109,7 @@ watch([() => props.region?.id, () => marker.value?.px, () => marker.value?.py], 
   }
   if (!id || mapSelection === id) return
   if (regionChanged || (px != null && (!modeDetails.value || !onScreen(px, py, -symbolScale.value * 12)))) {
-    camera.center(px ?? props.region.cx, py ?? props.region.cy, regionChanged ? 3.8 : Math.max(z.value, 3.8))
+    camera.focus(px ?? props.region.cx, py ?? props.region.cy, !regionChanged)
   }
 }, { immediate: true })
 function selectSite(hex, site, e, pointer, target) {
@@ -343,6 +344,7 @@ const hasRates = computed(() => props.regions.some(hex => hex.casualtyRate))
         :data-route-region="history && !minimal && !mapRouting ? hex.id : null">
         <polygon v-if="history" class="hex-fill" :class="{missing:!hex.observed}" :points="hex.points" />
         <polygon v-for="cell in cells.get(hex.id)" :key="cell.id" class="subhex" :points="cell.points"
+          :style="captureTint(cell, history?.cursor ?? ages?.at)"
           :class="[cell.tone, cell.estimate && `estimate-${cell.estimate}`, {estimated:cell.estimate,contested:cell.wasTeam,highlight:highlighted.has(cell)}]" />
         <polygon v-if="history" class="hex-outline" :class="{missing:!hex.observed}" :points="hex.points" />
       </g>

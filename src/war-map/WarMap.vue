@@ -7,6 +7,8 @@ import { mapAt, timestamp } from '../war-replay/model.mjs'
 import { useOpening } from '../war-replay/use-opening.mjs'
 import MapCanvas from './MapCanvas.vue'
 import { historyRows } from './history-rows.mjs'
+import { matchSubregion } from './subregions.mjs'
+import { baseKind } from './territory.mjs'
 import { historyRouting } from './history-routing.mjs'
 import CasualtyFigures from './CasualtyFigures.vue'
 import MapSiteIcon from './MapSiteIcon.vue'
@@ -24,7 +26,7 @@ import { formatRouteTime } from './routing-solver.mjs'
 import { searchPlaces } from './place-search.mjs'
 import { isScorched, isVictory, layers, matchesLayer, readSnapshot, regionsIndex, teams } from './model.mjs'
 
-const props=defineProps({embedded:Boolean,managed:Boolean,unified:Boolean,minimal:Boolean,history:Object,recorded:Object,ages:Object,activity:Object,faction:String,visible:{type:Boolean,default:true},inspectorTarget:Object,vehicleTarget:Object,improved:Boolean,rdz:Boolean})
+const props=defineProps({embedded:Boolean,managed:Boolean,unified:Boolean,minimal:Boolean,history:Object,recorded:Object,ages:Object,eventHighlight:Object,faction:String,visible:{type:Boolean,default:true},inspectorTarget:Object,vehicleTarget:Object,improved:Boolean,rdz:Boolean})
 const emit=defineEmits(['navigation','capture'])
 const atlas=shallowRef(null), archive=shallowRef(null), published=shallowRef(null)
 const loadError=ref(''), latestError=ref(''), archiveError=ref(''), updating=ref(false), ready=ref(false)
@@ -60,8 +62,8 @@ function recordUrl(push=false) {
 // On a static host the first batch also identifies the live war in the picker.
 // A fast switch to history must neither cancel that discovery nor wait for it.
 const direct = props.unified ? useLiveMap(first => ready.value && (
-  (first && !published.value) || (props.visible && !props.history && !props.recorded)), published,
-  async () => { await loadArchive(); return archive.value }, () => props.activity) : shallowRef(null)
+  (first && !published.value) || (props.visible && !props.history && !props.recorded)), import.meta.env.DEV ? null : published,
+  async () => { await loadArchive(); return archive.value }) : shallowRef(null)
 // Don't briefly open the bundled historical war while the first live request runs.
 const awaitingLive = computed(() => direct.value === undefined && !published.value)
 const current = computed(() => source.value === 'archive' ? archive.value : direct.value ?? published.value ?? (awaitingLive.value ? null : archive.value))
@@ -158,6 +160,20 @@ watch(() => props.visible, visible => {
 const sites=computed(()=>active.value?.sites.filter(s=>matchesLayer(s,layer.value))??[])
 const selected=computed(()=>sites.value.find(s=>s.i===selection.value))
 const results=computed(()=>searchPlaces(ordered.value,query.value))
+const highlightedPlaces = computed(() => {
+  const event = props.eventHighlight
+  if (!event) return query.value ? results.value : searchedRegion.value && searchedRegion.value === regionId.value ? [{region:regionId.value}] : null
+  const { region, icon, name } = event
+  if (!icon) return [{ region }]
+  // Event site IDs index the dated feed, not the current War API marker array.
+  // Storage events highlight the owning base, not the building's nearest cell.
+  const sites = rows.value.find(r => r.id === region)?.sites ?? []
+  const kind = icon === 45 || icon === 88 ? 'relic' : 'town'
+  const anchor = matchSubregion(region, kind, name)
+  const point = props.history ? sites.find(s => s.id === event.site)
+    : anchor && sites.find(s => baseKind(s.iconType) === kind && matchSubregion(region,kind,null,s) === anchor)
+  return point ? [{ region, site:point.i, point }] : []
+})
 const changes=computed(()=>(snapshot.value?.changes??[]).filter(c=>!active.value||c.region===active.value.id))
 const byId=computed(()=>new Map(rows.value.map(r=>[r.id,r])))
 function openChange(c) {
@@ -293,7 +309,7 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
       <div v-else class="grid" :class="{ unified }"><div class="map-column">
         <PlaceSearch v-if="visible" v-model:query="query" :results="results" @select="openResult" />
         <div v-if="!unified" class="layerbar" aria-label="Map layers"><button v-for="(name,key) in layers" :key="key" :aria-pressed="layer===key" @click="filter(key)">{{name}}</button></div>
-        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="rows" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="query ? results : searchedRegion && searchedRegion === regionId ? [{region:regionId}] : null" :improved="improved" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
+        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="rows" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="highlightedPlaces" :improved="improved" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
           :route-tool="unified ? 'map' : routeActive ? routeTool : 'inspect'" :route-drawing="unified ? autoDrawing : routeDrawing" :route-hover-drawing="hoverDrawing" :road-layer="roadLayer" :water-stops="waterStops" :has-route-waypoints="routeEditing" :route-issue="routeIssue"
           :route-busy="!!routeBusy" @route-undo="mapRouting?.undoWaypoint()" @route-hover="(mapRouting?.updateHover ?? updateHover)($event)"
           @route-waypoint="(mapRouting?.addWaypoint ?? addWaypoint)($event)" @route-exit="mapRouting ? mapRouting.clearWaypoints() : routeTool='inspect'" />

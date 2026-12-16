@@ -56,6 +56,34 @@ it('pins both selected captures at narrow widths and distinguishes repeated expo
   expect(time(wrapper, 'new').attributes('aria-pressed')).toBe('true')
 })
 
+it.each(['frontline', 'midline'])('filters %s groups by location and midline stockpile name without changing roles or merging shared scans', async mode => {
+  const csv = mode === 'frontline' ? baseCSV : stockCSV
+  const local = scan('local', 1, { csv })
+  const shared = { ...scan('shared', 2, { csv }), shared: true }
+  const other = scan('other', 3, { csv: csv.replace('Kalokai', 'Origin').replace('Baccae Ridge', 'Finis').replace(' - Public - ', ' - First Reserve - ') })
+  const { wrapper } = rail({ mode, scans: [local, shared, other], targetIds: ['local'], shared: false })
+  const input = wrapper.get('input[type=search]')
+  expect(input.attributes('placeholder')).toBe(mode === 'frontline' ? 'search bases' : 'search stockpiles')
+  await input.setValue('  rIDGe ')
+  expect(times(wrapper)).toEqual(['shared', 'local'])
+  expect(wrapper.get('.shared-scans').find('.remove').exists()).toBe(false)
+  await input.setValue('ori')
+  expect(times(wrapper)).toEqual(['other'])
+  await input.setValue('  rEsErVe ')
+  expect(times(wrapper)).toEqual(mode === 'midline' ? ['other'] : [])
+  await input.setValue('Public')
+  expect(times(wrapper)).toEqual(mode === 'midline' ? ['shared', 'local'] : [])
+  for (const excluded of ['Town Base', 'Seaport', 'Able', '09:44']) {
+    await input.setValue(excluded)
+    expect(times(wrapper)).toEqual([])
+    expect(wrapper.get('[role=status]').text()).toBe('no matching scans')
+  }
+  await input.trigger('keydown', { key: 'Escape' })
+  expect(times(wrapper)).toEqual(['shared', 'other', 'local'])
+  expect(time(wrapper, 'local').classes()).toContain('target')
+  expect(wrapper.emitted('select')).toBeUndefined()
+})
+
 it('shows four timeline rows with one heading per date before older history', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 11, 12))
@@ -68,6 +96,7 @@ it('shows four timeline rows with one heading per date before older history', as
   expect(trigger(wrapper).attributes('aria-label')).toBe('show older scans')
   await trigger(wrapper).trigger('click')
   expect(times(wrapper)).toEqual(['5','4','3','2','1'])
+  expect(wrapper.findAll('.scan-date').map(el => el.text())).toEqual(['Tue Dec 8','Mon Dec 7'])
 })
 
 it('keeps the disclosure before the revealed history and preserves focus while expanding and collapsing', async () => {
@@ -238,7 +267,7 @@ it('keeps long named stockpiles grouped, with manual scopes and changed labels s
   expect(section('a').querySelector('.stockpile-name').textContent).toBe(name)
   expect(section('a').querySelector('strong').firstChild.textContent).toBe('Seaport')
   expect(section('a').querySelector('strong .stockpile-name')).not.toBeNull()
-  expect(section('a').querySelector('.site-meta').textContent).toBe('Kalokai · Baccae Ridge')
+  expect([...section('a').querySelectorAll('.site-meta > div')].map(el => el.textContent)).toEqual(['Baccae Ridge', 'Kalokai'])
   expect(section('a').querySelector('.scope').textContent).toBe('Able · war 142')
   expect(time(wrapper, 'a').classes()).toContain('source')
   expect(time(wrapper, 'a').attributes('aria-label')).toMatch(/, source$/)
@@ -301,12 +330,12 @@ it('offers a phone-only selection filter without changing roles or losing the re
 
 it('shows only base and compact capture information, including on phones', async () => {
   vi.useFakeTimers()
-  vi.setSystemTime(new Date(2026, 11, 8, 9, 44, 11))
+  vi.setSystemTime(new Date(2026, 11, 7, 23, 59, 59, 999))
   const { wrapper } = rail({ scans: [scan('a', 1)], targetIds: ['a'], shared: false,
     profile: { order: ['SoldierSupplies'] } }, true)
   await nextTick()
   expect(wrapper.get('.base > :first-child').text()).toBe('Town Base')
-  expect(wrapper.get('.base .site-meta').text()).toBe('Kalokai · Baccae Ridge')
+  expect(wrapper.findAll('.base .site-meta > div').map(el => el.text())).toEqual(['Baccae Ridge', 'Kalokai'])
   expect(wrapper.get('.site-meta + .day-clock').exists()).toBe(true)
   expect(wrapper.find('.rail-heading, .scope, .selected-only, .scan-date').exists()).toBe(false)
   expect(time(wrapper, 'a').get('.scan-time').text()).toBe('09:44:11')
@@ -384,8 +413,8 @@ it.each([false, true])('reveals a repeat on mount and replays its flash without 
   await width(mobile ? 340 : 155)
   const button = time(wrapper, 'old')
   const flash = button.get('.repeat-flash').element
-  const scroller = wrapper.get(mobile ? '.scan-groups' : 'aside').element
-  const outer = wrapper.get(mobile ? 'aside' : '.scan-groups').element
+  const scroller = wrapper.get('.scan-groups').element
+  const outer = wrapper.get('aside').element
   scroller.getBoundingClientRect = () => ({ top: 100, bottom: 220, height: 120 })
   button.element.getBoundingClientRect = () => ({ top: 530, bottom: 574 })
   const current = time(wrapper, 'new').element
@@ -418,9 +447,9 @@ it('treats a short tap on the count like the timestamp, without opening details'
   expect(wrapper.emitted('select')).toEqual([[entry, false]])
 })
 
-it('shows compact stockpile counts, seconds and only dates older than 24 hours', async () => {
+it('shows compact stockpile counts, seconds and dates starting at local midnight', async () => {
   vi.useFakeTimers()
-  vi.setSystemTime(new Date(2026, 11, 8, 9, 44, 11))
+  vi.setSystemTime(new Date(2026, 11, 7, 23, 59, 59, 999))
   const csv = stockCSV.replace('Soldier Supplies (Crate),0', 'Soldier Supplies (Crate),5')
   const { wrapper } = rail({ mode: 'midline', scans: [scan('a', 1, { csv })], targetIds: ['a'],
     profile: { order: ['SoldierSupplies'], hiddenCrates: [] } })

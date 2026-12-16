@@ -58,7 +58,11 @@ it('advances unlabeled diffs on paste and click, and keeps manual cross-base com
   const w = mount(ReportWorkspace, {props})
   const delta = view => view.get(item('RifleW')).element.parentElement.querySelector('.change')?.textContent
   expect(w.vm.shareState().state.sourceIds).toEqual(['s1'])
+  await w.get('.scan-filter input').setValue('mercy')
+  expect(w.find('[data-scan-id="s2"]').exists()).toBe(false)
+  expect(w.vm.shareState().state.targetIds).toEqual(['s2'])
   await w.setProps({currentId:'s3', pasteRevision:2})
+  expect(w.get('[data-scan-id="s3"]').classes()).toContain('target')
   expect(w.vm.shareState().state.sourceIds).toEqual(['s2'])
   expect(delta(w)).toBe('+10')
   await select(w, 's1')

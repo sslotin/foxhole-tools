@@ -139,7 +139,7 @@ function validChange(item, until) {
     && count(item.since) && count(item.at) && item.since < item.at && item.at <= until && item.at - item.since <= day
 }
 
-function validatedPrior(previous, current, at) {
+function validatedPrior(previous, current, at, { markersOnly = false } = {}) {
   if (!object(previous) || previous.schemaVersion !== 1 || previous.source !== source || previous.shard !== 'Able'
       || previous.warId !== current.warId || previous.warNumber !== current.warNumber) return
   const since = typeof previous.capturedAt === 'string' ? Date.parse(previous.capturedAt) : NaN
@@ -156,7 +156,7 @@ function validatedPrior(previous, current, at) {
       const { mapItems } = validateLayer(data, false)
       requireValue(Array.isArray(data.labels) && data.labels.every(label => object(label) && typeof label.name === 'string'
         && label.name.trim() && coord(label.x) && coord(label.y)), 'prior labels')
-      requireValue(object(data.casualties) && count(data.casualties.wardens) && count(data.casualties.colonials), 'prior casualties')
+      if (!markersOnly) requireValue(object(data.casualties) && count(data.casualties.wardens) && count(data.casualties.colonials), 'prior casualties')
       previousSites.set(region, baseSites(mapItems))
     }
   } catch {
@@ -167,7 +167,7 @@ function validatedPrior(previous, current, at) {
 }
 
 function recentChanges(previous, current, at) {
-  const prior = validatedPrior(previous, current, at)
+  const prior = validatedPrior(previous, current, at, { markersOnly:true })
   if (!prior) return []
   const { since, changes, previousSites } = prior
   const observed = changes.filter(item => at - item.at <= day).map(item => {
@@ -337,10 +337,12 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
       for (const [, row] of rows) row.casualtiesLastUpdated = reportAt
       const newSeed = casualtyHistory && casualtyHistory !== appliedSeed
       if (newSeed) {
-        const earlier = earlierSamples(casualtyHistory, snapshot, samples[0].at)
-        samples = [...earlier.filter(s => reportAt - s.at <= historyWindow), ...samples]
+        // The event strip can compare half-hour totals across the whole seed.
+        // Rate calculations still keep only their short interpolation window.
+        snapshot.reportSeed = earlierSamples(casualtyHistory, snapshot, samples[0].at, 7200_000)
+        samples = [...snapshot.reportSeed.filter(s => reportAt - s.at <= historyWindow), ...samples]
         appliedSeed = casualtyHistory
-      }
+      } else if (previous?.reportSeed) snapshot.reportSeed = previous.reportSeed
       if (phase === 'Conquest') {
         if (due || newSeed) applyCasualtyRates(snapshot, samples)
         else for (const [id, row] of rows) row.casualtyRate = previous.regions[id].casualtyRate

@@ -9,7 +9,7 @@ import { readOpening } from './openings.mjs'
 import { ATLAS_URL, INDEX_URL, casualtySnapshot, readIndex, readOverview, readRegionalRows, readWar, replayTech, timestamp } from './model.mjs'
 
 vi.mock('../war-map/WarMap.vue', () => ({ default: {
-  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, history:Object, recorded:Object, activity:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
+  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, history:Object, recorded:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
   components: { VehicleSelect },
   template: `<div class="test-current-map">
     <Teleport v-if="vehicleTarget" :to="vehicleTarget">
@@ -51,6 +51,54 @@ const currentHistory = { ...liveCharts, anchorMs:startAt * 1000 - 750,
   regions:[region], sites:[{ region:0, name:'Abandoned Ward', kind:'town' }],
   map:[[startAt + 30, 0, 'WARDENS'], [startAt + 7000, 0, null], [startAt + 7201, 0, 'COLONIALS']] }
 const currentFiles = { ...nativeFrame, [liveChartUrl(currentMap)]: currentHistory }
+
+it('keeps the recent strip below the timeline and rewinds captures, construction and casualty signals', async () => {
+  const sidecar = rows => ({ schemaVersion:1, wars:{ [able.id]:rows } })
+  await load({war:able, offset:100}, {
+    '/replay/able-20.json':{...capture(able),
+      sites:capture(able).sites.map((site, i) => ({...site, x:.45+i*.1, y:.5})),
+      map:[[startAt+5,0,'WARDENS'],[startAt+5,1,'WARDENS'],[startAt+10,0,null],[startAt+15,0,'WARDENS'],[startAt+25,0,'COLONIALS']]},
+    '/replay/storage.json':sidecar([[startAt+30,0,52,'COLONIALS',startAt+25]]),
+    '/replay/civil-wars.json':sidecar([[startAt+40,region.id,'WARDENS',[[startAt+40,1800,29,1],[startAt+7240,9000,156,3]]]]),
+    '/replay/victory.json':sidecar({towns:[[region.id,'able base','WARDENS']]}),
+  })
+  const rows = () => wrapper.findAll('.recent-events li')
+  expect(wrapper.get('.map-timeline + .recent-events').attributes('tabindex')).toBe('0')
+  expect(rows()).toHaveLength(3)
+  expect(rows()[0].get('svg').findAll('circle')).toHaveLength(2)
+  expect(rows()[0].text()).toContain('Deadlands')
+  expect(rows()[0].attributes('title')).toBe(`Suspected Warden civil war in Deadlands\n29 Warden casualties against 1 Colonial during a ~0.5h window\n${timestamp(startAt+40)}`)
+  expect(rows()[1].attributes('title')).toContain('Colonials built the seaport at able base, Deadlands')
+  expect(rows()[2].attributes('title')).toContain('victory town at able base, Deadlands, previously held by the Wardens')
+  expect(rows()[0].classes()).toContain('warden')
+  expect(rows()[1].classes()).toContain('colonial')
+  for (const row of rows()) {
+    expect(row.get('small').text()).toBe('1m')
+    expect(row.text()).not.toMatch(/civil war|built|taken|ago/)
+  }
+  const highlighted = () => wrapper.findAll('.history-surface .subhex.highlight')
+  for (const [i,row] of rows().entries()) {
+    await row.trigger('pointerenter')
+    expect(highlighted()).toHaveLength(i === 0 ? 2 : 1)
+    await row.trigger('pointerleave')
+    expect(highlighted()).toHaveLength(0)
+  }
+  await rows()[0].trigger('pointerenter')
+  await timeline().setValue(String(startAt+40+2*3600+3*60))
+  expect(rows()[0].get('small').text()).toBe('2h 3m')
+  expect(rows()[0].attributes('title')).toContain('156 Warden casualties against 3 Colonial during a ~2.5h window')
+  expect(rows()[1].get('img').attributes('src')).toContain('MapIconSeaport-colonial')
+  expect(rows()[2].get('b').text()).toBe('★')
+  await timeline().setValue(String(startAt+40+86400-1))
+  expect(rows()).toHaveLength(1)
+  await timeline().setValue(String(startAt+40+86400))
+  expect(rows()).toHaveLength(0)
+  expect(highlighted()).toHaveLength(0)
+  await timeline().setValue(String(startAt+29))
+  expect(rows()).toHaveLength(1)
+  await timeline().setValue(String(startAt+20))
+  expect(rows()).toHaveLength(0)
+})
 const warMap = () => wrapper.getComponent({ name: 'TestCurrentMap' })
 const projection = () => warMap().props('history')
 const replay = () => wrapper.getComponent(ReplayMap)
@@ -67,8 +115,9 @@ async function showCapture(value = currentMap) {
   warMap().vm.$emit('capture', value)
   await flushPromises()
 }
-async function zoomToSites() {
-  for (let i = 0; i < 2; i++) await wrapper.get('.history-surface').trigger('keydown', { key: '+' })
+async function zoomToSites(direction) {
+  // In this one-hex fixture the reports sit 10% off-center, outside the 8× viewport.
+  for (const key of ['+', '+', direction, '+']) await wrapper.get('.history-surface').trigger('keydown', { key })
 }
 const button = (text) => wrapper.findAll('button').find(b => b.text() === text)
 const step = (key = 'ArrowRight') => timeline().trigger('keydown', { key })
@@ -149,7 +198,7 @@ it('uses only matching observations at or before the pinned snapshot when live d
   expect(wrapper.text()).toContain('Live unavailable · showing historical snapshot')
   const help = wrapper.get('.map-help')
   expect(help.findAll('dt, dd').map(el => el.text())).toEqual([
-    'LMB click', 'ruler/waypoint', 'RMB click', 'delete waypoint', 'esc', 'reset', 'type', 'search',
+    'LMB click', 'ruler/waypoint', 'RMB click', 'delete waypoint', 'type', 'search', 'esc', 'reset',
   ])
   expect(wrapper.get('.graph .warden strong').text()).toBe('2')
   expect(wrapper.get('.graphs').text()).not.toContain('999')
@@ -282,6 +331,22 @@ it('follows direct captures, graphs and rewinds tab observations on a static hos
   expect(fetch.mock.calls.some(([url]) => url.includes('/map/live-'))).toBe(false)
 })
 
+it('shows earlier sampler incidents even when only tab observations are seekable', async () => {
+  await load({}, nativeFrame)
+  const tab = directCapture(7300)
+  tab.snapshot.reportSeed = [
+    { at:(startAt+3600)*1000, regions:{ [region.id]:[10,2] } },
+    { at:(startAt+5400)*1000, regions:{ [region.id]:[45,3] } },
+  ]
+  await showCapture(tab)
+  const next = directCapture(7360)
+  next.snapshot.reportSeed = tab.snapshot.reportSeed
+  await showCapture(next)
+  await step('Home')
+  expect(cursor()).toBe(startAt + 7300)
+  expect(wrapper.get('.recent-events li').attributes('title')).toContain('35 Warden casualties against 1 Colonial')
+})
+
 function productionCapture(second) {
   const frame = directCapture(second)
   frame.charts = { war:frame.war, snapshot:frame.snapshot, remote:true }
@@ -325,21 +390,14 @@ it('binds cached world and hex history to the native conquest clock and cuts off
   expect(liveChartUrl(charts,'ForeignHex')).toBeNull()
 })
 
-it('borrows the verified regional feed during warm-up, without refetching on every native poll', async () => {
+it('keeps Vite rewind reports off the live map and graph while the sampler warms up', async () => {
   vi.useFakeTimers({ toFake:['setTimeout','clearTimeout'] })
-  const path = liveOverviewUrl(currentMap)
-  const overview = { ...liveCharts, anchorMs:currentHistory.anchorMs, pending:false, regions:{ [region.id]:[[startAt+7100,7000,12000,17,20]] } }
-  const fetch = await load({}, { ...currentFiles, [path]:overview })
+  const fetch = await load({}, currentFiles)
   await showCapture(directCapture(7300, currentMap))
-  await vi.advanceTimersByTimeAsync(500)
-  expect(warMap().props('activity')).toEqual(overview)
   await showCapture(directCapture(7303, currentMap))
   await vi.advanceTimersByTimeAsync(500)
-  expect(fetch.mock.calls.filter(([url]) => url === path)).toHaveLength(1)
-  const ready = directCapture(7306, currentMap)
-  ready.snapshot.recentRates = { [region.id]:{ source:'FoxholeStats', at:(startAt+7100)*1000, wardens:17, colonials:20 } }
-  await showCapture(ready)
-  expect(warMap().props('activity')).toBeNull()
+  expect(fetch.mock.calls.some(([url]) => url === liveOverviewUrl(currentMap))).toBe(false)
+  expect(wrapper.get('.graphs').text()).toContain('wardens — (7303 total)')
 })
 
 it('does not reload or discard verified history on each native map refresh', async () => {
@@ -590,7 +648,7 @@ it('places only observed sites with valid coordinates in the selected region', a
   raw.sites[1] = { ...raw.sites[1], x: 1.1, y: .5 }
   await load({ war: able, offset: 0 }, { '/replay/able-20.json': raw })
   await wrapper.get('.hex').trigger('click')
-  await zoomToSites()
+  await zoomToSites('ArrowRight')
   expect(wrapper.find('.history-surface .site').exists()).toBe(false)
   await step()
   expect(wrapper.get('.history-surface .site').attributes('transform')).toContain('translate(120,100)')
@@ -633,7 +691,7 @@ it('uses undated estimates only for shading, never as reported sites or a separa
   expect(wrapper.findAll('.hex .subhex.estimated')).toHaveLength(2)
   expect(wrapper.find('.hex-fill.colonial, .hex-fill.warden').exists()).toBe(false)
   expect(button('opening map')).toBeUndefined()
-  await zoomToSites()
+  await zoomToSites('ArrowLeft')
   expect(sites()).toEqual([])
   expect(wrapper.findAll('.history-surface .site')).toHaveLength(0)
   await step()
