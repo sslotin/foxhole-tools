@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import MapCanvas from '../war-map/MapCanvas.vue'
 import ReplayMap from './ReplayMap.vue'
 import { mapAt } from './model.mjs'
+import { historyRows } from '../war-map/history-rows.mjs'
 import { point } from '../war-map/model.mjs'
 
 const radius = 100, height = Math.sqrt(3) * radius
@@ -96,6 +97,21 @@ it('culls historical icons at the same padded edge and refreshes them on pan and
     expect(icons()[0].element).toBe(first)
     await update(null)
     expect(icons()).toHaveLength(0)
+    w.unmount()
+  }
+})
+
+it('shares loss ages and last-owner stars on both historical canvases without a takeover tint', async () => {
+  const sites = [{...reports[2], region:hex.id, observations:[[1,'WARDENS'],[10,null],[25,null]]}]
+  const history = {...props, cursor:25, observations:mapAt(sites,25)}
+  const regions = historyRows(atlas,history)
+  for (const w of [mount(ReplayMap,{props:history}),mount(MapCanvas,{props:{atlas,regions,history,layer:'all'}})]) {
+    await zoomToDetails(w)
+    expect(w.get('.last-owner.warden').text()).toBe('*')
+    expect(w.get('.capture-age').text()).toBe('<1m')
+    await w.setProps(w.props('history') ? {history:{...history,cursor:70}} : {cursor:70})
+    expect(w.get('.capture-age').text()).toBe('1m')
+    expect(w.find('[style*="--capture"]').exists()).toBe(false)
     w.unmount()
   }
 })

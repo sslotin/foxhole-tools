@@ -6,7 +6,7 @@ import { eventKey } from './important-events.mjs'
 
 defineProps({ events: Array, cursor: Number })
 const emit = defineEmits(['hover'])
-const labels = { 45:'relic', 56:'town base', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
+const labels = { 45:'relic base', 56:'town base', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
 const ordinals = new Intl.PluralRules('en', { type:'ordinal' })
 const suffix = { one:'st', two:'nd', few:'rd', other:'th' }
 function description(e) {

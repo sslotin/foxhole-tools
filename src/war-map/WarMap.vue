@@ -63,13 +63,18 @@ function recordUrl(push=false) {
 }
 // On a static host the first batch also identifies the live war in the picker.
 // A fast switch to history must neither cancel that discovery nor wait for it.
-const direct = props.unified ? useLiveMap(first => ready.value && (
-  (first && !published.value) || (props.visible && !props.history && !props.recorded)), import.meta.env.DEV ? null : published,
-  async () => { await loadArchive(); return archive.value }) : shallowRef(null)
+const preview = shallowRef(null)
+const direct = props.unified ? useLiveMap(first =>
+  (first && !published.value) || (props.visible && !props.history && !props.recorded), import.meta.env.DEV ? null : published,
+  async () => { await loadArchive(); return archive.value }, undefined, preview) : shallowRef(null)
 // Don't briefly open the bundled historical war while the first live request runs.
 const awaitingLive = computed(() => direct.value === undefined && !published.value)
 const current = computed(() => source.value === 'archive' ? archive.value : direct.value ?? published.value ?? (awaitingLive.value ? null : archive.value))
 const snapshot = computed(() => props.recorded ?? current.value)
+const starting = computed(() => awaitingLive.value && !props.history && !props.recorded)
+// Only paint the cached figures. Never emit them as a capture or pass them to routing.
+const previewRows = computed(() => starting.value && preview.value && atlas.value
+  ? regionsIndex(atlas.value, preview.value) : null)
 watch(() => direct.value, value => {
   checkedAt.value = Date.now()
   if (!value && !current.value) emit('capture', null)
@@ -259,10 +264,10 @@ async function loadAtlas() {
 async function init() {
   loadError.value=''
   try {
-    // Unified live polling also uses the archive as a position/name reference.
-    // Start that request alongside the seed, not one round trip after it.
-    if (props.unified && props.visible && !document.hidden) void loadArchive()
-    const [a]=await Promise.all([loadAtlas(),loadCapture()])
+    // Geography is useful before the published seed or live batch settles.
+    const capture = loadCapture()
+    const a = await loadAtlas()
+    if (!props.unified) await capture
     if(a?.schemaVersion!==1||!a.geometry?.hexRadius||!a.regions?.length) throw Error('Invalid map geography')
     atlas.value=a;ready.value=true
   } catch {loadError.value='Could not load the region map.'}
@@ -302,7 +307,7 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
 <template>
   <section class="war-map" :class="{compact:embedded}">
     <header v-if="!unified" class="headline"><div><p class="eyebrow">Public map · Able shard</p><component :is="embedded?'h2':'h1'" class="map-title">War map</component></div><div v-if="snapshot" class="stamp"><strong>{{captureLabel}} · WC{{snapshot.warNumber}}</strong><span>Captured {{archivedAt}}<template v-if="snapshot.phase || snapshot.warStatus==='active'"> · {{snapshot.phase ?? 'Conquest'}}</template></span></div></header>
-    <div v-if="!ready || (awaitingLive && !history && !recorded)" class="loading-map" role="status"><p v-if="loadError">{{loadError}} <button @click="init">Retry</button></p><p v-else>Loading map…</p></div>
+    <div v-if="!ready" class="loading-map" role="status"><p v-if="loadError">{{loadError}} <button @click="init">Retry</button></p><p v-else>Loading map…</p></div>
     <template v-else>
       <Teleport v-if="!minimal" :to="inspectorTarget || 'body'" :disabled="!inspectorTarget">
       <div v-show="visible" class="capture-info"><div class="summary"><span v-if="unified && snapshot" class="capture-summary">{{ captureLabel }} · Able WC{{ snapshot.warNumber }} · {{ archivedAt }}</span>
@@ -317,10 +322,11 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
       <div v-else class="grid" :class="{ unified }"><div class="map-column">
         <PlaceSearch v-if="visible" v-model:query="query" :results="results" @select="openResult" />
         <div v-if="!unified" class="layerbar" aria-label="Map layers"><button v-for="(name,key) in layers" :key="key" :aria-pressed="layer===key" @click="filter(key)">{{name}}</button></div>
-        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="rows" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="highlightedPlaces" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
+        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="previewRows ?? rows" :starting="starting" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="highlightedPlaces" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
           :route-tool="unified ? 'map' : routeActive ? routeTool : 'inspect'" :route-drawing="unified ? autoDrawing : routeDrawing" :route-hover-drawing="hoverDrawing" :road-layer="roadLayer" :water-stops="waterStops" :has-route-waypoints="routeEditing" :route-issue="routeIssue"
           :route-busy="!!routeBusy" @route-undo="mapRouting?.undoWaypoint()" @route-hover="(mapRouting?.updateHover ?? updateHover)($event)"
           @route-waypoint="(mapRouting?.addWaypoint ?? addWaypoint)($event)" @route-exit="mapRouting ? mapRouting.clearWaypoints() : routeTool='inspect'" />
+        <small v-if="starting" class="map-start" role="status">loading live map…<template v-if="preview"> · casualties {{ date(preview.capturedAt) }}</template></small>
       </div>
           <Teleport v-if="unified && (visible || minimal)" :to="vehicleTarget || 'body'" :disabled="!vehicleTarget">
             <div class="vehicle-choices">
@@ -400,6 +406,8 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
   </section>
 </template>
 <style scoped>
+.map-column{position:relative}
+.map-start{position:absolute;top:6px;left:6px;padding:3px 6px;border-radius:5px;background:rgb(34 34 34 / 85%);color:#ccc;font-size:12px;pointer-events:none;max-width:60%}
 .war-map{margin:auto}.compact .headline{margin:.5rem 0}.map-title{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.12}.compact .grid{grid-template-columns:minmax(0,1fr) minmax(12rem,26%)}.compact :deep(.surface){height:clamp(17rem,40vh,31rem)}.top,.headline,.summary,.layerbar,.legend,.pins,.region-head{display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap}.top{justify-content:space-between;font-size:.88rem}.war-map a{color:#abd5e4}.headline{margin:1rem 0;justify-content:space-between}.eyebrow,h1,h2,h3,p{margin:0}.eyebrow,.observed,.sites small,.casualty-summary small,.legend,.pins small,.stamp span{color:#b6c4c6}.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.13em}h1{font-size:clamp(2rem,4vw,2.7rem);line-height:1.12}.stamp{border-left:3px solid #c3ad76;padding-left:.65rem}.stamp span,.sites small,.casualty-summary small,.selected span,.selected small{display:block;font-size:.8rem}h2{font-size:1.17rem}h3{font-size:.9rem}.summary{padding:.5rem 0;border-block:1px solid #354047;font-size:.88rem}.summary label{margin-left:auto}.w{color:#8fcbfc}.c{color:#aad888}.notice{font-size:.85rem;color:#dbcb9a;margin:.35rem 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,21rem);gap:1rem;margin-top:.85rem}.map-column,.inspector{min-width:0}.summary + :deep(.opening-toolbar),.notice + :deep(.opening-toolbar){margin-top:.65rem}.layerbar{gap:.3rem;margin-bottom:.5rem}.war-map :deep(button),.war-map input,.war-map select{font:inherit;color:#e4e9e7;border:1px solid #58666b;border-radius:.28rem;background:#232e33;padding:.23rem .5rem}.war-map :deep(button){cursor:pointer}.war-map :deep(button:disabled){opacity:.5;cursor:default}.war-map :deep(button[aria-pressed=true]){color:#ffdc91;border-color:#bf9e5e;background:#36342b}.war-map :deep(:focus-visible){outline:2px solid #fedb90;outline-offset:2px}.layerbar button,.region-head button,.pins button{font-size:.82rem}.legend{margin-top:.45rem;font-size:.8rem}.inspector{background:#1b2529;border:1px solid #38474d;border-radius:.4rem;padding:.8rem;height:fit-content}.field{display:grid;gap:.2rem;margin-bottom:.65rem;font-size:.85rem}.field select,.field input{width:100%;min-width:0;box-sizing:border-box}.region-head{justify-content:space-between;border-top:1px solid #445258;padding-top:.6rem}.inspector p{margin:.45rem 0;font-size:.87rem}.selected{background:#293338;border-left:3px solid #c7ac72;margin:.55rem 0;padding:.4rem .55rem}.sites{display:grid;gap:2px;max-height:18rem;overflow:auto;margin-top:.3rem}.sites button{display:flex;align-items:center;gap:.5rem;text-align:left;background:#1a2226;border-color:#36444a;font-size:.84rem}.site-symbol{flex:none;width:1.45rem;height:1.45rem;fill:#bac6c7}.pins{gap:.3rem;margin-bottom:.7rem}.pins small{flex-basis:100%}
 .casualty-summary{border-block:1px solid #435058;margin:.6rem 0;padding:.4rem 0}.changes{margin-top:.7rem;border-top:1px solid #435058;padding-top:.45rem}.changes summary{cursor:pointer;font-size:.88rem}.changes ol{list-style:none;padding:0;max-height:17rem;overflow:auto;margin:.4rem 0}.changes li+li{margin-top:.2rem}.changes button{text-align:left;font-size:.83rem;width:100%}.changes small{display:block;font-size:.73rem}
 .route-options{font-size:.9rem}

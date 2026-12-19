@@ -4,11 +4,12 @@ import { elapsedLabel, teamClass, teams } from './model.mjs'
 
 const props = defineProps(['places','icons','view','pixelsPerUnit','time','live'])
 const now = ref(0)
+const ageStart = place => place.takenAt ?? place.lostAt
 // Only the live labels tick between polls. Captures can straddle different
 // second offsets, so wake when the first visible age rolls over, not at :00.
 watchEffect(cleanup => {
   if (!props.live) return
-  const starts = props.places.map(p => p.takenAt).filter(Number.isSafeInteger)
+  const starts = props.places.map(ageStart).filter(Number.isSafeInteger)
   if (!starts.length) return
   let timer
   function update() {
@@ -20,9 +21,9 @@ watchEffect(cleanup => {
   update()
   cleanup(() => clearTimeout(timer))
 })
-function age(takenAt) {
-  const seconds = (props.live ? Math.max(now.value, props.time) : props.time) - takenAt
-  if (!Number.isSafeInteger(takenAt) || !Number.isFinite(seconds) || seconds < 0) return ''
+function age(start) {
+  const seconds = (props.live ? Math.max(now.value, props.time) : props.time) - start
+  if (!Number.isSafeInteger(start) || !Number.isFinite(seconds) || seconds < 0) return ''
   return elapsedLabel(seconds)
 }
 // Lay text out in screen pixels so neighboring subhexes and dense town icons
@@ -49,10 +50,11 @@ const labels = computed(() => {
   }
   for (const s of props.icons) reserve(s.px*scale,s.py*scale,9,9)
   const result = []
-  for (const {px,py,name,takenAt,lastOwner} of props.places) {
+  for (const place of props.places) {
+    const {px,py,name,lastOwner} = place
     if (!name || px < left || px > left+w || py < top || py > top+h) continue
     const label = name.replace(/ (?:Town Base T[123]|Town Hall|Relic Base)$/i,'').trim()
-    const elapsed = age(takenAt)
+    const elapsed = age(ageStart(place))
     const star = lastOwner === 'WARDENS' || lastOwner === 'COLONIALS'
     // Reserve both lines and the prefix against icons and other names.
     const width = 4 + Math.max((label.length + (star ? 2 : 0)) * 3.65, elapsed.length * 3.05)

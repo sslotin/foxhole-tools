@@ -1,12 +1,13 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
-import { page } from '../site/async-page.mjs'
+import WarMap from '../war-map/WarMap.vue'
 import ReplayMap from './ReplayMap.vue'
 import RandomTip from '../tips/RandomTip.vue'
 import ReplayGraphs from './ReplayGraphs.vue'
 import MapTimeline from './MapTimeline.vue'
 import RecentEvents from './RecentEvents.vue'
-import { eventKey, liveSignals, nativeFlips, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { eventKey, liveSignals, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { liveSites } from './live-sites.mjs'
 import { replaySites } from './openings.mjs'
 import { geographyFile, geographyFor, locateSites, replayAtlas } from './geography.mjs'
 import { useWarHistory } from './use-war-history.mjs'
@@ -21,7 +22,6 @@ import { matchSubregion, nativeSiteIndex } from '../war-map/subregions.mjs'
 import { ATLAS_URL, INDEX_URL, adjacentMoment, mapAt, observationTime, casualtySnapshot, liveCasualtySnapshot, readIndex, readOverview, readWar, replayTech, upperBound, readHexControl, hexGraph, controlReferences } from './model.mjs'
 
 const props = defineProps({ embedded:Boolean, faction:String })
-const WarMap = page(() => import('../war-map/WarMap.vue'))
 const camera = createMapCamera()
 provide(mapCameraKey, camera)
 const vehicleTarget = shallowRef(null), capture = shallowRef()
@@ -156,7 +156,7 @@ const graphEnd = computed(() => end.value ?? feed.value?.end ?? (matching.value 
 const graphTime = computed(() => cursor.value ?? graphEnd.value)
 const graphFrom = computed(() => from.value != null && from.value < graphTime.value
   ? Math.max(graphStart.value, from.value) : graphStart.value)
-watch(warId, () => { from.value = null })
+watch(warId, () => { stopPlayback(); from.value = null })
 const graphCount = computed(() => upperBound(graph.value, graphTime.value))
 const modern = computed(() => selected.value?.shard === 'able' && selected.value.war >= 132 && mapAtlas.value &&
   !mapAtlas.value.cameraOrigin && mapAtlas.value.geometry.shape !== 'square' && mapAtlas.value.regions.length === atlas.value.regions.length)
@@ -172,7 +172,7 @@ const { data:storage } = useReplayFile(json, () => selected.value?.file ? '/repl
   raw => raw?.schemaVersion === 1 ? raw.wars : null, { cacheSize:1 })
 const { data:signals } = useReplayFile(json, () => selected.value?.file && shard.value === 'able' ? '/replay/civil-wars.json' : null,
   raw => raw?.schemaVersion === 1 ? raw.wars : null, { cacheSize:1 })
-const reported = computed(() => siteEvents(mappedSites.value, feed.value?.storage ?? storage.value?.[warId.value]))
+const combinedSites = computed(() => liveSites(points.value, mappedSites.value))
 const towns = computed(() => victoryTowns(scoreboards.value?.[warId.value], matching.value ? snapshot.value : null))
 // Detection scans every regional sample. Only the checkpoint shown on the
 // event strip changes during a seek; do not run the detector on every frame.
@@ -185,7 +185,7 @@ const civil = computed(() => {
   if (cursor.value > selected.value?.anchorMs / 1000 + 264 * 3600) return []
   return liveCivil.value
 })
-const eventLog = computed(() => [...reported.value, ...nativeFlips(points.value, reported.value)])
+const eventLog = computed(() => siteEvents(combinedSites.value, feed.value?.storage ?? storage.value?.[warId.value]))
 // Sampler incidents can predate the first seekable tab frame. They are
 // evidence of losses, not map positions, so never extend the timeline for them.
 const eventStart = computed(() => points.value.length && !selected.value?.file
@@ -208,7 +208,8 @@ const ages = computed(() => {
   const map = recorded.value ?? snapshot.value
   const time = Math.floor(Date.parse(map.capturedAt) / 1000)
   const frame = points.value.findLast(p => p.map === map)
-  const ages = captureAges(frame?.controls ?? baseControl(map, time), observations.value, cursor.value ?? time)
+  const evidence = frame ? mapAt(combinedSites.value, time) : observations.value
+  const ages = captureAges(frame?.controls ?? baseControl(map, time), evidence, cursor.value ?? time)
   return { ...ages, live:atCapture.value && !map.historical }
 })
 const openingSites = computed(() => opening.value?.at == null || opening.value.at <= cursor.value ? opening.value?.sites : undefined)
@@ -225,7 +226,8 @@ const historyMap = computed(() => {
       : selected.value?.rewind ? liveCasualtySnapshot(frozenOverview.value, cursor.value, native.value?.graphs) : casualtySnapshot(overview.value, cursor.value) }
 })
 const useCanvas = computed(() => atCapture.value || !!recorded.value || !!(historyMap.value && modern.value))
-const showNotes = computed(() => !props.embedded && camera.atOverview(historyMap.value?.atlas ?? (useCanvas.value ? atlas.value : null)))
+const playing = ref(false)
+const showNotes = computed(() => !playing.value && !props.embedded && camera.atOverview(historyMap.value?.atlas ?? (useCanvas.value ? atlas.value : null)))
 const hotkeysKey = 'foxhole.map.hotkeys'
 const hotkeysOverride = ref(null)
 try {
@@ -253,11 +255,40 @@ function cleanUrl() {
 }
 function chooseWar(id) {
   if (!id) return
+  stopPlayback()
   requested.value = id === captureId.value && !snapshot.value.historical ? '' : id
   at.value = null
 }
 function chooseShard(id) { chooseWar(choices.value.find(w => w.shard === id)?.id) }
+let playbackFrame
+function stopPlayback() {
+  if (!playing.value) return
+  playing.value = false
+  cancelAnimationFrame(playbackFrame)
+}
+function togglePlayback() {
+  if (playing.value) return stopPlayback()
+  if (!(start.value < end.value)) return
+  if (cursor.value === end.value) moveTo(start.value)
+  const origin = cursor.value, started = performance.now()
+  playing.value = true
+  // Use elapsed time rather than frame counts: dense maps can skip frames.
+  function advance(now) {
+    const seconds = Math.max(0, now - started) / 1000 * (4 * 3600)
+    moveTo(origin + seconds)
+    if (cursor.value == null || cursor.value === end.value) stopPlayback()
+    else playbackFrame = requestAnimationFrame(advance)
+  }
+  playbackFrame = requestAnimationFrame(advance)
+}
+function visibilityChanged() {
+  if (document.hidden) stopPlayback()
+}
 function seek(time) {
+  stopPlayback()
+  moveTo(time)
+}
+function moveTo(time) {
   if (end.value == null || !Number.isFinite(time)) return
   const next = Math.max(start.value, Math.min(end.value, Math.round(time)))
   // A map seek may cross the left endpoint (e.g. Home or an earlier tech
@@ -280,8 +311,11 @@ function sliderKeys(event, left = false) {
 onMounted(() => {
   cleanUrl()
   window.addEventListener('popstate', cleanUrl)
+  document.addEventListener('visibilitychange', visibilityChanged)
 })
 onBeforeUnmount(() => {
+  stopPlayback()
+  document.removeEventListener('visibilitychange', visibilityChanged)
   window.removeEventListener('popstate', cleanUrl)
   for (const controller of requests) controller.abort()
 })
@@ -292,7 +326,7 @@ onBeforeUnmount(() => {
     <div class="replay-board">
       <div class="map-slot">
         <div v-show="useCanvas" class="present-map">
-          <WarMap :embedded="props.embedded" :provided-atlas="atlas ?? atlasRequest" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
+          <WarMap v-if="atlasRequest" :embedded="props.embedded" :provided-atlas="atlas ?? atlasRequest" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
             :vehicle-target="vehicleTarget" rdz managed unified minimal @capture="capture = $event" />
         </div>
         <template v-if="!useCanvas">
@@ -347,7 +381,7 @@ onBeforeUnmount(() => {
         </header>
         <small v-if="matching && atCapture && snapshot.historical" role="status">Live unavailable · showing historical snapshot</small>
         <MapTimeline :recent-only="!data && !!points.length" :war-start="warStart" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
-          @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
+          :playing="playing" @playback="togglePlayback" @stop="stopPlayback" @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
         <RecentEvents :key="`${warId}:${hex}`" :events="recent" :cursor="cursor" @hover="hoveredEvent = $event" />
         <ReplayGraphs paired :war-start="warStart" :recovery="recovery" :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
           :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length || !!native"

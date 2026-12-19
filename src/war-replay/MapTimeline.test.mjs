@@ -81,7 +81,12 @@ it('shows an exact local range and seeks to either endpoint, committing only on 
   expect(slider.attributes()).toMatchObject({ min: String(start), max: String(end), step: '1', 'aria-label': 'Map time', 'aria-valuetext': timestamp(cursor) })
   expect(slider.element.valueAsNumber).toBe(cursor)
   expect(labels(wrapper)).toEqual([timestamp(start), timestamp(cursor)])
-  expect(wrapper.find('button').exists()).toBe(false)
+  const play = wrapper.get('.duration button')
+  expect(play.attributes('aria-label')).toBe('play')
+  await play.trigger('click')
+  expect(wrapper.emitted('playback')).toHaveLength(1)
+  await wrapper.setProps({ playing:true })
+  expect(play.attributes('aria-label')).toBe('stop')
 
   for (const time of [start, end]) {
     slider.element.valueAsNumber = time

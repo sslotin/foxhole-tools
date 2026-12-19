@@ -35,6 +35,26 @@ export function earlierSamples(seed, map, before, windowMs = historyWindow) {
 
 const valid = n => Number.isSafeInteger(n) && n >= 0
 
+// Display only: a sampled overview has no markers, ownership or routing
+// evidence. Wait for the direct roster, not the 53 detailed region payloads.
+export function casualtyPreview(seed, roster, now) {
+  if (!roster || !Array.isArray(seed?.samples)) return
+  const last = seed.samples.at(-1)
+  // Sampling + CDN freshness can each cost five minutes. Allow one missed poll.
+  if (!Number.isSafeInteger(last?.at) || last.at > now || now - last.at > 3 * reportInterval) return
+  const samples = earlierSamples(seed, roster, last.at + 1, historyWindow + 1)
+  if (samples.at(-1) !== last || Object.keys(last.regions).length !== roster.maps.length) return
+  const regions = {}
+  for (const id of roster.maps) {
+    const pair = last.regions[id]
+    if (!Array.isArray(pair) || pair.length !== 2 || !valid(pair[0]) || !valid(pair[1])) return
+    regions[id] = { casualties:{ wardens:pair[0], colonials:pair[1] } }
+  }
+  const preview = { phase:roster.phase, capturedAt:new Date(last.at).toISOString(), regions }
+  applyCasualtyRates(preview, samples)
+  return preview
+}
+
 // Weighted time from now back to `age`: slopes 4, 2, 1, then zero.
 // Splitting each observed delta by elapsed time interpolates counters at the
 // bucket edges without rounding a slightly late poll into the wrong bucket.

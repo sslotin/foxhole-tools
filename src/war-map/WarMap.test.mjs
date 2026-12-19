@@ -42,12 +42,53 @@ it('opens a replay immediately when live war discovery is still pending', async 
   vi.stubGlobal('fetch', fetch)
   w = mount(WarMap, { props:{ unified:true, minimal:true, visible:true }, global:{ stubs:{ MapCanvas:true, VehicleSelect:true } } })
   await flushPromises()
-  expect(w.find('.loading-map').exists()).toBe(true)
+  expect(w.find('.map-start').exists()).toBe(true)
+  expect(w.find('map-canvas-stub').exists()).toBe(true)
   await w.setProps({ history:{ atlas, observations:new Map() } })
-  expect(w.find('.loading-map').exists()).toBe(false)
+  expect(w.find('.map-start').exists()).toBe(false)
   expect(w.find('map-canvas-stub').exists()).toBe(true)
   const request = fetch.mock.calls.find(([path]) => !path.startsWith('/'))
   expect(request[1].signal.aborted).toBe(false)
+})
+
+it.each(['roster', 'counters'])('paints geography and then dated counts with %s first, without waiting for details or the archive', async first => {
+  const now = Date.now(), at = now - 60_000, id = 'DeadLandsHex'
+  const war = { warId:'w', warNumber:143, conquestStartTime:now - 3_600_000 }
+  const roster = Promise.withResolvers(), seed = Promise.withResolvers(), details = Promise.withResolvers()
+  const counts = { ...war, anchorMs:war.conquestStartTime, samples:[30,20,10,0].map(minutes => ({
+    at:at - minutes * 60_000, regions:{ [id]:[120 - minutes,234] },
+  })) }
+  const fetch = vi.fn(async url => {
+    if (url === '/.netlify/functions/casualties') return seed.promise
+    if (url.endsWith('/war')) return Response.json(war)
+    if (url.endsWith('/maps')) return roster.promise
+    if (url.endsWith('/static')) return Response.json({ lastUpdated:1 })
+    if (url.endsWith('/dynamic/public')) return details.promise
+    if (url.endsWith(`/warReport/${id}`)) return Response.json({ wardenCasualties:125, colonialCasualties:235 })
+    // Neither the published marker seed nor the historical name reference is essential.
+    return new Promise(() => {})
+  })
+  vi.stubGlobal('fetch', fetch)
+  w = mount(WarMap, { props:{ providedAtlas:atlas, unified:true, minimal:true } })
+  const loaders = { roster:() => roster.resolve(Response.json([id])), counters:() => seed.resolve(Response.json(counts)) }
+  loaders[first]()
+  await flushPromises()
+  expect(w.findAll('.hex-title')).toHaveLength(53)
+  expect(w.find('.casualty-count').exists()).toBe(false)
+  expect(w.find('.terrain-detail').exists()).toBe(false)
+  const surface = w.get('.surface').element
+  loaders[first === 'roster' ? 'counters' : 'roster']()
+  await vi.waitFor(() => expect(w.get('.cumulative .w').text()).toBe('120'))
+  expect(w.get('.map-start').text()).toContain('casualties')
+  expect(w.get('.hourly .w').text()).toBe('60/h')
+  expect(w.emitted('capture')).toBeUndefined()
+  details.resolve(Response.json({ lastUpdated:now, mapItems:[] }))
+  await vi.waitFor(() => expect(w.find('.map-start').exists()).toBe(false))
+  expect(w.get('.surface').element).toBe(surface)
+  expect(w.emitted('capture')).toHaveLength(1)
+  expect(w.emitted('capture')[0][0].snapshot.regions[id].casualtyRate).toBeDefined()
+  expect(w.get('.cumulative .w').text()).toBe('125')
+  expect(fetch.mock.calls.filter(([url]) => url.endsWith('/casualties'))).toHaveLength(1)
 })
 
 it.each(['loaded', 'pending'])('shares a %s parent atlas and starts one name reference alongside the seed', async state => {

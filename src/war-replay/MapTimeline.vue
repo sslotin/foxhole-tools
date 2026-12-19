@@ -4,8 +4,8 @@ import ReplayTechTicks from './ReplayTechTicks.vue'
 import { dayGrid, timestamp } from './model.mjs'
 import { elapsedLabel } from '../war-map/model.mjs'
 
-const props = defineProps({ start: Number, end: Number, cursor: Number, from: Number, warStart: Number, capture: String, updated: Boolean, recentOnly: Boolean, tech: Object })
-const emit = defineEmits(['seek', 'commit', 'keys', 'from', 'from-keys'])
+const props = defineProps({ start: Number, end: Number, cursor: Number, from: Number, warStart: Number, capture: String, updated: Boolean, recentOnly: Boolean, tech: Object, playing: Boolean })
+const emit = defineEmits(['seek', 'commit', 'keys', 'from', 'from-keys', 'playback', 'stop'])
 const bounded = computed(() => Number.isSafeInteger(props.start) && Number.isSafeInteger(props.end) && props.start <= props.end)
 const hasSpan = computed(() => bounded.value && props.start < props.end)
 const thumb = computed(() => {
@@ -167,7 +167,13 @@ onUnmounted(() => {
   <section v-if="bounded || capture" ref="timeline" class="map-timeline" aria-label="Map timeline" @keydown.esc="dismiss" @wheel="wheel">
     <div class="time-label" :title="zone">
       <strong v-if="hasSpan">{{ fromLabel }}</strong>
-      <span v-if="hasSpan" class="duration" title="war duration">{{ elapsedLabel(thumb - (warStart ?? start), true) }}</span>
+      <span v-if="hasSpan" class="duration" title="war duration">{{ elapsedLabel(thumb - (warStart ?? start), true) }}
+        <button type="button" class="playback" :aria-label="playing ? 'stop' : 'play'" :title="playing ? 'stop' : 'play · 4 hours per second'" @click="emit('playback')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path :d="playing ? 'M3 3h10v10H3z' : 'M4 2v12l10-6z'" />
+          </svg>
+        </button>
+      </span>
       <strong>{{ timeLabel }}</strong>
     </div>
     <ReplayTechTicks v-if="showTech" :end="end" :fraction="axisFraction" :rows="forecasts.aluminum" track="aluminum"
@@ -179,7 +185,7 @@ onUnmounted(() => {
       </svg>
       <div class="playable">
         <input type="range" :min="start" :max="end" step="1" :value="thumb" :disabled="!hasSpan" :style="{ '--from': position(fromTime), '--progress': position(thumb) }" aria-label="Map time" :aria-valuetext="timeLabel"
-          @input="input" @change="emit('commit')" @keydown="emit('keys', $event)" />
+          @pointerdown="emit('stop')" @input="input" @change="emit('commit')" @keydown="emit('keys', $event)" />
         <div v-if="hasSpan" class="from-axis">
           <input type="range" :min="start" :max="fromMax" step="1" :value="fromTime" :style="{ '--limit': position(fromMax) }"
             aria-label="Graph start" :aria-valuetext="fromLabel" @input="input($event, true)" @keydown="emit('from-keys', $event)" />
@@ -207,7 +213,12 @@ onUnmounted(() => {
 .map-timeline{--timeline-inset:11px;--slider-height:1.125rem;container:timeline / inline-size;min-width:0;border-bottom:1px solid #48505a;padding-bottom:.25rem}
 .time-label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-wrap:balance;font-variant-numeric:tabular-nums;font-size:clamp(.72rem,1.15vw,.86rem)}
 .time-label strong:not(:only-child){flex:1;min-width:0}
-.duration{white-space:nowrap;font-style:italic;color:#aaa}
+/* Reserve two digits per unit so the button stays put as the clock advances. */
+.duration{position:relative;flex:0 0 11ch;text-align:center;white-space:nowrap;font-style:italic;color:#aaa}
+/* Leave room on both sides so the time itself stays centered. */
+.time-label:has(.duration){--play-size:22px;gap:var(--play-size)}
+.playback{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:var(--play-size);height:var(--play-size);padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.playback:is(:hover,:focus-visible){color:#eee}
 .time-label strong:first-child:not(:only-child){color:#abe2ee}
 .time-label strong:last-child{text-align:right;margin-left:auto}
 .slider-lane{position:relative;margin-inline:var(--timeline-inset)}
@@ -238,6 +249,7 @@ input[type=range]::-moz-range-thumb{width:var(--thumb-width);height:12px;border:
 @media (pointer:coarse){
   .map-timeline{--timeline-inset:20px;--slider-height:2.5rem}
   .time-label{min-height:2.5rem}
+  .time-label:has(.duration){--play-size:40px}
   /* Leave more slider travel on small screens without shortening the touch lane. */
   @media (max-width:420px){.map-timeline{--timeline-inset:18px}}
   @media (max-width:365px){.map-timeline{--timeline-inset:16px}}

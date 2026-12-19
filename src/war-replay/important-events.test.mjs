@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
+import { liveSites } from './live-sites.mjs'
+import { nativeHistory } from './native-history.mjs'
+import { mapAt } from './model.mjs'
 import { nativeSites } from '../war-map/subregions.mjs'
-import { liveSignals, nativeFlips, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { liveSignals, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 
 const w = 'WARDENS', c = 'COLONIALS', id = 'DeadLandsHex'
 const site = nativeSites(id).find(s => s.kind === 'town')
@@ -48,30 +51,103 @@ it('counts distinct captures per base and faction from war start, showing only t
   expect(recent(80)).toEqual([[80,2],...recent(79)])
 })
 
-it('joins a native repeat to an earlier dated capture without double-counting the dated handoff', () => {
-  const points = [42,72,82].map((takenAt,i) => ({ regions:{[id]:[]},
-    controls:new Map([[site.id,{takenAt,after:takenAt-5,owner:i === 1 ? w : c}]]) }))
-  const recent = reported => recentEvents([...reported,...nativeFlips(points,reported)], [], new Set(), regions, 82, id, 1)
-  const events = siteEvents([base], [])
-  expect(recent(events.slice(1))).toMatchObject([{t:82,site:site.id,captureCount:2},{t:70},{t:42}])
-  expect(recent(events)).toMatchObject([{t:82,site:site.id,captureCount:2},{t:70},{t:40}])
-  expect(recent([...events,{...events[0],t:81}])).toMatchObject([{t:81,site:3,captureCount:2},{t:70},{t:40}])
+function polls(...entries) {
+  let points = []
+  for (const [t, ...teams] of entries) {
+    const mapItems = teams.map(teamId => ({ ...site.coordinates, iconType:56, teamId }))
+    points = nativeHistory(points, { warId:'w', anchorMs:1000, phase:'Conquest', capturedAt:new Date(t*1000).toISOString(),
+      regions:{ [id]:{ mapItems, casualties:{ wardens:0, colonials:0 } } } })
+  }
+  return points
+}
+
+const merged = (points, observations) => liveSites(points, [{ ...base, observations }])
+const cards = (sites, at=100) => recentEvents(siteEvents(sites), [], new Set(), regions, at, id, 1)
+  .map(e => [e.t,e.team,e.captureCount])
+
+it('takes the first direct observation after an opposing hold or loss, retaining it after sampler confirmation', () => {
+  const points = polls([35,c],[38,c],[41,c])
+  for (const history of [[[20,w,'baseline']], [[20,w],[30,null]], [[30,null,'loss',w]]]) {
+    const sites = merged(points,history)
+    expect(cards(sites,34)).toEqual([])
+    expect(cards(sites,35)).toEqual([[35,c,undefined]])
+    const confirmed = merged(points,[...history,[40,c]])
+    for (const t of [35,41]) {
+      expect(cards(confirmed,t)).toEqual([[35,c,undefined]])
+      expect(mapAt(confirmed,t).get(id).sites[0].takenAt).toBe(35)
+    }
+    expect(cards(merged(points,[...history,[32,c]]))).toEqual([[32,c,undefined]])
+  }
 })
 
-it('retains earlier native flips across later changes and supersedes them with corresponding dated reports', () => {
-  const point = (takenAt, after, owner) => ({ regions:{[id]:[]}, controls:new Map([[site.id,{takenAt,after,owner}]]) })
-  const points = [point(42,35,c),point(42,35,c),point(72,66,w)]
-  expect(nativeFlips(points,[]).map(e=>e.t)).toEqual([42,72])
-  expect(nativeFlips(points,siteEvents([base],[]))).toEqual([])
+it('keeps rapid changes through minute compaction and counts repeat captures for one matched site', () => {
+  const points = polls([15,w],[20,c],[25,w],[29,'NONE'],[33,c],[35,c],[80,c])
+  expect(points.map(p => p.t)).toEqual([15,80])
+  const sites = merged(points,[[1,w],[5,c],[10,w],[40,c]])
+  expect(cards(sites,19)).toEqual([[10,w,undefined],[5,c,undefined]])
+  expect(cards(sites)).toEqual([[33,c,3],[25,w,2],[20,c,2],...cards(sites,19)])
+  const tabOnly = cards(liveSites(points,[]))
+  expect(tabOnly).toEqual([[33,c,2],[25,w,undefined],[20,c,undefined]])
+  const baseline = merged(points,[[40,c,'baseline']])
+  expect(cards(baseline)).toEqual(tabOnly)
+  expect(mapAt(baseline,80).get(id).sites[0].takenAt).toBe(33)
 })
 
-it('merges a later five-minute confirmation only once it is visible', () => {
-  const points = [35,41].map(seen => ({regions:{[id]:[]},controls:new Map([[site.id,{takenAt:35,after:30,owner:c,seen}]])}))
-  const dated = siteEvents([base],[])
-  const all = [...dated,...nativeFlips(points,dated)]
-  const recent = t => recentEvents(all,[],new Set(),regions,t,null,1).map(e=>[e.t,e.captureCount])
-  expect(recent(39)).toEqual([[35,undefined]])
-  expect(recent(41)).toEqual([[40,undefined]])
+it('reconciles interleaved dated changes with the next actual direct sighting, not the latest frame', () => {
+  const points = polls([10,w],[16,w],[22,w],[39,w],[45,w])
+  const sites = merged(points,[[12,c],[15,c],[30,null],[35,w],[46,c]])
+  expect(cards(sites,15)).toEqual([[12,c,undefined]])
+  expect(cards(sites,45)).toEqual([[16,w,undefined],[12,c,undefined]])
+  expect(mapAt(sites,45).get(id).sites[0].takenAt).toBe(16)
+  expect(cards(sites,46)[0]).toEqual([46,c,2])
+})
+
+it('does not turn unknowns, restorations, missing or ambiguous polls, or future observations into takeovers', () => {
+  for (const history of [[], [[5,null]], [[5,c],[8,null]], [[5,w],[8,null,'gap']], [[5,w],[8,null,'baseline']], [[50,w]]]) {
+    expect(cards(merged(polls([10,c]),history),10)).toEqual([])
+  }
+  for (const gap of [[12],[12,c,w],[12,null]]) {
+    const points = polls([10,w],gap,[15,'NONE'],[20,c])
+    const sites = merged(points,[[5,w]])
+    expect(cards(sites)).toEqual([])
+    expect(mapAt(sites,20).get(id).sites[0].takenAt).toBeUndefined()
+  }
+  expect(cards(merged(polls([10,c],[10,w]),[[4,w]]))).toEqual([])
+})
+
+it('retains the first poll through checkpoint expiry but never transfers its evidence across conquests', () => {
+  const points = polls([10,w],[15,c],[30,w],[8000,w])
+  expect(points.map(p => p.t)).toEqual([8000])
+  expect(cards(liveSites(points,[]),8000)).toEqual([[30,w,undefined],[15,c,undefined]])
+  const map = points.at(-1).map
+  for (const change of [{ warId:'new' }, { anchorMs:2000 }, { capturedAt:new Date(7000*1000).toISOString() }]) {
+    const reset = nativeHistory(points,{ ...map, ...change })
+    expect(cards(liveSites(reset,[]),8000)).toEqual([])
+  }
+})
+
+it('finds the next poll across shared clock blocks without leaking it into an earlier checkpoint', () => {
+  const points = polls(...Array.from({ length:1026 }, (_,i) => [1 + i * 3,w]))
+  const history = [[3071,c]]
+  const earlier = points.slice(0,-1)
+  expect(cards(merged(earlier,history),3076)).toEqual([[3071,c,undefined]])
+  expect(cards(merged(points,history),3076)).toEqual([[3073,w,undefined],[3071,c,undefined]])
+})
+
+it('restarts comparison after a sampled gap and skips ambiguous or wrong-family matches', () => {
+  const points = polls([10,w],[20,c],[30,w])
+  const sites = merged(points,[[15,null,'gap'],[25,null,'gap']])
+  expect(cards(sites)).toEqual([])
+  const history = { ...base, observations:[[1,w]] }
+  expect(cards(liveSites(polls([10,c]),[history,{ ...history, id:4 }]))).toEqual([])
+  expect(cards(liveSites(polls([10,c]),[{ ...history, kind:'relic' }]))).toEqual([])
+  expect(cards(liveSites(polls([10,c]),[{ ...history, coordinates:{x:0,y:0} }]))).toEqual([])
+})
+
+it('keeps storage evidence bound to dated holds, never synthetic rows', () => {
+  const sites = merged(polls([35,c],[45,c]),[[1,w],[40,c]])
+  const events = siteEvents(sites,[[50,3,33,c,35],[50,3,52,c,40]])
+  expect(events.map(e=>[e.t,e.icon,e.taken])).toEqual([[35,56,undefined],[50,52,40]])
 })
 
 const sample = (t,w) => ({at:t*1000,regions:{[id]:[w,1]}})

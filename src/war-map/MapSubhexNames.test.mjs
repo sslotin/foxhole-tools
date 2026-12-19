@@ -16,10 +16,10 @@ it('checks icons across screen rows but still permits touching edges', async () 
 })
 
 it('reserves both lines of earlier names and keeps labels inside a small viewport', async () => {
-  const places = [{ name:'A', px:100, py:103, takenAt:100 }, { name:'B', px:100, py:76 }]
+  const places = [{ name:'A', px:100, py:103, takenAt:40 }, { name:'B', px:100, py:76 }]
   const names = mount(MapSubhexNames, { props:{ ...display, places, icons:[] } })
   const [a,b] = names.findAll('text')
-  expect(a.get('.capture-age').text()).toBe('0m')
+  expect(a.get('.capture-age').text()).toBe('1m')
   expect(a.attributes('x')).toBe('100')
   expect(+b.attributes('x')).toBeGreaterThan(100)
   await names.setProps({ view:[90,70,20,35] })

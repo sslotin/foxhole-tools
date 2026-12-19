@@ -1,5 +1,5 @@
 import { isVictory } from '../war-map/model.mjs'
-import { matchSubregion, nativeSites } from '../war-map/subregions.mjs'
+import { matchSubregion } from '../war-map/subregions.mjs'
 import { civilWars } from './civil-wars.mjs'
 import { sameConquest, upperBound } from './model.mjs'
 
@@ -30,10 +30,11 @@ export function siteEvents(sites, storage) {
     const site = byId.get(id)
     if (!site || !Number.isSafeInteger(t) || !Number.isSafeInteger(taken) || !faction(team) ||
         !(site.kind === 'town' ? [33,52].includes(icon) : site.kind === 'relic' && icon === 88)) continue
-    const i = upperBound(site.observations, taken) - 1
-    if (site.observations[i]?.[0] !== taken || taken > t || site.observations[i][1] !== team) continue
-    const end = upperBound(site.observations, t)
-    if (site.observations.slice(i + 1, end).some(r => r[1] !== team)) continue
+    const dated = site.dated ?? site.observations
+    const i = upperBound(dated, taken) - 1
+    if (dated[i]?.[0] !== taken || taken > t || dated[i][1] !== team) continue
+    const end = upperBound(dated, t)
+    if (dated.slice(i + 1, end).some(r => r[1] !== team)) continue
     events.push({ ...base(site, t, team), icon, taken })
   }
   return events
@@ -52,37 +53,6 @@ export function victoryTowns(seed, map) {
     }
   }
   return towns
-}
-
-// Show a flip observed in the tab before the event log catches up. Prefer the
-// dated log when it has confirmed that change since the preceding sighting.
-export function nativeFlips(points, events) {
-  const flips = []
-  if (!points.length) return flips
-  const reports = Map.groupBy(events.filter(capture), e => key(e.region,e.name))
-  for (const region of Object.keys(points.at(-1).regions)) for (const site of nativeSites(region)) {
-    let last
-    for (const point of points) {
-      const state = point.controls.get(site.id)
-      if (!state?.takenAt || state.takenAt === last) continue
-      last = state.takenAt
-      const flip = base(site, last, state.owner)
-      const dated = reports.get(key(region, site.name))?.filter(e => e.icon === flip.icon) ?? []
-      if (dated.some(e => e.team === state.owner && e.t > state.after && e.t <= last)) continue
-      const previous = state.owner === 'WARDENS' ? 'COLONIALS' : 'WARDENS'
-      // A five-minute sampler can confirm a flip *after* the browser. Keep
-      // the earlier card on rewind, but don't count the same hold twice.
-      const next = dated.find(e => e.t > last)
-      const confirmed = next?.team === state.owner && points.some(p => {
-        const seen = p.controls.get(site.id)
-        return seen?.takenAt === last && seen.seen >= next.t
-      })
-      const ids = new Set(dated.filter(e => e.team === state.owner && e.t <= last).map(e => e.site))
-      flips.push({ ...flip, previous, reportedSite:ids.size === 1 ? [...ids][0] : undefined,
-        confirmedAt:confirmed ? next.t : undefined })
-    }
-  }
-  return flips
 }
 
 // Marker polls reuse the latest casualty counters. Keep only the distinct
@@ -178,7 +148,7 @@ export function recentEvents(events, signals, towns, regions, cursor, hex, start
   }
   const visible = new Map(), earlier = new Set(), counts = new Map()
   function countCapture(e) {
-    const id = `${e.region}:${e.reportedSite ?? e.site}:${e.icon}:${e.team}`
+    const id = `${e.region}:${e.site}:${e.icon}:${e.team}`
     const count = (counts.get(id) ?? 0) + 1
     counts.set(id, count)
     return count
@@ -186,7 +156,7 @@ export function recentEvents(events, signals, towns, regions, cursor, hex, start
   // The 24-hour limit applies to cards, not capture numbers. Seed the counts
   // from older evidence so only the visible events need chronological sorting.
   for (const e of all) {
-    if (e.confirmedAt <= cursor || e.t < start || e.t > cursor || (hex && e.region !== hex)) continue
+    if (e.t < start || e.t > cursor || (hex && e.region !== hex)) continue
     if (cursor - e.t >= 86_400) {
       if (!capture(e)) continue
       const id = eventKey(e)

@@ -285,7 +285,8 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
   let pending, metadata, previous, appliedSeed
   let samples = []
 
-  async function poll({ signal, reference, baseline, casualtyHistory }) {
+  async function poll(options) {
+    const { signal, onRoster } = options
     const controller = new AbortController()
     const run = AbortSignal.any([controller.signal, signal, AbortSignal.timeout(runTimeoutMs)].filter(Boolean))
     async function get(path, validate) {
@@ -304,10 +305,11 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
     try {
       const start = now()
       if (!metadata || start >= metadata.expires || warPhase(metadata.war, start) !== metadata.phase) {
-        const war = await get('war', validateWar)
+        const [war, maps] = await Promise.all([get('war', validateWar), get('maps', validateMaps)])
         const phase = warPhase(war, now())
         const key = warKey(war, phase)
-        const maps = await get('maps', validateMaps)
+        run.throwIfAborted()
+        onRoster?.({ warId:war.warId, warNumber:war.warNumber, anchorMs:war.conquestStartTime, phase, maps })
         const cached = key === metadata?.key ? metadata.statics : null
         const layers = await collect(maps, name => cached?.get(name) ?? get(`maps/${name}/static`, data => validateLayer(data, true)))
         const statics = new Map(maps.map((name, i) => [name, layers[i]]))
@@ -329,6 +331,9 @@ export function createWarApi({ fetchImpl = globalThis.fetch, now = Date.now, req
       })
       run.throwIfAborted()
       const at = now()
+      // Name references and the rate seed may arrive during the first batch.
+      // Neither is needed to start (or finish) the direct requests.
+      const { reference, baseline, casualtyHistory } = options
       const snapshot = buildSnapshot(war, key, at, rows, previous, reference)
       if (previous) reuseLayers(previous, snapshot)
       snapshot.anchorMs = phase === 'Conquest' ? war.conquestStartTime : null

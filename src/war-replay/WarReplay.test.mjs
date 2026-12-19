@@ -12,7 +12,7 @@ import { readOpening } from './openings.mjs'
 import { ATLAS_URL, INDEX_URL, casualtySnapshot, readIndex, readOverview, readRegionalRows, readWar, replayTech, timestamp } from './model.mjs'
 
 vi.mock('../war-map/WarMap.vue', () => ({ default: {
-  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, providedAtlas:Object, history:Object, recorded:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
+  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, providedAtlas:Object, history:Object, recorded:Object, ages:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
   components: { VehicleSelect },
   template: `<div class="test-current-map">
     <Teleport v-if="vehicleTarget" :to="vehicleTarget">
@@ -132,10 +132,10 @@ it('shows the war-wide ordinal of each relic capture even after earlier cards ex
   expect(rows).toHaveLength(24)
   for (const [i,ordinal] of [[0,'21st'],[16,'13th'],[18,'12th'],[20,'11th']]) {
     expect(rows[i].get('.repeat').text()).toBe(`x${parseInt(ordinal)}`)
-    expect(rows[i].attributes('title')).toContain(`The Colonials took the relic for the ${ordinal} time`)
+    expect(rows[i].attributes('title')).toContain(`The Colonials took the relic base for the ${ordinal} time`)
   }
   await timeline().setValue(String(startAt+6*3600+10))
-  expect(wrapper.get('.recent-events li').attributes('title')).toContain('took the relic for the 3rd time')
+  expect(wrapper.get('.recent-events li').attributes('title')).toContain('took the relic base for the 3rd time')
 })
 const warMap = () => wrapper.getComponent({ name: 'TestCurrentMap' })
 const projection = () => warMap().props('history')
@@ -371,6 +371,34 @@ it('follows direct captures, graphs and rewinds tab observations on a static hos
   await step('End')
   expect(warMap().props('recorded')).toBeUndefined()
   expect(fetch.mock.calls.some(([url]) => url.includes('/map/live-'))).toBe(false)
+})
+
+it('shows a just-observed capture immediately, then times the loss and reversal between checkpoints', async () => {
+  const site = nativeSites(region.id).find(s => s.name === 'Abandoned Ward')
+  const poll = async (second, teamId) => {
+    const tab = directCapture(second)
+    tab.snapshot.regions[region.id].mapItems = [{ ...site.coordinates, iconType:56, teamId, flags:0 }]
+    await showCapture(tab)
+    return warMap().props('ages')
+  }
+  await load({}, currentFiles)
+  // The dated Wardens loss before opening the tab proves a preceding holder.
+  const cards = () => wrapper.findAll('.recent-events li')
+  expect((await poll(7300,'COLONIALS')).times.get(site.id)).toBe(startAt+7300)
+  expect(cards()).toHaveLength(1)
+  expect(cards()[0].get('small').text()).toBe('<1m')
+  const neutral = await poll(7303,'NONE')
+  expect(neutral.lastOwners.get(site.id)).toBe('COLONIALS')
+  expect(neutral.losses.get(site.id)).toBe(startAt+7303)
+  expect((await poll(7306,'NONE')).losses.get(site.id)).toBe(startAt+7303)
+  expect((await poll(7309,'WARDENS')).times.get(site.id)).toBe(startAt+7309)
+  expect(cards()).toHaveLength(2)
+  expect(cards()[0].classes()).toContain('warden')
+  await poll(7360,'WARDENS')
+  expect(cards().map(row => row.get('small').text())).toEqual(['<1m','1m'])
+  await timeline().setValue(String(startAt+7300))
+  expect(cards()).toHaveLength(1)
+  expect(warMap().props('ages').times.get(site.id)).toBe(startAt+7300)
 })
 
 it('shows earlier sampler incidents even when only tab observations are seekable', async () => {
@@ -667,7 +695,7 @@ it('keeps five selectors, timeline and two world plots in the sidebar across map
     expect(shard().element.value).toBe('able')
     expect(war().element.value).toBe(id)
     expect(wrapper.find('.chart-source, .map-inspector, .replay-inspector, .opening-toolbar, .region-caption, .geography-note, .map-side-actions').exists()).toBe(false)
-    expect(side.find('h1, h2, details, button:not([role="combobox"]):not(.ticks button)').exists()).toBe(false)
+    expect(side.find('h1, h2, details, button:not([role="combobox"]):not(.ticks button):not(.playback)').exists()).toBe(false)
     expect(side.text()).not.toMatch(/Modern terrain:|RDZ: approximate|watch FoxholeStats replay|Archive sources|present|history/i)
   }
 })
@@ -711,7 +739,7 @@ it('shares the timeline window across both graphs without changing map time from
 it('seeks the same cursor for map and graphs; hides future sites, records losses and keeps missing graph rows missing', async () => {
   const fetch = await load({ war: able, offset: 0 })
   expect(fetch.mock.calls.map(c => c[0])).toEqual(expect.arrayContaining([ATLAS_URL, INDEX_URL, '/replay/able-20.json', regionalIndex, openingIndex, ableGeography]))
-  expect(button('Play')).toBeUndefined()
+  expect(wrapper.get('.playback').attributes('aria-label')).toBe('play')
   await wrapper.get('.hex').trigger('click')
   expect(sites()).toEqual([])
   expect(wrapper.find('.series').exists()).toBe(false)
@@ -855,7 +883,52 @@ it('breaks graph paths across long sampling gaps without discarding the last rea
   expect(wrapper.get('.series').attributes('d').match(/M/g)).toHaveLength(2)
 })
 
-it('keeps the slider and charts together beside the map without playback controls', async () => {
+it('plays continuously at four hours per second, hides both notes and stops at the last observation', async () => {
+  await load({ war:able })
+  vi.useFakeTimers({ toFake:['performance','requestAnimationFrame','cancelAnimationFrame'] })
+  const toggle = () => wrapper.get('.playback').trigger('click')
+  const notes = () => wrapper.findAll('.map-note').map(n => n.element.style.display)
+  expect(notes()).toEqual(['',''])
+  await toggle()
+  expect(cursor()).toBe(startAt)
+  expect(notes()).toEqual(['none','none'])
+  await vi.advanceTimersByTimeAsync(16)
+  expect(cursor()).toBe(startAt + 230)
+  expect(sites()[0].owner).toBeNull()
+  await vi.advanceTimersByTimeAsync(224)
+  expect(cursor()).toBe(startAt + 3456)
+  await toggle()
+  expect(notes()).toEqual(['',''])
+  await vi.advanceTimersByTimeAsync(1008)
+  expect(cursor()).toBe(startAt + 3456)
+  await toggle()
+  await vi.advanceTimersByTimeAsync(16)
+  expect(cursor()).toBe(startAt + 3456 + 230)
+  await timeline().setValue(String(endAt-300))
+  expect(wrapper.get('.playback').attributes('aria-label')).toBe('play')
+  await toggle()
+  await vi.advanceTimersByTimeAsync(48)
+  expect(cursor()).toBe(endAt)
+  expect(wrapper.get('.playback').attributes('aria-label')).toBe('play')
+  expect(notes()).toEqual(['',''])
+})
+
+it('cancels playback on a war change and when leaving the map', async () => {
+  await load({ war:able, offset:120 })
+  vi.useFakeTimers({ toFake:['performance','requestAnimationFrame','cancelAnimationFrame'] })
+  await wrapper.get('.playback').trigger('click')
+  await shard().setValue('charlie')
+  await flushPromises()
+  await vi.advanceTimersByTimeAsync(64)
+  expect(cursor()).toBe(endAt)
+  expect(wrapper.get('.playback').attributes('aria-label')).toBe('play')
+  await wrapper.get('.playback').trigger('click')
+  wrapper.unmount()
+  wrapper = null
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('keeps the slider and charts together beside the map with one playback control', async () => {
   await load({ war: able })
   const slider = wrapper.get('input[type="range"]')
   const value = () => slider.element.valueAsNumber
@@ -863,7 +936,7 @@ it('keeps the slider and charts together beside the map without playback control
   const side = wrapper.get('.replay-side')
   expect(side.get('.map-timeline input').element).toBe(slider.element)
   expect(side.get('.graphs').exists()).toBe(true)
-  expect(side.findAll('.map-timeline button, .map-timeline select')).toHaveLength(0)
+  expect(side.findAll('.map-timeline button, .map-timeline select')).toHaveLength(1)
   await slider.setValue(String(startAt + 5))
   expect(value()).toBe(startAt + 5)
   expect(wrapper.get('.values').text()).toContain('wardens —')

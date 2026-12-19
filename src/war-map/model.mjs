@@ -6,7 +6,7 @@ export const teams = { WARDENS: 'Warden', COLONIALS: 'Colonial', NONE: 'Unclaime
 export function elapsedLabel(seconds, full = false) {
   const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24)
   return [days, hours % 24, minutes % 60].map((n,i) => full || n ? `${n}${'dhm'[i]}` : '')
-    .filter(Boolean).join(' ') || '0m'
+    .filter(Boolean).join(' ') || '<1m'
 }
 export const isVictory = site => !!(site.flags & 1)
 export const isScorched = site => !!(site.flags & 16)

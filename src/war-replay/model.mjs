@@ -98,10 +98,9 @@ function takeover(rows, index, owner) {
     const [at, team, source, lostBy] = rows[i]
     if (source === 'gap') return
     const previous = team ?? lostBy
-    if (previous !== 'WARDENS' && previous !== 'COLONIALS') continue
-    if (previous !== owner) return takenAt
-    if (source === 'baseline') return
-    if (team) takenAt = source === 'opening' ? undefined : at
+    if ((previous === 'WARDENS' || previous === 'COLONIALS') && previous !== owner) return takenAt
+    if (source === 'baseline' || source === 'opening') return
+    if (team === owner) takenAt = at
   }
 }
 
@@ -115,7 +114,7 @@ export function mapAt(sites, time) {
     if (!regions.has(s.region)) regions.set(s.region, { sites: [], WARDENS: 0, COLONIALS: 0, NONE: 0, unknown: 0, latest: 0 })
     const r = regions.get(s.region)
     const [at, owner, source] = row
-    let wasTeam, lastOwner, lastOwnerAt
+    let wasTeam, lastOwner, lastOwnerAt, lostAt
     if ((owner == null || owner === 'NONE') && source !== 'opening') {
       // Keep the existing shading rule (the last non-null report), while
       // labels can also use an explicit Lost actor or look across NONE rows.
@@ -132,13 +131,16 @@ export function mapAt(sites, time) {
           if (previous === 'WARDENS' || previous === 'COLONIALS') {
             lastOwner = previous
             lastOwnerAt = seen
+            // A Lost actor dates the loss itself. Otherwise use the first
+            // unheld report after the holder, not a later status update.
+            lostAt = team == null ? seen : s.observations[j + 1][0]
           }
           if (lastOwner || from === 'opening' || from === 'baseline') needsLabel = false
         }
       }
     }
-    r.sites.push({ id: s.id, name: s.name, kind: s.kind, coordinates: s.coordinates, seed: s.seed, at, owner, source, wasTeam,
-      lastOwner, lastOwnerAt, takenAt: takeover(s.observations, i, owner) })
+    r.sites.push({ id: s.id, nativeId: s.nativeId, name: s.name, kind: s.kind, coordinates: s.coordinates, seed: s.seed, at, owner, source, wasTeam,
+      lastOwner, lastOwnerAt, lostAt, takenAt: takeover(s.observations, i, owner) })
     r[owner ?? 'unknown']++
     r.latest = Math.max(r.latest, at)
   }

@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { ref, shallowRef } from 'vue'
 import { useLiveMap, warmRates } from './use-live-map.mjs'
 import { captureRate } from './model.mjs'
+import { casualtyPreview } from './casualty-rates.mjs'
 
 const refresh = vi.hoisted(() => vi.fn())
 vi.mock('./war-api.mjs', async original => ({ ...await original(), createWarApi: () => refresh }))
@@ -38,6 +39,23 @@ it('retains independently dated native rates across direct polls without refresh
   expect(captureRate(warmRates(current, { ...supplemental, shard:'Charlie' }),'A')).toBeUndefined()
   const native = { ...current, regions:{ A:{ ...current.regions.A, casualtyRate:{ since:at-1_800_000, at:at+3000, wardens:5, colonials:0 } } } }
   expect(warmRates(native, first)).toBe(native)
+})
+
+it('only previews complete, recent reports for the verified active roster and conquest', () => {
+  const roster = { phase:'Conquest', warNumber:143, warId:'w', anchorMs:at-3600000, maps:['A'] }
+  const sample = { at, regions:{ A:[23,45] } }
+  const preview = (patch, row=sample, now=at) => casualtyPreview({ ...roster, samples:[row], ...patch }, roster, now)
+  expect(preview({})).toEqual({ phase:'Conquest', capturedAt:seed.capturedAt, regions:{ A:{ casualties:{ wardens:23, colonials:45 } } } })
+  for (const patch of [{ warId:'old' }, { warNumber:142 }, { anchorMs:at-1 }, { samples:[sample,sample] }, { samples:null }]) {
+    expect(preview(patch)).toBeUndefined()
+  }
+  for (const regions of [null, {}, { B:[1,2] }, { A:[23,45],B:[1,2] }, { A:[-1,2] }, { A:[1,2,3] }, { A:[3,null] }]) {
+    expect(preview({}, { at,regions })).toBeUndefined()
+  }
+  expect(preview({}, sample, at-1)).toBeUndefined()
+  expect(preview({}, sample, at+900001)).toBeUndefined()
+  roster.phase = 'Resistance'
+  expect(preview({})).toBeUndefined()
 })
 
 it('requests the same Netlify counter history in development without using a local baseline', async () => {

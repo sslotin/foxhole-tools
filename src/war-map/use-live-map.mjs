@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { createWarApi, readJson } from './war-api.mjs'
-import { reportInterval } from './casualty-rates.mjs'
+import { casualtyPreview, reportInterval } from './casualty-rates.mjs'
 import { captureRate } from './model.mjs'
 
 // The first browser batch has counters, not necessarily rates. Carry a recent
@@ -35,34 +35,49 @@ export async function fetchCasualtyHistory(signal) {
 
 // Only the visible map follows the War API. One batch at a time, with the
 // browser's ordinary HTTP cache handling per-endpoint freshness and ETags.
-export function useLiveMap(enabled, seed, loadReference, loadHistory = fetchCasualtyHistory) {
+export function useLiveMap(enabled, seed, loadReference, loadHistory = fetchCasualtyHistory, preview) {
   const latest = shallowRef()
   const refresh = createWarApi()
   const visible = shallowRef(!document.hidden)
   const visibility = () => { visible.value = !document.hidden }
   onMounted(() => document.addEventListener('visibilitychange', visibility))
   onBeforeUnmount(() => document.removeEventListener('visibilitychange', visibility))
-  let reference, appliedSeed, casualtyHistory, lastSeedAt = -Infinity, failures = 0
+  let reference, referenceRequest, appliedSeed, casualtyHistory, lastSeedAt = -Infinity, failures = 0
   watch(() => visible.value && enabled(latest.value === undefined), (active, _, cleanup) => {
     if (!active) return
     const controller = new AbortController(), { signal } = controller
-    let timer
-    cleanup(() => { clearTimeout(timer); controller.abort() })
+    let timer, roster
+    function updatePreview() {
+      if (preview && !signal.aborted && latest.value === undefined) {
+        preview.value = casualtyPreview(casualtyHistory, roster, Date.now())
+      }
+    }
+    cleanup(() => { clearTimeout(timer); controller.abort(); if (preview) preview.value = null })
     if (loadHistory && Date.now() - lastSeedAt >= reportInterval) {
       loadHistory(signal).then(history => {
         if (signal.aborted) return
         casualtyHistory = history
         lastSeedAt = Date.now()
+        updatePreview()
       }).catch(() => {}) // Direct polling can build its own window.
     }
     async function poll() {
       const start = Date.now()
       try {
-        reference ??= await loadReference()
+        if (!reference && !referenceRequest) {
+          referenceRequest = loadReference().then(value => { reference = value })
+            .catch(() => {}).finally(() => { referenceRequest = null })
+        }
+        const options = {
+          signal,
+          get reference() { return reference },
+          get baseline() { return seed?.value },
+          get casualtyHistory() { return casualtyHistory },
+          onRoster(value) { roster = value; updatePreview() },
+        }
+        const snapshot = await refresh(options)
         if (signal.aborted) return
-        const baseline = seed?.value
-        const snapshot = await refresh({ signal, reference, baseline, casualtyHistory })
-        if (signal.aborted) return
+        const baseline = options.baseline
         failures = 0
         // Consume each supplemental capture once: a counter reset must also
         // invalidate its fallback, even if a later poll overtakes the old total.
@@ -74,6 +89,7 @@ export function useLiveMap(enabled, seed, loadReference, loadHistory = fetchCasu
         if (!failures++) console.warn('Could not refresh the Able map; retaining the last capture.', error)
       }
       if (!signal.aborted) {
+        if (preview) preview.value = null
         const delay = failures ? Math.min(60_000, 3000 * 2 ** failures) : Math.max(250, start + 3000 - Date.now())
         timer = setTimeout(poll, delay)
       }

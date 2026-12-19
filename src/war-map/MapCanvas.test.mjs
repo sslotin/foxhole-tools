@@ -603,6 +603,16 @@ it('distinguishes disabled, unverified and absent history without leaking live o
   expect(wrapper.find('.canvas-help').exists()).toBe(true)
 })
 
+it('shows a live loss age beneath the starred native name at the displayed time', async () => {
+  const {id} = nativeSites(main).find(s => s.name === "Iron's End")
+  const ages = { at:100, times:new Map(), lastOwners:new Map([[id,'WARDENS']]), losses:new Map([[id,100]]) }
+  open({region:region(main), ages})
+  expect(wrapper.get('.last-owner.warden').text()).toBe('*')
+  expect(wrapper.get('.capture-age').text()).toBe('<1m')
+  await wrapper.setProps({ages:{...ages,at:160}})
+  expect(wrapper.get('.capture-age').text()).toBe('1m')
+})
+
 it('uses native location IDs for the live capture fade and the selected time when rewinding', async () => {
   const [a,b] = nativeSites(main)
   const sites = [b,a].map(s => marker(s.name,s.coordinates.x,s.coordinates.y,s.kind === 'town' ? 56 : 45))

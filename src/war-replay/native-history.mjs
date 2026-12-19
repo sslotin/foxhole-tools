@@ -1,4 +1,5 @@
 import { baseControl } from './capture-ages.mjs'
+import { nativeEvidence } from './live-sites.mjs'
 import { sameConquest } from './model.mjs'
 import { captureRate } from '../war-map/model.mjs'
 import { baseKind, baseOwner } from '../war-map/territory.mjs'
@@ -24,7 +25,7 @@ export function nativeHistory(previous, map) {
   const t = Math.floor(Date.parse(map.capturedAt) / 1000)
   const last = previous.at(-1)
   const same = sameConquest(last?.map, map) && t >= last.t
-  const controls = baseControl(map, t, same ? last.controls : null)
+  const controls = baseControl(map, t)
   const points = same ? previous.filter(p => t - p.t <= 7200 && p.fixed && p.t < t) : []
   const regions = {}, total = [0,0,0,0,0,0]
   for (const id of Object.keys(map.regions)) {
@@ -33,7 +34,8 @@ export function nativeHistory(previous, map) {
     // A partial sum would falsely suggest a world-wide drop in activity.
     values.forEach((v, i) => { total[i] = v == null || total[i] == null ? null : total[i] + v })
   }
-  points.push({ t, map, controls, regions, world:[t,...total], fixed:!points.length || t - points.at(-1).t >= 60 })
+  const evidence = nativeEvidence(same ? last.evidence : null, regions, controls, t)
+  points.push({ t, map, controls, evidence, regions, world:[t,...total], fixed:!points.length || t - points.at(-1).t >= 60 })
   return points
 }
 
