@@ -5,6 +5,7 @@ import ItemTooltipCard from './ItemTooltipCard.vue'
 
 defineProps({ design: { type: String, default: 'compact' } })
 const card = ref(null), code = ref(''), left = ref(0), top = ref(0)
+const maxHeight = ref(null)
 const id = 'catalog-hover-info'
 let anchor, pending, timer
 const clear = () => { clearTimeout(timer); pending = undefined }
@@ -18,10 +19,24 @@ function dismiss() {
 }
 function place() {
   if (!anchor?.isConnected || !card.value) return dismiss()
-  const a = anchor.getBoundingClientRect(), b = card.value.getBoundingClientRect(), gap = 6
+  const a = anchor.getBoundingClientRect()
   if (a.bottom < 0 || a.top > innerHeight || a.right < 0 || a.left > innerWidth) return dismiss()
-  left.value = Math.max(gap, Math.min(a.left, innerWidth - b.width - gap))
-  top.value = Math.max(gap, Math.min(a.bottom + gap + b.height <= innerHeight ? a.bottom + gap : a.top - b.height - gap, innerHeight - b.height - gap))
+  const b = card.value.getBoundingClientRect(), gap = 6
+  // Use the natural height even after the previous placement capped it. A long
+  // list must not obscure the trigger or pop up under the stationary pointer.
+  const height = card.value.scrollHeight
+  const below = innerHeight - a.bottom - 2 * gap, above = a.top - 2 * gap
+  const rightFits = innerWidth - a.right >= b.width + 2 * gap
+  if (height > Math.max(above, below) && (rightFits || a.left >= b.width + 2 * gap)) {
+    maxHeight.value = null
+    left.value = rightFits ? a.right + gap : a.left - b.width - gap
+    top.value = Math.max(gap, Math.min(a.top, innerHeight - height - gap))
+  } else {
+    const down = height <= below || below >= above
+    maxHeight.value = Math.max(0, down ? below : above) + 'px'
+    left.value = Math.max(gap, Math.min(a.left, innerWidth - b.width - gap))
+    top.value = down ? a.bottom + gap : Math.max(gap, a.top - height - gap)
+  }
 }
 function identify(node) {
   const el = node?.closest?.('[data-item-code], a[href^="/data/"], .item > img[src^="/icons/"], .line > img[src^="/icons/"]')
@@ -61,7 +76,10 @@ function keydown(e) {
   if (!anchor || e.defaultPrevented) return
   // The card is teleported to the end of the document. Keep its one link
   // next to the trigger in the keyboard sequence, including the return trip.
-  if (e.key === 'Tab' && !e.shiftKey && anchor === e.target && card.value) {
+  if (card.value?.contains(e.target) && ['PageUp', 'PageDown'].includes(e.key)) {
+    e.preventDefault()
+    card.value.scrollTop += card.value.clientHeight * (e.key === 'PageDown' ? 0.9 : -0.9)
+  } else if (e.key === 'Tab' && !e.shiftKey && anchor === e.target && card.value) {
     e.preventDefault()
     card.value.querySelector('a').focus({ preventScroll: true })
   } else if (e.key === 'Escape' || (e.key === 'Tab' && card.value?.contains(e.target))) {
@@ -72,7 +90,12 @@ function keydown(e) {
     dismiss()
   }
 }
-function moved() { if (anchor) place() }
+function moved(event) {
+  if (!anchor) return
+  // Scrolling a long ammo list or an adjacent panel doesn't move the trigger.
+  if (event.type === 'scroll' && anchor.isConnected && !event.target.contains(anchor)) return
+  place()
+}
 const events = { pointerover: enter, pointerout: leave, focusin: enter, focusout: leave, keydown, click: dismiss }
 onMounted(() => {
   for (const [event, fn] of Object.entries(events)) document.addEventListener(event, fn)
@@ -86,11 +109,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body"><div v-if="code" ref="card" :id="id" role="tooltip" class="catalog-hover" :style="{ left: left + 'px', top: top + 'px' }">
+  <Teleport to="body"><div v-if="code" :key="code" ref="card" :id="id" role="tooltip" class="catalog-hover" :style="{ left: left + 'px', top: top + 'px', maxHeight }">
     <ItemTooltipCard :code="code" :design="design" />
   </div></Teleport>
 </template>
 
 <style scoped>
-.catalog-hover { position: fixed; z-index: 1000; width: min(21rem, calc(100vw - 12px)); max-height: calc(100dvh - 12px); overflow: auto; box-shadow: 0 .45rem 1.5rem #0008; color-scheme: dark }
+.catalog-hover { position: fixed; z-index: 1000; width: min(21rem, calc(100vw - 12px)); max-height: calc(100dvh - 12px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; box-shadow: 0 .45rem 1.5rem #0008; color-scheme: dark }
+.catalog-hover:has(.wide) { width: min(34rem, calc(100vw - 12px)); }
 </style>

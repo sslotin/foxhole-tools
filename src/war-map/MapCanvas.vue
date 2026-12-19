@@ -13,35 +13,37 @@ import { captureTint, currentControlSites, territoryCells } from './territory.mj
 import { maxSnapMetres, sourceKey } from './routing-graph.mjs'
 
 import MapArt from './MapArt.vue'
+import HistoricalPositions from './HistoricalPositions.vue'
+import MapLayer from './MapLayer.vue'
+import { useMapDisplay } from './use-map-display.mjs'
 import RdzOverlay from './RdzOverlay.vue'
 
-const props = defineProps(['atlas','regions','region','layer','selected','label','matches','routeTool','routeDrawing','routeHoverDrawing','hasRouteWaypoints','routeBusy','routeIssue','roadLayer','waterStops','improved','rdz','inspectorTarget','visible','rateStatus','history','minimal','ages'])
+const props = defineProps(['atlas','regions','region','layer','selected','label','matches','routeTool','routeDrawing','routeHoverDrawing','hasRouteWaypoints','routeBusy','routeIssue','roadLayer','waterStops','rdz','inspectorTarget','visible','rateStatus','history','minimal','ages'])
 const emit = defineEmits(['region','site','hover','route-hover','route-waypoint','route-undo','route-exit'])
 const svg = ref(null)
 const camera = useMapCamera(() => props.atlas, svg)
-const { z, view, viewport, pan, details:modeDetails } = camera
+const { z, view, pan, details:modeDetails } = camera
 const cursor = ref(null)
 const rulerStart = computed(() => props.routeDrawing?.waypoints?.length === 1 ? props.routeDrawing.waypoints[0] : null)
 const radius = computed(() => props.atlas.geometry.hexRadius)
-const hexHalfHeight = computed(() => Math.sqrt(3) * radius.value / 2)
-
-const pixelsPerUnit = computed(() => (viewport.value?.[0] ?? 800) / view.value[2])
-const symbolScale = computed(() => 1.65 / pixelsPerUnit.value)
-const iconRadius = computed(() => Math.min(7, 4 + pixelsPerUnit.value * .65))
-function onScreen(x, y, dx, dy = dx) {
-  const [left, top, width, height] = view.value
-  return x + dx >= left && x - dx <= left + width && y + dy >= top && y - dy <= top + height
-}
-const visible = computed(() => props.regions.filter(hex => onScreen(hex.cx, hex.cy, radius.value, hexHalfHeight.value)))
-const layered = computed(() => new Map(props.regions.map(hex => [hex.id, hex.sites.filter(s => matchesLayer(s, props.layer))])))
-const sites = computed(() => modeDetails.value || props.waterStops ? visible.value.flatMap(hex => {
-  const shown = modeDetails.value ? layered.value.get(hex.id) : []
-  const transfers = props.waterStops ? hex.sites.filter(s => s.iconType === 52 && !(s.flags & 20) &&
-    props.waterStops.has(sourceKey({ ...s,region:hex.id }))) : []
-  return [...shown.filter(s => !transfers.includes(s)), ...transfers]
-    .filter(s => onScreen(s.px,s.py,symbolScale.value*(iconRadius.value+2))).map(site => ({hex,site,transfer:transfers.includes(site)}))
-}) : [])
-const visibleIcons = computed(() => sites.value.map(s => s.site))
+const { pixelsPerUnit, symbolScale, iconRadius, onScreen, visible, visibleMarkers, historical:positions } =
+  useMapDisplay(camera, radius, () => props.regions, () => props.history?.positions)
+const sites = visibleMarkers(() => {
+  const shown = [], details = modeDetails.value, stops = props.waterStops
+  if (!details && !stops) return shown
+  for (const hex of visible.value) {
+    // Transfer ports ignore the layer filter and paint last within their hex.
+    const transfers = []
+    for (const site of hex.sites) {
+      if (stops && site.iconType === 52 && !(site.flags & 20) && stops.has(sourceKey({ ...site, region:hex.id }))) {
+        transfers.push({ hex, site, transfer:true })
+      } else if (details && matchesLayer(site, props.layer)) shown.push({ hex, site, transfer:false })
+    }
+    shown.push(...transfers)
+  }
+  return shown
+}, item => item.site)
+const visibleIcons = computed(() => sites.value.map(s => s.site).concat(positions.value))
 const names = computed(() => visible.value.flatMap(hex => {
   function place(name, coordinates, takenAt, lastOwner) {
     const [px,py] = point(hex,coordinates,radius.value)
@@ -58,8 +60,12 @@ function summary(hex) {
   if (props.history && !props.history.hasRegional) return hex.observed ? 'Recorded observations' : 'No observations'
   return casualtyLabel(hex.casualtyRate, hex.casualties)
 }
-const cells = computed(() => props.history ? historyCells(props.regions, props.history)
-  : new Map(props.regions.map(hex => [hex.id, territoryCells(hex, radius.value, currentControlSites(hex, radius.value, props.ages?.times))])))
+const partitions = new Map()
+const cells = computed(() => props.history ? historyCells(props.regions, props.history, partitions)
+  : new Map(props.regions.map(hex => {
+    const seeds = currentControlSites(hex, radius.value, props.ages?.times)
+    return [hex.id, territoryCells(hex, radius.value, seeds, false, partitions)]
+  })))
 const marker = computed(() => {
   if (props.selected) return props.selected
   if (!props.label || !props.region) return null
@@ -277,9 +283,9 @@ function start(e) {
 function move(e) {
   if (e.type === 'pointerenter' && e.pointerType === 'touch') return
   if (e.type === 'pointermove' && camera.touch(e)) return
-  const p = svgPoint(svg.value, e)
   if (!drag || drag.id !== e.pointerId) {
     if (e.type !== 'pointermove' && e.type !== 'pointerenter') return
+    const p = svgPoint(svg.value, e)
     const hex = hexAt(p)
     hoverRegion(hex?.id ?? '')
     if (routingHover.value) {
@@ -339,19 +345,19 @@ const hasRates = computed(() => props.regions.some(hex => hex.casualtyRate))
   <div class="canvas">
     <svg ref="svg" class="surface" :class="{zoomed:z!==1,waypoint:routeTool==='waypoints','history-surface':history}" :viewBox="view.join(' ')" tabindex="0" role="group" aria-label="World map. Scroll, pinch or use plus and minus to zoom. Drag or use arrow keys to pan. Select one waypoint to measure. Right-click or Backspace to undo the last waypoint."
       @wheel.prevent="wheel" @keydown="keys" @click.capture="activate" @contextmenu.prevent="!touchPreview && $event.pointerType !== 'touch' && undo()" @pointerdown="start" @pointerenter="move" @pointermove="move" @pointerup="end" @pointercancel="end" @lostpointercapture="end" @pointerleave="leave" @focusout="hoverRegion('')">
-      <MapArt :atlas="atlas" :improved="improved" :view="view" :pixels-per-unit="pixelsPerUnit" />
-      <g v-for="hex in visible" :key="hex.id" class="region-overlay" :class="history && ['hex',hex.status]" :data-region="history && hex.id"
+      <MapArt :atlas="atlas" :terrain="history?.terrain" :view="view" :pixels-per-unit="pixelsPerUnit" />
+      <MapLayer><g v-for="hex in visible" :key="hex.id" class="region-overlay" :class="history && ['hex',hex.status]" :data-region="history && hex.id"
         :data-route-region="history && !minimal && !mapRouting ? hex.id : null">
         <polygon v-if="history" class="hex-fill" :class="{missing:!hex.observed}" :points="hex.points" />
         <polygon v-for="cell in cells.get(hex.id)" :key="cell.id" class="subhex" :points="cell.points"
           :style="captureTint(cell, history?.cursor ?? ages?.at)"
           :class="[cell.tone, cell.estimate && `estimate-${cell.estimate}`, {estimated:cell.estimate,contested:cell.wasTeam,highlight:highlighted.has(cell)}]" />
         <polygon v-if="history" class="hex-outline" :class="{missing:!hex.observed}" :points="hex.points" />
-      </g>
+      </g></MapLayer>
       <RdzOverlay v-if="rdz" :regions="rdzRegions" :radius="radius" />
       <path v-if="roadLayer" :d="roadLayer" class="mapped-roads" vector-effect="non-scaling-stroke" aria-hidden="true" />
       <!-- Chrome makes SVG text click-focusable even without tabindex if it has a focus listener. -->
-      <g v-if="!modeDetails" class="region-labels">
+      <MapLayer v-if="!modeDetails"><g class="region-labels">
         <MapOverviewLabel v-for="hex in visible" :key="hex.id" :hex="hex" :radius="radius" :rate="hex.casualtyRate" :total="hex.casualties" :show-casualties="!history || history.hasRegional"
           :unavailable="unavailable(hex) ? hex.status === 'disabled' ? 'Disabled' : '?' : ''"
           :role="minimal ? undefined : 'button'" :tabindex="minimal ? undefined : 0" :aria-label="minimal ? undefined : `Inspect ${hex.name}`"
@@ -359,14 +365,15 @@ const hasRates = computed(() => props.regions.some(hex => hex.casualtyRate))
           v-on="minimal ? {} : { keydown: e => labelKey(e, hex.id), focus: () => hoverRegion(hex.id) }">
           <title>{{ hex.name }} · {{ summary(hex) }}</title>
         </MapOverviewLabel>
-      </g>
+      </g></MapLayer>
+      <HistoricalPositions v-if="positions.length" :sites="positions" :scale="symbolScale" :radius="iconRadius" />
       <MapSubhexNames v-if="modeDetails && pixelsPerUnit >= .9" :view="view" :pixels-per-unit="pixelsPerUnit" :places="names" :icons="visibleIcons" :time="history?.cursor ?? ages?.at" :live="!history && ages?.live" />
-      <g v-for="{hex,site:s,transfer} in sites" :key="`${hex.id}-${s.i}`" :transform="`translate(${s.px},${s.py}) scale(${symbolScale})`" class="site" :class="[teamClass(s.teamId),{scorched:isScorched(s)}]"
+      <MapLayer><g v-for="{hex,site:s,transfer} in sites" :key="`${hex.id}-${s.i}`" :transform="`translate(${s.px},${s.py}) scale(${symbolScale})`" class="site" :class="[teamClass(s.teamId),{scorched:isScorched(s)}]"
         :data-region="history && hex.id" :data-route-storage="s.category==='stockpile' ? s.i : null" :data-route-region="hex.id" :data-site="s.i">
         <title>{{ s.name || s.type }} · {{ s.type }} · {{ teams[s.teamId] ?? 'Unknown team' }}</title>
         <circle class="site-hit" :r="iconRadius + 1" fill="transparent" stroke="none" />
         <MapSiteIcon :class="{'transfer-port':transfer}" :icon-type="s.iconType" :team-id="s.teamId" :flags="s.flags" :r="iconRadius" />
-      </g>
+      </g></MapLayer>
       <g v-for="(routeDrawing, i) in routeDrawings" :key="i" class="route-drawing" :class="{ 'hover-route': routeDrawing === routeHoverDrawing }" aria-hidden="true">
         <path v-if="routeDrawing.network" :d="routeDrawing.network" fill="none" stroke="#ffe0a2" stroke-opacity=".6" stroke-width="1" vector-effect="non-scaling-stroke" />
         <g class="route-lines" fill="none" :stroke="routeDrawing === routeHoverDrawing ? '#ddd' : '#ccc'" stroke-width="2" opacity=".55">
@@ -394,7 +401,7 @@ const hasRates = computed(() => props.regions.some(hex => hex.casualtyRate))
     </div>
     <p v-if="rateStatus || !history && !hasRates" class="canvas-note" role="status">{{ rateStatus || 'Recent rates need two comparable captures. A dash means not reported, not zero.' }}</p>
     <p v-if="routing" class="canvas-note">{{ routeTool==='waypoints' ? 'click to add a waypoint' : 'hover near the supplied network to find a route' }} · escape to inspect the map</p>
-    <p v-else class="canvas-note"><span v-if="!modeDetails && (!history || history.hasRegional)">Warden + Colonial · casualties/hr above the name, total below · </span>one waypoint measures straight-line distance · right-click to undo last · Esc to clear</p>
+    <p v-else class="canvas-note"><span v-if="!modeDetails && (!history || history.hasRegional)">Warden and Colonial · casualties/h above the name, totals below · </span>one waypoint measures straight-line distance · right-click to undo last · Esc to clear</p>
     </div></Teleport>
   </div>
 </template>

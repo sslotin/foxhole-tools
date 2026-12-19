@@ -41,7 +41,9 @@ export function productionRecipes(codeName, entry, { includeUses = true } = {}) 
   const directAllowed = !produced.length || (entry.itemType === 'structure' && entry.buildLocationType === 'ConstructionYard')
   if (directAllowed && entry.buildCost?.length && (entry.itemType === 'vehicle' || !entry.upgradeFromCodeName)) {
     const vehicle = entry.itemType === 'vehicle'
-    const site = vehicle ? vehicleSites[entry.vehicleBuildType] : structureSites[entry.buildLocationType]
+    // A preplaced track can have a resource row but no rebuildable husk.
+    const site = vehicle ? vehicleSites[entry.vehicleBuildType]
+      : entry.worldStructure && entry.huskData ? { label: 'World structure' } : structureSites[entry.buildLocationType]
     const inputs = toIn(vehicle ? vehicleBuildInputs(entry) ?? [] : entry.buildCost)
     if (site) {
       rows.push({ kind: 'build', ...site, inputs, outputs: [{ codeName, quantity: 1 }], timing: 'Manual build; duration not modeled' })
@@ -75,6 +77,13 @@ export function buildingRecipes(codeName) {
     return rows
   }
   if (codeName === craneTrack.iconKey) return productionRecipes('LargeCrane', metadata.LargeCrane).filter(r => r.iconKey === codeName)
+  if (codeName === 'VehicleFactory' || codeName === 'Shipyard') {
+    // Reuse only actual direct build rows; a VehicleBuildType alone can
+    // also occur on variants assembled exclusively at a facility.
+    return Object.entries(metadata).filter(([, v]) => v.vehicleBuildType === codeName)
+      .flatMap(([code, v]) => productionRecipes(code, v, { includeUses: false }))
+      .filter(row => row.kind === 'build' && row.iconKey === vehicleSites[codeName].iconKey)
+  }
   const mode = buildingModes[codeName]
   return legacyOptions(mode).map(row => legacyRecipe(mode, row))
 }

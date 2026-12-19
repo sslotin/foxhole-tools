@@ -4,7 +4,6 @@ import { routingVehicles } from './src/war-map/vehicle-projection.mjs';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import ViteRestart from 'vite-plugin-restart';
-import { warFeedsPlugin } from './parser/scripts/refresh-war.mjs';
 import { localSiteServices } from './build/dev-services.mjs';
 import { localMap } from './build/local-map.mjs';
 import { catalogMetadata } from './build/catalog.mjs';
@@ -36,7 +35,6 @@ export default defineConfig({
     catalogMetadata(),
     localSiteServices(),
     localMap(),
-    warFeedsPlugin(),
     // Keep the browser in sync with generated / static artifacts so the user
     // never has to manually restart the dev server. Source edits in `src/`
     // still use normal Vite HMR.

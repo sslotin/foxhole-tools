@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, toRaw, watch } from 'vue'
 import InventoryReport from '../components/InventoryReport.vue'
 import FactionLogo from '../site/FactionLogo.vue'
 import { metadata } from '../game-data.mjs'
@@ -8,6 +8,7 @@ import { openSnapshot, reportSnapshot } from './shared-view.mjs'
 import StockpileReport from '../components/StockpileReport.vue'
 import ScanRail from './ScanRail.vue'
 import ReportSettings from './ReportSettings.vue'
+import TrashIcon from './TrashIcon.vue'
 import { catalog, loadProfiles, normalizeProfile, saveProfiles } from './profiles.mjs'
 import { knownScope, previousScan, stockpileReplacements } from './selection.mjs'
 import { DEFAULT_AUTOFILL, planQuantities } from './quantities.mjs'
@@ -23,7 +24,7 @@ const store = reactive(unsaved || (shared.value ? loadProfiles(props.mode) : loa
 // App keys each public workspace by link ID, keeping its entire lifetime isolated.
 const opened = props.snapshot && openSnapshot(props.mode, props.snapshot, store)
 const profiles = computed(() => store[store.faction])
-let profileBaseline = unsaved ? props.draft.profileBaseline : JSON.stringify(store)
+let profileBaseline = unsaved ? props.draft.profileBaseline : JSON.stringify(toRaw(store))
 const profileConflict = ref(false)
 const activeEntry = computed(() => profiles.value.entries.find(entry => entry.id === profiles.value.active) ?? profiles.value.entries[0])
 const locked = computed(() => activeEntry.value.id === 'default')
@@ -35,10 +36,13 @@ const profile = computed(() => {
 })
 function persistProfiles() {
   if (shared.value) return
-  const result = profileBaseline ? saveProfiles(props.mode, browserStorage(), store, profileBaseline, legacy) : 'conflict'
+  // The deep watcher already tracks edits. Serialize plain data without
+  // traversing every profile through reactive proxies again on each keystroke.
+  const value = toRaw(store)
+  const result = profileBaseline ? saveProfiles(props.mode, browserStorage(), value, profileBaseline, legacy) : 'conflict'
   profileConflict.value = result === 'conflict'
   profileUnsaved.value = result !== true
-  if (!profileUnsaved.value) profileBaseline = JSON.stringify(store)
+  if (!profileUnsaved.value) profileBaseline = JSON.stringify(value)
 }
 watch(store, persistProfiles)
 const factionHint = ref(false)
@@ -163,9 +167,16 @@ const focusedId = ref(null)
 function removeScan(scan) {
   if (!scan || shared.value) return
   const group = Array.isArray(scan)
-  const site = group && scan[0].report
-  const message = group ? `delete all ${scan.length} scans of ${[site.stockpileType, site.stockpileName].filter(Boolean).join(' · ')} at ${site.subhex} from local history?`
-    : 'delete this scan from local history?'
+  let message = 'delete this scan from local history?'
+  if (group) {
+    const { stockpileType, subhex, hex } = scan[0].report
+    // A location can include reserves hidden by a name search or selected-only mode.
+    const names = [...new Set(scan.map(s => s.report.stockpileName).filter(Boolean))]
+    const what = scan.length === 1 ? 'the scan' : `all ${scan.length} scans`
+    const where = [stockpileType, subhex, hex].filter(Boolean).join(', ')
+    message = `delete ${what} at ${where} from local history?`
+    if (!frontline.value && names.length) message += `\nstockpiles: ${names.join(', ')}`
+  }
   if (!globalThis.confirm?.(message)) return
   emit('delete', group ? scan.map(s => s.id) : scan.id)
 }
@@ -347,7 +358,7 @@ defineExpose({ selectedIds, shareState, shareView })
               @keydown.enter.prevent="finishName($event.target)" @keydown.esc.prevent="finishName($event.target, true)">
           </div>
           <button type="button" class="profile-icon fork" aria-label="fork profile" :title="`fork ${activeEntry.name}`" :disabled="!canCreate" @click="newProfile">+</button>
-            <button v-if="editing && !locked" type="button" class="profile-icon delete-profile" aria-label="delete profile" :title="`delete ${activeEntry.name}`" @click="deleteProfile">×</button>
+            <button v-if="editing && !locked" type="button" class="profile-icon delete-profile" aria-label="delete profile" :title="`delete ${activeEntry.name}`" @click="deleteProfile"><TrashIcon width="20" height="20" /></button>
             <button type="button" class="profile-icon gear" :disabled="locked" :aria-pressed="editing" :aria-label="editing ? 'done' : 'settings'"
               :title="locked ? 'default is read-only. use + to make an editable copy' : editing ? 'done' : `edit ${activeEntry.name}`" @click="toggleSettings">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
@@ -376,7 +387,7 @@ defineExpose({ selectedIds, shareState, shareView })
       <ReportSettings v-if="editing && !locked" :key="frontline ? mode : submissions" :mode="mode" :profile="profile" :target-shirts="settings.targetShirts"
         :active-report="target?.report" :reference-report="reference?.report" :active-name="activeEntry.name" />
       <template v-else-if="selected.length">
-        <InventoryReport v-if="frontline && target" :key="[target, reference]" :active-report="target.report" :reference-report="reference?.report" :profile="profile" />
+        <InventoryReport v-if="frontline && target" :key="submissions" :active-report="target.report" :reference-report="reference?.report" :profile="profile" />
         <StockpileReport v-if="!frontline" :key="submissions" :profile="profile" v-model:transfer="transfer"
           @toggle-empty="reportView.hideZero = !reportView.hideZero" @toggle-filtered="reportView.hideFiltered = !reportView.hideFiltered" />
       </template>
@@ -457,7 +468,7 @@ button.faction { position: relative; width: 40px; height: 40px; border: 0; backg
 .profile-picker.renaming { position: relative; display: grid; min-width: 0; }
 .profile-picker.renaming input { position: absolute; inset: 0 16px 0 0; box-sizing: border-box; width: calc(100% - 16px); min-width: 0; border: 0; border-bottom: 1px solid #777; background: #222; color: #ddd; font: inherit; font-size: .9rem; padding: 0; }
 .report-toolbar button.profile-icon { display: grid; place-items: center; padding: 0; width: 26px; height: 32px; border: 0; background: none; color: #bbb; }
-.report-toolbar button:is(.fork,.delete-profile) { font-size: 1.6rem; line-height: 1; }
+.report-toolbar button.fork { font-size: 1.6rem; line-height: 1; }
 .report-toolbar button.profile-icon.delete-profile:hover { color: #f39989; }
 @media (941px <= width <= 1024px) {
   .report-toolbar { gap: 2px; }

@@ -143,14 +143,10 @@ function applyExternalReload(armament, reloaders, complete) {
   else armament.externalReloadUnresolved = true
 }
 
-function isSeat(ref) {
-  return ref?.ObjectName?.includes("'VehicleSeatComponent'") || ref?.ObjectName?.startsWith("VehicleSeatComponent'")
-}
-
-/** Extract documented BP stations and their weapons, not runtime crew size or open-deck capacity. */
-export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
+function mountedSeats(data, { resolveRef, mountData = {} }, seatType) {
+  const isSeat = ref => ref?.ObjectName?.includes(`'${seatType}'`) || ref?.ObjectName?.startsWith(`${seatType}'`)
   const root = Array.isArray(data) && (classOf(data) ?? data.find(e => e.Type === 'BlueprintGeneratedClass'))
-  if (!root) return {}
+  if (!root) return null
   const { deref, chain, defaults, componentDetails } = reader(resolveRef)
   const { classes, missingParent } = chain(root, data)
   const mountRows = new Map(Object.entries(mountData).map(([key, row]) => [key.toLowerCase(), row]))
@@ -161,7 +157,7 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
     vehicle = overlay(vehicle, defaults(bp, pkg))
     const add = (key, name, ref) => {
       const found = deref(ref, pkg)
-      if (found?.entry.Type !== 'VehicleSeatComponent') {
+      if (found?.entry.Type !== seatType) {
         incomplete = true
         return
       }
@@ -191,6 +187,32 @@ export function vehicleArmaments(data, { resolveRef, mountData = {} } = {}) {
       add(key, SCSVariableName, record.ComponentTemplate)
     }
   }
+  return { seats, vehicle, incomplete, lookup, componentDetails }
+}
+
+// Only a live, armed structure seat establishes a supply link. AI attack
+// definitions, inventory filters and auxiliary seats are not ammunition users.
+export function structureArmaments(data, dependencies) {
+  const mounts = mountedSeats(data, dependencies, 'StructureSeatComponent')
+  if (!mounts) return []
+  const armaments = []
+  for (const seat of mounts.seats.values()) {
+    const { MountCodeName, MountComponent, bIsEnabled } = seat.properties
+    const row = mounts.lookup(code(MountCodeName))
+    if (bIsEnabled === false || !positive(row.MaxAmmo)) continue
+    const layer = [...seat.layers].reverse().find(({ entry }) => Object.hasOwn(props(entry), 'MountComponent'))
+    const { properties } = mounts.componentDetails(MountComponent, layer?.data ?? data)
+    const ammo = armamentAmmo(properties, row)
+    if (ammo.ammoCodeNames) armaments.push({ kind: 'mount', station: seat.name, mountCodeName: MountCodeName, ...ammo })
+  }
+  return armaments
+}
+
+/** Extract documented BP stations and their weapons, not runtime crew size or open-deck capacity. */
+export function vehicleArmaments(data, dependencies = {}) {
+  const mounts = mountedSeats(data, dependencies, 'VehicleSeatComponent')
+  if (!mounts) return {}
+  const { seats, vehicle, incomplete, lookup, componentDetails } = mounts
   const armaments = [], stations = [], reloaders = []
   const configs = Array.isArray(vehicle.WeaponConfigs) ? vehicle.WeaponConfigs.filter(w => code(w?.WeaponCodeName)) : []
   const payload = code(vehicle.BombProjectileClass?.ObjectPath) && Number.isInteger(vehicle.BomberSeatIndex)

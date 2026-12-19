@@ -50,6 +50,15 @@ describe('fixed processing order', () => {
     const order = topoOrder({ SandbagMaterials: null, FacilityMaterials1: null }, desired)
     expect(order).toEqual(['SandbagMaterials', 'FacilityMaterials1'])
   })
+  it('keeps target, non-basic, basic and cycle priorities as new nodes become ready', () => {
+    const needs = (...codes) => ({ inputs: codes.map(codeName => ({ codeName })), outputs: [] })
+    const assigned = {
+      Oil: null, Z: null, B: needs('A', 'A'), Y: null, A: needs('Y'), Metal: null,
+      Cycle2: needs('Cycle1'), Cycle1: needs('Cycle2'),
+    }
+    const desired = ['Z', 'B', 'A'].map(codeName => ({ codeName, qty: 1 }))
+    expect(topoOrder(assigned, desired)).toEqual(['B', 'A', 'Z', 'Y', 'Metal', 'Oil', 'Cycle2', 'Cycle1'])
+  })
   it('topoOrder respects Oil before Sulfur and Energy before Sulfur', () => {
     const desired = [{ codeName: 'Sulfur', qty: 10 }, { codeName: 'Oil', qty: 50 }]
     const a = expandState(desired, { Energy: defaultPowerRecipe() }, DEFAULT_IMPORTED)
@@ -203,6 +212,32 @@ describe('produced energy covers its own fuel chain (no hidden deficit)', () => 
     const p = plan.processes.find(x => x.item === 'Energy')
     return p ? energyMWh(p.recipe) * p.runs : 0
   }
+  it('discards jobs, imports and surplus from earlier generator-sizing passes', () => {
+    const edge = (codeName, quantity = 1) => ({ codeName, quantity })
+    const selected = {
+      Product: { inputs: [edge('Sulfur')], outputs: [edge('Product')], duration: 5000, powerDelta: -3600 },
+      Energy: { inputs: [edge('Fuel')], outputs: [edge('Energy'), edge('Sulfur', 0.75)], duration: 1000, powerDelta: 3600 },
+      Fuel: { inputs: [edge('Ore')], outputs: [edge('Fuel')], duration: 5000, powerDelta: -1800 },
+      Sulfur: { inputs: [edge('Extra')], outputs: [edge('Sulfur')] },
+    }
+    const desired = [{ codeName: 'Product', qty: 0.25 }, { codeName: 'Product', qty: 0.75 }]
+    const first = evaluate(expandState(desired, selected), desired, DEFAULT_IMPORTED, { energyTarget: 1 })
+    expect(first.raw).toEqual({ Ore: 1, Extra: 0.25 })
+    expect(first.intermediate.Sulfur).toBe(0.25)
+
+    const plan = resolvePlan(desired, selected, DEFAULT_IMPORTED, { energyImported: false })
+    expect(plan.processes.map(p => p.item)).toEqual(['Product', 'Energy', 'Fuel'])
+    expect(plan.involved.has('Sulfur')).toBe(true)
+    expect(plan.raw).toEqual({ Ore: expect.closeTo(2, 8) })
+    expect(plan.intermediate).toEqual({ Energy: expect.closeTo(2, 8), Fuel: expect.closeTo(2, 8) })
+    expect(plan.byproducts).toEqual({ Sulfur: expect.closeTo(0.5, 8) })
+
+    // A fuel chain that consumes all generated power still stops after the initial pass + 32 retries.
+    selected.Fuel.powerDelta = -3600
+    const bounded = resolvePlan(desired, selected, DEFAULT_IMPORTED, { energyImported: false })
+    expect(bounded.raw).toEqual({ Ore: 33 })
+    expect(bounded.byproducts).toEqual({ Sulfur: 23.75 })
+  })
   it.each([false, true])('supplies a pinned generator fuel chain (also targeted: %s)', extraTarget => {
     const fuel = recipesFor('FacilityOil1').find(r => r.mod === 'AdvCoalLiquefier')
     const desired = [{ codeName: 'FlameAmmo', qty: 50 }]

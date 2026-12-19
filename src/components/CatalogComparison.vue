@@ -2,6 +2,8 @@
 // Rebuild the same rows before native history scroll restoration. Separate visits
 // to the same URL can have different sorts and horizontal table offsets.
 const comparisons = new WeakMap()
+// Only the unsorted cells are shared across visits within this workspace.
+const tables = new WeakMap()
 </script>
 
 <script setup>
@@ -39,7 +41,12 @@ function openRow(event, code) {
   })
 }
 
-const table = computed(() => comparisonTable(props.category, metadata, productionRecipes))
+const table = computed(() => {
+  const category = props.category
+  if (!tables.has(category)) tables.set(category, comparisonTable(category, metadata, productionRecipes))
+  return tables.get(category)
+})
+const cellColumns = computed(() => table.value.columns.slice(1))
 const rows = computed(() => comparisonRows(table.value.rows, '', state.sortBy, state.descending))
 
 function sort(id) {
@@ -79,7 +86,7 @@ function sort(id) {
                 <span>{{ row.displayName }}</span>
               </a>
             </th>
-            <td v-for="col in table.columns.slice(1)" :key="col.id" role="cell">{{ row.cells[col.id]?.text ?? '—' }}</td>
+            <td v-for="col in cellColumns" :key="col.id" role="cell">{{ row.cells[col.id]?.text ?? '—' }}</td>
           </tr>
         </tbody>
       </table>

@@ -74,7 +74,9 @@ export function validateReport(value) {
 }
 
 function unique(items) {
-  // Validators reconstruct each object in the same key order. Preserve co-located but distinct markers.
+  // Most layers already have distinct X coordinates. Only serialize the
+  // normalized flat records on collisions; co-located structures are legal.
+  if (new Set(items.map(item => item.x)).size === items.length) return items
   return [...new Map(items.map(item => [JSON.stringify(item), item])).values()]
 }
 
@@ -99,9 +101,14 @@ export function carrySiteNames(snapshot, reference) {
       // Name only the exact same public position and marker family. A nearby label or
       // a previous faction/flag would not be evidence about the current map state.
       const family = markerFamily(marker.iconType)
-      const matches = (names.get(family) ?? []).filter(({ x, y }) => Math.hypot(x - marker.x, y - marker.y) < 0.00001)
-      if (matches.length !== 1) continue
-      marker.name = family === 56 ? matches[0].name.replace(/ Town Base T[123]$/, ` Town Base T${marker.iconType - 55}`) : matches[0].name
+      let match
+      for (const candidate of names.get(family) ?? []) {
+        const dx = candidate.x - marker.x
+        if (!(Math.abs(dx) < 0.00001 && Math.hypot(dx, candidate.y - marker.y) < 0.00001)) continue
+        if (match) { match = null; break }
+        match = candidate
+      }
+      if (match) marker.name = family === 56 ? match.name.replace(/ Town Base T[123]$/, ` Town Base T${marker.iconType - 55}`) : match.name
     }
   }
 }

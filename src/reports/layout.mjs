@@ -3,7 +3,7 @@ export const frontlineOrder = [
   "SoldierSupplies", "Cloth", "Bandages", "BloodPlasma", "FirstAidKit", "TraumaKit", "MedicUniformW", "MedicUniformC", "ArmourMedicUniformW", "ArmourMedicUniformC", null,
   "WorkWrench", "Radio", "Shovel", "Binoculars", "Tripod", "GasMask", "GasMaskFilter", null,
   "RifleAmmo", "RifleW", "RifleC", "RifleLightW", "RifleLightC", "RifleAutomaticW", "RifleAutomaticC", "RifleLongW", "RifleLongC", "RifleHeavyC", "SniperRifleW", "SniperRifleC", null,
-  "HEGrenade", "GrenadeW", "GrenadeC", "StickyBomb", "ATRPGLightC", "ATGrenadeW", "GreenAsh", "SmokeGrenade", null,
+  "HEGrenade", "GrenadeW", "GrenadeC", "StickyBomb", "ATRPGLightC", "ATGrenadeW", "GreenAsh", "SmokeGrenade", "ATRPGUtilityW", "ATRocketAmmo", "ATRPGShortC", null,
   "Bayonet", "ATLaunchedGrenadeW", "HELaunchedGrenade", "GrenadeAdapter", "GrenadeLauncherTC", "GrenadeLauncherC", "PistolLightW", "RifleShortW", "MaceW", "SwordC", null,
   "ATRPGAmmo", "ATRPGHeavyW", "ATRPGC", "ATRPGHeavyC", "RpgAmmo", "RpgW", "RPGTW", null,
   "ATRifleAmmo", "ATRifleW", "ATRifleTC", "ATRifleSniperC", "ATRifleLightC", "ATRifleAutomaticW", "ATRifleAssaultW", "ATRPGIndirectAmmo", "ATRPGW", "ATRPGTW", null,
@@ -13,7 +13,7 @@ export const frontlineOrder = [
   "SMGAmmo", "SMGW", "SMGC", "SMGHeavyW", "SMGHeavyC", null,
   "AssaultRifleAmmo", "AssaultRifleHeavyW", "AssaultRifleW", "AssaultRifleHeavyC", "FlameTorchW", "FlameTorchC", "FlameBackpackW", "FlameBackpackC", null,
   "MGAmmo", "MGW", "MGC", "MGTW", "MGTC", "AssaultRifleC", null,
-  "Mortar", "MortarAmmo", "MortarAmmoSH", "MortarAmmoFL", "MortarAmmoFlame", null,
+  "Mortar", "MortarAmmo", "MortarAmmoSH", "MortarAmmoFL", "MortarAmmoFlame", "MortarAT", "MortarAmmoAT", null,
   "SandbagMaterials", "BarbedWireMaterials", "MetalBeamMaterials", "TankMine", "InfantryMine", "WaterBucket", null,
   "RadioBackpack", "ListeningKit", "SatchelChargeW", "ExplosiveLightC", "SatchelChargeT", "ExplosiveTripod", "MortarTankAmmo", "MortarTankAmmoBR", "DemolitionRocketAmmo",
 ]

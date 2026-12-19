@@ -1,13 +1,11 @@
 // Facility Cost Calculator — planner (assignment-state algorithm).
 //
-// New model (per spec):
+// Planning model:
 //   * The STATE is a map codeName -> recipe (or null). null means the resource
 //     is IMPORTED (no recipe assigned). Targets begin imported; the planner
 //     expands them by assigning a recipe to every non-basic, non-imported
 //     resource that is reachable from the desired targets.
-//   * BASIC_RESOURCES are terminal: they are never auto-assigned a recipe
-//     (they stay imported). They are: salvage(Metal), coal, components,
-//     sulfur, oil, energy.
+//   * Basic resources stay imported by default; players can override them.
 //   * Evaluation runs in a FIXED ORDER (topological, respecting recipe edges
 //     and non-conflicting PRODUCED_BEFORE hints). A recipe's
 //     by-products are added to a supply pool that reduces the demand of
@@ -21,7 +19,7 @@
 // the historical signature so the UI/tests need minimal changes.
 
 import {
-  recipesFor, defaultRecipe, defaultPowerRecipe, energyMWh, effectiveDuration
+  defaultRecipe, defaultPowerRecipe, energyMWh, effectiveDuration
 } from './recipes.mjs'
 
 // Terminal resources: when IMPORTED they are never auto-assigned a recipe
@@ -62,13 +60,6 @@ export const PRODUCED_BEFORE = [
 
 const EPS = 1e-9
 
-// First recipe (in data order) that produces `codeName`. Used during auto
-// expansion ("pick the first recipe that produces an import").
-function firstRecipeProducing (codeName) {
-  const arr = recipesFor(codeName)
-  return arr.length ? arr[0] : null
-}
-
 // Expand the desired targets into a full assignment state.
 //   selectedRecipes: { codeName -> recipe | null }  (null = forced import)
 //   imported: Set of codeNames the user forces to be imported
@@ -81,39 +72,15 @@ export function expandState (desired, selectedRecipes = {}, imported = new Set()
     assigned[r] = recipe // recipe may be a recipe object OR null
   }
 
-  const queue = desired.map(d => d.codeName)
-  // Generator fuel can itself have a pinned recipe. Walk through overrides
-  // just as for ordinary targets, rather than treating them as terminal.
-  if (assigned.Energy) queue.push('Energy')
-  const seen = new Set()
-  while (queue.length) {
-    const R = queue.shift()
-    if (seen.has(R)) continue
-    seen.add(R)
-    if (R in assigned) {
-      // User override fixed this resource. Still expand its inputs so the
-      // chain continues beneath a manually-assigned recipe.
-      const rec = assigned[R]
-      if (rec) for (const inp of rec.inputs) if (!seen.has(inp.codeName)) queue.push(inp.codeName)
-      continue
-    }
-    if (imported.has(R) || recipesFor(R).length === 0) {
-      assigned[R] = null // imported (terminal / forced / no recipe)
-      continue
-    }
-    const recipe = defaultRecipe(R) // first/default recipe producing R
-    assigned[R] = recipe
-    for (const inp of recipe.inputs) {
-      if (!seen.has(inp.codeName)) queue.push(inp.codeName)
-    }
-  }
-
-  // Guarantee every target is present (a target that is basic/imported lands as
-  // null; a non-basic target gets its default recipe).
-  for (const d of desired) {
-    if (!(d.codeName in assigned)) {
-      assigned[d.codeName] = imported.has(d.codeName) ? null : defaultRecipe(d.codeName)
-    }
+  // Set iteration visits appended inputs in order, just once even in a cycle.
+  // Follow overrides (including a generator's own fuel chain) like defaults.
+  const queue = new Set(desired.map(d => d.codeName))
+  if (assigned.Energy) queue.add('Energy')
+  for (const code of queue) {
+    if (!(code in assigned)) assigned[code] = imported.has(code) ? null : defaultRecipe(code)
+    const recipe = assigned[code]
+    if (!recipe) continue
+    for (const input of recipe.inputs) queue.add(input.codeName)
   }
   return assigned
 }
@@ -125,7 +92,8 @@ export function expandState (desired, selectedRecipes = {}, imported = new Set()
 //   * PRODUCED_BEFORE hints, unless they would introduce a cycle.
 // Priority: targets first, then non-basic, then basic; ties broken by name.
 export function topoOrder (assigned, desired) {
-  const nodes = new Set([...Object.keys(assigned), ...desired.map(d => d.codeName)])
+  const targetSet = new Set(desired.map(d => d.codeName))
+  const nodes = new Set([...Object.keys(assigned), ...targetSet])
   const edges = new Map() // a -> Set(b): a must come before b
   const link = (a, b) => {
     if (a === b || !nodes.has(a) || !nodes.has(b)) return
@@ -153,130 +121,136 @@ export function topoOrder (assigned, desired) {
   // Recipe inputs must receive demand before evaluation. In a fixed order,
   // honoring a conflicting by-product reuse hint can drop that demand.
   for (const [a, b] of PRODUCED_BEFORE) {
-    if (!hasPath(b, a)) link(a, b)
+    if (nodes.has(a) && nodes.has(b) && !hasPath(b, a)) link(a, b)
   }
 
   const indeg = new Map()
-  const adj = new Map()
   for (const n of nodes) indeg.set(n, 0)
-  for (const [a, bs] of edges) {
-    for (const b of bs) {
-      if (!adj.has(a)) adj.set(a, new Set())
-      adj.get(a).add(b)
-      indeg.set(b, indeg.get(b) + 1)
-    }
+  for (const destinations of edges.values()) {
+    for (const b of destinations) indeg.set(b, indeg.get(b) + 1)
   }
 
-  const targetSet = new Set(desired.map(d => d.codeName))
-  const prio = (n) => (targetSet.has(n) ? 0 : BASIC_RESOURCES.has(n) ? 2 : 1)
-  const available = new Set([...nodes].filter(n => indeg.get(n) === 0))
+  // Keep the next job at the end instead of sorting the entire ready set
+  // after every job. A newly unblocked target can outrank earlier entries.
+  const priority = n => targetSet.has(n) ? 0 : BASIC_RESOURCES.has(n) ? 2 : 1
+  const ready = []
+  function enqueue (code) {
+    const rank = priority(code)
+    let lo = 0, hi = ready.length
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      const other = ready[mid]
+      const diff = rank - priority(other)
+      if (diff < 0 || (diff === 0 && code < other)) lo = mid + 1
+      else hi = mid
+    }
+    ready.splice(lo, 0, code)
+  }
+  for (const n of nodes) if (indeg.get(n) === 0) enqueue(n)
   const order = []
-  while (available.size) {
-    const next = [...available].sort((x, y) => prio(x) - prio(y) || (x < y ? -1 : 1))[0]
-    available.delete(next)
+  while (ready.length) {
+    const next = ready.pop()
     order.push(next)
-    for (const b of (adj.get(next) || [])) {
+    for (const b of (edges.get(next) || [])) {
       indeg.set(b, indeg.get(b) - 1)
-      if (indeg.get(b) === 0) available.add(b)
+      if (indeg.get(b) === 0) enqueue(b)
     }
   }
-  // Preserve the fallback for cycles in the recipe edges themselves.
-  for (const n of nodes) if (!order.includes(n)) order.push(n)
+  // Preserve insertion order for nodes blocked by recipe cycles.
+  for (const n of nodes) if (indeg.get(n) > 0) order.push(n)
   return order
 }
 
-// Evaluate a full assignment state into imports / intermediates / byproducts /
-// processes, in fixed order.
-export function evaluate (assigned, desired, imported = new Set(), opts = {}) {
-  const order = topoOrder(assigned, desired)
+// One fixed-order pass. Only the graph is reusable: each generator size can
+// change which jobs are fully covered by by-products. Reset all quantities.
+function runPass (steps, targets, energyTarget) {
+  const demand = { ...targets }
+  if (energyTarget) demand.Energy = energyTarget
+  const supply = {}
+  let consumed = 0
+  let generatorRuns = 0
 
-  const demand = {}
-  for (const d of desired) demand[d.codeName] = (demand[d.codeName] || 0) + d.qty
-  // When an energy target is supplied (produced-mode reactor sizing), seed
-  // Energy's demand directly instead of accumulating it during the pass. This
-  // lets the fixed-order evaluator size the power plant to the FULL consumption
-  // (including the plant's own fuel chain) without depending on evaluation order.
-  if (opts.energyTarget) demand.Energy = opts.energyTarget
+  for (const step of steps) {
+    const { item, recipe, output } = step
+    const gross = demand[item] || 0
+    const have = supply[item] || 0
+    const take = Math.min(have, gross)
+    const remaining = have - take
+    if (remaining > EPS) supply[item] = remaining
+    else if (Object.hasOwn(supply, item)) delete supply[item]
+    const unmet = gross - take
+    step.need = unmet > EPS ? unmet : 0
+    step.runs = 0
+    if (!output || !step.need) continue
 
-  const supply = {}          // by-product pool (forward)
-  const runs = {}            // runs per assigned resource
-  const raw = {}             // import amounts (unassigned, by-product-adjusted)
-  const inputs = {}          // subset of raw that the user forced imported
-  const intermediate = {}    // assigned amounts (except targets)
-  const byproducts = {}      // leftover supply
+    const runs = step.need / output.quantity
+    step.runs = runs
+    if (item === 'Energy') generatorRuns = runs
+    const energy = step.energy * runs
+    if (energy < 0) {
+      consumed -= energy
+      if (!energyTarget) demand.Energy = (demand.Energy || 0) - energy
+    }
+    for (const o of recipe.outputs) {
+      if (o.codeName !== item) supply[o.codeName] = (supply[o.codeName] || 0) + runs * o.quantity
+    }
+    for (const i of recipe.inputs) {
+      demand[i.codeName] = (demand[i.codeName] || 0) + runs * i.quantity
+    }
+  }
+  return { supply, consumed, generatorRuns }
+}
+
+function solve (assigned, desired, { energyTarget, sizeGenerator }) {
+  // Graph, recipe choices and target quantities stay fixed throughout sizing.
+  // Keep the scratch amounts local to this solve, never on a shared recipe.
+  const targets = {}
+  for (const { codeName, qty } of desired) targets[codeName] = (targets[codeName] || 0) + qty
+  const steps = topoOrder(assigned, desired).map(item => {
+    const recipe = assigned[item]
+    const output = recipe?.outputs.find(o => o.codeName === item)
+    return { item, recipe, output, energy: output ? energyMWh(recipe) : 0, need: 0, runs: 0 }
+  })
+
+  let pass = runPass(steps, targets, energyTarget)
+  if (sizeGenerator) {
+    // The generator's fuel chain can draw power AFTER the Energy step. Seed
+    // each retry with the previous pass's full consumption, bounded for
+    // unsustainable chains. Four passes are not enough for AdvCoalLiquefier.
+    for (let i = 0; i < 32; i++) {
+      const previous = pass.generatorRuns
+      pass = runPass(steps, targets, pass.consumed)
+      if (Math.abs(pass.generatorRuns - previous) < EPS) break
+    }
+  }
+
+  // Only materialize the final pass. Assigned but fully covered jobs stay
+  // involved, without a zero-quantity intermediate or process.
+  const raw = {}
+  const intermediate = {}
+  const byproducts = {}
   const processes = []
   const involved = new Set()
-  const targetSet = new Set(desired.map(d => d.codeName))
-
-  const consumeSupply = (codeName, amount) => {
-    // Pull `amount` from the supply pool of `codeName`; returns what was taken.
-    const have = supply[codeName] || 0
-    const take = Math.min(have, amount)
-    supply[codeName] = have - take
-    if (supply[codeName] <= EPS) delete supply[codeName]
-    return take
-  }
-
-  for (const R of order) {
-    const gross = demand[R] || 0
-    const rec = assigned[R]
-
-    // No recipe (imported / basic / none): import the unmet amount.
-    // All unassigned resources (basic or user-forced) are imports, adjusted
-    // by by-products — there is no separate "inputs" bucket (the spec treats
-    // imports uniformly). `inputs` stays {} for backward-compat with the UI.
-    if (!rec) {
-      const unmet = Math.max(0, gross - (supply[R] || 0))
-      if (unmet > EPS) raw[R] = (raw[R] || 0) + unmet
-      consumeSupply(R, gross) // by-product covering part of demand is used up
+  for (const { item, recipe, output, need, runs } of steps) {
+    if (recipe) involved.add(item)
+    if (!need) continue
+    if (!output) {
+      raw[item] = need
       continue
     }
-
-    // Assigned a recipe.
-    involved.add(R)
-    const out = rec.outputs.find(o => o.codeName === R)
-    if (!out) {
-      // Recipe doesn't actually produce R (shouldn't happen) — treat as import.
-      const unmet = Math.max(0, gross - (supply[R] || 0))
-      if (unmet > EPS) raw[R] = (raw[R] || 0) + unmet
-      consumeSupply(R, gross)
-      continue
-    }
-
-    const taken = consumeSupply(R, gross)        // by-product covering demand
-    const need = Math.max(0, gross - taken)      // remaining to manufacture
-
-    if (need > EPS) {
-      const r = need / out.quantity
-      runs[R] = (runs[R] || 0) + r
-      if (!targetSet.has(R)) intermediate[R] = (intermediate[R] || 0) + need
-      const time = effectiveDuration(rec) * r
-      processes.push({ recipe: rec, runs: r, time, item: R })
-      // Power consumption feeds the Energy demand (consumer before Energy edge).
-      const e = energyMWh(rec) * r
-      if (e < 0 && !opts.energyTarget) demand.Energy = (demand.Energy || 0) - e // accumulate unless seeded
-      // By-products (everything except the primary output R) flow forward.
-      for (const o of rec.outputs) {
-        if (o.codeName === R) continue
-        supply[o.codeName] = (supply[o.codeName] || 0) + r * o.quantity
-      }
-      // Inputs add to later demand.
-      for (const i of rec.inputs) {
-        demand[i.codeName] = (demand[i.codeName] || 0) + r * i.quantity
-      }
-    }
-    // NOTE: a resource whose demand is fully covered by by-products is simply
-    // not recorded in `intermediate` — we must NOT write `intermediate[R] = 0`
-    // here, or the UI would render a spurious "0" row. Targets are excluded
-    // from `intermediate` by the targetSet check inside the `need > EPS` block.
+    if (!Object.hasOwn(targets, item)) intermediate[item] = need
+    processes.push({ recipe, runs, time: effectiveDuration(recipe) * runs, item })
   }
-
-  // Leftover supply => byproducts.
-  for (const [k, v] of Object.entries(supply)) {
+  for (const [k, v] of Object.entries(pass.supply)) {
     if (v > EPS) byproducts[k] = v
   }
+  // User-forced imports are part of raw; keep inputs for the existing API.
+  return { raw, inputs: {}, intermediate, byproducts, processes, involved, assigned }
+}
 
-  return { raw, inputs, intermediate, byproducts, processes, involved, assigned }
+// Standalone evaluation is exactly one pass, including when a seed is supplied.
+export function evaluate (assigned, desired, imported = new Set(), opts = {}) {
+  return solve(assigned, desired, { energyTarget: opts.energyTarget })
 }
 
 // Public entry — compatible with the old resolver.mjs call shape.
@@ -285,27 +259,5 @@ export function resolvePlan (desired, selectedRecipes = {}, imported = new Set()
   const Energy = opts.energyImported !== false ? null
     : selectedRecipes.Energy === undefined ? defaultPowerRecipe() : selectedRecipes.Energy
   const assigned = expandState(desired, { ...selectedRecipes, Energy }, imported)
-  // Size the power plant so it covers ALL consumption, including its own fuel
-  // chain (a power consumer the fixed-order pass would otherwise order after
-  // Energy and omit from the demand). Pass 1 yields the item solution with a
-  // slightly undersized reactor; we then seed Energy's demand with the total
-  // measured consumption and re-evaluate until the reactor size converges.
-  let plan = evaluate(assigned, desired, imported)
-  if (assigned.Energy) {
-    // Four passes still leave measurable deficits with the Advanced Coal Liquefier.
-    // Stop at convergence, with a bound for unsustainable fuel chains.
-    for (let i = 0; i < 32; i++) {
-      let D = 0
-      for (const p of plan.processes) {
-        const e = energyMWh(p.recipe) * p.runs
-        if (e < 0) D += -e
-      }
-      const next = evaluate(assigned, desired, imported, { energyTarget: D })
-      const rPrev = plan.processes.find(p => p.item === 'Energy')?.runs ?? 0
-      const rNext = next.processes.find(p => p.item === 'Energy')?.runs ?? 0
-      plan = next
-      if (Math.abs(rNext - rPrev) < 1e-9) break
-    }
-  }
-  return plan
+  return solve(assigned, desired, { sizeGenerator: !!assigned.Energy })
 }

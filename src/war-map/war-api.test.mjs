@@ -77,6 +77,19 @@ describe('browser War API', () => {
     expect(rollover.labels).not.toBe(named.labels)
   })
 
+  it('keeps co-located distinct markers, deduplicates identical ones and rejects ambiguous names', async () => {
+    const f = fixture()
+    const port = { ...site, iconType:52 }, label = { x:site.x, y:site.y, text:'Harbor' }
+    f.handlers[dynamic] = () => Response.json({lastUpdated:f.time, mapItems:[site,port,{...site,y:.6},port],
+      mapTextItems:[label,{...label,text:'Place'},label]})
+    const reference = { shard:'Able', regions:{ A:{ mapItems:[
+      {...site,name:'Town'}, {...site,name:'Ambiguous',x:site.x+.000009}, {...port,name:'Port'},
+    ] } } }
+    const {mapItems,labels} = (await f.refresh({reference})).regions.A
+    expect(mapItems).toEqual([site,{...port,name:'Port'},{...site,y:.6}])
+    expect(labels.map(l => l.name)).toEqual(['Harbor','Place'])
+  })
+
   it('limits fanout and discards a poll crossing a known phase boundary', async () => {
     const f = fixture()
     f.maps = Array.from({ length: 20 }, (_, i) => `A${i}`)

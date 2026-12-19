@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import Filter from '../components/Filter.vue'
+import TrashIcon from './TrashIcon.vue'
 import { metadata } from '../game-data.mjs'
 import { gameIconUrl } from '../game-icon.mjs'
 import { catalog } from './profiles.mjs'
@@ -117,7 +118,7 @@ function removeMember(index, before, after) {
         <div class="filter-actions">
           <input :value="filter.name" maxlength="40" aria-label="filter name" @change="rename($event.target)"
             @keydown.enter.prevent="$event.target.blur()" @keydown.esc.stop.prevent="$event.target.value = filter.name; $event.target.blur()">
-          <button type="button" aria-label="delete filter" title="delete filter" @click="deleteFilter">×</button>
+          <button type="button" aria-label="delete filter" title="delete filter" @click="deleteFilter"><TrashIcon /></button>
         </div>
         <div class="filter-actions">
           <select v-model="candidate" aria-label="crate to add to filter">
@@ -132,7 +133,7 @@ function removeMember(index, before, after) {
             @keydown.alt.up.prevent="moveMember(i, before)" @keydown.alt.down.prevent="moveMember(i, after)">
             <img :src="gameIconUrl(code)" alt="" width="22" height="22" draggable="false">
             <span class="filter-name" :title="metadata[code].displayName">{{ metadata[code].displayName }}</span>
-            <button type="button" class="remove-member" :aria-label="`remove ${code} from filter`" @click="removeMember(i, before, after)">×</button>
+            <button type="button" class="remove-member" :aria-label="`remove ${code} from filter`" @click="removeMember(i, before, after)"><TrashIcon /></button>
           </div>
           <small v-if="!members.length">drop crates here</small>
         </div>

@@ -1,3 +1,4 @@
+import { structureArmaments } from './vehicle-armaments.mjs'
 import gameEnums from './overrides/game-enums.json' with { type: 'json' }
 
 const KEYS = [
@@ -80,6 +81,8 @@ export function structureDetails(data, dependencies) {
   const { resolveRef, collectProperties } = dependencies
   const props = collectProperties(data, KEYS)
   const out = {}
+  const armaments = structureArmaments(data, dependencies)
+  if (armaments.length) out.armaments = armaments
   const huskData = linkedHusk(props, dependencies)
   if (huskData) out.huskData = huskData
   if (isMask(props.ValidBuildTools)) {

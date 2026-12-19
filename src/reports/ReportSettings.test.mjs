@@ -40,6 +40,30 @@ async function dropAt(target, coords) {
   expect(target.attributes('data-drop-edge')).toBeUndefined()
 }
 
+it.each(['frontline', 'midline'])('updates only the previous and next %s editor rows when hovering', async mode => {
+  const updates = [], targets = []
+  const profile = reactive(defaultProfile(mode))
+  const wrapper = mount(ReportSettings, { props: { mode, profile }, global: { mixins: [{
+    updated() {
+      if (this.$el.classList?.contains('editor-row')) updates.push(this.$el.dataset.code)
+      if (this.$el.classList?.contains('target-count')) targets.push(this.$el.closest('.editor-row')?.dataset.code)
+    },
+  }] } })
+  const [first, second] = wrapper.findAll('.editor-row[data-order-index]')
+  await first.trigger('mouseenter')
+  expect(updates.length).toBe(1)
+  updates.length = 0
+  await second.trigger('mouseenter')
+  expect(updates.sort()).toEqual([first, second].map(row => row.attributes('data-code')).sort())
+  if (mode === 'midline') {
+    targets.length = 0
+    await second.get('.crate-target').setValue('127')
+    expect(targets.length).toBe(1)
+    expect(targets[0]).toBe(second.attributes('data-code'))
+    expect(second.get('.target-count .target').text()).toBe('/ 127')
+  }
+})
+
 it('keeps self-drops inert and moves to either side of a row without an index shift', async () => {
   const { wrapper, profile } = setup()
   for (const clientY of [10, 90]) {
@@ -80,6 +104,59 @@ it('adds unlisted rows at the boundary, unlists without erasing targets or filte
   expect(profile.order).toEqual([A, B])
   expect(profile.targets[D]).toBe(9)
   expect(profile.filters[0].codes).toEqual([A, D])
+})
+
+it.each(['frontline', 'midline'])('previews both directions across the %s unlisted divider without editing the profile until drop', async mode => {
+  const { wrapper, profile } = setup({ mode, order: [A, B] })
+  const listed = wrapper.get(mode === 'frontline' ? '.frontline-group' : '.listed-rows')
+  const unlisted = wrapper.get('.unlisted-rows')
+  const codes = section => section.findAll('.editor-row').filter(node => node.element.style.display !== 'none').map(node => node.attributes('data-code'))
+  const source = unlisted.get(`[data-code="${D}"]`)
+  const original = codes(unlisted)
+  await source.get('.grip').trigger('dragstart')
+  row(wrapper, 0).element.getBoundingClientRect = () => box
+  await row(wrapper, 0).trigger('dragover', { clientY: 10 })
+  expect(codes(listed)).toEqual([D, A, B])
+  expect(source.element.isConnected).toBe(true)
+  expect(source.isVisible()).toBe(false)
+  await row(wrapper, 0).trigger('dragover', { clientY: 90 })
+  expect(codes(listed)).toEqual([A, D, B])
+  expect(profile.order).toEqual([A, B])
+  await listed.get('.preview').trigger('drop')
+  expect(profile.order).toEqual([A, D, B])
+  expect(wrapper.find('.preview').exists()).toBe(false)
+
+  const handle = grip(wrapper, 1)
+  await handle.trigger('dragstart')
+  await unlisted.trigger('dragover')
+  expect(codes(unlisted)).toEqual(original)
+  expect(codes(listed)).toEqual([A, B])
+  expect(profile.order).toEqual([A, D, B])
+  await handle.trigger('dragend')
+  expect(codes(listed)).toEqual([A, D, B])
+  expect(codes(unlisted)).not.toContain(D)
+  await handle.trigger('dragstart')
+  await unlisted.trigger('dragover')
+  await unlisted.get('.preview').trigger('drop')
+  expect(profile.order).toEqual([A, B])
+  expect(codes(unlisted)).toEqual(original)
+})
+
+it('clears an insertion preview over invalid targets and copies to filters without listing', async () => {
+  const { wrapper, profile } = setup({ order: [A] })
+  const source = line(wrapper, D)
+  await source.trigger('dragstart')
+  await wrapper.get('.drop-zone').trigger('dragover')
+  expect(source.isVisible()).toBe(false)
+  await wrapper.get('.unlisted-rows').trigger('dragover')
+  expect(source.isVisible()).toBe(true)
+  expect(wrapper.find('.preview').exists()).toBe(false)
+  await row(wrapper, 0).trigger('dragover')
+  await category(wrapper).trigger('dragover')
+  expect(wrapper.find('.preview').exists()).toBe(false)
+  await category(wrapper).trigger('drop')
+  expect(profile.filters[0].codes).toContain(D)
+  expect(profile.order).toEqual([A])
 })
 
 it('reorders and removes an existing separator and drops a fresh separator between rows', async () => {
@@ -360,10 +437,11 @@ it('releases focused targets after listing a crate without erasing its value', a
 })
 
 
-it.each([true, false])('unlists only opposing uniforms in the default frontline profile (warden: %s)', warden => {
+it.each([true, false])('unlists opposing uniforms and faction-specific additions in the default frontline profile (warden: %s)', warden => {
   const { order } = loadProfiles('frontline')[warden ? 'warden' : 'colonial'].entries[0].profile
   const enemy = warden ? 'C' : 'W'
-  expect(order).toEqual(frontlineOrder.filter(code => !code?.endsWith(`Uniform${enemy}`)))
+  const unlisted = warden ? ['ATRPGShortC'] : ['ATRPGUtilityW', 'ATRocketAmmo', 'MortarAT', 'MortarAmmoAT']
+  expect(order).toEqual(frontlineOrder.filter(code => !code?.endsWith(`Uniform${enemy}`) && !unlisted.includes(code)))
   const own = warden ? 'W' : 'C'
   expect(order[order.indexOf(`MedicUniform${own}`) + 1]).toBe(`ArmourMedicUniform${own}`)
   expect(defaultFormula(`ArmourMedicUniform${own}`, warden)).toBe('1 * targetShirts / 100')
@@ -378,7 +456,7 @@ it('keeps all 16 frontline columns and uses unlisted items only as drag sources'
   const groups = wrapper.findAll('.frontline-group')
   expect(groups).toHaveLength(16)
   expect(wrapper.findAll('button.column-stat')).toHaveLength(16)
-  expect(wrapper.findAll('button.column-stat').filter(s => s.text() === '+ stat')).toHaveLength(9)
+  expect(wrapper.findAll('button.column-stat').filter(s => s.text() === '+ stat')).toHaveLength(8)
   expect(groups.map(codes)).toEqual(rowGroups(order))
   const unlisted = wrapper.get('.unlisted-rows')
   expect(codes(unlisted).sort()).toEqual(catalog.frontline.filter(code => !order.includes(code)).sort())
@@ -399,8 +477,11 @@ it('keeps all 16 frontline columns and uses unlisted items only as drag sources'
 })
 
 it('previews filled and empty stats on hover without closing a focused draft or swallowing the first click', async () => {
-  const { wrapper } = setup({ mode:'frontline', order:[A,null,C] })
+  const { wrapper, profile } = setup({ mode:'frontline', order:[A,null,C] })
+  profile.stats[1] = { text:'', formula:'' }
+  await nextTick()
   const [first, second] = wrapper.findAll('.stat-editor')
+  expect(second.get('button').text()).toBe('+ stat')
   await first.trigger('mouseenter')
   expect(first.find('.stat-fields').exists()).toBe(true)
   await first.trigger('mouseleave')
@@ -546,7 +627,8 @@ it('moves between frontline columns, preserves empty drop targets and keeps pref
   const { wrapper, profile } = setup({ mode: 'frontline', order: [A, null, B, C] })
   await row(wrapper, 0).get('textarea').setValue('42')
   await row(wrapper, 0).get('.zero input').setValue(false)
-  expect(row(wrapper, 0).findAll('button').map(b => b.text())).toEqual(['×'])
+  expect(row(wrapper, 0).findAll('button')).toHaveLength(1)
+  expect(row(wrapper, 0).find('button[aria-label^="unlist "] svg[aria-hidden="true"]').exists()).toBe(true)
   await row(wrapper, 0).get('.item').trigger('keydown', { key:'ArrowDown', altKey:true })
   expect(profile.order).toEqual([null, A, B, C])
   expect(document.activeElement).toBe(row(wrapper, 1).get('.item').element)

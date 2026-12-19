@@ -15,7 +15,7 @@ const report = (id, x, owner, kind = 'town') => ({ id, kind, owner, at:1, name:`
 const reports = [report(1,.44,'WARDENS'), report(2,.55,'COLONIALS','relic'), report(3,.5,'NONE')]
 const record = sites => new Map([[hex.id, { sites, WARDENS:1, COLONIALS:1, NONE:1, unknown:0 }]])
 const props = { atlas, observations:record(reports), cursor:864000, hasRegional:true,
-  casualties:{ regions:{ [hex.id]:[pair,rate] }, fresh:true }, modernArt:true, improved:true, rdz:true }
+  casualties:{ regions:{ [hex.id]:[pair,rate] }, fresh:true }, modernArt:true, rdz:true }
 const zoomToDetails = async wrapper => {
   const surface = wrapper.get('.surface')
   await surface.trigger('keydown', { key:'+' })
@@ -29,11 +29,11 @@ it('uses present terrain, reported cell classes, typography, heat and marker siz
     return { ...site.coordinates, px, py, i:site.id, name:site.name, teamId:site.owner,
       iconType:site.kind === 'relic' ? 45 : 56, flags:0, category:'base' }
   })
-  const present = mount(MapCanvas, { props:{ atlas, regions:[{ ...hex, sites:liveSites, casualties:pair, casualtyRate:rate }], layer:'all', improved:true, rdz:true } })
+  const present = mount(MapCanvas, { props:{ atlas, regions:[{ ...hex, sites:liveSites, casualties:pair, casualtyRate:rate }], layer:'all', rdz:true } })
   const replay = mount(ReplayMap, { props })
   const attr = (w, selector, name) => w.findAll(selector).map(e => e.attributes(name))
   expect(attr(replay,'.surface','viewBox')).toEqual(attr(present,'.surface','viewBox'))
-  expect(replay.find('.foxholestats-hd image').exists()).toBe(true)
+  expect(replay.get('.terrain-art image').attributes('href')).toBe('/map/terrain/overview.webp')
   expect(attr(replay,'.terrain-art image','href')).toEqual(attr(present,'.terrain-art image','href'))
   expect(replay.get('.rdz-band').attributes('d')).toBe(present.get('.rdz-band').attributes('d'))
   expect(replay.get('.casualty-count').text()).toBe(present.get('.casualty-count').text())
@@ -42,18 +42,62 @@ it('uses present terrain, reported cell classes, typography, heat and marker siz
   expect(attr(replay,'.subhex','class')).toEqual(attr(present,'.subhex','class'))
   expect(attr(replay,'.subhex','style')).toEqual([undefined, undefined, undefined])
   await replay.get('.hex').trigger('click')
+  expect(replay.emitted('region')).toEqual([[hex.id]])
   expect(replay.find('.site').exists()).toBe(false)
   expect(replay.find('.subhex.highlight').exists()).toBe(false)
   await zoomToDetails(present)
   await zoomToDetails(replay)
   expect(attr(replay,'.surface','viewBox')).toEqual(attr(present,'.surface','viewBox'))
-  expect(attr(replay,'.foxholestats-hd image','href')).toEqual(attr(present,'.foxholestats-hd image','href'))
+  expect(attr(replay,'.terrain-detail','href')).toEqual(['/map/terrain/TestHex.webp'])
+  expect(attr(replay,'.terrain-art image','href')).toEqual(attr(present,'.terrain-art image','href'))
   expect(attr(replay,'.site','transform')).toEqual(attr(present,'.site','transform'))
   expect(attr(replay,'.site-icon','href')).toEqual(attr(present,'.site-icon','href'))
   expect(attr(replay,'.site-icon','width')).toEqual(attr(present,'.site-icon','width'))
   expect(replay.findAll('.site')).toHaveLength(3)
   present.unmount()
   replay.unmount()
+})
+
+it('uses the same passive, detail-only positions and period artwork on both history canvases', async () => {
+  const terrain = {TestHex:'/replay/terrain/0123456789abcdef.webp'}
+  const positions = new Map([[hex.id,[{px:100,py:height/2,iconType:17,region:hex.id,name:'Refinery'}]]])
+  const history = {...props,terrain,positions,modernArt:false}
+  const regions = [{...hex,sites:[],labels:[]}]
+  for (const w of [mount(ReplayMap,{props:history}),mount(MapCanvas,{props:{atlas,regions,history,layer:'all'}})]) {
+    expect(w.findAll('.terrain-art image').map(n=>n.attributes('href'))).toEqual([terrain.TestHex])
+    expect(w.find('.historical-positions').exists()).toBe(false)
+    const cells = w.findAll('.subhex').length
+    await zoomToDetails(w)
+    const markers = w.get('.historical-positions')
+    expect(markers.attributes('pointer-events')).toBe('none')
+    expect(markers.get('image').attributes('href')).toBe('/map/site-icons/MapIconManufacturing.png')
+    expect(markers.find('.site').exists()).toBe(false)
+    expect(w.findAll('.subhex')).toHaveLength(cells)
+    w.unmount()
+  }
+})
+
+it('culls historical icons at the same padded edge and refreshes them on pan and source changes', async () => {
+  const history = { ...props, positions:new Map() }
+  for (const w of [mount(ReplayMap,{props:history}),mount(MapCanvas,{props:{atlas,regions:[{...hex,sites:[],labels:[]}],history,layer:'all'}})]) {
+    await zoomToDetails(w)
+    const surface = w.get('.surface')
+    const [left,,width] = surface.attributes('viewBox').split(' ').map(Number)
+    const scale = 800 / width
+    const edge = left + width + 1.65 / scale * (Math.min(7, 4 + scale * .65) + 2)
+    const sites = [edge-.01, edge+.01].map((px,i) => ({px,py:hex.cy,region:hex.id,iconType:17,name:`Industry ${i}`}))
+    const update = positions => w.setProps(w.props('history') ? {history:{...history,positions}} : {positions})
+    const icons = () => w.findAll('.historical-positions image')
+    await update(new Map([[hex.id,sites]]))
+    expect(icons()).toHaveLength(1)
+    const first = icons()[0].element
+    await surface.trigger('keydown', { key:'ArrowRight' })
+    expect(icons()).toHaveLength(2)
+    expect(icons()[0].element).toBe(first)
+    await update(null)
+    expect(icons()).toHaveLength(0)
+    w.unmount()
+  }
 })
 
 it('fades only confirmed takeovers on the replay clock, without resetting on upgrades', async () => {
@@ -73,6 +117,7 @@ it('keeps unified archive hexes passive while preserving keyboard camera control
   const replay = mount(ReplayMap, { props:{ ...props, minimal:true, modernArt:false } })
   const surface = replay.get('.surface')
   const pose = surface.attributes('viewBox')
+  expect(surface.find('.terrain-art').exists()).toBe(false)
   const tile = surface.get('.hex')
   expect(tile.attributes('role')).toBe('img')
   expect(tile.attributes('aria-label')).toContain(hex.name)
@@ -96,7 +141,7 @@ it('keeps unified archive hexes passive while preserving keyboard camera control
   replay.unmount()
 })
 
-it('keeps archive-only states distinct and never exposes shading anchors as reports or search hits', async () => {
+it('keeps archive-only states distinct and keeps shading anchors out of search results', async () => {
   const missing = { ...hex, id:'GapHex', cx:250, cy:height }
   const disabled = { ...missing, id:'DisabledHex', cx:400, cy:height/2, status:'disabled' }
   const estimated = { ...report(5,.56,'COLONIALS'), region:hex.id, name:'Unreported anchor', owner:null }
@@ -119,7 +164,6 @@ it('keeps archive-only states distinct and never exposes shading anchors as repo
   expect(replay.find('.subhex.neutral').exists()).toBe(true)
   expect(replay.find('[data-region="GapHex"] .hex-fill.missing').exists()).toBe(true)
   expect(replay.find('[data-region="DisabledHex"].disabled .subhex').exists()).toBe(false)
-  expect(replay.get('.region-details').text()).not.toContain('Unreported anchor')
   await replay.get('input[type=search]').setValue('Unreported anchor')
   expect(replay.get('.results').text()).toContain('no matching')
   await replay.get('input[type=search]').setValue('Site 2')

@@ -23,6 +23,7 @@ import { hitCounts, linearBlastImpact } from '../hit-counts.mjs';
 import { buildImpactProfiles } from './projectile-impact.mjs';
 import { positionsInventory } from '../data/positions-inventory.js';
 import { positionsStockpile } from '../data/positions-stockpile.js';
+import { addResourceFields, worldStructure } from './world-structures.mjs';
 import { structureDetails } from './structure-details.mjs';
 import { itemDetails } from './item-details.mjs';
 import { collectTransportUnits } from './transport-units.mjs';
@@ -59,7 +60,7 @@ const OUTPUT_METADATA = path.join(outputData, 'metadata.json');
 const gameBuild = fs.existsSync(EXPORTS_ROOT + 'game-build.json') ? readJSON(EXPORTS_ROOT + 'game-build.json') : null;
 const OUTPUT_RECIPES = path.join(outputData, 'recipes.json');
 
-const iconCoverage = createIconCoverage({ exportsRoot: EXPORTS_ROOT, iconsDir: path.join(scratch, 'icons') });
+const iconCoverage = createIconCoverage({ exportsRoot: EXPORTS_ROOT, siteIconsDir: path.join(project, 'public/map/site-icons'), iconsDir: path.join(scratch, 'icons') });
 
 function readJSON(path) {
   return JSON.parse(fs.readFileSync(path, 'utf-8'));
@@ -468,7 +469,7 @@ const EXCLUDE_DIRS = new Set([
 const SKIP_FILES = new Set(['BPRareMaterialsPickup.json']);
 
 const CORE_KEYS = [
-  'CodeName', 'DisplayName', 'Description', 'Icon',
+  'CodeName', 'DisplayName', 'Description', 'Icon', 'BaseStructureClass',
   'FactionVariant', 'TechID', 'Encumbrance', 'EquipmentSlot',
   'ItemCategory', 'ItemProfileType', 'ItemFlagsMask',
   'SubTypeIcon',
@@ -564,18 +565,20 @@ for (const dir of SEARCH_DIRS) {
 
     const raw = collectProperties(data, CORE_KEYS);
     const codeName = raw.CodeName;
-    if (!codeName || !raw.DisplayName?.SourceString || !raw.Icon?.ObjectPath) continue;
+    const world = dir === 'Structures/' && worldStructure(data, raw, structureData[codeName]);
+    if (!codeName || !raw.DisplayName?.SourceString || (!raw.Icon?.ObjectPath && !world)) continue;
     const description = raw.Description?.SourceString || null;
     // Some real ammo pickups ship without description text. Both dynamic tables
-    // identify these as inventory ammo; other actors still need a description.
-    if (!description && !(dir === 'ItemPickups/' && Object.hasOwn(itemData, codeName) && Object.hasOwn(ammoData, codeName))) continue;
+    // identify these as inventory ammo. World actors are verified separately.
+    if (!description && !world && !(dir === 'ItemPickups/' && Object.hasOwn(itemData, codeName) && Object.hasOwn(ammoData, codeName))) continue;
 
     let itemType = 'item';
     if (relPath.startsWith('Vehicles/')) itemType = 'vehicle';
     else if (relPath.startsWith('Structures/')) itemType = 'structure';
 
     const item = {
-      displayName: raw.DisplayName.SourceString,
+      displayName: world?.displayName ?? raw.DisplayName.SourceString,
+      ...(world && { worldStructure: true, bridge: world.bridge }),
       description,
       itemType,
     };
@@ -1033,7 +1036,8 @@ for (const dir of SEARCH_DIRS) {
     metadata[codeName] = item;
     if (itemType === 'vehicle' && item.airData) aircraftPartsByPlane.set(codeName, extractAircraftParts(data));
 
-    iconCoverage.register(codeName, {icon: raw.Icon.ObjectPath, subtype: raw.SubTypeIcon?.ResourceObject?.ObjectPath ?? subTypeIcons[codeName]});
+    if (raw.Icon?.ObjectPath) iconCoverage.register(codeName, { icon: raw.Icon.ObjectPath, subtype: raw.SubTypeIcon?.ResourceObject?.ObjectPath ?? subTypeIcons[codeName] });
+    else if (world.icon) iconCoverage.register(codeName, world.icon);
   }
 }
 
@@ -1597,6 +1601,8 @@ for (const facility of Object.values(facilities)) {
     if (r.requires) r.requires = canon(r.requires);
   }
 }
+const resources = extractResourceFields({ blueprintsRoot: GAME_DATA, resolveRef, metadata });
+addResourceFields(resources, { metadata, iconCoverage, resolveRef });
 const iconAudit = await iconCoverage.finish({ metadata, recipes: recipesOutput, extraGroups: { csvPosition: [...positionsInventory, ...positionsStockpile] } });
 if (process.env.FOXHOLE_ICON_AUDIT) fs.writeFileSync(process.env.FOXHOLE_ICON_AUDIT, JSON.stringify(iconAudit, null, 2));
 const unresolved = Object.entries(iconAudit.coverage).flatMap(([group, v]) => Object.keys(v.missing).map(k => `${group}: ${k}`));
@@ -1609,7 +1615,7 @@ fs.writeFileSync(path.join(outputData, 'missing.txt'), ['# Unresolved source ref
 fs.writeFileSync(path.join(outputData, 'damage-payloads.json'), JSON.stringify({ gameBuild, blastPayloads }, null, 2));
 // Keep global definitions and unbound component profiles separate from catalog pages.
 for (const [file, records] of Object.entries({
-  'resource-fields': extractResourceFields({ blueprintsRoot: GAME_DATA, resolveRef, metadata }),
+  'resource-fields': resources,
   world: worldDetails({ resolveRef }),
   definitions: {
     ...catalogDefinitions({ resolveRef }), factoryOperations: factoryDefinitions({ resolveRef }),

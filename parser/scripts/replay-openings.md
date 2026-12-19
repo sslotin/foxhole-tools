@@ -14,7 +14,13 @@ reconstructed by these points.
   geography only; its later factions and flags are never used. Direct SVGs cover Able
   WC128, WC132–133, and WC141–142. The first chart counters corroborate rendered faction
   totals for WC128, WC132, WC133 and WC141. WC132 is a later replacement and its exact capture
-  instant is unknown.
+  instant is unknown. A name match does not establish that the base stayed in place.
+  The later coordinates must fit both original SVG pixel bins (341 × 296 local frame).
+  Nine matches do not: Scarlethold in WC128/132/133, and Leiri Hermanni, Windburn Landing
+  and Syrinx Pass in WC132/133. No same-war full-precision marker is pinned for these.
+  Their `positionSource` is `svg-bin-center`, with `approximate: true`; error from
+  quantization is at most half a source pixel per axis. The other coordinates remain
+  compatible with the rendering, not independently proven to subpixel precision.
 - **Area:** in the developer-published opening raster, sample faction tint around a named
   anchor. Registration is the matching classic or Airborne atlas footprint; each historical
   anchor is tied to a same-era SVG marker, but its team is ignored. The classic SVG
@@ -27,6 +33,14 @@ reconstructed by these points.
   or neutral labels. These controls are not proof for unclassified points or absent regions.
   The result represents configured subhex fill at the sampled position, not whether a base
   was built or held there. It must not be used to seed event replay.
+  Approximate marker centers are never copied into other wars. For displaced sites,
+  a unique same-kind, same-region marker from the selected war's archived map can
+  corroborate the old SVG bin. `positionSource: same-war-map` identifies 22 such
+  full-precision samples (Able WC119–127, WC129–131, WC134–136; Charlie WC15/20).
+  Only coordinates come from these captures. Re-sampling the opening image at those
+  points leaves Scarlethold in WC119–121/123–124 and Windburn Landing in WC134
+  unclassified. Elsewhere the calibrated snapshot positions remain reference samples,
+  not claims of a precise same-war location.
 - **Earlier rasters:** register map crops separately. Terrain landmarks resolve an axis-aligned
   transformation to the classic WC128 or Airborne WC138 reference raster. Inliers for WC96–124
   range from about 1,000 to 2,100; WC139 and WC140 match about 185 and 980 respectively, with
@@ -72,7 +86,11 @@ not evidence of the pre-game configuration or a base ownership seed.
 `replay-openings-sources.json` specifies image URLs and SHA-256 digests, exact raster frames,
 anchor captures, and any excluded regions. Keep the downloaded original image bytes under
 `tmp/replay-openings/`. The public atlas, snapshot, and current terrain tiles are hash-pinned
-inputs as well. NumPy and Pillow are required only for offline raster classification.
+inputs as well. The same-war cross-check uses `replay-resources.py` and the archived
+HTML captures pinned in `replay-resources.sources.json` (Able WC119–127, WC129–131,
+WC134–138 and Charlie WC15/20); place them at the listed paths. Replay start times
+come from `public/replay/manifest.json`. NumPy and Pillow are required only for offline
+raster classification.
 
 ```sh
 python3 parser/scripts/replay-openings.py --output-dir tmp/replay-openings/derived

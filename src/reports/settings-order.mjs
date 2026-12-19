@@ -1,4 +1,4 @@
-import { getCurrentScope, nextTick, onScopeDispose } from 'vue'
+import { getCurrentScope, nextTick, onScopeDispose, shallowRef } from 'vue'
 import { metadata } from '../game-data.mjs'
 
 export const sorted = codes => [...codes].sort((a, b) => metadata[a].displayName.localeCompare(metadata[b].displayName))
@@ -41,6 +41,14 @@ function scrollSpeed(y, top, bottom) {
 // Only a drag that began in this editor is ours. Leave file drops to the importer.
 export function settingsDrag(editor) {
   let item, edge, root, totals, point, frame, lastFrame, scrolled
+  const preview = shallowRef(null)
+  function previewAt(zone, boundary) {
+    if (preview.value?.zone === zone && preview.value?.boundary === boundary) return
+    preview.value = zone ? { zone, boundary, code: item.code, from: item.from } : null
+  }
+  function checkPreview(target) {
+    if (preview.value && !preview.value.zone.contains(target)) previewAt(null)
+  }
   function stopScroll() {
     if (frame !== undefined) cancelAnimationFrame(frame)
     point = frame = lastFrame = undefined
@@ -86,6 +94,7 @@ export function settingsDrag(editor) {
     if (target) {
       const { node, speed, hit } = target
       if (edge && !edge.contains(hit)) clearEdge()
+      checkPreview(hit)
       const before = node.scrollTop
       node.scrollBy({ top: Math.sign(speed) * Math.max(1, Math.abs(speed * elapsed)), behavior: 'instant' })
       if (node.scrollTop !== before) {
@@ -98,6 +107,7 @@ export function settingsDrag(editor) {
     lastFrame = undefined
   }
   function track(event) {
+    checkPreview(event.target)
     if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return
     point = [event.clientX, event.clientY]
     frame ??= requestAnimationFrame(tick)
@@ -130,6 +140,7 @@ export function settingsDrag(editor) {
     if (!relatedTarget && ((!x && !y) || !document.elementFromPoint(x, y))) {
       stopScroll()
       clearEdge()
+      previewAt(null)
     }
   }
   function clearEdge() {
@@ -150,6 +161,7 @@ export function settingsDrag(editor) {
     item = root = totals = null
     scrolled = false
     clearEdge()
+    previewAt(null)
   }
   if (getCurrentScope()) onScopeDispose(end)
   function start(event, value) {
@@ -183,7 +195,7 @@ export function settingsDrag(editor) {
     end()
     return dropped
   }
-  return { get item() { return item }, start, over, leave, finish, end, clearEdge }
+  return { get item() { return item }, get preview() { return preview.value }, previewAt, start, over, leave, finish, end, clearEdge }
 }
 
 // The insertion preview already moved the destination. Animate only the remaining

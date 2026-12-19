@@ -41,10 +41,10 @@ function rail(props, mobile = false) {
 }
 
 it('pins both selected captures at narrow widths and distinguishes repeated exports within a minute', async () => {
-  const scans = [scan('target', 1), scan('reference', 2), scan('latest', 3), scan('new', 4)]
-  const { wrapper, width } = rail({ scans: scans.slice(0, 3), targetIds: ['target'], sourceIds: ['reference'] }, true)
+  const scans = [scan('target', 1), scan('reference', 2), ...[3,4,5,6].map(i => scan(`${i}`, i)), scan('new', 7)]
+  const { wrapper, width } = rail({ scans: scans.slice(0, 6), targetIds: ['target'], sourceIds: ['reference'] }, true)
   await width(160)
-  expect(times(wrapper)).toEqual(['reference', 'target'])
+  expect(times(wrapper)).toEqual(['6', '5', '4', 'reference', 'target'])
   expect(time(wrapper, 'target').text()).toContain('09:44:11')
   expect(time(wrapper, 'reference').text()).toContain('09:44:12')
   expect(time(wrapper, 'target').classes()).toContain('target')
@@ -52,7 +52,7 @@ it('pins both selected captures at narrow widths and distinguishes repeated expo
   expect(time(wrapper, 'reference').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12 (timezone unknown), reference')
   expect(trigger(wrapper).attributes('aria-label')).toBe('show more scans (1)')
   await wrapper.setProps({ scans, targetIds: ['new'] })
-  expect(times(wrapper)).toEqual(['new', 'reference'])
+  expect(times(wrapper)).toEqual(['new', '6', '5', '4', 'reference'])
   expect(time(wrapper, 'new').attributes('aria-pressed')).toBe('true')
 })
 
@@ -63,7 +63,7 @@ it.each(['frontline', 'midline'])('filters %s groups by location and midline sto
   const other = scan('other', 3, { csv: csv.replace('Kalokai', 'Origin').replace('Baccae Ridge', 'Finis').replace(' - Public - ', ' - First Reserve - ') })
   const { wrapper } = rail({ mode, scans: [local, shared, other], targetIds: ['local'], shared: false })
   const input = wrapper.get('input[type=search]')
-  expect(input.attributes('placeholder')).toBe(mode === 'frontline' ? 'search bases' : 'search stockpiles')
+  expect(input.attributes('placeholder')).toBe(mode === 'frontline' ? '3 scans in 3 bases' : '3 scans in 3 depots')
   await input.setValue('  rIDGe ')
   expect(times(wrapper)).toEqual(['shared', 'local'])
   expect(wrapper.get('.shared-scans').find('.remove').exists()).toBe(false)
@@ -84,23 +84,55 @@ it.each(['frontline', 'midline'])('filters %s groups by location and midline sto
   expect(wrapper.emitted('select')).toBeUndefined()
 })
 
-it('shows four timeline rows with one heading per date before older history', async () => {
+it('reuses visible crate totals and heading sizes across selection changes, but follows edits and replacement inventories', async () => {
+  const row = scan('stock', 1, { csv: stockCSV })
+  const read = vi.fn(() => 21)
+  const items = { 'SoldierSupplies-crated': { get count() { return read() } } }
+  const scans = Array.from({ length: 8 }, (_, i) => ({ ...row, id: String(i), savedAt: savedAt + i,
+    report: { ...row.report, items } }))
+  const profile = { order: ['SoldierSupplies'], hiddenCrates: [] }
+  const { wrapper, width } = rail({ mode: 'midline', scans, profile })
+  const count = id => time(wrapper, id).get('.scan-crates').text()
+  const measure = vi.fn(() => 150)
+  Object.defineProperty(wrapper.get('.site-meta').element.parentElement, 'clientWidth', { get: measure })
+  await width(170)
+  expect(measure).toHaveBeenCalled()
+  measure.mockClear()
+  read.mockClear()
+  await wrapper.setProps({ targetIds: ['7'], sourceIds: ['6'] })
+  await wrapper.setProps({ profile: { ...profile, targetShirtCrates: 300 } })
+  expect(count('7')).toBe('21c')
+  expect(read).not.toHaveBeenCalled()
+  await trigger(wrapper).trigger('click')
+  expect(read).toHaveBeenCalledTimes(3)
+  expect(measure).not.toHaveBeenCalled()
+  await wrapper.setProps({ profile: { ...profile, hiddenCrates: ['SoldierSupplies'] } })
+  expect(count('7')).toBe('0c')
+  await wrapper.setProps({ profile, scans: scans.map(s => s.id !== '7' ? s : { ...s,
+    report: { ...s.report, items: { 'SoldierSupplies-crated': { count: 8 } } } }) })
+  expect(count('7')).toBe('8c')
+  expect(count('6')).toBe('21c')
+  expect(measure).toHaveBeenCalled()
+})
+
+it('shows five timeline rows with one heading per date before older history', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 11, 12))
-  const scans = [1,2,3,4,5].map(i => scan(`${i}`, i))
-  scans[3].exportedAt = '2026.12.08-14.00.00'
-  scans[4].exportedAt = '2026.12.08-14.00.05'
+  const scans = [1,2,3,4,5,6].map(i => scan(`${i}`, i))
+  scans[4].exportedAt = '2026.12.08-14.00.00'
+  scans[5].exportedAt = '2026.12.08-14.00.05'
   const { wrapper } = rail({ scans })
-  expect(times(wrapper)).toEqual(['5','4','3','2'])
+  expect(wrapper.get('.scan-filter input').attributes('placeholder')).toBe('6 scans in 1 base')
+  expect(times(wrapper)).toEqual(['6','5','4','3','2'])
   expect(wrapper.findAll('.scan-date').map(el => el.text())).toEqual(['Tue Dec 8','Mon Dec 7'])
   expect(trigger(wrapper).attributes('aria-label')).toBe('show older scans')
   await trigger(wrapper).trigger('click')
-  expect(times(wrapper)).toEqual(['5','4','3','2','1'])
+  expect(times(wrapper)).toEqual(['6','5','4','3','2','1'])
   expect(wrapper.findAll('.scan-date').map(el => el.text())).toEqual(['Tue Dec 8','Mon Dec 7'])
 })
 
 it('keeps the disclosure before the revealed history and preserves focus while expanding and collapsing', async () => {
-  const { wrapper, width } = rail({ scans: [scan('old', 1), scan('middle', 2), scan('new', 3)] }, true)
+  const { wrapper, width } = rail({ scans: [scan('old', 1), ...[2,3,4,5,6].map(i => scan(`${i}`, i))] }, true)
   await width(190)
   const toggle = trigger(wrapper)
   toggle.element.focus()
@@ -115,14 +147,14 @@ it('keeps the disclosure before the revealed history and preserves focus while e
   expect(toggle.element.nextElementSibling.querySelector('.time-box')).toBe(time(wrapper, 'old').element)
   expect(scroller.scrollTop).toBe(90)
   await toggle.trigger('click')
-  expect(times(wrapper)).toEqual(['new', 'old'])
+  expect(times(wrapper)).toEqual(['6', '5', '4', '3', 'old'])
   expect(toggle.attributes('aria-expanded')).toBe('false')
   expect(document.activeElement).toBe(toggle.element)
 })
 
 it('supports normal button activation, alternate activation, and a focus fallback if deselection hides the timestamp', async () => {
   const oldest = scan('old', 1)
-  const { wrapper, width } = rail({ scans: [oldest, scan('middle', 2), scan('new', 3)], sourceIds: ['old'] }, true)
+  const { wrapper, width } = rail({ scans: [oldest, ...[2,3,4,5,6].map(i => scan(`${i}`, i))], sourceIds: ['old'] }, true)
   await width(190)
   const selected = time(wrapper, 'old')
   await selected.trigger('click')
@@ -133,7 +165,7 @@ it('supports normal button activation, alternate activation, and a focus fallbac
   expect(wrapper.emitted('select')).toEqual([[oldest, false], ...Array.from({ length: 3 }, () => [oldest, true])])
 
   await wrapper.setProps({ sourceIds: [] })
-  expect(times(wrapper)).toEqual(['new', 'middle'])
+  expect(times(wrapper)).toEqual(['6', '5', '4', '3', '2'])
   // Use native focus on a pinned old scan, then drive the actual select/props contract.
   await wrapper.setProps({ sourceIds: ['old'], onSelect: () => wrapper.setProps({ sourceIds: [] }) })
   time(wrapper, 'old').element.focus()
@@ -179,8 +211,8 @@ it.each(['frontline', 'midline'])('keeps long-press selection without mouse or k
 })
 
 it('puts shared history above local history and expands matching sites independently', async () => {
-  const shared = [1, 2, 3].map(i => ({ ...scan(`shared:${i - 1}`, i), shared: true }))
-  const local = [4, 5, 6].map(i => scan(`local-${i}`, i))
+  const shared = [1, 2, 3, 4, 5, 6].map(i => ({ ...scan(`shared:${i - 1}`, i), shared: true }))
+  const local = [1, 2, 3, 4, 5, 6].map(i => scan(`local-${i}`, i))
   const { wrapper } = rail({ scans: [...local, ...shared], shared: false }, true)
   await nextTick()
   const panel = wrapper.get('.scan-groups > .shared-scans:first-child')
@@ -188,14 +220,14 @@ it('puts shared history above local history and expands matching sites independe
   expect(panel.attributes('aria-label')).toBe('shared')
   expect(panel.get('.shared-label').text()).toBe('shared')
   expect(panel.findAll('.scan-group')).toHaveLength(1)
-  expect(times(panel)).toEqual(['shared:2', 'shared:1'])
-  expect(times(localGroup)).toEqual(['local-6', 'local-5'])
+  expect(times(panel)).toEqual(shared.slice(1).reverse().map(s => s.id))
+  expect(times(localGroup)).toEqual(local.slice(1).reverse().map(s => s.id))
   await trigger(panel).trigger('click')
-  expect(times(panel)).toEqual(['shared:2', 'shared:1', 'shared:0'])
+  expect(times(panel)).toEqual(shared.map(s => s.id).reverse())
   expect(trigger(localGroup).attributes('aria-expanded')).toBe('false')
   await trigger(localGroup).trigger('click')
   await trigger(panel).trigger('click')
-  expect(times(localGroup)).toEqual(['local-6', 'local-5', 'local-4'])
+  expect(times(localGroup)).toEqual(local.map(s => s.id).reverse())
   expect(trigger(panel).attributes('aria-expanded')).toBe('false')
   await wrapper.setProps({ scans: local })
   expect(wrapper.find('.shared-scans').exists()).toBe(false)
@@ -249,6 +281,15 @@ it('keeps local save times distinct from export wall time and separates independ
   expect(time(wrapper, 'undated').text()).toContain('23:19')
   expect(time(wrapper, 'undated').attributes('aria-label')).toBe('saved 2026-12-08 23:19:01, target')
   expect(time(wrapper, 'dated').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12 (timezone unknown)')
+})
+
+it('keeps partial legacy labels separate when removing a location', async () => {
+  const scans = [{}, { shard: 'able' }, { shard: 'baker' }, { war: '142' }].map((scope, i) =>
+    scan(String(i), i, { csv: stockCSV, scope }))
+  const { wrapper } = rail({ mode: 'midline', scans, shared: false })
+  expect(wrapper.get('.scan-filter input').attributes('placeholder')).toBe('4 scans in 4 depots')
+  await wrapper.get('.remove-base').trigger('click')
+  expect(wrapper.emitted('remove')[0][0].map(s => s.id)).toEqual(['3'])
 })
 
 it('keeps long named stockpiles grouped, with manual scopes and changed labels separated', async () => {
@@ -428,7 +469,7 @@ it.each([false, true])('reveals a repeat on mount and replays its flash without 
   expect(wrapper.find('.repeat-flash').exists()).toBe(false)
   await wrapper.setProps({ repeat: null })
   expect(wrapper.find('.repeat-flash').exists()).toBe(false)
-  expect(times(wrapper)).toEqual(mobile ? ['new', 'middle'] : ['new', 'middle', 'old'])
+  expect(times(wrapper)).toEqual(['new', 'middle', 'old'])
 })
 
 it('treats a short tap on the count like the timestamp, without opening details', async () => {
@@ -462,15 +503,15 @@ it('shows compact stockpile counts, seconds and dates starting at local midnight
 })
 
 it('pins all selected stockpile scans and deletes the whole group even when collapsed or filtered', async () => {
-  const scans = [1, 2, 3, 4, 5].map(i => scan(`${i}`, i, { csv: stockCSV }))
+  const scans = [1, 2, 3, 4, 5, 6].map(i => scan(`${i}`, i, { csv: stockCSV }))
   const { wrapper } = rail({ mode: 'midline', scans, shared: false, targetIds: ['1', '2'], sourceIds: ['3'] }, true)
   await nextTick()
-  expect(times(wrapper)).toEqual(['3', '2', '1'])
+  expect(times(wrapper)).toEqual(['6', '5', '3', '2', '1'])
   expect(wrapper.findAll('.time-box.target')).toHaveLength(2)
   expect(wrapper.findAll('.time-box.source')).toHaveLength(1)
   expect(trigger(wrapper).attributes('aria-expanded')).toBe('false')
   await trigger(wrapper).trigger('click')
-  expect(times(wrapper)).toEqual(['3', '2', '1', '5', '4'])
+  expect(times(wrapper)).toEqual(['6', '5', '3', '2', '1', '4'])
   await trigger(wrapper).trigger('click')
   await wrapper.get('.remove-base').trigger('click')
   await wrapper.get('.selected-only').trigger('click')

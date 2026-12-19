@@ -57,6 +57,13 @@ it('makes only active linked seaports selectable at overview zoom during water l
   expect(wrapper.emitted('route-waypoint')[0][0]).toMatchObject({region:main,storage:{iconType:52,x:.5,y:.5}})
   await wrapper.setProps({waterStops:null})
   expect(visibleSites()).toEqual([])
+  await wrapper.setProps({waterStops,region:region(main),layer:'resource'})
+  expect(visibleSites()).toEqual(['Linked'])
+  await wrapper.setProps({layer:'all'})
+  expect(visibleSites()).toEqual(['No water stop','Scorched','Linked'])
+  expect(wrapper.findAll('.transfer-port')).toHaveLength(1)
+  await wrapper.setProps({waterStops:null,layer:'resource'})
+  expect(visibleSites()).toEqual([])
 })
 
 it('follows the pointer with the time only, without a corner popup or stale preview', async () => {
@@ -71,6 +78,28 @@ it('follows the pointer with the time only, without a corner popup or stale prev
   expect(wrapper.find('.ruler-drawing,.route-readout').exists()).toBe(false)
   await pointer(svg,'pointerleave')
   expect(wrapper.find('.cursor-eta').exists()).toBe(false)
+})
+
+it('updates the cursor and preview without rebuilding region or marker layers', async () => {
+  const name = vi.fn(() => 'Region'), siteName = vi.fn(() => 'Base')
+  const site = { ...region(main).sites[0], get name() { return siteName() } }
+  const hex = { ...region(main), sites:[site], get name() { return name() } }
+  const {svg,screen} = open({ regions:[hex], routeTool:'map', minimal:true })
+  async function preview() {
+    name.mockClear(); siteName.mockClear()
+    await pointer(svg,'pointermove',screen(site.px,site.py))
+    await wrapper.setProps({routeHoverDrawing:{shape:[], waypoints:[], etas:[{time:'1m 23s'}]}})
+    expect(svg.get('.cursor-eta').text()).toBe('1m 23s')
+    expect(name).not.toHaveBeenCalled()
+    expect(siteName).not.toHaveBeenCalled()
+  }
+  expect(svg.get('.hex-title').text()).toBe('Region')
+  await preview()
+  await wrapper.setProps({region:hex})
+  expect(visibleSites()).toEqual(['Base'])
+  await preview()
+  await wrapper.setProps({layer:'resource'})
+  expect(visibleSites()).toEqual([])
 })
 
 it('keeps the committed ETA at a click and instructions or errors in the inspector', async () => {
@@ -137,11 +166,39 @@ it('wheel zooms in both directions around an off-centre pointer without scrollin
   expect(wrapper.find('[aria-label="Zoom out"]').exists()).toBe(false)
 })
 
-it('groups five-digit and larger casualty counts independently in each hex equation', () => {
+it('formats and colors each faction’s hourly and cumulative figures separately', () => {
   open({ regions:[{ ...region(main), casualtyRate:{wardens:2005,colonials:7995}, casualties:{wardens:9999,colonials:123321} }] })
-  expect(wrapper.get('.hourly').text()).toBe('2005 + 7995 = 10,000/h')
-  expect(wrapper.get('.cumulative').text()).toBe('9999 + 123,321 = 133,320')
-  expect(wrapper.get('.region-name title').text()).toContain('Warden 9999 + Colonial 123,321 = 133,320 total')
+  expect(wrapper.get('.hourly').text()).toBe('2005/h 7995/h')
+  expect(wrapper.findAll('.unit').map(n => n.text())).toEqual(['/h', '/h'])
+  expect(wrapper.get('.cumulative').text()).toBe('9999 123,321')
+  expect(wrapper.findAll('.casualty-count > tspan .w').map(n => n.text())).toEqual(['2005/h','9999'])
+  expect(wrapper.findAll('.casualty-count > tspan .c').map(n => n.text())).toEqual(['7995/h','123,321'])
+  expect(wrapper.get('.region-name title').text()).toContain('Warden 9999, Colonial 123,321 total')
+})
+
+it('centers comparisons outside each row using the lower count as denominator and the higher side’s color', async () => {
+  const rows = (rate, total) => [{ ...region(main), casualtyRate:rate, casualties:total }]
+  open({ regions:rows({wardens:123,colonials:100}, {wardens:300,colonials:500}) })
+  const [hour, total] = wrapper.findAll('.comparison')
+  expect(hour.text()).toBe('+23%')
+  expect(hour.classes()).toContain('w')
+  expect(total.text()).toBe('+67%')
+  expect(total.classes()).toContain('c')
+  for (const comparison of [hour,total]) expect(comparison.attributes('x')).toBe(wrapper.get('.hex-title').attributes('x'))
+  expect(+hour.attributes('y')).toBeLessThan(+wrapper.get('.hourly').attributes('y'))
+  expect(+total.attributes('y')).toBeGreaterThan(+wrapper.get('.cumulative').attributes('y'))
+  await wrapper.setProps({regions:rows({wardens:0,colonials:4}, {wardens:10,colonials:10})})
+  expect(wrapper.find('.comparison').exists()).toBe(false)
+  await wrapper.setProps({regions:rows({wardens:9,colonials:20}, {wardens:20,colonials:10})})
+  expect(wrapper.findAll('.comparison').map(n => n.text())).toEqual(['+100%'])
+  await wrapper.setProps({regions:rows({wardens:10,colonials:15}, {wardens:20,colonials:9})})
+  expect(wrapper.findAll('.comparison').map(n => n.text())).toEqual(['+50%'])
+  await wrapper.setProps({regions:rows({wardens:50,colonials:10}, {wardens:1000,colonials:3001})})
+  expect(wrapper.findAll('.comparison').map(n => n.text())).toEqual(['+400%'])
+  await wrapper.setProps({regions:rows(null, {wardens:3000,colonials:1000})})
+  expect(wrapper.get('.comparison').text()).toBe('+200%')
+  await wrapper.setProps({regions:rows(null, {wardens:1000,colonials:1001})})
+  expect(wrapper.findAll('.comparison').map(n => n.text())).toEqual(['<1%'])
 })
 
 it('always shows figures but starts the inner glow at 50 combined casualties/h', async () => {
@@ -149,11 +206,11 @@ it('always shows figures but starts the inner glow at 50 combined casualties/h',
   open({regions:rows(49)})
   expect(wrapper.get('.hex-title').text()).toBe('Deadlands')
   expect(wrapper.find('.frontline').exists()).toBe(false)
-  expect(wrapper.get('.hourly').text()).toBe('23 + 26 = 49/h')
-  expect(wrapper.get('.cumulative').text()).toBe('0 + 0 = 0')
+  expect(wrapper.get('.hourly').text()).toBe('23/h 26/h')
+  expect(wrapper.get('.cumulative').text()).toBe('0 0')
   await wrapper.setProps({regions:rows(50)})
-  expect(wrapper.get('.hourly').text()).toBe('23 + 27 = 50/h')
-  expect(wrapper.get('.cumulative').text()).toBe('0 + 0 = 0')
+  expect(wrapper.get('.hourly').text()).toBe('23/h 27/h')
+  expect(wrapper.get('.cumulative').text()).toBe('0 0')
   expect(wrapper.get('.frontline').attributes('pointer-events')).toBe('none')
   expect(wrapper.get('.frontline [clip-path]').attributes('clip-path')).toContain(wrapper.get('.frontline clipPath').attributes('id'))
   let opacity = 0
@@ -175,7 +232,7 @@ it('culls detail in world view and shows neighboring terrain, sites and shading 
   expect(wrapper.find('select').exists()).toBe(false)
   const deadlands = wrapper.get('[aria-label="Inspect Deadlands"]')
   expect(deadlands.get('.hourly').text()).toBe('—')
-  expect(deadlands.get('.cumulative').text()).toBe('0 + 0 = 0')
+  expect(deadlands.get('.cumulative').text()).toBe('0 0')
   const y = selector => Number(deadlands.get(selector).attributes('y'))
   expect(y('.hourly')).toBeLessThan(y('.hex-title'))
   expect(y('.cumulative')).toBeGreaterThan(y('.hex-title'))
@@ -498,7 +555,7 @@ it('routes on the historical surface without promoting anchors or unlocated repo
   expect(title.attributes('role')).toBeUndefined()
   expect(title.attributes('tabindex')).toBeUndefined()
   expect(title.get('.hourly').text()).toBe('—')
-  expect(title.get('.cumulative').text()).toContain('= 17')
+  expect(title.get('.cumulative').text()).toBe('12 5')
   expect(area.get('.estimated').classes()).toContain('estimate-warden')
   const contested = () => area.get('.subhex.unknown.contested:not(.estimated)')
   expect(contested().attributes('style')).toBeUndefined()

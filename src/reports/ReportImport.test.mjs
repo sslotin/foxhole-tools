@@ -78,7 +78,7 @@ it('highlights a repeated frontline scan without replacing it or resetting its t
 it('removes one scan or an entire base including collapsed scans, without removing its neighbor', async () => {
   const other = base.replace('0.4504978', '0.4505978')
   saveScan(localStorage, snapshot(parseCSV(other), other, 100))
-  for (let n=1;n<=5;n++) {
+  for (let n=1;n<=6;n++) {
     const csv = base.replace('09.43.59', `09.43.0${n}`)
     saveScan(localStorage, snapshot(parseCSV(csv), csv, 100+n))
   }
@@ -88,15 +88,46 @@ it('removes one scan or an entire base including collapsed scans, without removi
   const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true)
   vi.stubGlobal('confirm', confirm)
   expect(app.findAll('.scan-group')).toHaveLength(2)
-  expect(app.findAll('.remove-base')).toHaveLength(1)
+  expect(app.findAll('.remove-base')).toHaveLength(2)
   await app.get('.remove-base').trigger('click')
-  expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('5 scans'))
-  expect(raw()).toHaveLength(6)
+  expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('6 scans'))
+  expect(raw()).toHaveLength(7)
   await app.get('.remove-base').trigger('click')
   expect(raw()).toEqual([other])
   await app.get('.remove-scan').trigger('click')
   expect(raw()).toHaveLength(0)
   expect(app.find('.time-box').exists()).toBe(false)
+})
+
+it('keeps the whole-base action available for a single frontline scan', async () => {
+  await start(base)
+  const confirm = vi.fn().mockReturnValue(true)
+  vi.stubGlobal('confirm', confirm)
+  await app.get('.base .remove-base').trigger('click')
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Town Base, Baccae Ridge, Kalokai'))
+  expect(raw()).toHaveLength(0)
+  expect(app.find('.scan-group').exists()).toBe(false)
+})
+
+it('counts and removes a depot across named reserves, spelling out hidden names before deletion', async () => {
+  const reserve = stock.replace(' - Public - ', ' - First reserve - ')
+  const other = stock.replace('0.4346653', '0.4347653')
+  for (const [i, csv] of [stock, reserve, other].entries()) saveScan(localStorage, snapshot(parseCSV(csv), csv, 100+i))
+  history.replaceState(null, '', '/stock')
+  app = mount(App, {attachTo:document.body})
+  await vi.dynamicImportSettled()
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true)
+  vi.stubGlobal('confirm', confirm)
+  const search = app.get('.scan-filter input')
+  expect(search.attributes('placeholder')).toBe('3 scans in 2 depots')
+  await search.setValue('reserve')
+  expect(app.findAll('.scan-group')).toHaveLength(1)
+  await app.get('.remove-base').trigger('click')
+  expect(confirm.mock.calls[0][0]).toMatch(/all 2 scans at Seaport, Baccae Ridge, Kalokai.*\nstockpiles: First reserve, Public/)
+  expect(raw()).toHaveLength(3)
+  await app.get('.remove-base').trigger('click')
+  expect(raw()).toEqual([other])
+  expect(search.attributes('placeholder')).toBe('1 scan in 1 depot')
 })
 
 it('shows clipboard success below the unchanged share icon and only falls back to a link on failure', async () => {

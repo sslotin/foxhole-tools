@@ -2,8 +2,9 @@
 import { computed, onMounted, onUnmounted, shallowRef, useId, watch } from 'vue'
 import ReplayTechTicks from './ReplayTechTicks.vue'
 import { dayGrid, timestamp } from './model.mjs'
+import { elapsedLabel } from '../war-map/model.mjs'
 
-const props = defineProps({ start: Number, end: Number, cursor: Number, from: Number, capture: String, updated: Boolean, recentOnly: Boolean, tech: Object })
+const props = defineProps({ start: Number, end: Number, cursor: Number, from: Number, warStart: Number, capture: String, updated: Boolean, recentOnly: Boolean, tech: Object })
 const emit = defineEmits(['seek', 'commit', 'keys', 'from', 'from-keys'])
 const bounded = computed(() => Number.isSafeInteger(props.start) && Number.isSafeInteger(props.end) && props.start <= props.end)
 const hasSpan = computed(() => bounded.value && props.start < props.end)
@@ -47,7 +48,7 @@ const axisEnd = computed(() => Math.max(props.end, forecasts.value.aluminum.at(-
 // A fresh tab has seconds of observations but days of forecasts. Give the
 // playable segment its own scale rather than shrinking it below one pixel.
 const split = computed(() => props.recentOnly && hasSpan.value && axisEnd.value - props.end > 2 * (props.end - props.start))
-const grid = computed(() => dayGrid(split.value ? props.end : props.start, axisEnd.value))
+const grid = computed(() => dayGrid(split.value ? props.end : props.start, axisEnd.value, props.warStart))
 function axisFraction(time) {
   if (split.value) return time <= props.end
     ? (time - props.start) / (props.end - props.start) / 3
@@ -166,6 +167,7 @@ onUnmounted(() => {
   <section v-if="bounded || capture" ref="timeline" class="map-timeline" aria-label="Map timeline" @keydown.esc="dismiss" @wheel="wheel">
     <div class="time-label" :title="zone">
       <strong v-if="hasSpan">{{ fromLabel }}</strong>
+      <span v-if="hasSpan" class="duration" title="war duration">{{ elapsedLabel(thumb - (warStart ?? start), true) }}</span>
       <strong>{{ timeLabel }}</strong>
     </div>
     <ReplayTechTicks v-if="showTech" :end="end" :fraction="axisFraction" :rows="forecasts.aluminum" track="aluminum"
@@ -204,7 +206,8 @@ onUnmounted(() => {
 <style scoped>
 .map-timeline{--timeline-inset:11px;--slider-height:1.125rem;container:timeline / inline-size;min-width:0;border-bottom:1px solid #48505a;padding-bottom:.25rem}
 .time-label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-wrap:balance;font-variant-numeric:tabular-nums;font-size:clamp(.72rem,1.15vw,.86rem)}
-.time-label strong:not(:only-child){flex:1}
+.time-label strong:not(:only-child){flex:1;min-width:0}
+.duration{white-space:nowrap;font-style:italic;color:#aaa}
 .time-label strong:first-child:not(:only-child){color:#abe2ee}
 .time-label strong:last-child{text-align:right;margin-left:auto}
 .slider-lane{position:relative;margin-inline:var(--timeline-inset)}

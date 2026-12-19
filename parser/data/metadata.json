@@ -10176,7 +10176,7 @@
       "reloadActivityDuration": 3.5
     },
     "itemAmmo": [
-      "FlameBackpackAmmo"
+      "FlameBackpackW"
     ],
     "ammoPenetration": {
       "applyTankArmourAngleRangeBonuses": false
@@ -10313,7 +10313,7 @@
       "reloadActivityDuration": 3.5
     },
     "itemAmmo": [
-      "FlameBackpackAmmo"
+      "FlameBackpackC"
     ],
     "ammoPenetration": {
       "applyTankArmourAngleRangeBonuses": false
@@ -274852,6 +274852,62 @@
       "byDamageType": {}
     }
   },
+  "VehicleFactory": {
+    "displayName": "Garage",
+    "worldStructure": true,
+    "description": "A small-scale vehicle production center.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 2000,
+    "chassisName": "Logistics Structure",
+    "armourType": null,
+    "mapIconType": "VehicleFactory",
+    "structureData": {
+      "maxHealth": 2000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 400,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 15,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 400,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedVehicleFactory",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 24,
+    "validBuildTools": [
+      "Vehicle",
+      "AdvancedVehicle"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureBuild": {
+      "techComponentIds": [
+        "Industry"
+      ]
+    },
+    "structureOperating": {
+      "rotateDropLocation": true
+    },
+    "resistances": {
+      "armourType": null,
+      "health": 2000,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
   "VehicleCrate": {
     "displayName": "Vehicle Crate",
     "description": "A crate of packed vehicles.",
@@ -274886,6 +274942,98 @@
     "resistances": {
       "armourType": null,
       "health": 800,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
+  "TrainBridgeC": {
+    "displayName": "Train Bridge C",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 4060,
+    "armourType": null,
+    "structureData": {
+      "maxHealth": 4060,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 300,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 300,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedTrainBridgeC",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": null,
+      "health": 4060,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
+  "TrainBridgeA": {
+    "displayName": "Train Bridge A",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 3250,
+    "armourType": null,
+    "structureData": {
+      "maxHealth": 3250,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 250,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 200,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedTrainBridgeA",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": null,
+      "health": 3250,
       "disablePercent": 0,
       "byDamageType": {}
     }
@@ -276168,6 +276316,1131 @@
       "byDamageType": {}
     }
   },
+  "StaticCrane": {
+    "displayName": "Stationary Crane",
+    "worldStructure": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 1000,
+    "armourType": "Tier2Structure",
+    "structureData": {
+      "maxHealth": 1000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 100,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 100,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "armourProfile": {
+      "suppressionModifier": 0.4
+    },
+    "huskData": {
+      "codeName": "DestroyedStaticCrane",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0
+    },
+    "validBuildToolsMask": 24,
+    "validBuildTools": [
+      "Vehicle",
+      "AdvancedVehicle"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureOperating": {
+      "declaredSeats": [
+        {
+          "mountCodeName": "CraneOperator",
+          "occupantCrouches": false
+        }
+      ]
+    },
+    "mountSeatDefinitions": [
+      {
+        "station": "CraneOccupiableComponent",
+        "mountCodeName": "CraneOperator"
+      }
+    ],
+    "resistances": {
+      "armourType": "Tier2Structure",
+      "health": 1000,
+      "disablePercent": 0,
+      "byDamageType": {
+        "LightKinetic": 1,
+        "HeavyKinetic": 1,
+        "AntiTankKinetic": 1,
+        "AntiTankKineticStructure": 1,
+        "AntiTankExplosive": 1,
+        "Explosive": 0.35,
+        "HighExplosive": 0.35,
+        "ArmourPiercing": 0.75,
+        "Demolition": 0,
+        "Karate": 1,
+        "Shrapnel": 1,
+        "PoisonGas": 0,
+        "Environment": 0.99,
+        "GroundZero": 0,
+        "Decay": 0,
+        "Fire": 0.4,
+        "Incendiary": 1,
+        "IncendiaryHighExplosive": 0.35,
+        "Extinguishing": 0.33,
+        "BombHighExplosive": 0.35
+      }
+    },
+    "destruction": {
+      "armourType": "Tier2Structure",
+      "health": 1000,
+      "disablePercent": 0,
+      "isVehicle": false,
+      "tiers": {
+        "labels": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "currentIndex": 1
+      },
+      "ammo": [
+        {
+          "code": "BattleTankAmmo",
+          "label": "75mm",
+          "damageType": "Explosive",
+          "baseDamage": 1750,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 1,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightTankAmmo",
+          "label": "40mm",
+          "damageType": "Explosive",
+          "baseDamage": 600,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LRArtilleryAmmo",
+          "label": "300mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 3000,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 1,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmo",
+          "label": "Mortar Shell",
+          "damageType": "HighExplosive",
+          "baseDamage": 300,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmo",
+          "label": "250mm “Purity” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeW",
+          "label": "Alligator Charge",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HEGrenade",
+          "label": "Mammon 91-b",
+          "damageType": "Explosive",
+          "baseDamage": 240,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 7,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 18,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "RpgAmmo",
+          "label": "RPG",
+          "damageType": "Explosive",
+          "baseDamage": 550,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightArtilleryAmmo",
+          "label": "120mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTankAmmo",
+          "label": "30mm",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATAmmo",
+          "label": "68mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 600,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 7,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 24,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGAmmo",
+          "label": "AP/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 28,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGLightCAmmo",
+          "label": "ATRPGLightCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 375,
+          "mult": 0.75,
+          "hasIcon": false,
+          "toKill": 12,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 12,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 12,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 40,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HeavyArtilleryAmmo",
+          "label": "150mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGIndirectAmmo",
+          "label": "ARC/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 675,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 7,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 23,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ExplosiveLightC",
+          "label": "Hydra’s Whisper",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HELaunchedGrenade",
+          "label": "Tremola Grenade GPb-1",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATLargeAmmo",
+          "label": "94.5mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1750,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 9,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "FireRocketAmmo",
+          "label": "4C-Fire Rocket",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 145,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 11,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 10,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 28,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HERocketAmmo",
+          "label": "3C-High Explosive Rocket",
+          "damageType": "HighExplosive",
+          "baseDamage": 700,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterBucketfull",
+          "label": "WaterBucketfull",
+          "damageType": "Extinguishing",
+          "baseDamage": 125,
+          "mult": 0.33,
+          "hasIcon": false,
+          "toKill": 13,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 24,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 8,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "Water",
+          "label": "Water",
+          "damageType": "Extinguishing",
+          "baseDamage": 30,
+          "mult": 0.33,
+          "hasIcon": true,
+          "toKill": 50,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 100,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 50,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 34,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeT",
+          "label": "Havoc Charge Detonator",
+          "damageType": "Demolition",
+          "baseDamage": 1950,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 1,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 1,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DepthChargeAmmo",
+          "label": "Model-7 “Evie”",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterMine",
+          "label": "E680-S Rudder Lock",
+          "damageType": "HighExplosive",
+          "baseDamage": 1350,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "TorpedoAmmo",
+          "label": "Moray Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 3550,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 1,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmoFlame",
+          "label": "Incendiary Mortar Shell",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 55,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 29,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 29,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 77,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmoBR",
+          "label": "250mm “Fury” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DemolitionRocketAmmo",
+          "label": "Shatter Missile",
+          "damageType": "Demolition",
+          "baseDamage": 250,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SurfaceWaterMine",
+          "label": "E681-B Hullbreaker Mine",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 650,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 7,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 23,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "BomberAmmo",
+          "label": "Mark II Raidbreaker",
+          "damageType": "BombHighExplosive",
+          "baseDamage": 1200,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DiveBomberAmmo",
+          "label": "912 Shrike Rounds",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 950,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 16,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTorpedoAmmo",
+          "label": "Quillback Torpedo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 500,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 29,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftTorpedoAmmo",
+          "label": "Tenta Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 1500,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniDepthChargeAmmo",
+          "label": "Model-8 “Kappa”",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.35,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGUtilityAmmo",
+          "label": "ATRPGUtilityAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": false,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 27,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGShortCAmmo",
+          "label": "ATRPGShortCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1000,
+          "mult": 0.75,
+          "hasIcon": false,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 15,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftRocketAmmo",
+          "label": "Cloud Tooth Rocket",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 220,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 19,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 19,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 19,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 67,
+              "toDisable": null
+            }
+          ]
+        }
+      ]
+    }
+  },
   "SignPost": {
     "displayName": "Signpost",
     "description": "A sign used to relay information to other soldiers.",
@@ -277333,6 +278606,57 @@
           ]
         }
       ]
+    }
+  },
+  "Shipyard": {
+    "displayName": "Shipyard",
+    "worldStructure": true,
+    "description": "A small-scale boat production center.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 2000,
+    "chassisName": "Logistics Structure",
+    "armourType": null,
+    "mapIconType": "Shipyard",
+    "structureData": {
+      "maxHealth": 2000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 400,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 9,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 400,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedShipyard",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 33,
+    "validBuildTools": [
+      "Hammer",
+      "ConstructionEquipment"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureOperating": {
+      "rotateDropLocation": true
+    },
+    "resistances": {
+      "armourType": null,
+      "health": 2000,
+      "disablePercent": 0,
+      "byDamageType": {}
     }
   },
   "ShippingContainer": {
@@ -283904,6 +285228,16 @@
     "armourProfile": {
       "suppressionModifier": 0.2
     },
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "LongRangeArtillery",
+        "ammoCodeNames": [
+          "LRArtilleryAmmo"
+        ]
+      }
+    ],
     "huskData": {
       "codeName": "LRArtilleryDestroyed",
       "maxHealth": 4250,
@@ -294630,6 +295964,144 @@
       "byDamageType": {}
     }
   },
+  "DrawbridgeC": {
+    "displayName": "Drawbridge C",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 7000,
+    "armourType": null,
+    "structureData": {
+      "maxHealth": 7000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 350,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 350,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedDrawbridgeC",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": null,
+      "health": 7000,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
+  "DrawbridgeB": {
+    "displayName": "Drawbridge B",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 4200,
+    "armourType": null,
+    "structureData": {
+      "maxHealth": 4200,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 250,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 250,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedDrawbridgeB",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": null,
+      "health": 4200,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
+  "DrawbridgeA": {
+    "displayName": "Drawbridge A",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 5600,
+    "armourType": null,
+    "structureData": {
+      "maxHealth": 5600,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 300,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 300,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "huskData": {
+      "codeName": "DestroyedDrawbridgeA",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": null,
+      "health": 5600,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
   "DeployedWindsockT": {
     "displayName": "Wind Sock",
     "description": "A sturdy fabric cylinder mounted on a tripod that’s designed to help nearby operators determine the speed and direction of wind.",
@@ -297529,6 +299001,18 @@
     "armourProfile": {
       "suppressionModifier": 1
     },
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "GrenadeLauncherTC",
+        "ammoCodeNames": [
+          "HELaunchedGrenade",
+          "SmokeGrenade",
+          "GreenAsh"
+        ]
+      }
+    ],
     "validBuildToolsMask": 1,
     "validBuildTools": [
       "Hammer"
@@ -300447,6 +301931,2323 @@
       "byDamageType": {}
     }
   },
+  "ConcreteBridgeNoBlocker": {
+    "displayName": "Concrete Bridge (No Blocker)",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 3250,
+    "armourType": "Tier3Structure",
+    "structureData": {
+      "maxHealth": 3250,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 300,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 300,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "armourProfile": {
+      "suppressionModifier": 0.2
+    },
+    "huskData": {
+      "codeName": "DestroyedConcreteBridgeNoBlocker",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": "Tier3Structure",
+      "health": 3250,
+      "disablePercent": 0,
+      "byDamageType": {
+        "LightKinetic": 1,
+        "HeavyKinetic": 1,
+        "AntiTankKinetic": 1,
+        "AntiTankKineticStructure": 1,
+        "AntiTankExplosive": 1,
+        "Explosive": 0.75,
+        "HighExplosive": 0.75,
+        "ArmourPiercing": 0.93,
+        "Demolition": 0,
+        "Karate": 1,
+        "Shrapnel": 1,
+        "PoisonGas": 0,
+        "Environment": 0.99,
+        "GroundZero": 0,
+        "Decay": 0,
+        "Fire": 0.95,
+        "Incendiary": 1,
+        "IncendiaryHighExplosive": 0.75,
+        "Extinguishing": 0,
+        "BombHighExplosive": 0.75
+      }
+    },
+    "destruction": {
+      "armourType": "Tier3Structure",
+      "health": 3250,
+      "disablePercent": 0,
+      "isVehicle": false,
+      "tiers": {
+        "labels": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "currentIndex": 2
+      },
+      "ammo": [
+        {
+          "code": "BattleTankAmmo",
+          "label": "75mm",
+          "damageType": "Explosive",
+          "baseDamage": 1750,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightTankAmmo",
+          "label": "40mm",
+          "damageType": "Explosive",
+          "baseDamage": 600,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 22,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LRArtilleryAmmo",
+          "label": "300mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 3000,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmo",
+          "label": "Mortar Shell",
+          "damageType": "HighExplosive",
+          "baseDamage": 300,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 44,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 15,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 17,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 44,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmo",
+          "label": "250mm “Purity” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeW",
+          "label": "Alligator Charge",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HEGrenade",
+          "label": "Mammon 91-b",
+          "damageType": "Explosive",
+          "baseDamage": 240,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 58,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 20,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 58,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "RpgAmmo",
+          "label": "RPG",
+          "damageType": "Explosive",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 25,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 10,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightArtilleryAmmo",
+          "label": "120mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTankAmmo",
+          "label": "30mm",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATAmmo",
+          "label": "68mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 600,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 78,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 78,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGAmmo",
+          "label": "AP/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 91,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 91,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGLightCAmmo",
+          "label": "ATRPGLightCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 375,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 130,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 130,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HeavyArtilleryAmmo",
+          "label": "150mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 15,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGIndirectAmmo",
+          "label": "ARC/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 675,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 73,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 73,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ExplosiveLightC",
+          "label": "Hydra’s Whisper",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HELaunchedGrenade",
+          "label": "Tremola Grenade GPb-1",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATLargeAmmo",
+          "label": "94.5mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1750,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 27,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 27,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "FireRocketAmmo",
+          "label": "4C-Fire Rocket",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 145,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 91,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 31,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 35,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 91,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HERocketAmmo",
+          "label": "3C-High Explosive Rocket",
+          "damageType": "HighExplosive",
+          "baseDamage": 700,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 19,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 19,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterBucketfull",
+          "label": "WaterBucketfull",
+          "damageType": "Extinguishing",
+          "baseDamage": 125,
+          "mult": 0,
+          "hasIcon": false,
+          "toKill": 26,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 78,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 40,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "Water",
+          "label": "Water",
+          "damageType": "Extinguishing",
+          "baseDamage": 30,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 109,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 325,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 163,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 109,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeT",
+          "label": "Havoc Charge Detonator",
+          "damageType": "Demolition",
+          "baseDamage": 1950,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DepthChargeAmmo",
+          "label": "Model-7 “Evie”",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 15,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterMine",
+          "label": "E680-S Rudder Lock",
+          "damageType": "HighExplosive",
+          "baseDamage": 1350,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 10,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "TorpedoAmmo",
+          "label": "Moray Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 3550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmoFlame",
+          "label": "Incendiary Mortar Shell",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 55,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 250,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 80,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 93,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 250,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmoBR",
+          "label": "250mm “Fury” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DemolitionRocketAmmo",
+          "label": "Shatter Missile",
+          "damageType": "Demolition",
+          "baseDamage": 250,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 13,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SurfaceWaterMine",
+          "label": "E681-B Hullbreaker Mine",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 650,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 73,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 73,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "BomberAmmo",
+          "label": "Mark II Raidbreaker",
+          "damageType": "BombHighExplosive",
+          "baseDamage": 1200,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 11,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 11,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DiveBomberAmmo",
+          "label": "912 Shrike Rounds",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 950,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 50,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 50,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTorpedoAmmo",
+          "label": "Quillback Torpedo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 500,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 93,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 93,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftTorpedoAmmo",
+          "label": "Tenta Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 1500,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 9,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniDepthChargeAmmo",
+          "label": "Model-8 “Kappa”",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGUtilityAmmo",
+          "label": "ATRPGUtilityAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 86,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 24,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 24,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 86,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGShortCAmmo",
+          "label": "ATRPGShortCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1000,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 48,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 48,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftRocketAmmo",
+          "label": "Cloud Tooth Rocket",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 220,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 217,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 60,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 60,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 217,
+              "toDisable": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ConcreteBridge": {
+    "displayName": "Concrete Bridge",
+    "worldStructure": true,
+    "bridge": true,
+    "description": null,
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 3250,
+    "armourType": "Tier3Structure",
+    "structureData": {
+      "maxHealth": 3250,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 300,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 300,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "armourProfile": {
+      "suppressionModifier": 0.2
+    },
+    "huskData": {
+      "codeName": "DestroyedConcreteBridge",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 1,
+    "validBuildTools": [
+      "Hammer"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "resistances": {
+      "armourType": "Tier3Structure",
+      "health": 3250,
+      "disablePercent": 0,
+      "byDamageType": {
+        "LightKinetic": 1,
+        "HeavyKinetic": 1,
+        "AntiTankKinetic": 1,
+        "AntiTankKineticStructure": 1,
+        "AntiTankExplosive": 1,
+        "Explosive": 0.75,
+        "HighExplosive": 0.75,
+        "ArmourPiercing": 0.93,
+        "Demolition": 0,
+        "Karate": 1,
+        "Shrapnel": 1,
+        "PoisonGas": 0,
+        "Environment": 0.99,
+        "GroundZero": 0,
+        "Decay": 0,
+        "Fire": 0.95,
+        "Incendiary": 1,
+        "IncendiaryHighExplosive": 0.75,
+        "Extinguishing": 0,
+        "BombHighExplosive": 0.75
+      }
+    },
+    "destruction": {
+      "armourType": "Tier3Structure",
+      "health": 3250,
+      "disablePercent": 0,
+      "isVehicle": false,
+      "tiers": {
+        "labels": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "currentIndex": 2
+      },
+      "ammo": [
+        {
+          "code": "BattleTankAmmo",
+          "label": "75mm",
+          "damageType": "Explosive",
+          "baseDamage": 1750,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightTankAmmo",
+          "label": "40mm",
+          "damageType": "Explosive",
+          "baseDamage": 600,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 22,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LRArtilleryAmmo",
+          "label": "300mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 3000,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmo",
+          "label": "Mortar Shell",
+          "damageType": "HighExplosive",
+          "baseDamage": 300,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 44,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 15,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 17,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 44,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmo",
+          "label": "250mm “Purity” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeW",
+          "label": "Alligator Charge",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HEGrenade",
+          "label": "Mammon 91-b",
+          "damageType": "Explosive",
+          "baseDamage": 240,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 58,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 20,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 58,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "RpgAmmo",
+          "label": "RPG",
+          "damageType": "Explosive",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 25,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 10,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightArtilleryAmmo",
+          "label": "120mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTankAmmo",
+          "label": "30mm",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATAmmo",
+          "label": "68mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 600,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 78,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 78,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGAmmo",
+          "label": "AP/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 91,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 91,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGLightCAmmo",
+          "label": "ATRPGLightCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 375,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 130,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 130,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HeavyArtilleryAmmo",
+          "label": "150mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 15,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGIndirectAmmo",
+          "label": "ARC/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 675,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 73,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 73,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ExplosiveLightC",
+          "label": "Hydra’s Whisper",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HELaunchedGrenade",
+          "label": "Tremola Grenade GPb-1",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATLargeAmmo",
+          "label": "94.5mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1750,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 27,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 27,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "FireRocketAmmo",
+          "label": "4C-Fire Rocket",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 145,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 91,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 31,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 35,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 91,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HERocketAmmo",
+          "label": "3C-High Explosive Rocket",
+          "damageType": "HighExplosive",
+          "baseDamage": 700,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 19,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 19,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterBucketfull",
+          "label": "WaterBucketfull",
+          "damageType": "Extinguishing",
+          "baseDamage": 125,
+          "mult": 0,
+          "hasIcon": false,
+          "toKill": 26,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 78,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 40,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "Water",
+          "label": "Water",
+          "damageType": "Extinguishing",
+          "baseDamage": 30,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 109,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 325,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 163,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 109,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeT",
+          "label": "Havoc Charge Detonator",
+          "damageType": "Demolition",
+          "baseDamage": 1950,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DepthChargeAmmo",
+          "label": "Model-7 “Evie”",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 15,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterMine",
+          "label": "E680-S Rudder Lock",
+          "damageType": "HighExplosive",
+          "baseDamage": 1350,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 10,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 10,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "TorpedoAmmo",
+          "label": "Moray Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 3550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmoFlame",
+          "label": "Incendiary Mortar Shell",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 55,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 250,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 80,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 93,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 250,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmoBR",
+          "label": "250mm “Fury” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DemolitionRocketAmmo",
+          "label": "Shatter Missile",
+          "damageType": "Demolition",
+          "baseDamage": 250,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 13,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 13,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SurfaceWaterMine",
+          "label": "E681-B Hullbreaker Mine",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 650,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 73,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 73,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "BomberAmmo",
+          "label": "Mark II Raidbreaker",
+          "damageType": "BombHighExplosive",
+          "baseDamage": 1200,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 11,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 11,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DiveBomberAmmo",
+          "label": "912 Shrike Rounds",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 950,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 50,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 50,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTorpedoAmmo",
+          "label": "Quillback Torpedo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 500,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 93,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 93,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftTorpedoAmmo",
+          "label": "Tenta Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 1500,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 9,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniDepthChargeAmmo",
+          "label": "Model-8 “Kappa”",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 33,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 33,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGUtilityAmmo",
+          "label": "ATRPGUtilityAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 86,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 24,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 24,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 86,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGShortCAmmo",
+          "label": "ATRPGShortCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1000,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 48,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 48,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftRocketAmmo",
+          "label": "Cloud Tooth Rocket",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 220,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 217,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 60,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 60,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 217,
+              "toDisable": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "CoastalGun": {
+    "displayName": "Coastal Gun",
+    "worldStructure": true,
+    "description": "An old coastal defence gun that has been reused for the defence of key locations against naval bombardment.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 2000,
+    "chassisName": "Coastal Gun",
+    "armourType": null,
+    "profileType": "LogiStructure",
+    "mapIconType": "CoastalGun",
+    "structureData": {
+      "maxHealth": 2000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 200,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": false,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 200,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "structureProfile": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecay": true
+    },
+    "huskData": {
+      "codeName": "DestroyedCoastalGun",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 24,
+    "validBuildTools": [
+      "Vehicle",
+      "AdvancedVehicle"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureBuild": {
+      "techComponentIds": [
+        "Fortifications"
+      ]
+    },
+    "structureOperating": {
+      "aiTurret": {
+        "maximumRange": 20000,
+        "allowedTargetTypes": 36,
+        "firingConeAngle": 180,
+        "explosionRadius": 500,
+        "damageDelay": 2,
+        "reduceRangeAtNight": false,
+        "ignoreLineOfSight": true,
+        "primary": {
+          "weaponDamage": 900,
+          "bestJitterConeHalfAngle": 10,
+          "worstJitterConeHalfAngle": 20,
+          "firingPeriod": 3,
+          "timeToFullFireRateAndAccuracy": 5,
+          "enemyPursueDuration": 15,
+          "damageType": "HighExplosive"
+        },
+        "alternate": {
+          "weaponDamage": 1000
+        }
+      }
+    },
+    "resistances": {
+      "armourType": null,
+      "health": 2000,
+      "disablePercent": 0,
+      "byDamageType": {}
+    }
+  },
   "BarbedWireSpline": {
     "displayName": "Barbed Wire",
     "description": "Used to slow down enemy infantry movement. Can be dismantled with a Wrench.",
@@ -302727,6 +306528,99 @@
           ]
         }
       ]
+    }
+  },
+  "AAGunAI": {
+    "displayName": "Anti-Air Gun",
+    "worldStructure": true,
+    "description": "An old anti-air gun that has been reused for the defence of key locations against aerial threats.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 2000,
+    "chassisName": "Anti-Air Gun",
+    "armourType": null,
+    "profileType": "LogiStructure",
+    "mapIconType": "AntiAirGun",
+    "structureData": {
+      "maxHealth": 2000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 200,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 0,
+      "canBeHarvested": false,
+      "isVaultable": false,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 200,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "structureProfile": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": false,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecay": true
+    },
+    "huskData": {
+      "codeName": "AAGunAIDestroyed",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 24,
+    "validBuildTools": [
+      "Vehicle",
+      "AdvancedVehicle"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureBuild": {
+      "techComponentIds": [
+        "Fortifications"
+      ]
+    },
+    "structureOperating": {
+      "aiTurret": {
+        "maximumRange": 22500,
+        "allowedTargetTypes": 64,
+        "firingConeAngle": 180,
+        "explosionRadius": 750,
+        "damageDelay": 0.5,
+        "reduceRangeAtNight": false,
+        "ignoreLineOfSight": true,
+        "primary": {
+          "weaponDamage": 2400,
+          "bestJitterConeHalfAngle": 2,
+          "worstJitterConeHalfAngle": 5,
+          "firingPeriod": 2.5,
+          "timeToFullFireRateAndAccuracy": 2,
+          "enemyPursueDuration": 15,
+          "damageType": "Shrapnel"
+        },
+        "alternate": {
+          "weaponDamage": 1000
+        }
+      }
+    },
+    "resistances": {
+      "armourType": null,
+      "health": 2000,
+      "disablePercent": 0,
+      "byDamageType": {}
     }
   },
   "WaterWallSplineT1": {
@@ -324377,6 +328271,19 @@
         "codeName": "Cloth",
         "quantity": 200,
         "displayName": "Basic Materials"
+      }
+    ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacementMortarMount",
+        "ammoCodeNames": [
+          "MortarAmmo",
+          "MortarAmmoSH",
+          "MortarAmmoFL",
+          "MortarAmmoFlame"
+        ]
       }
     ],
     "huskData": {
@@ -348301,7 +352208,8 @@
     }
   },
   "PreplacedRailTrackSplineFoundation": {
-    "displayName": "Railway Track (Foundation)",
+    "displayName": "Preplaced Railway Track (Foundation)",
+    "worldStructure": true,
     "description": "A segment of railway for train cars. Tracks can attach to or fork from existing railways to form complex networks. This type of railway can only be built on Foundations.",
     "itemType": "structure",
     "requiresTech": true,
@@ -348798,7 +352706,8 @@
     }
   },
   "PreplacedRailTrackSplineBiarc": {
-    "displayName": "Railway Track (Biarc)",
+    "displayName": "Preplaced Railway Track (Biarc)",
+    "worldStructure": true,
     "description": "A segment of railway for train cars. Tracks can attach to or fork from existing railways to form complex networks.",
     "itemType": "structure",
     "requiresTech": true,
@@ -466407,6 +470316,16 @@
         "displayName": "Refined Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedMultiCGunner",
+        "ammoCodeNames": [
+          "HERocketAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -466511,6 +470430,16 @@
         "displayName": "Refined Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedLightArtilleryWGunner",
+        "ammoCodeNames": [
+          "LightArtilleryAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -466601,6 +470530,16 @@
         "displayName": "Basic Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedInfantryWGunner",
+        "ammoCodeNames": [
+          "AircraftAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -466673,6 +470612,16 @@
         "codeName": "Cloth",
         "quantity": 100,
         "displayName": "Basic Materials"
+      }
+    ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedInfantryCGunner",
+        "ammoCodeNames": [
+          "AircraftAmmo"
+        ]
       }
     ],
     "validBuildToolsMask": 49,
@@ -466764,6 +470713,16 @@
         "displayName": "Basic Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedIndirectCGunner",
+        "ammoCodeNames": [
+          "ATRPGIndirectAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -466851,6 +470810,16 @@
         "codeName": "Wood",
         "quantity": 175,
         "displayName": "Refined Materials"
+      }
+    ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedHeavyArtilleryWGunner",
+        "ammoCodeNames": [
+          "HeavyArtilleryAmmo"
+        ]
       }
     ],
     "validBuildToolsMask": 49,
@@ -466943,6 +470912,16 @@
         "displayName": "Refined Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedHeavyArtilleryCGunner",
+        "ammoCodeNames": [
+          "HeavyArtilleryAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -467026,6 +471005,16 @@
       "isVaultable": false,
       "damagedWhileDrivingOver": false
     },
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedCannonLargeCGunner",
+        "ammoCodeNames": [
+          "BattleTankAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -467129,6 +471118,16 @@
         "displayName": "Basic Materials"
       }
     ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedATWGunner",
+        "ammoCodeNames": [
+          "ATAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -467195,6 +471194,16 @@
       "isVaultable": false,
       "damagedWhileDrivingOver": false
     },
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "OccupiableComponent",
+        "mountCodeName": "EmplacedATLargeWGunner",
+        "ammoCodeNames": [
+          "ATLargeAmmo"
+        ]
+      }
+    ],
     "validBuildToolsMask": 49,
     "validBuildTools": [
       "Hammer",
@@ -467281,6 +471290,16 @@
         "codeName": "Wood",
         "quantity": 175,
         "displayName": "Refined Materials"
+      }
+    ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "GunnerSeat0",
+        "mountCodeName": "EmplacedAAWGunner",
+        "ammoCodeNames": [
+          "AAAmmo"
+        ]
       }
     ],
     "validBuildToolsMask": 49,
@@ -467383,6 +471402,16 @@
         "codeName": "Wood",
         "quantity": 175,
         "displayName": "Refined Materials"
+      }
+    ],
+    "armaments": [
+      {
+        "kind": "mount",
+        "station": "GunnerSeat0",
+        "mountCodeName": "EmplacedAACGunner",
+        "ammoCodeNames": [
+          "AAAmmo"
+        ]
       }
     ],
     "validBuildToolsMask": 49,
@@ -477808,6 +481837,2296 @@
     "transportSources": {
       "palletAmount": "War/Content/Blueprints/Structures/BPMaterialPlatform:GenericStockpileComponent.Configs[0].TotalQuantityLimit"
     }
+  },
+  "AircraftRunwayT2": {
+    "displayName": "Aircraft Runway (Tier 2)",
+    "worldStructure": true,
+    "description": "A stable runway that allows larger aircraft to take off.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 20000,
+    "chassisName": "Aircraft Runway",
+    "armourType": "Tier3Structure",
+    "profileType": "LogiStructureWithValuableStorage",
+    "mapIconType": "AircraftRunwayT2",
+    "structureData": {
+      "maxHealth": 20000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 400,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 15,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Concrete",
+        "quantity": 125,
+        "displayName": "Concrete Materials"
+      }
+    ],
+    "armourProfile": {
+      "suppressionModifier": 0.2
+    },
+    "structureProfile": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecay": true
+    },
+    "huskData": {
+      "codeName": "AircraftRunwayDestroyed",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 60,
+    "validBuildTools": [
+      "Material",
+      "Vehicle",
+      "AdvancedVehicle",
+      "ConstructionEquipment"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureBuild": {
+      "techComponentIds": [
+        "Fortifications"
+      ],
+      "concreteSettleDurationMins": 2880
+    },
+    "structureOperating": {
+      "rotateDropLocation": true,
+      "dropsLargeMaterialsWhenDestroyed": false
+    },
+    "resistances": {
+      "armourType": "Tier3Structure",
+      "health": 20000,
+      "disablePercent": 0,
+      "byDamageType": {
+        "LightKinetic": 1,
+        "HeavyKinetic": 1,
+        "AntiTankKinetic": 1,
+        "AntiTankKineticStructure": 1,
+        "AntiTankExplosive": 1,
+        "Explosive": 0.75,
+        "HighExplosive": 0.75,
+        "ArmourPiercing": 0.93,
+        "Demolition": 0,
+        "Karate": 1,
+        "Shrapnel": 1,
+        "PoisonGas": 0,
+        "Environment": 0.99,
+        "GroundZero": 0,
+        "Decay": 0,
+        "Fire": 0.95,
+        "Incendiary": 1,
+        "IncendiaryHighExplosive": 0.75,
+        "Extinguishing": 0,
+        "BombHighExplosive": 0.75
+      }
+    },
+    "destruction": {
+      "armourType": "Tier3Structure",
+      "health": 20000,
+      "disablePercent": 0,
+      "isVehicle": false,
+      "tiers": {
+        "labels": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "currentIndex": 2
+      },
+      "ammo": [
+        {
+          "code": "BattleTankAmmo",
+          "label": "75mm",
+          "damageType": "Explosive",
+          "baseDamage": 1750,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 46,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 16,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 18,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 46,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightTankAmmo",
+          "label": "40mm",
+          "damageType": "Explosive",
+          "baseDamage": 600,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 134,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 45,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 52,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 134,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LRArtilleryAmmo",
+          "label": "300mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 3000,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 27,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 27,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmo",
+          "label": "Mortar Shell",
+          "damageType": "HighExplosive",
+          "baseDamage": 300,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 267,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 89,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 103,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 267,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmo",
+          "label": "250mm “Purity” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 26,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeW",
+          "label": "Alligator Charge",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 37,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HEGrenade",
+          "label": "Mammon 91-b",
+          "damageType": "Explosive",
+          "baseDamage": 240,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 351,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 117,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 136,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 351,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "RpgAmmo",
+          "label": "RPG",
+          "damageType": "Explosive",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 153,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 51,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 59,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 153,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightArtilleryAmmo",
+          "label": "120mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 200,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 67,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 77,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 200,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTankAmmo",
+          "label": "30mm",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 200,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 67,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 77,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 200,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATAmmo",
+          "label": "68mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 600,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 477,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 134,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 134,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 477,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGAmmo",
+          "label": "AP/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 556,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 152,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 152,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 556,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGLightCAmmo",
+          "label": "ATRPGLightCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 375,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 800,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 223,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 223,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 800,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HeavyArtilleryAmmo",
+          "label": "150mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 89,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 30,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 35,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 89,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGIndirectAmmo",
+          "label": "ARC/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 675,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 445,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 124,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 124,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 445,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ExplosiveLightC",
+          "label": "Hydra’s Whisper",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 37,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 37,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HELaunchedGrenade",
+          "label": "Tremola Grenade GPb-1",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 200,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 67,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 77,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 200,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATLargeAmmo",
+          "label": "94.5mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1750,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 164,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 46,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 46,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 164,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "FireRocketAmmo",
+          "label": "4C-Fire Rocket",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 145,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 556,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 186,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 213,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 556,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HERocketAmmo",
+          "label": "3C-High Explosive Rocket",
+          "damageType": "HighExplosive",
+          "baseDamage": 700,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 115,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 39,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 44,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 115,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterBucketfull",
+          "label": "WaterBucketfull",
+          "damageType": "Extinguishing",
+          "baseDamage": 125,
+          "mult": 0,
+          "hasIcon": false,
+          "toKill": 160,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 477,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 241,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 160,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "Water",
+          "label": "Water",
+          "damageType": "Extinguishing",
+          "baseDamage": 30,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 667,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 2000,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 1000,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 667,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeT",
+          "label": "Havoc Charge Detonator",
+          "damageType": "Demolition",
+          "baseDamage": 1950,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 11,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 11,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DepthChargeAmmo",
+          "label": "Model-7 “Evie”",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 89,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 30,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 35,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 89,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterMine",
+          "label": "E680-S Rudder Lock",
+          "damageType": "HighExplosive",
+          "baseDamage": 1350,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 60,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 20,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 23,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 60,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "TorpedoAmmo",
+          "label": "Moray Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 3550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 23,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 23,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmoFlame",
+          "label": "Incendiary Mortar Shell",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 55,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 1539,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 488,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 572,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 1539,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmoBR",
+          "label": "250mm “Fury” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 26,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 26,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DemolitionRocketAmmo",
+          "label": "Shatter Missile",
+          "damageType": "Demolition",
+          "baseDamage": 250,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 80,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 80,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 80,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 80,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SurfaceWaterMine",
+          "label": "E681-B Hullbreaker Mine",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 650,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 445,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 124,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 124,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 445,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "BomberAmmo",
+          "label": "Mark II Raidbreaker",
+          "damageType": "BombHighExplosive",
+          "baseDamage": 1200,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 67,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 23,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 26,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 67,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DiveBomberAmmo",
+          "label": "912 Shrike Rounds",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 950,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 304,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 85,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 85,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 304,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTorpedoAmmo",
+          "label": "Quillback Torpedo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 500,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 572,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 160,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 160,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 572,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftTorpedoAmmo",
+          "label": "Tenta Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 1500,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 54,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 18,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 21,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 54,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniDepthChargeAmmo",
+          "label": "Model-8 “Kappa”",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 200,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 67,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 77,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 200,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGUtilityAmmo",
+          "label": "ATRPGUtilityAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 527,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 146,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 146,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 527,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGShortCAmmo",
+          "label": "ATRPGShortCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1000,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 295,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 82,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 82,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 295,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftRocketAmmo",
+          "label": "Cloud Tooth Rocket",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 220,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 1334,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 364,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 364,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 1334,
+              "toDisable": null
+            }
+          ]
+        }
+      ]
+    },
+    "upgradeFamily": "AircraftRunwayT",
+    "upgradeTier": 2,
+    "inFamily": true
+  },
+  "AircraftRunwayT1": {
+    "displayName": "Aircraft Runway (Tier 1)",
+    "worldStructure": true,
+    "description": "A stable runway that allows smaller aircraft to take off.",
+    "itemType": "structure",
+    "equipmentSlot": null,
+    "maxHealth": 2000,
+    "chassisName": "Aircraft Runway",
+    "armourType": "Tier3Structure",
+    "profileType": "LogiStructureWithValuableStorage",
+    "mapIconType": "AircraftRunwayT1",
+    "structureData": {
+      "maxHealth": 2000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "repairCost": 400,
+      "structuralIntegrity": 1,
+      "storedItemCapacity": 15,
+      "canBeHarvested": false,
+      "isVaultable": true,
+      "damagedWhileDrivingOver": false
+    },
+    "buildCost": [
+      {
+        "codeName": "Cloth",
+        "quantity": 400,
+        "displayName": "Basic Materials"
+      }
+    ],
+    "armourProfile": {
+      "suppressionModifier": 0.2
+    },
+    "structureProfile": {
+      "hasDynamicStartingCondition": true,
+      "isRepairable": true,
+      "isOnlyMountableByFriendly": true,
+      "isUpgradeRotationAllowed": false,
+      "isUsableFromVehicle": true,
+      "allowUpgradeWhenDamaged": false,
+      "canOverlapNonBlockingFoliage": true,
+      "disallowAdjacentUpgradesInIsland": false,
+      "includeInStructureIslands": false,
+      "canDecayBePrevented": true,
+      "verticalEjectionDistance": 0,
+      "enableStealth": false,
+      "isRuinable": false,
+      "bypassesRapidDecay": true
+    },
+    "huskData": {
+      "codeName": "AircraftRunwayDestroyed",
+      "maxHealth": 100000000,
+      "decayStartHours": 0,
+      "decayDurationHours": 0,
+      "armourType": "WorldStructureHusk"
+    },
+    "validBuildToolsMask": 24,
+    "validBuildTools": [
+      "Vehicle",
+      "AdvancedVehicle"
+    ],
+    "ramDamageReceivedFlags": 0,
+    "structureBuild": {
+      "upgradeStructureCodeName": "AircraftRunwayT2",
+      "techComponentIds": [
+        "Fortifications"
+      ]
+    },
+    "structureOperating": {
+      "rotateDropLocation": true,
+      "dropsLargeMaterialsWhenDestroyed": false
+    },
+    "resistances": {
+      "armourType": "Tier3Structure",
+      "health": 2000,
+      "disablePercent": 0,
+      "byDamageType": {
+        "LightKinetic": 1,
+        "HeavyKinetic": 1,
+        "AntiTankKinetic": 1,
+        "AntiTankKineticStructure": 1,
+        "AntiTankExplosive": 1,
+        "Explosive": 0.75,
+        "HighExplosive": 0.75,
+        "ArmourPiercing": 0.93,
+        "Demolition": 0,
+        "Karate": 1,
+        "Shrapnel": 1,
+        "PoisonGas": 0,
+        "Environment": 0.99,
+        "GroundZero": 0,
+        "Decay": 0,
+        "Fire": 0.95,
+        "Incendiary": 1,
+        "IncendiaryHighExplosive": 0.75,
+        "Extinguishing": 0,
+        "BombHighExplosive": 0.75
+      }
+    },
+    "destruction": {
+      "armourType": "Tier3Structure",
+      "health": 2000,
+      "disablePercent": 0,
+      "isVehicle": false,
+      "tiers": {
+        "labels": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "currentIndex": 2
+      },
+      "ammo": [
+        {
+          "code": "BattleTankAmmo",
+          "label": "75mm",
+          "damageType": "Explosive",
+          "baseDamage": 1750,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 5,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightTankAmmo",
+          "label": "40mm",
+          "damageType": "Explosive",
+          "baseDamage": 600,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 14,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LRArtilleryAmmo",
+          "label": "300mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 3000,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmo",
+          "label": "Mortar Shell",
+          "damageType": "HighExplosive",
+          "baseDamage": 300,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 27,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 11,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 27,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmo",
+          "label": "250mm “Purity” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeW",
+          "label": "Alligator Charge",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HEGrenade",
+          "label": "Mammon 91-b",
+          "damageType": "Explosive",
+          "baseDamage": 240,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 36,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 12,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 36,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "RpgAmmo",
+          "label": "RPG",
+          "damageType": "Explosive",
+          "baseDamage": 550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 16,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 6,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 16,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "LightArtilleryAmmo",
+          "label": "120mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 20,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 20,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTankAmmo",
+          "label": "30mm",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 20,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 20,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATAmmo",
+          "label": "68mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 600,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 48,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 14,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 48,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGAmmo",
+          "label": "AP/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 56,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 16,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 16,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 56,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGLightCAmmo",
+          "label": "ATRPGLightCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 375,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 80,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 23,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 23,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 80,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HeavyArtilleryAmmo",
+          "label": "150mm",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 9,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGIndirectAmmo",
+          "label": "ARC/RPG",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 675,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 45,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 45,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ExplosiveLightC",
+          "label": "Hydra’s Whisper",
+          "damageType": "Demolition",
+          "baseDamage": 550,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 4,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 4,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HELaunchedGrenade",
+          "label": "Tremola Grenade GPb-1",
+          "damageType": "Explosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 20,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 20,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATLargeAmmo",
+          "label": "94.5mm",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1750,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 17,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 17,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "FireRocketAmmo",
+          "label": "4C-Fire Rocket",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 145,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 56,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 19,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 22,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 56,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "HERocketAmmo",
+          "label": "3C-High Explosive Rocket",
+          "damageType": "HighExplosive",
+          "baseDamage": 700,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 12,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 5,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 12,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterBucketfull",
+          "label": "WaterBucketfull",
+          "damageType": "Extinguishing",
+          "baseDamage": 125,
+          "mult": 0,
+          "hasIcon": false,
+          "toKill": 16,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 48,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 25,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 16,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "Water",
+          "label": "Water",
+          "damageType": "Extinguishing",
+          "baseDamage": 30,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 67,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.66,
+              "toKill": 200,
+              "toDisable": null
+            },
+            {
+              "mult": 0.33,
+              "toKill": 100,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 67,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SatchelChargeT",
+          "label": "Havoc Charge Detonator",
+          "damageType": "Demolition",
+          "baseDamage": 1950,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 2,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 2,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DepthChargeAmmo",
+          "label": "Model-7 “Evie”",
+          "damageType": "HighExplosive",
+          "baseDamage": 900,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 9,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 4,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "WaterMine",
+          "label": "E680-S Rudder Lock",
+          "damageType": "HighExplosive",
+          "baseDamage": 1350,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "TorpedoAmmo",
+          "label": "Moray Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 3550,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 1,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarAmmoFlame",
+          "label": "Incendiary Mortar Shell",
+          "damageType": "IncendiaryHighExplosive",
+          "baseDamage": 55,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 154,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 49,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 58,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 154,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MortarTankAmmoBR",
+          "label": "250mm “Fury” Shell",
+          "damageType": "Demolition",
+          "baseDamage": 800,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 3,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 3,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DemolitionRocketAmmo",
+          "label": "Shatter Missile",
+          "damageType": "Demolition",
+          "baseDamage": 250,
+          "mult": 0,
+          "hasIcon": true,
+          "toKill": 8,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0,
+              "toKill": 8,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "SurfaceWaterMine",
+          "label": "E681-B Hullbreaker Mine",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 650,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 45,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 13,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 45,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "BomberAmmo",
+          "label": "Mark II Raidbreaker",
+          "damageType": "BombHighExplosive",
+          "baseDamage": 1200,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 7,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 7,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "DiveBomberAmmo",
+          "label": "912 Shrike Rounds",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 950,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 31,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 31,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniTorpedoAmmo",
+          "label": "Quillback Torpedo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 500,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 58,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 16,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 16,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 58,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftTorpedoAmmo",
+          "label": "Tenta Torpedo",
+          "damageType": "HighExplosive",
+          "baseDamage": 1500,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 6,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 2,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 3,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 6,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "MiniDepthChargeAmmo",
+          "label": "Model-8 “Kappa”",
+          "damageType": "HighExplosive",
+          "baseDamage": 400,
+          "mult": 0.75,
+          "hasIcon": true,
+          "toKill": 20,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.25,
+              "toKill": 7,
+              "toDisable": null
+            },
+            {
+              "mult": 0.35,
+              "toKill": 8,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 20,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGUtilityAmmo",
+          "label": "ATRPGUtilityAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 550,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 53,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 15,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 53,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "ATRPGShortCAmmo",
+          "label": "ATRPGShortCAmmo",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 1000,
+          "mult": 0.93,
+          "hasIcon": false,
+          "toKill": 30,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 9,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 30,
+              "toDisable": null
+            }
+          ]
+        },
+        {
+          "code": "AircraftRocketAmmo",
+          "label": "Cloud Tooth Rocket",
+          "damageType": "ArmourPiercing",
+          "baseDamage": 220,
+          "mult": 0.93,
+          "hasIcon": true,
+          "toKill": 134,
+          "toDisable": null,
+          "tierCells": [
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.75,
+              "toKill": 37,
+              "toDisable": null
+            },
+            {
+              "mult": 0.93,
+              "toKill": 134,
+              "toDisable": null
+            }
+          ]
+        }
+      ]
+    },
+    "upgradeFamily": "AircraftRunwayT",
+    "upgradeTier": 1,
+    "inFamily": true
   },
   "AircraftFactory": {
     "displayName": "Aircraft Hangar",
@@ -503422,6 +509741,20 @@
     "mapIconType": "FortBase1",
     "upgradeFamily": "FortBaseT"
   },
+  "AircraftRunwayT": {
+    "isFamily": true,
+    "familyBase": "AircraftRunwayT",
+    "familyMembers": [
+      "AircraftRunwayT1",
+      "AircraftRunwayT2"
+    ],
+    "displayName": "Aircraft Runway",
+    "description": "A stable runway that allows smaller aircraft to take off.",
+    "itemType": "structure",
+    "chassisName": "Aircraft Runway",
+    "mapIconType": "AircraftRunwayT1",
+    "upgradeFamily": "AircraftRunwayT"
+  },
   "PostOffice": {
     "isFamily": true,
     "familyBase": "PostOffice",
@@ -503585,5 +509918,77 @@
     "itemType": "vehicle",
     "frameOf": "AircraftTorpedoC",
     "warden": false
+  },
+  "CoalField": {
+    "displayName": "Coal Field",
+    "description": "A resource field for collecting Coal to be used as fuel, for production at Facilities or taken to a Refinery.",
+    "itemType": "structure",
+    "mapIconType": "CoalField",
+    "resourceField": {
+      "primaryMaterial": "Coal",
+      "spawnPeriodSeconds": 6.4185,
+      "maxConcurrentNodes": 25,
+      "minSpawnDistanceCm": 450,
+      "resourcesPerReplenishment": 250,
+      "timeToReplenishSeconds": 2700,
+      "chanceToSpawnSecondaryNormalized": 0.02
+    }
+  },
+  "ComponentsField": {
+    "displayName": "Component Field",
+    "description": "A resource field for collecting Components to be taken to a Refinery.",
+    "itemType": "structure",
+    "mapIconType": "ComponentField",
+    "resourceField": {
+      "primaryMaterial": "Components",
+      "spawnPeriodSeconds": 16,
+      "minSpawnDistanceCm": 450,
+      "resourcesPerReplenishment": 167,
+      "timeToReplenishSeconds": 10800
+    }
+  },
+  "OilField": {
+    "displayName": "Oil Field",
+    "description": "An Oil Field that can produce Oil for further refinement or for power production.",
+    "itemType": "structure",
+    "mapIconType": "OilField",
+    "resourceField": {
+      "primaryMaterial": "Oil",
+      "spawnPeriodSeconds": 16,
+      "maxConcurrentNodes": 0,
+      "minSpawnDistanceCm": 100,
+      "maxSpawnDistanceCm": 550,
+      "resourcesPerReplenishment": 0,
+      "timeToReplenishSeconds": 10800
+    }
+  },
+  "SalvageField": {
+    "displayName": "Salvage Field",
+    "description": "A resource field for collecting Salvage to be taken to a Refinery.",
+    "itemType": "structure",
+    "mapIconType": "SalvageField",
+    "resourceField": {
+      "primaryMaterial": "Metal",
+      "spawnPeriodSeconds": 6.4185,
+      "maxConcurrentNodes": 25,
+      "minSpawnDistanceCm": 450,
+      "resourcesPerReplenishment": 250,
+      "timeToReplenishSeconds": 2700,
+      "checkTechForSecondaryResource": true,
+      "chanceToSpawnSecondaryNormalized": 0.02
+    }
+  },
+  "SulfurField": {
+    "displayName": "Sulfur Field",
+    "description": "A resource field for collecting Sulfur to be taken to a Refinery.",
+    "itemType": "structure",
+    "mapIconType": "SulfurField",
+    "resourceField": {
+      "primaryMaterial": "Sulfur",
+      "spawnPeriodSeconds": 16,
+      "minSpawnDistanceCm": 450,
+      "resourcesPerReplenishment": 167,
+      "timeToReplenishSeconds": 10800
+    }
   }
 }

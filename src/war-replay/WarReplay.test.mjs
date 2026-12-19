@@ -5,11 +5,14 @@ import VehicleSelect from '../war-map/VehicleSelect.vue'
 import ReplayMap from './ReplayMap.vue'
 import WarReplay from './WarReplay.vue'
 import { liveChartUrl, liveOverviewUrl, readLiveCharts, readLiveOverview } from './live-charts.mjs'
+import { frozenIndex, historyIndex } from './use-war-history.mjs'
+import { encodeDay } from '../war-map/history-codec.mjs'
+import { nativeSites } from '../war-map/subregions.mjs'
 import { readOpening } from './openings.mjs'
 import { ATLAS_URL, INDEX_URL, casualtySnapshot, readIndex, readOverview, readRegionalRows, readWar, replayTech, timestamp } from './model.mjs'
 
 vi.mock('../war-map/WarMap.vue', () => ({ default: {
-  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, history:Object, recorded:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
+  name: 'TestCurrentMap', emits: ['capture'], props: { visible:Boolean, providedAtlas:Object, history:Object, recorded:Object, vehicleTarget:Object, unified:Boolean, minimal:Boolean },
   components: { VehicleSelect },
   template: `<div class="test-current-map">
     <Teleport v-if="vehicleTarget" :to="vehicleTarget">
@@ -43,7 +46,7 @@ const capture = ({ file, ...e }) => ({ schemaVersion: 1, ...e, regions: [{ id: r
 const json = raw => ({ ok: true, json: async () => raw })
 let wrapper
 const currentMap = { war: 'WC143', at: at(7200), snapshot: {
-  shard: 'Able', phase: 'Conquest', warId: 'native-war-id', warNumber: 143, capturedAt: at(7200), regions:{ [region.id]:{} },
+  shard: 'Able', phase: 'Conquest', warId: 'native-war-id', warNumber: 143, anchorMs:startAt*1000-750, capturedAt: at(7200), regions:{ [region.id]:{} },
 } }
 const liveCharts = { ...currentMap.snapshot, source: 'FoxholeStats', start: startAt,
   graph: [[startAt, 210, 220, null, null, 0, 0], [startAt + 6500, 213, 217, 3904, 4056, 123321, 1012345]] }
@@ -99,6 +102,41 @@ it('keeps the recent strip below the timeline and rewinds captures, construction
   await timeline().setValue(String(startAt+20))
   expect(rows()).toHaveLength(0)
 })
+
+it('marks only repeat captures beside the victory star, preserving hover and individual events', async () => {
+  await load({war:able, offset:100}, {
+    '/replay/able-20.json':{...capture(able), sites:[{...capture(able).sites[0], x:.45,y:.5}],
+      map:[[startAt+5,0,'WARDENS'],[startAt+10,0,'COLONIALS'],[startAt+20,0,'WARDENS'],[startAt+30,0,'COLONIALS']]},
+    '/replay/victory.json':{schemaVersion:1, wars:{[able.id]:{towns:[[region.id,'able base','WARDENS']]}}},
+  })
+  const rows = () => wrapper.findAll('.recent-events li')
+  expect(rows()).toHaveLength(3)
+  const latest = rows()[0]
+  expect(latest.get('.symbol .repeat').text()).toBe('x2')
+  expect(latest.get('b').text()).toBe('★')
+  expect(latest.attributes('title')).toContain('The Colonials took the victory town for the 2nd time at able base, Deadlands')
+  expect(latest.attributes('aria-label')).toBe(latest.attributes('title'))
+  expect(wrapper.findAll('.recent-events .repeat')).toHaveLength(1)
+  await latest.trigger('pointerenter')
+  expect(wrapper.findAll('.history-surface .subhex.highlight')).toHaveLength(1)
+  await timeline().setValue(String(startAt+29))
+  expect(rows()).toHaveLength(2)
+  expect(wrapper.find('.recent-events .repeat').exists()).toBe(false)
+  expect(wrapper.find('.history-surface .subhex.highlight').exists()).toBe(false)
+})
+
+it('shows the war-wide ordinal of each relic capture even after earlier cards expire', async () => {
+  const map = Array.from({length:43}, (_,i) => [startAt+10+i*3600,1,i%2 ? 'WARDENS' : 'COLONIALS'])
+  await load({war:able,offset:42*3600+10}, { '/replay/able-20.json':{...capture(able),map} })
+  const rows = wrapper.findAll('.recent-events li')
+  expect(rows).toHaveLength(24)
+  for (const [i,ordinal] of [[0,'21st'],[16,'13th'],[18,'12th'],[20,'11th']]) {
+    expect(rows[i].get('.repeat').text()).toBe(`x${parseInt(ordinal)}`)
+    expect(rows[i].attributes('title')).toContain(`The Colonials took the relic for the ${ordinal} time`)
+  }
+  await timeline().setValue(String(startAt+6*3600+10))
+  expect(wrapper.get('.recent-events li').attributes('title')).toContain('took the relic for the 3rd time')
+})
 const warMap = () => wrapper.getComponent({ name: 'TestCurrentMap' })
 const projection = () => warMap().props('history')
 const replay = () => wrapper.getComponent(ReplayMap)
@@ -122,7 +160,10 @@ async function zoomToSites(direction) {
 const button = (text) => wrapper.findAll('button').find(b => b.text() === text)
 const step = (key = 'ArrowRight') => timeline().trigger('keydown', { key })
 async function load({ war: entry, offset } = {}, responses = {}) {
-  const defaults = { [INDEX_URL]: manifest, [ATLAS_URL]: atlas, [ableGeography]: ableLayouts, [shardGeography]: shardLayouts,
+  const frozen = Object.hasOwn(responses,liveChartUrl(currentMap)) ? [{ id:'able-143', war:143, shard:'able',
+    warId:currentMap.snapshot.warId, anchorMs:currentHistory.anchorMs, regions:[region.id], startAt, endAt:startAt+7200 }] : []
+  const defaults = { [frozenIndex]:{ schemaVersion:1, wars:frozen }, [historyIndex]:{ schemaVersion:1,wars:[] },
+    [INDEX_URL]: manifest, [ATLAS_URL]: atlas, [ableGeography]: ableLayouts, [shardGeography]: shardLayouts,
     '/replay/able-20.json': capture(able), '/replay/charlie-20.json': capture(charlie) }
   const fetch = vi.fn(async (path, { signal }) => {
     const response = Object.hasOwn(responses, path) ? responses[path] : defaults[path]
@@ -296,11 +337,11 @@ it('rejects mismatched clocks, foreign hexes and future reports in a live batch'
   }
 })
 
-function directCapture(second, charts = null) {
+function directCapture(second) {
   const capturedAt = at(second)
   const record = { mapItems:[{ iconType:56, teamId:'WARDENS', flags:0 }, { iconType:45, teamId:'COLONIALS', flags:4 }],
     casualties:{ wardens:second, colonials:12345 } }
-  return { ...currentMap, at:capturedAt, charts, snapshot:{ ...currentMap.snapshot, capturedAt,
+  return { ...currentMap, at:capturedAt, snapshot:{ ...currentMap.snapshot, capturedAt,
     anchorMs:currentHistory.anchorMs, regions:{ [region.id]:record } } }
 }
 
@@ -318,6 +359,7 @@ it('follows direct captures, graphs and rewinds tab observations on a static hos
   expect(timeline().element.min).toBe(String(startAt + 7300))
   expect(parseFloat(wrapper.get('.slider-lane').element.style.getPropertyValue('--available'))).toBeGreaterThan(30)
   expect(wrapper.get('.time-label strong:last-child').text()).toBe(at(7363))
+  expect(wrapper.get('.time-label .duration').text()).toBe('0d 2h 2m')
   expect(wrapper.get('.graphs').text()).toContain('wardens — (7363 total)')
   expect(wrapper.get('.graphs').text()).toContain('colonials — (12,345 total)')
   expect(wrapper.get('.graph .warden strong').text()).toBe('1')
@@ -347,21 +389,15 @@ it('shows earlier sampler incidents even when only tab observations are seekable
   expect(wrapper.get('.recent-events li').attributes('title')).toContain('35 Warden casualties against 1 Colonial')
 })
 
-function productionCapture(second) {
-  const frame = directCapture(second)
-  frame.charts = { war:frame.war, snapshot:frame.snapshot, remote:true }
-  return frame
-}
-
 it('rewinds the current war from cached history without replacing direct counts or requesting all regions', async () => {
-  const tab = productionCapture(7300)
-  const url = liveChartUrl(tab.charts)
-  expect(url.split('#')[0]).toBe('/.netlify/functions/history')
-  expect(liveChartUrl(tab.charts,region.id).split('#')[0]).toBe(`/.netlify/functions/history?region=${region.id}`)
-  expect(liveOverviewUrl(tab.charts)).toBeNull()
+  const tab = directCapture(7300)
+  const url = liveChartUrl(tab)
+  expect(url).toBe('/replay/frozen/able-143/world.json')
+  expect(liveChartUrl(tab,region.id)).toBe(`/replay/frozen/able-143/${region.id}.json`)
+  expect(liveOverviewUrl(tab)).toBe('/replay/frozen/able-143/overview.json')
   const fetch = await load({}, { ...nativeFrame,[url]:currentHistory })
   await showCapture(tab)
-  await showCapture(productionCapture(7303))
+  await showCapture(directCapture(7303))
   expect(timeline().attributes('min')).toBe(String(startAt))
   expect(cursor()).toBe(startAt + 7303)
   expect(wrapper.get('.graphs').text()).toContain('wardens — (7303 total)')
@@ -372,13 +408,13 @@ it('rewinds the current war from cached history without replacing direct counts 
   await step('End')
   expect(projection()).toBeUndefined()
   expect(fetch.mock.calls.filter(([url]) => url.includes('/functions/history'))).toHaveLength(1)
-  await showCapture(productionCapture(8300)) // A failed refresh must not erase a verified earlier interval.
+  await showCapture(directCapture(8300))
   expect(timeline().attributes('min')).toBe(String(startAt))
   expect(cursor()).toBe(startAt+8300)
 })
 
 it('binds cached world and hex history to the native conquest clock and cuts off future rows', () => {
-  const { charts } = productionCapture(7200)
+  const charts = directCapture(7200)
   const newer = { ...currentHistory, capturedAt:at(7210), graph:[...currentHistory.graph,[startAt+7201,1,1,9,9,9,9]] }
   const world = readLiveCharts(newer,charts)
   expect(world.entry.rewind.mapTimes).toEqual([startAt+30,startAt+7000])
@@ -390,21 +426,53 @@ it('binds cached world and hex history to the native conquest clock and cuts off
   expect(liveChartUrl(charts,'ForeignHex')).toBeNull()
 })
 
-it('keeps Vite rewind reports off the live map and graph while the sampler warms up', async () => {
+it('reveals cached world, map, overview and hex observations as the live clock catches up', async () => {
+  vi.useFakeTimers({ toFake:['setTimeout','clearTimeout'] })
+  const world = liveChartUrl(currentMap), file = liveChartUrl(currentMap,region.id), overview = liveOverviewUrl(currentMap)
+  const local = { ...liveCharts, region:region.id, graph:[[startAt,1,1,10,20,20,30],
+    [startAt+6500,2,0,9,0,99,100],[startAt+6900,3,0,15,2,150,110]] }
+  const fetch = await load({}, { ...currentFiles,
+    [world]:{...currentHistory,graph:[...currentHistory.graph,[startAt+6900,215,215,33,44,124000,1013000]]},
+    [file]:local, [overview]:{ ...liveCharts, pending:false, regions:{ [region.id]:[[startAt+6400,99,100,9,0],[startAt+6900,150,110,15,2]] } },
+  })
+  await showCapture(directCapture(6200)) // Only one archived row is visible so far.
+  expect(timeline().attributes('min')).not.toBe(String(startAt))
+  await showCapture(directCapture(6600))
+  await timeline().setValue(String(startAt+6500))
+  expect(projection().observations.get(region.id).sites[0].owner).toBe('WARDENS')
+  const hex = wrapper.get('select[aria-label="hex"]')
+  await hex.setValue(region.id)
+  await vi.advanceTimersByTimeAsync(250)
+  expect(wrapper.get('.graphs').text()).toContain('wardens 9 (99 total)')
+  expect(projection().casualties.regions[region.id][0].wardens).toBe(99)
+  await step('End')
+  await showCapture(directCapture(7100)) // The last map event is between graph rows.
+  await timeline().setValue(String(startAt+7050))
+  await vi.advanceTimersByTimeAsync(250)
+  expect(projection().observations.get(region.id).sites[0].owner).toBeNull()
+  expect(projection().casualties.regions[region.id][0].wardens).toBe(150)
+  expect(wrapper.get('.graphs').text()).toContain('wardens 15 (150 total)')
+  await hex.setValue('')
+  expect(wrapper.get('.graphs').text()).toContain('wardens 33 (124,000 total)')
+  for (const path of [world,file,overview]) expect(fetch.mock.calls.filter(([url]) => url === path)).toHaveLength(1)
+})
+
+it('keeps frozen reports off the live map and graph while the sampler warms up', async () => {
   vi.useFakeTimers({ toFake:['setTimeout','clearTimeout'] })
   const fetch = await load({}, currentFiles)
-  await showCapture(directCapture(7300, currentMap))
-  await showCapture(directCapture(7303, currentMap))
+  await showCapture(directCapture(7300))
+  await showCapture(directCapture(7303))
   await vi.advanceTimersByTimeAsync(500)
   expect(fetch.mock.calls.some(([url]) => url === liveOverviewUrl(currentMap))).toBe(false)
   expect(wrapper.get('.graphs').text()).toContain('wardens — (7303 total)')
 })
 
-it('does not reload or discard verified history on each native map refresh', async () => {
+it('waits for the native clock after a marker-only seed, then loads frozen history just once', async () => {
   const fetch = await load({}, currentFiles)
-  await showCapture(currentMap)
-  await showCapture(directCapture(7300, currentMap))
-  await showCapture(directCapture(7303, currentMap))
+  await showCapture({ ...currentMap, snapshot:{ ...currentMap.snapshot, capturedAt:at(7100), anchorMs:null } })
+  expect(fetch.mock.calls.some(([url]) => url === liveChartUrl(currentMap))).toBe(false)
+  await showCapture(directCapture(7300))
+  await showCapture(directCapture(7303))
   expect(cursor()).toBe(startAt + 7303)
   expect(timeline().attributes('min')).toBe(String(startAt))
   expect(fetch.mock.calls.filter(([url]) => url === liveChartUrl(currentMap))).toHaveLength(1)
@@ -456,12 +524,7 @@ it('merges a matching archive entry into one war and keeps a dated cursor pinned
   const files = { ...currentFiles, [INDEX_URL]:{ ...manifest, wars:[w, able] } }
   const fetch = await load({}, files)
   await showCapture()
-  const refresh = async seconds => {
-    const capturedAt = at(seconds)
-    const updated = { ...currentMap, at:capturedAt, snapshot:{ ...currentMap.snapshot, capturedAt } }
-    files[liveChartUrl(updated)] = { ...currentHistory, capturedAt }
-    await showCapture(updated)
-  }
+  const refresh = seconds => showCapture(directCapture(seconds))
   await refresh(7300)
   expect(cursor()).toBe(startAt + 7300)
   expect(projection()).toBeUndefined()
@@ -476,22 +539,30 @@ it('merges a matching archive entry into one war and keeps a dated cursor pinned
   expect(fetch.mock.calls.some(([url]) => url.endsWith(w.file))).toBe(false)
 })
 
-it('retries the matching event feed at a rewound time without falling back to an archive', async () => {
-  const capturedAt = at(7300)
-  const updated = { ...currentMap, at: capturedAt, snapshot: { ...currentMap.snapshot, capturedAt } }
-  const file = liveChartUrl(updated)
-  const responses = { ...currentFiles, [file]:null }
-  const fetch = await load({}, responses)
-  await showCapture()
-  await timeline().setValue(String(startAt + 40))
-  await showCapture(updated)
-  expect(wrapper.find('.map-timeline input').exists()).toBe(false)
-  responses[file] = { ...currentHistory, capturedAt }
-  fetch.mockClear()
-  await button('Retry').trigger('click')
-  await flushPromises()
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([file])
-  expect(projection().cursor).toBe(startAt + 40)
+it('stitches a frozen prefix to sampled days, capping both at the browser clock and keeping later direct totals', async () => {
+  const tab = directCapture(9000)
+  const identity = { warId:tab.snapshot.warId, warNumber:143, anchorMs:tab.snapshot.anchorMs }
+  const day = '/.netlify/functions/history?war=143&day=0'
+  const samples = [7250,7550,7850,8150,8450,8750,9050].map((s,i) => ({
+    at:(startAt+s)*1000, regions:{[region.id]:[123321+i*10,1012345+i]}, markers:{[region.id]:[]},
+  }))
+  const files = { ...currentFiles, [historyIndex]:{schemaVersion:1,wars:[{...identity,days:[0]}]},
+    [day]:encodeDay({...identity,day:0},samples) }
+  const fetch = await load({},files)
+  await showCapture(tab)
+  await showCapture(directCapture(9003))
+  expect(fetch.mock.calls.filter(([url]) => url === day)).toHaveLength(1)
+  expect(timeline().attributes('min')).toBe(String(startAt))
+  expect(wrapper.get('.graphs').text()).toContain('wardens — (9003 total)')
+  await timeline().setValue(String(startAt+8900))
+  expect(wrapper.get('.graphs').text()).toContain('123,371 total')
+  expect(projection().casualties.regions[region.id][0].wardens).toBe(123371)
+  await timeline().setValue(String(startAt+6600))
+  expect(wrapper.get('.graphs').text()).toContain('123,321 total')
+  files[day] = null
+  await showCapture(directCapture(9400))
+  expect(cursor()).toBe(startAt+6600)
+  expect(projection().observations.get(region.id).sites[0].owner).toBe('WARDENS')
 })
 
 it('loads current opening data after capture; End stays within the selected war', async () => {
@@ -516,6 +587,31 @@ it('loads current opening data after capture; End stays within the selected war'
   expect(location.search).toBe('')
   expect(projection()).toBeUndefined()
   expect(warMap().props('visible')).toBe(true)
+})
+
+it('keeps frozen and native-only wars selectable after rollover without borrowing the live roster or positions', async () => {
+  const identity = { warId:'new-id', warNumber:144, anchorMs:currentHistory.anchorMs }
+  const base = nativeSites(region.id).find(s => s.kind === 'town')
+  const sample = (s,team) => ({ at:(startAt+s)*1000, regions:{[region.id]:[s,s+10]},
+    markers:{[region.id]:[[base.coordinates.x,base.coordinates.y,56,team,0]]} })
+  const day = '/.netlify/functions/history?war=144&day=0'
+  const fetch = await load({}, { ...currentFiles, [historyIndex]:{schemaVersion:1,wars:[{...identity,days:[0]}]},
+    [day]:encodeDay({...identity,day:0},[sample(100,'WARDENS'),sample(400,'COLONIALS')]) })
+  const tab = directCapture(7200)
+  await showCapture({...tab,war:'WC145',snapshot:{...tab.snapshot,warNumber:145,warId:'next-id'}})
+  expect(war().findAll('option').map(o=>o.element.value)).toEqual(['able-145','able-144','able-143','able-20'])
+  expect(fetch.mock.calls.some(([url]) => url === day)).toBe(false)
+  await selectWar('able-144')
+  expect(cursor()).toBe(startAt+400)
+  expect(projection().observations.get(region.id).sites[0]).toMatchObject({name:base.name,owner:'COLONIALS',takenAt:startAt+400})
+  expect(projection().casualties.regions[region.id][0].wardens).toBe(400)
+  await timeline().setValue(String(startAt+100))
+  expect(projection().observations.get(region.id).sites[0].owner).toBe('WARDENS')
+  expect(wrapper.find('.recent-events li').exists()).toBe(false)
+  await selectWar('able-143')
+  expect(cursor()).toBe(startAt+7200)
+  expect(projection().observations.get(region.id).sites[0].name).toBe('Abandoned Ward')
+  expect(fetch.mock.calls.filter(([url]) => url === day)).toHaveLength(1)
 })
 
 it('does not replace a later selection when current-war events arrive late', async () => {
@@ -813,6 +909,24 @@ it('ignores a cancelled layout when a previous shard resolves late and reloads i
   expect(fetch.mock.calls.filter(([url]) => url.includes('/geography/')).map(([url]) => url)).toEqual([ableGeography, shardGeography, ableGeography])
 })
 
+it('does not leak delayed resource positions or terrain across shard switches', async () => {
+  const delayed = Promise.withResolvers()
+  const paths = { [region.id]:'/replay/terrain/0123456789abcdef.webp' }
+  const url = '/replay/resources/able-20.json'
+  const fetch = await load({war:able},{ ...nativeFrame,
+    '/replay/terrain/manifest.json':{schemaVersion:1,wars:{[able.id]:paths}},
+    '/replay/resources/manifest.json':{schemaVersion:1,wars:{[able.id]:{file:able.file,resources:1,industry:0}}},
+    [url]:delayed.promise })
+  expect(replay().props('terrain')).toEqual(paths)
+  await shard().setValue('charlie')
+  await flushPromises()
+  expect(fetch.mock.calls.find(([path])=>path===url)[1].signal.aborted).toBe(true)
+  delayed.resolve({schemaVersion:1,war:able.id,regions:{[region.id]:[[.5,.5,20]]}})
+  await flushPromises()
+  expect(replay().props('terrain')).toBeFalsy()
+  expect(replay().props('positions')).toBeFalsy()
+})
+
 it('never substitutes modern regions on a failed footprint request, and retries only geography at the same time', async () => {
   const delayed = Promise.withResolvers()
   const responses = { [shardGeography]: delayed.promise }
@@ -974,16 +1088,16 @@ it('uses only the regional overview for labels, never for a hover or selection c
     [overviewFile]: { war:able.id, times:[startAt+5,startAt+60], regions:{ [region.id]:rows } },
   })
   const readouts = () => wrapper.findAll('.casualty-count > tspan').map(n => n.text())
-  expect(readouts()).toEqual(['200 + 300 = 500/h', '7 + 3 = 10'])
+  expect(readouts()).toEqual(['200/h 300/h', '+50%', '7 3'])
   await wrapper.get('.hex').trigger('pointerenter')
   await wrapper.get('.hex').trigger('click')
   await timeline().setValue(String(startAt + 60))
   expect(wrapper.findAll('.graph')).toHaveLength(2)
   expect(wrapper.get('.graphs').text()).toContain('wardens 999')
-  expect(readouts()).toEqual(['600 + 700 = 1300/h', '4567 + 3 = 4570'])
+  expect(readouts()).toEqual(['600/h 700/h', '+17%', '4567 3'])
   expect(wrapper.find('.frontline').exists()).toBe(true)
   await timeline().setValue(String(startAt + 4000))
-  expect(readouts()).toEqual(['—', '4567 + 3 = 4570'])
+  expect(readouts()).toEqual(['—', '4567 3'])
   expect(wrapper.find('.frontline').exists()).toBe(false)
   await shard().setValue('charlie')
   await flushPromises()
@@ -1000,6 +1114,7 @@ it('projects mapped Airborne archives through WarMap, including cursor-bounded r
     [regionalIndex]:{ schemaVersion:1, wars:{ [w.id]:{} } }, [`/replay/regions/${w.id}/overview.json`]:overview,
   })
   expect(warMap().props('visible')).toBe(true)
+  expect(warMap().props('providedAtlas')).toBe(nativeAtlas)
   expect(wrapper.findComponent(ReplayMap).exists()).toBe(false)
   expect(projection()).toMatchObject({ warNumber:132, shard:'able', useNativeSeeds:true, hasRegional:true,
     cursor:startAt + 10, casualties:casualtySnapshot(overview, startAt + 10) })

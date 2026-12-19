@@ -11,18 +11,44 @@ const props = defineProps({ mode: String, scans: Array, profile: Object, targetI
 const emit = defineEmits(['select', 'remove', 'height'])
 const frontline = computed(() => props.mode === 'frontline')
 const groups = computed(() => groupScans(props.scans))
+// Deletion covers the entire location, even when search hides some reserves.
+const locations = computed(() => {
+  const scans = new Map()
+  for (const group of groups.value) {
+    if (!scans.has(group.locationKey)) scans.set(group.locationKey, [])
+    scans.get(group.locationKey).push(...group.scans)
+  }
+  return scans
+})
+const placeholder = computed(() => {
+  const scans = props.scans.length, n = locations.value.size
+  const kind = frontline.value ? 'base' : 'depot'
+  return `${scans} scan${scans === 1 ? '' : 's'} in ${n} ${kind}${n === 1 ? '' : 's'}`
+})
 const canManage = scan => !props.shared && scan.shared !== true
 // Keep local groups as direct children of the history list.
 const UnwrappedGroups = (_, { slots }) => slots.default()
 // Like the original scan cards, count only the equipment included in this report.
-const crateRows = computed(() => props.profile?.order.filter(code => code && (props.mode === 'midline'
-  ? isCrateCounted(code, props.profile)
-  : metadata[code]?.quantityPerCrate && (matchesFaction(code, props.profile) || !code.includes('Uniform') || props.profile.zero[code]))))
-function crates({ items }) {
+const crateRows = computed(previous => {
+  const profile = props.profile
+  const codes = profile?.order.filter(code => code && (props.mode === 'midline'
+    ? isCrateCounted(code, profile)
+    : metadata[code]?.quantityPerCrate && (matchesFaction(code, profile) || !code.includes('Uniform') || profile.zero[code]))) ?? []
+  // The default profile is also replaced by unrelated view/slider changes.
+  return previous?.length === codes.length && codes.every((code, i) => previous[i] === code) ? previous : codes
+})
+function countCrates({ items }) {
   const midline = props.mode === 'midline'
   return Math.round(crateRows.value.reduce((sum, code) => sum + (midline
     ? items[code + '-crated']?.count ?? 0
     : (items[code]?.count ?? 0) / metadata[code].quantityPerCrate), 0))
+}
+// Count only visible reports, independently of selection, flashing and search.
+// A storage refresh can replace an inventory while retaining its scan ID.
+const crateCounts = new WeakMap()
+function crates(report) {
+  if (!crateCounts.has(report)) crateCounts.set(report, computed(() => countCrates(report)))
+  return crateCounts.get(report).value
 }
 const expanded = reactive(new Map())
 const aside = ref(null)
@@ -42,7 +68,7 @@ const roles = computed(() => new Map([
 const hasSelection = computed(() => groups.value.some(group => group.scans.some(scan => roles.value.has(scan.id))))
 watch(hasSelection, value => { if (!value) selectedOnly.value = false })
 
-let observer, media
+let observer, media, coarse
 function updateMobile() {
   mobile.value = !!media?.matches
   if (!mobile.value) selectedOnly.value = false
@@ -50,6 +76,9 @@ function updateMobile() {
 onMounted(() => {
   media = globalThis.matchMedia?.('(max-width: 675px)')
   media?.addEventListener('change', updateMobile)
+  // The touch delete target can narrow a heading without changing rail width.
+  coarse = globalThis.matchMedia?.('(pointer: coarse)')
+  coarse?.addEventListener('change', fitLocations)
   updateMobile()
   if (repeatId.value) revealSelection()
   document.fonts?.ready?.then(fitLocations)
@@ -65,6 +94,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   media?.removeEventListener('change', updateMobile)
+  coarse?.removeEventListener('change', fitLocations)
   observer?.disconnect()
 })
 watch(groupList, (node, previous) => {
@@ -78,12 +108,17 @@ function fitLocations() {
   const list = groupList.value
   if (!list) return
   list.style.removeProperty('--location-size')
+  const types = list.querySelectorAll('.site-type')
+  for (const type of types) type.style.removeProperty('font-size')
+  const sizes = Array.from(types, type => type.clientWidth && type.scrollWidth > type.clientWidth
+    ? (type.clientWidth - 1) / type.scrollWidth : null)
   let size = 12
   for (const location of list.querySelectorAll('.site-meta')) {
     const room = location.parentElement.clientWidth
     if (room && location.scrollWidth > room) size = Math.min(size, 12 * (room - 1) / location.scrollWidth)
   }
   if (size < 12) list.style.setProperty('--location-size', `${size}px`)
+  sizes.forEach((scale, i) => { if (scale) types[i].style.fontSize = `${scale}em` })
 }
 const disclosure = Symbol('scan disclosure')
 function toggleGroup(group, entry, event) {
@@ -96,11 +131,6 @@ function toggleGroup(group, entry, event) {
     if (button.isConnected && document.activeElement === document.body) button.focus()
   })
 }
-watch(groups, current => {
-  if (!current.length) search.value = ''
-  const keys = new Set(current.map(group => group.key))
-  for (const key of expanded.keys()) if (!keys.has(key)) expanded.delete(key)
-})
 function stampOf(scan) {
   if (scan.exportedAt) {
     const [day, clock] = scan.exportedAt.split('-')
@@ -116,10 +146,16 @@ const today = ref('')
 const captures = computed(() => new Map(props.scans.map(scan => {
   const stamp = stampOf(scan)
   const at = scan.exportedAt ? Date.parse(`${stamp.date}T${stamp.time}`) : scan.savedAt
-  return [scan.id, { ...stamp, at }]
+  const date = stamp.date !== today.value ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
+  return [scan.id, { ...stamp, date }]
 })))
-watch(captures, (stamps, _, cleanup) => {
-  if (!stamps.size) return
+watch(groups, (currentGroups, _, cleanup) => {
+  const keys = new Set(currentGroups.map(group => group.key))
+  for (const key of expanded.keys()) if (!keys.has(key)) expanded.delete(key)
+  if (!currentGroups.length) {
+    search.value = ''
+    return
+  }
   let timer
   function refresh() {
     const current = Date.now()
@@ -134,34 +170,41 @@ watch(captures, (stamps, _, cleanup) => {
 const flashed = ref(null)
 const repeatId = computed(() => props.repeat?.revision !== flashed.value && props.repeat?.id)
 function scanEntry(scan) {
-  const { label, time, at, date: day } = captures.value.get(scan.id)
+  const { label, time, date } = captures.value.get(scan.id)
   const role = roles.value.get(scan.id)
-  const date = day !== today.value ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
   return { key: scan.id, scan, role, time, date, label: `${label}${role ? `, ${role}` : ''}` }
 }
-const rows = computed(() => groups.value.flatMap(group => {
-  const filtersHistory = !frontline.value && selectedOnly.value && hasSelection.value
-  const scans = filtersHistory ? group.scans.filter(scan => roles.value.has(scan.id) || scan.id === repeatId.value) : group.scans
+const filtersHistory = computed(() => !frontline.value && selectedOnly.value && hasSelection.value)
+const sites = computed(() => groups.value.flatMap(group => {
+  const scans = filtersHistory.value ? group.scans.filter(scan => roles.value.has(scan.id) || scan.id === repeatId.value) : group.scans
   if (!scans.length) return []
   const { hex, subhex, stockpileType, stockpileName, coords } = group.scans[0].report
   const location = [subhex, hex].filter(Boolean)
   const name = frontline.value ? '' : stockpileName
   if (query.value && ![...location, name].some(field => field?.toLowerCase().includes(query.value))) return []
-  const target = frontline.value && scans.find(scan => roles.value.get(scan.id) === 'target')
-  const site = {
-    ...group, type: `${stockpileType || (frontline.value ? 'base' : 'stockpile')}${group.number ? ` #${group.number}` : ''}`,
+  const type = `${stockpileType || (frontline.value ? 'base' : 'stockpile')}${group.number ? ` #${group.number}` : ''}`
+  const allScans = locations.value.get(group.locationKey)
+  return [{
+    ...group, type, allScans, visible: scans,
+    removeLabel: `delete all ${allScans.length} scan${allScans.length === 1 ? '' : 's'} at ${type}, ${location.join(', ')}`,
     location: location.length ? location : ['unknown location'],
     name, coords, scope: frontline.value ? '' : scopeLabel(group.scans[0]),
-    // Groups are newest-first. Selecting an older scan doesn't reset this base's timer.
-    lastScan: target ? target.latestAt ?? group.latestAt : null,
-  }
-  const entries = scans.map(scanEntry)
-  if (filtersHistory) return [{ ...site, entries }]
+  }]
+}))
+const rows = computed(() => sites.value.map(site => {
+  const target = frontline.value && site.visible.find(scan => roles.value.get(scan.id) === 'target')
+  // Groups are newest-first. Selecting an older scan doesn't reset this base's timer.
+  const lastScan = target ? target.latestAt ?? site.latestAt : null
+  return { ...site, lastScan, entries: timeline(site) }
+}))
+function timeline(group) {
+  const entries = group.visible.map(scanEntry)
+  if (filtersHistory.value) return entries
   // Preserve the preview while open so role changes do not move a scan out
   // from under the pointer or shift the disclosure in the tab order.
   const previous = expanded.get(group.key)
-  const count = mobile.value ? 2 : 4
-  if (!previous && entries.length <= count) return [{ ...site, entries }]
+  const count = 5
+  if (!previous && entries.length <= count) return entries
   const pinned = previous ?? new Set(entries.filter(entry => entry.role || entry.key === repeatId.value).map(entry => entry.key))
   if (!previous) for (const entry of entries) {
     if (pinned.size >= count) break
@@ -169,15 +212,16 @@ const rows = computed(() => groups.value.flatMap(group => {
   }
   const first = entries.filter(entry => pinned.has(entry.key))
   const rest = entries.filter(entry => !pinned.has(entry.key))
-  if (!rest.length) return [{ ...site, entries: first }]
+  if (!rest.length) return first
   const action = first.every((entry, i) => entry === entries[i]) ? 'show older scans' : 'show more scans'
   const more = { key: disclosure, date: first.at(-1)?.date, open: !!previous, count: rest.length, label: previous ? 'collapse scan history'
     : mobile.value ? `${action} (${rest.length})` : action }
-  return [{ ...site, entries: [...first, more, ...(previous ? rest : [])] }]
-}))
+  return [...first, more, ...(previous ? rest : [])]
+}
 const sections = computed(() => [true, false].map(shared => ({ shared, groups: rows.value.filter(group => group.shared === shared) }))
   .filter(section => section.groups.length))
-watch([width, rows, mobile], fitLocations, { flush: 'post' })
+// Roles and timeline disclosure don't change the headings' available width.
+watch([width, sites, mobile, () => props.shared], fitLocations, { flush: 'post' })
 
 let historyScroll = 0
 function toggleSelectedOnly() {
@@ -249,7 +293,7 @@ function modifiedKey(event, scan) {
 <template>
   <aside class="scan-rail" :class="{ frontline }" ref="aside" :aria-label="shared ? 'shared scans' : 'scans'" tabindex="-1">
     <div v-if="groups.length" class="scan-filter">
-      <input v-model="search" type="search" :placeholder="frontline ? 'search bases' : 'search stockpiles'"
+      <input v-model="search" type="search" :placeholder="placeholder"
         :aria-label="frontline ? 'search bases by hex or subhex' : 'search stockpiles by name, hex or subhex'"
         :aria-controls="listId" @keydown.esc="search = ''" />
       <button v-if="!frontline && mobile && hasSelection" type="button" class="selected-only" :aria-controls="listId"
@@ -262,9 +306,11 @@ function modifiedKey(event, scan) {
         <div v-if="section.shared" class="shared-label" aria-hidden="true">shared</div>
         <section v-for="group in section.groups" :key="group.key" class="scan-group">
           <div class="base">
-            <strong>{{ group.type }}<span v-if="group.name" class="stockpile-name">{{ group.name }}</span></strong>
-            <button v-if="canManage(group.scans[0]) && group.scans.length > 1" type="button" class="remove remove-base"
-              :aria-label="`delete all ${group.scans.length} scans of ${group.name || group.type} at ${group.location.join(', ')}`"
+            <strong><span class="site-type">{{ group.type }}</span><span v-if="group.name" class="stockpile-name">{{ group.name }}</span></strong>
+            <button v-if="canManage(group.scans[0])" type="button" class="remove remove-base"
+              :aria-label="group.removeLabel" :title="group.removeLabel" @click="emit('remove', group.allScans)">×</button>
+            <button v-if="canManage(group.scans[0]) && group.scans.length > 1 && group.allScans.length > group.scans.length"
+              type="button" class="remove remove-stockpile" :title="`delete only ${group.name}`" :aria-label="`delete only ${group.name}`"
               @click="emit('remove', group.scans)">×</button>
             <div class="site-meta"><div v-for="(line, i) in group.location" :key="i">{{ line }}</div></div>
             <DayClock v-if="group.lastScan != null" :at="group.lastScan" />
@@ -300,8 +346,8 @@ function modifiedKey(event, scan) {
 <style scoped>
 .scan-rail { display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; }
 .scan-filter { display: flex; align-items: center; gap: 6px; flex: none; height: var(--scan-offset, 36px); min-height: 28px; }
-.scan-filter input { flex: 1; min-width: 0; height: 28px; padding: 0 5px; font-size: 13px; }
-.scan-filter input::placeholder { font-size: 12px; }
+.scan-filter input { flex: 1; min-width: 0; height: 28px; padding: 0 3px; font-size: 13px; }
+.scan-filter input::placeholder { font-size: 11px; letter-spacing: -.2px; }
 .scan-filter input:placeholder-shown::-webkit-search-cancel-button { display: none; }
 .scan-groups { overflow-y: auto; scrollbar-gutter: stable; padding-right: 3px; }
 .scan-groups::-webkit-scrollbar { width: 3px; }
@@ -316,7 +362,7 @@ function modifiedKey(event, scan) {
 .shared-scans > .scan-group { padding-block: 4px; }
 .base { position: relative; line-height: 1.18; min-width: 0; }
 .base strong { display: block; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
-.base:has(.remove) strong { padding-right: 17px; }
+.site-type { display: block; white-space: nowrap; }
 .site-meta { margin-top: 1px; color: #aaa; white-space: nowrap; font-size: var(--location-size, 12px); }
 .stockpile-name { display: block; font-weight: 400; }
 .scope { color: #aaa; font-size: 11px; overflow-wrap: anywhere; }
@@ -326,6 +372,7 @@ function modifiedKey(event, scan) {
   width: 100%; padding: 1px 0; border: 0; background: transparent; color: #eee;
   box-sizing: border-box; font-variant-numeric: tabular-nums; min-height: 21px; line-height: 1.1;
 }
+.scan-rail .scan-times .scan-entry:hover .time-box,
 .scan-rail .scan-times button:hover { background: #303030; }
 .scan-rail .scan-times .time-box {
   position: relative; display: flex; align-items: center; justify-content: space-between;
@@ -349,7 +396,8 @@ function modifiedKey(event, scan) {
   width: 26px; height: 24px; min-height: 0; font-size: 18px; line-height: 1;
   color: #aaa; opacity: 0; pointer-events: none;
 }
-.scan-rail button.remove-base { top: -4px; width: 18px; }
+.scan-rail .base button.remove { top: -2px; width: 18px; height: 18px; text-shadow: 0 0 3px #222, 0 0 4px #222; }
+.scan-rail .base button.remove-stockpile { top: 16px; }
 .scan-rail .scan-times button.remove-scan { bottom: 0; width: 34px; height: 21px; padding: 0; font-size: 18px; }
 :is(.scan-entry,.base):is(:hover,:has(.remove:focus-visible)) > .remove { opacity: 1; pointer-events: auto; }
 .scan-entry:has(.remove):is(:hover,:has(.remove:focus-visible)) .scan-crates { visibility: hidden; }
@@ -358,8 +406,11 @@ function modifiedKey(event, scan) {
 .scan-rail .selected-only[aria-pressed=true] { border-color: #090; }
 .more-mobile { display: none; }
 @media (pointer: coarse) {
-  .scan-rail button.remove-base { opacity: 1; pointer-events: auto; width: 40px; height: 40px; top: -7px; }
-  .base:has(.remove) strong { padding-right: 38px; }
+  .scan-rail .base button.remove { opacity: 1; pointer-events: auto; width: 40px; height: 40px; top: -7px; text-align: right; }
+  .scan-rail .base button.remove-stockpile { top: 33px; }
+  .base:has(.remove) strong { padding-right: 16px; }
+  .base:has(.remove-stockpile) .site-type { min-height: 40px; }
+  .base:has(.remove-stockpile) .stockpile-name { min-height: 32px; }
   /* Touch has no hover: keep deletion separate from taps and long presses. */
   .scan-entry { display: flex; }
   .scan-rail .scan-times button.remove-scan { position: static; flex: 0 0 40px; height: auto; min-height: 40px; opacity: 1; pointer-events: auto; }
@@ -374,7 +425,6 @@ function modifiedKey(event, scan) {
   .scan-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(136px, 42%); gap: 6px; align-items: start; }
   .scan-times { margin-top: 0; }
   .base { padding-top: 4px; }
-  .base strong { font-size: 14px; }
   .scan-crates { font-size: 12px; }
   .scan-rail { padding: 2px 0 4px; }
   .scan-groups { max-height: max(112px, 35svh - 110px); }
@@ -384,6 +434,10 @@ function modifiedKey(event, scan) {
   .scan-rail .scan-times button, .scan-rail .selected-only[type='button'] { min-height: 44px; }
   .more-mobile { display: block; }
   .more-desktop { display: none; }
+}
+@media (width < 500px), (width <= 675px) and (height >= 500px) {
+  .base strong { font-size: 14px; }
+  .scan-rail .scan-filter input::placeholder { font-size: 13px; letter-spacing: normal; }
 }
 /* Leave room for HH:MM:SS beside the separate touch delete button. */
 @media (pointer: coarse) and (min-width: 676px), (pointer: coarse) and (min-width: 500px) and (height < 500px) {

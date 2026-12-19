@@ -5,6 +5,35 @@ import { shallowMount } from '@vue/test-utils'
 import ItemDetail from './ItemDetail.vue'
 
 describe('projectile impact table', () => {
+  it('keeps tier gaps, sibling sections and native row order through family scenarios', async () => {
+    const w = shallowMount(ItemDetail, { props: { codeName: 'WallSplineT', design: 'technical' } })
+    const rows = () => w.findAll('.ammo-row')
+    const order = () => rows().map(row => row.get('.alabel').text())
+    const mammon = () => rows().find(row => row.get('.alabel').text() === 'Mammon 91-b')
+    const counts = () => mammon().findAll('.kval').map(cell => cell.text())
+    const nativeOrder = order()
+    const original = counts()
+    expect(original).toEqual(['3', '7', '–'])
+    const overview = w.getComponent({ name: 'CatalogFacts' }).props('facts')
+    await w.get('.blast-model select').setValue('HEGrenade')
+    await w.get('.blast-model input').setValue('175')
+    expect(counts()).toEqual(['–', '–', '–'])
+    expect(w.getComponent({ name: 'CatalogFacts' }).props('facts')).toBe(overview)
+    expect(w.findAll('.modeled')).toHaveLength(1)
+    await w.get('.tier-choice select').setValue('WallSplineT2')
+    expect(counts()).toEqual(['–', '–', '–'])
+    await w.setProps({ design: 'compact' })
+    expect(w.get('details[data-section="resistances"] .modeled').text()).toContain('Mammon 91-b')
+    await w.get('.blast-model input').setValue('')
+    expect(counts()).toEqual(original)
+    expect(order()).toEqual(nativeOrder)
+    expect(w.find('.modeled').exists()).toBe(false)
+    await w.setProps({ codeName: 'FacilityPipe' })
+    expect(w.get('.blast-model select').element.value).toBe('')
+    expect(counts()).toEqual(['3'])
+    w.unmount()
+  })
+
   it('distinguishes the modeled direct impact from the nominal blast center', async () => {
     const w = shallowMount(ItemDetail, { props: { codeName: 'FacilityPipe' } })
     const mammon = () => w.findAll('.ammo-row').find(r => r.find('.alabel').text() === 'Mammon 91-b')

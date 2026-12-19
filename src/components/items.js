@@ -1,7 +1,7 @@
 import { metadata } from '../game-data.mjs'
 import { eligibleCodes, rowPreference } from './report-settings.mjs'
 
-const relevantItems = {
+const sharedItems = {
   SoldierSupplies: {
     short: "shirts",
     target: 100,
@@ -74,7 +74,7 @@ const relevantItems = {
 
   TankMine: {
     short: 'AT mine',
-    target: 3,
+    midlineTarget: 3,
   },
 
   SwordC: {
@@ -311,7 +311,7 @@ const relevantItems = {
 
   InfantryMine: {
     short: 'AP mine',
-    target: 3,
+    midlineTarget: 3,
   },
 
   ISGTC: {
@@ -584,7 +584,7 @@ const relevantItems = {
   },
 
   ArmourUniformW: {
-    short: 'armour',
+    short: 'armor',
     target: 3,
   },
 
@@ -659,17 +659,28 @@ const relevantItems = {
   },
 };
 
-function getTarget(name, settings) {
+const relevantItems = {
+  ...sharedItems,
+  // The Manticore pair has no native faction flag; this is a layout preference.
+  MortarAT: { short: 'manticore', defaultSide: 'warden' },
+  MortarAmmoAT: { short: 'ember', defaultSide: 'warden' },
+  ATRPGUtilityW: { short: 'bastard', defaultSide: 'warden' },
+  ATRocketAmmo: { short: 'arrow', defaultSide: 'warden' },
+  ATRPGShortC: { short: 'zeus', defaultSide: 'colonial' },
+};
+
+function getTarget(name, settings, mode = 'frontline') {
   const item = relevantItems[name];
+  const target = mode === 'midline' ? item?.midlineTarget ?? item?.target : item?.target;
   const meta = metadata[name];
-  if (item?.target === undefined || (meta.warden !== undefined && meta.warden != settings.warden && !settings.configure)) {
+  if (target === undefined || (meta.warden !== undefined && meta.warden != settings.warden && !settings.configure)) {
     return 0;
   }
   const mult = settings.targetShirts / 100;
-  if (typeof item.target === 'number') {
-    return mult * item.target;
+  if (typeof target === 'number') {
+    return mult * target;
   }
-  return mult * (settings.warden ? item.target.warden : item.target.collie);
+  return mult * (settings.warden ? target.warden : target.collie);
 }
 
 function isDisplayed(name, count, settings) {
@@ -684,7 +695,7 @@ function isDisplayed(name, count, settings) {
 }
 
 const relevantCrates = [
-  ...Object.keys(relevantItems).filter((name) => !['Wreckage', 'Components', 'Sulfur', 'RareMetal'].includes(name)),
+  ...Object.keys(sharedItems).filter((name) => !['Wreckage', 'Components', 'Sulfur', 'RareMetal'].includes(name)),
   'HeavyArtilleryAmmo',
   'LightArtilleryAmmo',
   'BannerTW',

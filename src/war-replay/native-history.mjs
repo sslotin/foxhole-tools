@@ -1,4 +1,5 @@
 import { baseControl } from './capture-ages.mjs'
+import { sameConquest } from './model.mjs'
 import { captureRate } from '../war-map/model.mjs'
 import { baseKind, baseOwner } from '../war-map/territory.mjs'
 
@@ -18,10 +19,11 @@ function figures(map, id) {
 // Keep minute checkpoints plus the actual latest frame in tab memory only.
 // The poller shares unchanged marker layers. Never reuse another war's samples.
 export function nativeHistory(previous, map) {
-  if (!Number.isSafeInteger(map?.anchorMs) || map.phase !== 'Conquest') return []
+  if (!Number.isSafeInteger(map?.anchorMs) || map.phase !== 'Conquest' ||
+      Object.values(map.regions).some(row => !row.casualties || !Array.isArray(row.mapItems))) return []
   const t = Math.floor(Date.parse(map.capturedAt) / 1000)
   const last = previous.at(-1)
-  const same = last && last.map.warId === map.warId && last.map.anchorMs === map.anchorMs && t >= last.t
+  const same = sameConquest(last?.map, map) && t >= last.t
   const controls = baseControl(map, t, same ? last.controls : null)
   const points = same ? previous.filter(p => t - p.t <= 7200 && p.fixed && p.t < t) : []
   const regions = {}, total = [0,0,0,0,0,0]

@@ -1,44 +1,29 @@
-import { chartIdentity, parsePage, statsPage, validRegionName } from '../../build/live-charts.mjs'
-import { base, readJson, validateMaps, validateWar, warPhase } from '../../src/war-map/war-api.mjs'
+import { DAY_MS } from '../../src/war-map/history-codec.mjs'
+import { withCasualtyStore } from './_shared/casualties.mjs'
 import { errorResponse, json, requireSameOrigin } from './_shared/http.mjs'
+import { readHistory } from './_shared/war-history.mjs'
 
-const cache = {
-  'cache-control': 'public, max-age=60',
-  'netlify-cdn-cache-control': 'public, durable, s-maxage=900',
-  // Include all parameters so unknown keys cannot hit a cached success.
-  'netlify-vary': 'query',
-  'cross-origin-resource-policy': 'same-origin',
-}
-
-async function official(path, signal) {
-  const response = await fetch(base + path, { signal, credentials: 'omit', redirect: 'error' })
-  if (!response.ok) {
-    await response.body?.cancel()
-    throw Error('War API unavailable')
-  }
-  return readJson(response)
+function parse(search) {
+  if (search === '?index=1') return { index: true }
+  const match = /^\?war=([1-9]\d{0,5})&day=(0|[1-9]\d{0,2})$/.exec(search)
+  if (match) return { war: Number(match[1]), day: Number(match[2]) }
 }
 
 export default async function history(request) {
-  if (request.method !== 'GET') return json(405, { available: false }, { allow: 'GET' })
+  if (request.method !== 'GET') return json(405, { error: 'Method not allowed' }, { allow: 'GET' })
   try {
     requireSameOrigin(request)
-    const query = new URL(request.url).searchParams
-    const region = query.get('region')
-    if (query.size && (query.size !== 1 || region === null || !validRegionName(region))) return json(400, { available: false })
-
-    const signal = AbortSignal.timeout(14_000)
-    const [war, names] = await Promise.all([
-      official('war', signal).then(validateWar), official('maps', signal).then(validateMaps),
-    ])
-    if (region !== null && !names.includes(region)) return json(400, { available: false })
-    const now = Date.now()
-    const snapshot = { warId: war.warId, warNumber: war.warNumber, shard: 'Able', phase: warPhase(war, now),
-      capturedAt: new Date(now).toISOString(), regions: Object.fromEntries(names.map(name => [name, true])) }
-    const identity = chartIdentity(snapshot, war.conquestStartTime)
-    const page = identity && await statsPage(region, signal)
-    const charts = page && parsePage(page, snapshot, identity, region, { requireHistory: true })?.charts
-    return charts ? json(200, charts, cache) : json(503, { available: false })
+    const query = parse(new URL(request.url).search)
+    if (!query) return json(400, { error: 'Invalid history query' })
+    const data = await withCasualtyStore(AbortSignal.timeout(8_000), db => readHistory(db, query))
+    // Give an in-flight poll at the day boundary time to finish committing.
+    const closed = data && !query.index && Date.now() >= data.anchorMs + (data.day + 1) * DAY_MS + 60_000
+    return json(data ? 200 : 204, data, {
+      'cache-control': closed ? 'public, max-age=86400' : 'public, max-age=0, must-revalidate',
+      'netlify-cdn-cache-control': `public, durable, s-maxage=${closed ? 31536000 : 300}`,
+      'netlify-vary': 'query',
+      'cross-origin-resource-policy': 'same-origin',
+    })
   } catch (error) {
     return errorResponse(error)
   }

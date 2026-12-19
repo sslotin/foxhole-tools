@@ -8,7 +8,7 @@ import { metadata } from '../game-data.mjs'
 import { relevantCrates, getTarget, stockpileCrateCodes, matchesFaction, isCrateCounted } from './items.js'
 import { eligibleCodes, rowPreference } from './report-settings.mjs'
 import { midlineOrder, crateTypes, defaultFilters } from '../reports/layout.mjs'
-import { catalog, rowGroups } from '../reports/profiles.mjs'
+import { rowGroups } from '../reports/profiles.mjs'
 import { DEFAULT_AUTOFILL, MAX_CRATES } from '../reports/quantities.mjs'
 import { planCrateAutofill } from './stockpile-autofill.mjs'
 
@@ -79,22 +79,18 @@ const shoppingList = inject('workspaceShoppingList', reactive({}));
 
 const autofillCount = inject('workspaceAutofillCount', ref(DEFAULT_AUTOFILL));
 
-const targets = computed(() => {
-  const obj = {};
-  for (const name of props.configuring ? catalog.midline : crateCodes.value) {
-    obj[name] = props.profile?.targets[name] ?? (settings.targetShirts > 0 ? Math.ceil(
-      getTarget(name, settings)
-      / metadata[name].quantityPerCrate
-      / settings.targetShirts
-      * settings.targetShirtCrates
-      * 10
-      - 0.001
-    ) : 0);
-  }
-  return obj;
-});
+// Each editor row tracks only its own override; blank scales automatically,
+// while an explicit zero disables that target.
+function crateTarget(name) {
+  const override = props.profile?.targets[name]
+  if (override != null) return override
+  const shirts = settings.targetShirts
+  if (!(shirts > 0)) return 0
+  const crates = getTarget(name, settings, 'midline') / metadata[name].quantityPerCrate
+  return Math.ceil(crates / shirts * settings.targetShirtCrates * 10 - 0.001)
+}
 
-provide('targets', targets);
+provide('crateTarget', crateTarget);
 provide('targetStockpile', targetStockpile);
 provide('sourceStockpile', sourceStockpile);
 provide('shoppingList', shoppingList);
@@ -111,7 +107,7 @@ const filteredCrates = computed(() => countedCrates.value.filter(name => matches
 
 const plannerCrates = computed(() => filteredCrates.value.map(name => ({
   name,
-  target: targets.value[name],
+  target: crateTarget(name),
   onHand: targetStockpile[name]?.countTotal ?? 0,
   inSource: sourceStockpile[name]?.countTotal ?? 0,
 })));
@@ -149,10 +145,14 @@ const groups = computed(() => rowGroups(props.profile?.order ?? [...midlineOrder
     return !props.profile.hideZero || sourceStockpile[name] || targetStockpile[name] ||
       (!filtered && shoppingList[name] > 0);
   })).filter(group => group.length));
-const filters = computed(() => [{ name: 'everything', codes: crateCodes.value }, ...(props.profile?.filters ?? defaultFilters)]);
+const categoryCodes = computed(() => new Set(crateCodes.value.filter(name => rowPreference(settings, 'stockpile', name) !== 'hide')))
 function categoryItems(items) {
-  return items.filter(name => crateCodes.value.includes(name) && rowPreference(settings, 'stockpile', name) !== 'hide');
+  return items.filter(name => categoryCodes.value.has(name))
 }
+const filters = computed(() => [{ name: 'everything', codes: crateCodes.value }, ...(props.profile?.filters ?? defaultFilters)]
+  .map(({ name, codes }) => ({ name, items: categoryItems(codes) })))
+const sourceTotal = computed(() => countCrates(sourceStockpile))
+const targetTotal = computed(() => countCrates(targetStockpile))
 
 const eligibleShippables = new Set(eligibleCodes.stockpile);
 const shippables = computed(() => {
@@ -186,7 +186,7 @@ function toggleView(view) {
         <slot v-if="configuring" name="tools" :category-items="categoryItems" />
         <template v-else>
         <div class="filter-list">
-          <Filter v-for="(filter, index) in filters" :key="index" class="stockpile-filter" :text="filter.name" :items="categoryItems(filter.codes)" />
+          <Filter v-for="(filter, index) in filters" :key="index" class="stockpile-filter" :text="filter.name" :items="filter.items" />
         </div>
         <div class="autofill">
           <div class="autofill-button">
@@ -209,7 +209,7 @@ function toggleView(view) {
     </div>
     <div class='wrapper2'>
       <div ref="totals" class='totals'>
-        <span class='source-count'>{{ countCrates(sourceStockpile) }}<br><i>source</i></span>
+        <span class='source-count'>{{ sourceTotal }}<br><i>source</i></span>
         <span class='needed'>{{ needed }}<br>
           <i v-if="needed > 60">
             {{ Math.floor(needed / 60) }}×60
@@ -217,7 +217,7 @@ function toggleView(view) {
           </i>
           <i v-else>→</i>
         </span>
-        <span class='target-count'>{{ countCrates(targetStockpile) }}<br><i>target</i></span>
+        <span class='target-count'>{{ targetTotal }}<br><i>target</i></span>
         <div v-if="paused > 0" class="paused-plan" role="status">
           {{ paused }} paused {{ paused === 1 ? 'crate' : 'crates' }} · not counted
         </div>

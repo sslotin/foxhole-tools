@@ -30,10 +30,25 @@ export function currentControlSites(region, radius, times) {
   })
 }
 
-// One anchored base does not justify painting the entire hex its faction color.
-export function territoryCells(region, radius, sites, square = false) {
+// One partition per region per mounted map. Seeks and fresh observations often
+// change control without moving a seed. Keep no report, tint or estimate here.
+function partition(region, radius, sites, square, cache) {
+  const { id, cx, cy } = region
+  const last = cache?.get(id)
+  if (last && last.cx === cx && last.cy === cy && last.radius === radius && last.square === square &&
+      last.seeds.length === sites.length && last.seeds.every(({ i, px, py }, index) => {
+        const site = sites[index]
+        return site.i === i && site.px === px && site.py === py
+      })) return last.cells
   // FoxholeStats computes Euclidean distance in (0..1, 0..1), then stretches to the region.
   const cells = siteCells(region, radius, sites, square ? 1 : 4 / 3, square)
+  cache?.set(id, { cx, cy, radius, square, cells, seeds:sites.map(({ i, px, py }) => ({ i, px, py })) })
+  return cells
+}
+
+// One anchored base does not justify painting the entire hex its faction color.
+export function territoryCells(region, radius, sites, square = false, cache) {
+  const cells = partition(region, radius, sites, square, cache)
   const pointKey = ({ px, py }) => `${px},${py}`
   const positions = new Map()
   for (const site of sites) {

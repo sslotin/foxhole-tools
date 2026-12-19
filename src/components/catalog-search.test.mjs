@@ -52,6 +52,19 @@ it('ranks names above incidental fragments and tolerates punctuation, marks and 
   expect(codes('… — “ ”')).toEqual([])
 })
 
+it('ranks folded word boundaries before partial words, arbitrary infixes and description hits', () => {
+  const rows = [
+    { codeName: 'D', displayName: 'Radio', description: 'A field café, open daily.' },
+    { codeName: 'I', displayName: 'Decafed' },
+    { codeName: 'P', displayName: 'Field Cafeteria' },
+    { codeName: 'S', displayName: 'Cafeteria' },
+    { codeName: 'W', displayName: 'Field Café.' },
+    { codeName: 'F', displayName: 'Café, Press' },
+  ]
+  const search = createCatalogSearch(rows, [])
+  expect(search('CafÉ…').map(row => row.codeName)).toEqual(['F', 'W', 'S', 'P', 'I', 'D'])
+})
+
 it('offers the standard truck pair before specialty vehicles and fire engines', () => {
   const expected = ['TruckC', 'TruckW']
   expect(codes('truck').slice(0, 2).sort()).toEqual(expected)

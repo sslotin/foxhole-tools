@@ -26,12 +26,17 @@ export function siteCells(region, radius, sites, yWeight = 1, square = false) {
       const dx = other.px - site.px, dy = (other.py - site.py) * yWeight
       const midX = (other.px + site.px) / 2, midY = (other.py + site.py) / 2
       const side = ([x,y]) => dx * (x - midX) + dy * (y - midY)
-      cell = cell.flatMap((b,i) => {
-        const a = cell[(i + cell.length - 1) % cell.length], f = side(a), g = side(b)
-        const cross = (f <= 0) !== (g <= 0) ? [[a[0] + (b[0]-a[0])*f/(f-g), a[1] + (b[1]-a[1])*f/(f-g)]] : []
-        if (g <= 0) cross.push(b)
-        return cross
-      })
+      // Walk the ring once, carrying the previous side test across edges.
+      const clipped = []
+      let a = cell[cell.length - 1], f = side(a)
+      for (const b of cell) {
+        const g = side(b)
+        if ((f <= 0) !== (g <= 0)) clipped.push([a[0] + (b[0]-a[0])*f/(f-g), a[1] + (b[1]-a[1])*f/(f-g)])
+        if (g <= 0) clipped.push(b)
+        a = b
+        f = g
+      }
+      cell = clipped
     }
     return { id: site.i, px: site.px, py: site.py, points: cell.map(p => p.join(',')).join(' ') }
   })

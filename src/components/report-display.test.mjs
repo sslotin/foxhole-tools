@@ -3,7 +3,8 @@ import { mount, enableAutoUnmount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { afterEach, expect, it } from 'vitest'
 import InventoryReport from './InventoryReport.vue'
-import { defaultProfile } from '../reports/profiles.mjs'
+import { defaultProfile, normalizeProfile } from '../reports/profiles.mjs'
+import { getTarget } from './items.js'
 import StockpileReport from './StockpileReport.vue'
 import Submissions from './Submissions.vue'
 import { defaultSettings, resetMode, setRowPreference } from './report-settings.mjs'
@@ -59,6 +60,72 @@ it('keeps the original frontline groups, target slider and faction defaults unle
   profile.order.push('MedicUniformC')
   await nextTick()
   expect(wrapper.find(item('MedicUniformC')).exists()).toBe(true)
+})
+
+it('reevaluates compiled formulas on the shirt slider and refreshes valid and invalid edits', async () => {
+  const profile = reactive(defaultProfile('frontline'))
+  profile.order = ['SoldierSupplies', 'Cloth', 'Bandages']
+  const text = 'targetShirts / 10 + counts.RifleW'
+  let reads = 0
+  profile.formulas = { get Cloth() { reads++; return text }, Bandages: text }
+  const wrapper = mount(InventoryReport, {
+    props: { profile, activeReport: report({ RifleW: 3 }) }, global: { provide: { settings: profile } },
+  })
+  const target = code => row(wrapper, code).querySelector('.target')?.textContent.trim()
+  expect(target('Cloth')).toBe('/ 23')
+  reads = 0
+  await wrapper.get('input[type="range"]').setValue('450')
+  expect(reads).toBe(0)
+  expect(target('Cloth')).toBe('/ 48')
+  expect(target('Bandages')).toBe('/ 48')
+  profile.formulas = { Cloth: '1 / 0', Bandages: 'unknown()' }
+  await nextTick()
+  expect(target('Cloth')).toBeUndefined()
+  expect(target('Bandages')).toBeUndefined()
+  profile.formulas.Cloth = '4'
+  await nextTick()
+  expect(target('Cloth')).toBe('/ 4')
+})
+
+it.each([true, false])('shows ordinary hammers above wrenches in the second default column (warden: %s)', warden => {
+  const profile = defaultProfile('frontline', { warden })
+  const wrapper = mount(InventoryReport, {
+    props: { profile, activeReport: report({ WorkHammer: 37, SledgeHammer: 7, WorkWrench: 5 }) },
+    global: { provide: { settings: profile } },
+  })
+  const tools = wrapper.findAll('.section')[1]
+  expect(tools.get('.column-stat').text()).toBe('37 hammers')
+  expect(tools.find(item('WorkWrench')).exists()).toBe(true)
+})
+
+it.each([true, false])('lists mines and faction additions without targets only when stocked (warden: %s)', warden => {
+  const profile = defaultProfile('frontline', { ...defaultSettings(), warden })
+  const afterSmoke = warden ? ['ATRPGUtilityW', 'ATRocketAmmo'] : ['ATRPGShortC']
+  const afterMortars = warden ? ['MortarAT', 'MortarAmmoAT'] : []
+  for (const [anchor, codes] of [['SmokeGrenade', afterSmoke], ['MortarAmmoFlame', afterMortars]]) {
+    const start = profile.order.indexOf(anchor) + 1
+    expect(profile.order.slice(start, start + codes.length + 1)).toEqual([...codes, null])
+  }
+  const labels = {
+    TankMine: 'AT mine', InfantryMine: 'AP mine',
+    ...(warden ? { ATRPGUtilityW: 'bastard', ATRocketAmmo: 'arrow', MortarAT: 'manticore', MortarAmmoAT: 'ember' } : { ATRPGShortC: 'zeus' }),
+  }
+  const render = counts => mount(InventoryReport, {
+    props: { profile, activeReport: report(counts) }, global: { provide: { settings: profile } },
+  })
+  const empty = render({})
+  const stocked = render(Object.fromEntries(Object.keys(labels).map(code => [code, 2])))
+  for (const [code, label] of Object.entries(labels)) {
+    expect(empty.find(item(code)).exists()).toBe(false)
+    expect(stocked.get(item(code)).text()).toBe(label)
+    expect(row(stocked, code).querySelector('.target')).toBeNull()
+  }
+})
+
+it('keeps saved frontline overrides and midline mine scaling', () => {
+  const saved = { order: ['InfantryMine', 'TankMine'], zero: { TankMine: true }, formulas: { InfantryMine: '7' } }
+  expect(normalizeProfile('frontline', saved)).toMatchObject(saved)
+  for (const code of saved.order) expect(getTarget(code, defaultSettings(), 'midline')).toBe(6)
 })
 
 it('uses the active scan and display-zero preference for visibility, not the reference delta', async () => {

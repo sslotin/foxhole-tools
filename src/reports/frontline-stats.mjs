@@ -11,6 +11,7 @@ const live = (items, ammo) => `min(${items}, round(counts.${ammo} / 3))`
 const defaults = {
   0: ['live guns', [live(rifles, 'RifleAmmo'), live(smgs, 'SMGAmmo'), live(assault, 'AssaultRifleAmmo'),
     live(sum('ShotgunW ShotgunC'), 'ShotgunAmmo'), live('counts.RifleHeavyW', 'RevolverAmmo')].join(' +\n')],
+  1: ['hammers', 'counts.WorkHammer'],
   2: ['rifles', rifles],
   3: ['grenades', sum('HEGrenade GrenadeW GrenadeC StickyBomb ATRPGLightC ATGrenadeW GreenAsh SmokeGrenade')],
   6: ['AT rifles', sum('ATRifleW ATRifleTC ATRifleSniperC ATRifleLightC ATRifleAutomaticW ATRifleAssaultW')],

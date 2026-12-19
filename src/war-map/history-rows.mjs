@@ -35,7 +35,7 @@ export function historyRows(atlas, history) {
 }
 
 // Unreported anchors bound the partition but are never selectable or routable.
-export function historyCells(regions, history) {
+export function historyCells(regions, history, partitions) {
   const { atlas, anchors, observations, openingSites, useNativeSeeds } = history
   const radius = atlas.geometry.hexRadius
   const estimates = historyShading(atlas, anchors, observations, openingSites)
@@ -49,7 +49,7 @@ export function historyCells(regions, history) {
       return { i:site.id, px, py, owner, takenAt:site.takenAt }
     }
     const seeds = [...hex.sites.map(s => seedPoint(s, s.teamId)), ...gaps.map(s => seedPoint(s, null))]
-    const cells = territoryCells(hex, radius, seeds)
+    const cells = territoryCells(hex, radius, seeds, false, partitions)
     if (cells.length > 1) for (const cell of cells) {
       if (cell.tone !== 'unknown') continue
       const report = hex.sites.find(s => s.id === cell.id)

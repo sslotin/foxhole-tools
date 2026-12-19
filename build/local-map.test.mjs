@@ -1,23 +1,24 @@
-import { readFile } from 'node:fs/promises'
 import { afterEach, expect, it, vi } from 'vitest'
-import { localMap, reportedCharts } from './local-map.mjs'
+import { localMap } from './local-map.mjs'
+import { chartIdentity, nativeRegion, parsePage } from './live-charts.mjs'
+import { regionalHistory } from './live-overview.mjs'
 import { refreshMap } from '../parser/scripts/refresh-map.mjs'
 
 vi.mock('../parser/scripts/refresh-map.mjs', () => ({ refreshMap: vi.fn() }))
-vi.mock('node:fs/promises', () => ({ readFile: vi.fn(async path => JSON.stringify(path.endsWith('able-v1.json') ? cache : snapshot)) }))
+vi.mock('node:fs/promises', () => ({ readFile: vi.fn(async () => JSON.stringify(snapshot)) }))
 
 const now = Date.parse('2026-12-14T09:00:00Z')
 const snapshot = { schemaVersion: 1, warId: 'able-id', warNumber: 143, phase: 'Conquest', shard: 'Able', capturedAt: new Date(now).toISOString(),
   regions: { DeadLandsHex: { casualties: { wardens: 20, colonials: 7 } } } }
-const page = () => 'World Conquest 143'
 function service() {
   vi.useFakeTimers({ toFake: ['Date'], now })
   const endpoints = {}
   localMap().configureServer({ config: { root: '.', publicDir: 'public', logger: { warn: vi.fn() } },
     middlewares: { use(path, handle) { endpoints[path] = handle } } })
-  return async (path = '/map/live.json', url = '/') => {
+  expect(Object.keys(endpoints)).toEqual(['/map/live.json'])
+  return async () => {
     let body
-    await endpoints[path]({ method: 'GET', url }, { setHeader() {}, end(text) { body = JSON.parse(text) } })
+    await endpoints['/map/live.json']({ method: 'GET', url:'/' }, { setHeader() {}, end(text) { body = JSON.parse(text) } })
     return body
   }
 }
@@ -37,40 +38,30 @@ it('refreshes only the marker snapshot, without sampling counters or supplementi
   expect(refreshMap).toHaveBeenCalledTimes(1)
 })
 
-const cache = { schemaVersion: 1, war: JSON.stringify(['able-id', 143, now - 3600_000, null, null, 'Conquest']) }
+// Offline import tools still parse saved pages, independently of Vite.
+const anchorMs = now - 3600_000
+function reportedCharts(page, map = snapshot, start = anchorMs, region = null) {
+  const identity = chartIdentity(map, start)
+  return identity && parsePage(page, map, identity, region)?.charts
+}
 const labels = ['Time', 'Warden Players', 'Collie Players', 'Warden Captures', 'Collie Captures', 'Warden Casualties',
   'Collie Casualties', 'Warden Casualty Rate', null, 'Collie Casualty Rate', null]
 const columns = labels.map((name, i) => name ? `data1.addColumn('${i ? 'number' : 'datetime'}', '${name}');`
   : "data1.addColumn({type: 'string', role: 'tooltip'});").join('\n')
 const sample = (ms, rate = '0') => `data1.addRow([new Date(${ms}),0,0,202,223,55555,44444,${rate},'tooltip',311,'tooltip',8,]);`
-const observations = [page(), columns, sample(now - 3601_000), sample(now - 1800_000, 'null'), sample(now), sample(now + 1000)].join('\n')
+const observations = ['World Conquest 143', columns, sample(now - 3601_000), sample(now - 1800_000, 'null'), sample(now), sample(now + 1000)].join('\n')
 
 it('verifies war identity, native conquest start and chart column order, clipping at the map capture', () => {
-  const map = snapshot
-  const result = reportedCharts(observations, map, cache)
+  const result = reportedCharts(observations)
   expect(result.graph).toEqual([[now / 1000 - 1800, 202, 223, null, 311, 55555, 44444], [now / 1000, 202, 223, 0, 311, 55555, 44444]])
   for (const html of [observations.replace('143', '142'), observations + ' World Conquest 142',
     observations.replace('Warden Casualty Rate', 'Warden Casualties'), observations + sample(now),
     observations.replace(sample(now), sample(now, '-1')), observations.replace(sample(now), '')]) {
-    expect(reportedCharts(html, map, cache)).toBeUndefined()
+    expect(reportedCharts(html)).toBeUndefined()
   }
-  for (const patch of [{ warId: 'old-id' }, { shard: 'Baker' }, { phase: 'Resistance' }]) {
-    expect(reportedCharts(observations, { ...map, ...patch }, cache)).toBeUndefined()
+  for (const patch of [{ warId: '' }, { shard: 'Baker' }, { phase: 'Resistance' }]) {
+    expect(reportedCharts(observations, { ...snapshot, ...patch })).toBeUndefined()
   }
-})
-
-it('serves charts only for the displayed snapshot and reuses the same page', async () => {
-  const read = service()
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(observations)))
-  const charts = (war, at) => read('/map/live-charts.json', `/?${new URLSearchParams({ war, at })}`)
-  expect(await charts('other', snapshot.capturedAt)).toEqual({ available: false })
-  expect(await charts(snapshot.warId, 'older')).toEqual({ available: false })
-  expect(fetch).not.toHaveBeenCalled()
-  await read()
-  const first = await charts(snapshot.warId, snapshot.capturedAt)
-  expect(first).toEqual(reportedCharts(observations, snapshot, cache))
-  expect(await charts(snapshot.warId, snapshot.capturedAt)).toEqual(first)
-  expect(fetch).toHaveBeenCalledTimes(1)
 })
 
 const link = '<a class="mapLink" href="./?map=DeadLandsHex&days=999">Deadlands</a>'
@@ -85,7 +76,7 @@ it('replays only confirmed ownership changes, merging tiers and resolving ties i
   const result = reportedCharts(observations + link + [
     report(5, t, { day: 2, code: 58, icon: 'TownBaseTier3', text: 'The Plaza Town Base T3 was Lost by Wardens' }),
     report(4, t, { day: 2 }), relic, relic, report(1, t - 3600),
-  ].join(''), snapshot, cache)
+  ].join(''))
   expect(result).toMatchObject({ anchorMs: now - 3600_000, regions: [{ id: 'DeadLandsHex', name: 'Deadlands' }],
     sites: [{ region: 0, name: 'The Plaza', kind: 'town' }, { region: 0, name: "Lion's Head", kind: 'relic' }],
     map: [[t - 3600, 0, 'WARDENS'], [t - 10, 1, 'COLONIALS'], [t, 0, null]] })
@@ -99,7 +90,7 @@ it('retains the prior faction on loss and accepts a matching tier upgrade but no
     report(2, t-30, { text:'The Plaza Town Base T1 was Under Construction by Wardens' }),
     report(3, t-20, { ...upgrade, text:upgrade.text.replace('to T2', 'to T3') }),
     report(4, t-10, upgrade),
-  ].join(''), snapshot, cache)
+  ].join(''))
   expect(result.sites[0].lostBy).toEqual({ [t-40]:'WARDENS' })
   expect(result.map).toEqual([[t-40,0,null],[t-10,0,'COLONIALS']])
 })
@@ -110,7 +101,7 @@ it.each(['Someone', 'Colonials'])('retains the first explicit destruction timest
     report(1, t-40),
     report(2, t-30, { team, icon:'TownBaseTier1', text:`The Plaza Town Base T1 was Nuked by ${actor}` }),
     report(3, t-20, { team:'SOMEONE', icon:'TownBaseTier1Someone', text:'The Plaza Town Base T1 was Taken by Someone' }),
-  ].join(''), snapshot, cache)
+  ].join(''))
   expect(result.sites[0].scorchedAt).toBe(t-30)
   expect(result.map).toEqual([[t-40,0,'WARDENS'],[t-30,0,null]])
 })
@@ -125,14 +116,14 @@ it('adds only the first matching storage completion per hold, in event order, wi
     depot(5,84), report(6,t-80,{code:57,icon:'TownBaseTier2Warden',text:'The Plaza Town Base T2 was Upgraded to T2 by Wardens'}),
     depot(7,70,'Lost'), depot(8,60), loss(9,50), report(10,t-45), depot(11,44),
     depot(12,40,'Lost'), loss(13,40), report(14,t-38), depot(15,38),
-  ].reverse().join(''), snapshot, cache)
+  ].reverse().join(''))
   expect(result.map).toHaveLength(6)
   expect(result.storage).toEqual([[t-84,0,33,'WARDENS',t-90], [t-38,0,33,'WARDENS',t-38]])
 })
 
 it('rejects off-clock, unplaced, conflicting and inconsistent map reports without losing chart rows', () => {
   const t = now / 1000
-  const exact = { ...cache, war: cache.war.replace(now - 3600_000, now - 3600_000 + 544) }
+  const exact = anchorMs + 544
   const original = reportedCharts(observations, snapshot, exact)
   expect(original.anchorMs).toBe(now - 3600_000 + 544)
   expect(original.map).toBeUndefined()
@@ -153,7 +144,7 @@ window.location.href = "/index.php?map=DeadLandsHex&days="+this.value+"";
 ${observations.replaceAll('202,223,55555,44444', '5,6,18,16')}`
 
 it('takes only live Able regional captures and reported hourly rates within the native conquest clock', () => {
-  const parse = html => reportedCharts(html, snapshot, cache, 'DeadLandsHex')
+  const parse = html => reportedCharts(html, snapshot, anchorMs, 'DeadLandsHex')
   expect(parse(liveRegion)).toEqual({ source: 'FoxholeStats', warId: snapshot.warId, warNumber: 143, shard: 'Able',
     capturedAt: snapshot.capturedAt, start: now / 1000 - 3600, anchorMs: now - 3600_000, region: 'DeadLandsHex',
     graph: [[now / 1000 - 1800, 5, 6, null, 311, 18, 16], [now / 1000, 5, 6, 0, 311, 18, 16]] })
@@ -163,108 +154,86 @@ it('takes only live Able regional captures and reported hourly rates within the 
     liveRegion.replaceAll('5,6,18,16', '-1,6,18,16')]) expect(parse(html)).toBeUndefined()
 })
 
-it('admits only a single native region and keeps the shared world request separate', async () => {
-  const read = service()
-  vi.stubGlobal('fetch', vi.fn(async url => new Response(url.includes('map=DeadLandsHex') ? liveRegion : observations)))
-  const charts = suffix => read('/map/live-charts.json', `/?war=${snapshot.warId}&at=${snapshot.capturedAt}${suffix}`)
+it('admits only a native region', () => {
+  expect(nativeRegion(snapshot, 'DeadLandsHex')).toBe(true)
   for (const id of ['', 'OtherHex', 'constructor', 'DeadLandsHex%26days=1', 'DeadLandsHex&region=OtherHex']) {
-    expect(await charts(`&region=${id}`)).toEqual({ available: false })
+    expect(nativeRegion(snapshot, id)).toBe(false)
   }
-  expect(fetch).not.toHaveBeenCalled()
-  await read()
-  const [a, b] = await Promise.all([charts('&region=DeadLandsHex'), charts('&region=DeadLandsHex')])
-  expect(a).toEqual(reportedCharts(liveRegion, snapshot, cache, 'DeadLandsHex'))
-  expect(b).toEqual(a)
-  expect(await charts('')).toEqual(reportedCharts(observations, snapshot, cache))
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://foxholestats.com/index.php?map=DeadLandsHex&days=999',
-    'https://foxholestats.com/index.php?map=Conquest_Total&days=999'])
 })
 
-const overview = '/map/live-overview.json'
-const query = `/?war=${snapshot.warId}&at=${snapshot.capturedAt}`
-
-it('starts regional history only on a matching overview request, sharing parsed charts and leaving missing values null', async () => {
-  const read = service()
+const identity = chartIdentity(snapshot, anchorMs)
+it('shares parsed regional charts and leaves missing values null', async () => {
   const html = liveRegion.replace('5,6,18,16,null', '5,6,0,null,null')
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(html)))
-  for (const url of [query.replace('able-id', 'old'), query.replace('2026', '2025'), `${query}&war=old`, `${query}&region=DeadLandsHex`]) {
-    expect(await read(overview, url)).toEqual({ available: false })
-  }
-  readFile.mockResolvedValueOnce(JSON.stringify({ ...cache, war: cache.war.replace('able-id', 'old') }))
-  expect(await read(overview, query)).toEqual({ available: false })
-  expect(fetch).not.toHaveBeenCalled()
-  const charts = await read('/map/live-charts.json', `${query}&region=DeadLandsHex`)
-  expect(charts).toEqual(reportedCharts(html, snapshot, cache, 'DeadLandsHex'))
-  expect(await read(overview, query)).toEqual({ source: 'FoxholeStats', warId: snapshot.warId, warNumber: 143, shard: 'Able',
+  const load = vi.fn(async region => parsePage(html, snapshot, identity, region))
+  const history = regionalHistory(identity, ['DeadLandsHex'], load)
+  expect(load).not.toHaveBeenCalled()
+  const charts = await history.chart('DeadLandsHex')
+  expect(charts).toEqual(reportedCharts(html, snapshot, anchorMs, 'DeadLandsHex'))
+  expect(history.overview()).toEqual({ source: 'FoxholeStats', warId: snapshot.warId, warNumber: 143, shard: 'Able',
     capturedAt: snapshot.capturedAt, start: now / 1000 - 3600, anchorMs: now - 3600_000, pending: false,
     regions: { DeadLandsHex: [[now / 1000 - 1800, 0, null, null, 311], [now / 1000, 18, 16, 0, 311]] } })
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(load).toHaveBeenCalledTimes(1)
 })
 
 it('returns immediately, bounds parallelism, shares in-flight work and finishes with partial coverage on errors', async () => {
   const names = ['DeadLandsHex', 'BHex', 'CHex', 'DHex', 'EHex']
-  readFile.mockResolvedValueOnce(JSON.stringify({ ...snapshot, regions: Object.fromEntries(names.map(name => [name, {}])) }))
-  const read = service(), requests = new Map()
-  vi.stubGlobal('fetch', vi.fn(url => {
+  const map = { ...snapshot, regions: Object.fromEntries(names.map(name => [name, {}])) }
+  const requests = new Map()
+  const load = vi.fn(async region => {
     const request = Promise.withResolvers()
-    requests.set(new URL(url).searchParams.get('map'), request)
-    return request.promise
-  }))
-  for (const result of await Promise.all([read(overview, query), read(overview, query)])) {
+    requests.set(region, request)
+    const html = await request.promise
+    return html && parsePage(html, map, identity, region)
+  })
+  const history = regionalHistory(identity, names, load)
+  for (const result of [history.overview(), history.overview()]) {
     expect(result).toMatchObject({ pending: true, regions: {} })
   }
-  expect(fetch).toHaveBeenCalledTimes(3)
-  const chart = read('/map/live-charts.json', `${query}&region=DeadLandsHex`)
-  requests.get('DeadLandsHex').resolve(new Response(liveRegion))
-  expect(await chart).toEqual(reportedCharts(liveRegion, snapshot, cache, 'DeadLandsHex'))
-  const partial = await read(overview, query)
+  expect(load).toHaveBeenCalledTimes(3)
+  const chart = history.chart('DeadLandsHex')
+  requests.get('DeadLandsHex').resolve(liveRegion)
+  expect(await chart).toEqual(reportedCharts(liveRegion, snapshot, anchorMs, 'DeadLandsHex'))
+  const partial = history.overview()
   expect(partial.pending).toBe(true)
   expect(Object.keys(partial.regions)).toEqual(['DeadLandsHex'])
-  expect(fetch).toHaveBeenCalledTimes(4)
+  expect(load).toHaveBeenCalledTimes(4)
   requests.get('BHex').reject(Error('offline'))
-  requests.get('CHex').resolve(new Response(liveRegion)) // mismatched region
-  requests.get('DHex').resolve(new Response('', { status: 503 }))
+  requests.get('CHex').resolve(liveRegion) // mismatched region
+  requests.get('DHex').resolve(undefined)
   await vi.waitFor(() => expect(requests.has('EHex')).toBe(true))
-  requests.get('EHex').resolve(new Response(liveRegion.replaceAll('DeadLandsHex', 'EHex')))
-  await vi.waitFor(async () => expect((await read(overview, query)).pending).toBe(false))
-  const done = await read(overview, query)
-  expect(done.regions).toEqual({ ...partial.regions, EHex: partial.regions.DeadLandsHex })
-  expect(fetch).toHaveBeenCalledTimes(5)
+  requests.get('EHex').resolve(liveRegion.replaceAll('DeadLandsHex', 'EHex'))
+  await vi.waitFor(() => expect(history.overview().pending).toBe(false))
+  expect(history.overview().regions).toEqual({ ...partial.regions, EHex: partial.regions.DeadLandsHex })
+  expect(load).toHaveBeenCalledTimes(5)
 })
 
 it('carries forward recent rows without retiming them, refetching when the next sample is due', async () => {
-  const read = service()
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(liveRegion)))
-  await read(overview, query)
-  await vi.waitFor(async () => expect((await read(overview, query)).pending).toBe(false))
-  const first = await read(overview, query)
-  async function advance(minutes) {
-    vi.setSystemTime(now + minutes * 60_000)
-    const capturedAt = new Date(Date.now()).toISOString()
-    refreshMap.mockResolvedValueOnce({ ...snapshot, capturedAt, regions: { DeadLandsHex: { casualtyRate: {} } } })
-    await read()
-    await vi.waitFor(async () => expect((await read()).capturedAt).toBe(capturedAt))
-    expect(await read(overview, query)).toEqual({ available: false })
-    return read(overview, query.replace(snapshot.capturedAt, capturedAt))
+  const load = vi.fn(async region => parsePage(liveRegion, snapshot, identity, region))
+  const history = regionalHistory(identity, ['DeadLandsHex'], load)
+  await history.chart('DeadLandsHex')
+  const first = history.overview()
+  function advance(minutes, patch = {}) {
+    const capturedAt = new Date(now + minutes * 60_000).toISOString()
+    return regionalHistory({ ...identity, capturedAt, ...patch }, ['DeadLandsHex'], load, history.reports).overview()
   }
-  expect(await advance(16)).toEqual({ ...first, capturedAt: new Date(now + 960_000).toISOString() })
-  expect(fetch).toHaveBeenCalledTimes(1)
-  expect(await advance(32)).toMatchObject({ pending: true, regions: {} })
-  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(advance(16)).toEqual({ ...first, capturedAt: new Date(now + 960_000).toISOString() })
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(advance(32)).toMatchObject({ pending: true, regions: {} })
+  expect(advance(16, { warId:'other' })).toMatchObject({ pending: true, regions: {} })
+  expect(advance(16, { anchorMs:anchorMs + 1 })).toMatchObject({ pending: true, regions: {} })
+  expect(load).toHaveBeenCalledTimes(4)
 })
 
 it('aborts superseded requests and discards queued work on a new capture', async () => {
-  readFile.mockResolvedValueOnce(JSON.stringify({ ...snapshot, regions: { AHex: {}, BHex: {}, CHex: {}, DHex: {} } }))
-  const read = service()
-  vi.stubGlobal('fetch', vi.fn((url, { signal }) => new Promise((resolve, reject) => {
+  const load = vi.fn((region, signal) => new Promise((resolve, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason), { once: true })
-  })))
-  expect((await read(overview, query)).pending).toBe(true)
-  vi.setSystemTime(now + 960_000)
-  refreshMap.mockResolvedValueOnce({ ...snapshot, capturedAt: new Date(Date.now()).toISOString(), phase: 'Resistance' })
-  await read()
-  await vi.waitFor(async () => expect((await read()).phase).toBe('Resistance'))
-  expect(fetch).toHaveBeenCalledTimes(3)
-  expect(fetch.mock.calls.every(([, options]) => options.signal.aborted)).toBe(true)
-  expect(await read(overview, query)).toEqual({ available: false })
+  }))
+  const history = regionalHistory(identity, ['AHex','BHex','CHex','DHex'], load)
+  expect(history.overview().pending).toBe(true)
+  const queued = history.chart('DHex')
+  history.stop()
+  expect(await queued).toBeUndefined()
+  expect(load).toHaveBeenCalledTimes(3)
+  expect(load.mock.calls.every(([, signal]) => signal.aborted)).toBe(true)
+  expect(history.overview()).toMatchObject({ pending:false, regions:{} })
 })

@@ -1,10 +1,26 @@
-<script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
+<script>
+import { computed } from 'vue'
 import { metadata, recipes } from '../game-data.mjs'
-import { catalogCategories, catalogEntries, catalogLocation, categoryPath, deduplicateEntries, followCatalogLink, itemPath } from './catalog-comparison.mjs'
+import { catalogCategories, catalogEntries, deduplicateEntries } from './catalog-comparison.mjs'
 import { createCatalogSearch } from './catalog-search.mjs'
+import { isCalculatorTarget } from '../facility-calc/state.mjs'
+
+// The catalog is fixed for the page lifetime. Build each index on first use,
+// not on every workspace visit or while viewing a read-only calculator share.
+const entries = computed(() => catalogEntries(metadata, recipes.facilities, { includeFamilyMembers: true }))
+const articles = computed(() => entries.value.filter(e => !metadata[e.codeName].inFamily))
+const products = computed(() => entries.value.filter(e => isCalculatorTarget(e.codeName))
+  .sort((a, b) => a.displayName.localeCompare(b.displayName)))
+const categoryIndex = computed(() => catalogCategories(deduplicateEntries(articles.value, metadata)))
+const articleSearch = computed(() => createCatalogSearch(articles.value, categoryIndex.value))
+const productSearch = computed(() => createCatalogSearch(products.value, categoryIndex.value))
+</script>
+
+<script setup>
+import { nextTick, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
+import { catalogLocation, categoryPath, followCatalogLink, itemPath } from './catalog-comparison.mjs'
 import { addDesired, calc as sharedCalc, calculatorKey, loadCalculatorPreview, serializeCalculatorState } from '../facility-calc/store.mjs'
-import { hydrateCalculatorState, isCalculatorTarget } from '../facility-calc/state.mjs'
+import { hydrateCalculatorState } from '../facility-calc/state.mjs'
 import { gameIconUrl } from '../game-icon.mjs'
 import CalculatorLauncherIcon from './CalculatorLauncherIcon.vue'
 import CatalogComparison from './CatalogComparison.vue'
@@ -32,23 +48,20 @@ const detail = ref(null)
 const scrollToTop = () => { if (detail.value) detail.value.scrollTop = 0 }
 const dataMode = computed(() => props.mode === 'data')
 const route = computed(() => dataMode.value ? catalogLocation(props.path.split(/[?#]/, 1)[0]) : null)
-const entries = catalogEntries(metadata, recipes.facilities)
-const categories = catalogCategories(deduplicateEntries(entries, metadata))
-const products = catalogEntries(metadata, recipes.facilities, { includeFamilyMembers: true })
-  .filter(entry => isCalculatorTarget(entry.codeName)).sort((a, b) => a.displayName.localeCompare(b.displayName))
+// Without Navigation API, pending returns are keyed by this workspace's category identity.
+const categories = computed(() => categoryIndex.value.map(category => ({ ...category })))
 const selectedCode = computed(() => route.value?.kind === 'item' && Object.hasOwn(metadata, route.value.id) ? route.value.id : undefined)
-const activeCategory = computed(() => route.value?.kind === 'category' ? categories.find(c => c.id === route.value.id) : undefined)
+const activeCategory = computed(() => route.value?.kind === 'category' ? categories.value.find(c => c.id === route.value.id) : undefined)
 const unavailable = computed(() => route.value && !selectedCode.value && !activeCategory.value ? route.value : null)
 const searchText = computed(() => query.value.trim())
 const pinned = computed(() => new Set(calc.desired.map(d => d.codeName)))
-const searchable = computed(() => dataMode.value ? entries : products)
+const searchable = computed(() => dataMode.value ? articles.value : products.value)
 const placeholder = computed(() => {
   const choices = searchable.value.filter(({ codeName }) =>
     ['item', 'vehicle'].includes(metadata[codeName].itemType) && (dataMode.value || !pinned.value.has(codeName)))
   return choices[Math.floor(Math.random() * choices.length)]?.displayName ?? 'search…'
 })
-const findResults = computed(() => createCatalogSearch(searchable.value, categories))
-const matches = computed(() => findResults.value(searchText.value))
+const matches = computed(() => (dataMode.value ? articleSearch : productSearch).value(searchText.value))
 const results = computed(() => {
   if (dataMode.value) return deduplicateEntries(matches.value, metadata)
   return searchText.value ? matches.value.filter(e => !pinned.value.has(e.codeName)) : []
@@ -96,13 +109,16 @@ function searchKeys(event) {
     event.preventDefault()
     if (fromSearch && !event.repeat) first.click()
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    const links = Array.from(resultList.value?.querySelectorAll('.result-link') ?? [])
-    if (!links.length) return
-    event.preventDefault()
     const up = event.key === 'ArrowUp'
-    const index = fromSearch ? (up ? links.length - 1 : 0) : links.indexOf(event.target) + (up ? -1 : 1)
-    const target = index < 0 ? search.value : links[index]
-    target?.focus()
+    const row = event.target.parentElement
+    const neighbor = fromSearch
+      ? (up ? resultList.value?.lastElementChild : resultList.value?.firstElementChild)
+      : (up ? row.previousElementSibling : row.nextElementSibling)
+    const link = neighbor?.querySelector('.result-link')
+    if (fromSearch && !link) return
+    event.preventDefault()
+    if (link) link.focus()
+    else if (up) search.value.focus()
   }
 }
 async function pinResult(code, event) {
@@ -161,7 +177,7 @@ watch(() => props.mode, () => { query.value = ''; scrollToTop() })
       </div>
       <FacDesired v-if="!dataMode" />
       <div v-if="!dataMode || searchText" :id="resultId" ref="resultList" class="results" :class="{ 'compact-closed':compactClosed }" @keydown="searchKeys">
-        <div v-for="e in results" :key="e.codeName" class="row" :class="{ active: e.codeName === selectedCode }">
+        <div v-for="e in results" :key="e.codeName" v-memo="[e, dataMode, e.codeName === selectedCode]" class="row" :class="{ active: e.codeName === selectedCode }">
           <a v-if="dataMode" class="result-link" :href="itemPath(e.codeName)" :data-item-code="e.codeName"
             :aria-current="e.codeName === selectedCode ? 'page' : undefined"
             @click="followCatalogLink($event, () => select(e.codeName))">

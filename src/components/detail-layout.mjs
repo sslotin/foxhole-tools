@@ -16,6 +16,9 @@ export function articleType(v, facility) {
     return 'Land vehicle'
   }
   if (v.itemType === 'structure') {
+    if (v.resourceField) return 'Resource field'
+    if (v.bridge) return 'Bridge'
+    if (v.worldStructure) return 'World structure'
     if (/^(TownBase\d*|RelicBase\d*|BorderBase)$/.test(v.mapIconType)) return 'World base'
     if (facility || v.chassisName === 'Facility Structure') return 'Facility'
     if (v.chassisName === 'Logistics Structure') return 'Logistics structure'
@@ -55,7 +58,7 @@ const titles = {
   information: 'Information', usage: 'Usage', uniform: 'Uniform effects', performance: 'Weapon performance', handling: 'Handling',
   crew: 'Crew', armament: 'Armament', inventory: 'Inventory', mobility: 'Engine & mobility', protection: 'Health & armor',
   construction: 'Construction & upgrades', modifications: 'Modifications', maintenance: 'Maintenance & decay', intelligence: 'Intelligence', operation: 'Operation',
-  storage: 'Storage & transport', manufacture: 'Manufacturing', technical: 'Technical fields',
+  storage: 'Storage & transport', manufacture: 'Manufacturing', technical: 'Technical data',
 }
 const firingOrder = ['Slot', 'Ammo', 'Damage', 'Nominal damage', 'Flat payload impact', 'Fire rate', 'Firing mode', 'Range', 'Magazine', 'Reload', 'Accuracy']
 const rank = label => { const i = firingOrder.indexOf(label); return i === -1 ? Infinity : i }
@@ -76,40 +79,59 @@ export function detailLayout(v, type, rows, extras = {}) {
   }
   groups.get('performance')?.sort((a, b) => rank(a.label) - rank(b.label)) // stable within an arm or stat family
   const sections = vehicle
-    ? ['information','crew','armament','vehicleComponents','inventory','mobility','intelligence','protection','resistances','construction','production','storage']
+    ? ['information','crew','armament','vehicleComponents','inventory','mobility','intelligence','protection','construction','production','storage']
     : structure
-      ? ['information','construction','production','modifications','operation','refining','buildingRecipes','inventory','intelligence','maintenance','protection','resistances','storage']
+      ? ['information','gathering','construction','production','modifications','operation','refining','buildingRecipes','inventory','intelligence','maintenance','protection','storage']
       : material ? ['information','gathering','refining','production','usage','handling','storage']
       : ['information','uniform','usage','performance','handling','refining','production','storage']
   // Rows about storage and acquisition don't bury the purpose of gear or
   // the source of a raw material. Absent sections don't leave empty boxes.
   const result = []
-  for (const id of new Set([...sections, ...groups.keys()])) {
-    if (id === 'technical' || (!groups.has(id) && !extras[id])) continue
+  const ordered = new Set([...sections, ...groups.keys()])
+  ordered.delete('technical')
+  for (const id of [...ordered, 'technical', 'resistances']) {
+    if (!groups.has(id) && !extras[id]) continue
     let title = titles[id]
     if (id === 'performance' && type === 'Ammunition') title = 'Ammunition characteristics'
     if (id === 'usage' && material) title = 'Uses'
     if (id === 'production') title = structure ? 'Build cost' : material ? 'Acquisition' : 'Production'
     result.push({ id, title, rows: groups.get(id) ?? [] })
   }
-  return { sections: result, technical: groups.get('technical') ?? [] }
+  return { sections: result }
 }
 
-// Usage on ammunition pages comes from explicit compatible-ammo or mounted
-// payload links, not a caliber/name match. Group multiple mounts on one vehicle.
-export function ammoUsers(metadata) {
-  const index = new Map()
+// A single compatibility graph for Data and both directions of the hover card.
+// A payload can occur at multiple stations. Prefer built-in over optional use.
+export function ammoRelations(metadata) {
+  const loads = new Map(), users = new Map()
   for (const [code, v] of Object.entries(metadata)) {
-    const c = v.itemComponent
-    const ammo = new Set([...(v.itemAmmo ?? []), ...(v.grenadeAdapterAmmo ?? []), ...(c?.compatibleAmmoCodeNames ?? []), c?.compatibleAmmoCodeName,
-      ...(v.armaments ?? []).flatMap(a => [...(a.ammoCodeNames ?? []), a.secondaryAmmoCodeName])])
-    for (const k of ammo) if (k && metadata[k] && k !== code) {
-      if (!index.has(k)) index.set(k, [])
-      index.get(k).push({ code, name: v.displayName ?? code })
+    const seen = new Set()
+    function link(ammo, kind) {
+      if (!ammo || ammo === code || seen.has(ammo) || !Object.hasOwn(metadata, ammo)) return
+      seen.add(ammo)
+      if (!loads.has(code)) loads.set(code, [])
+      if (!users.has(ammo)) users.set(ammo, [])
+      loads.get(code).push({ code: ammo, name: metadata[ammo].displayName ?? ammo, kind })
+      users.get(ammo).push({ code, name: v.displayName ?? code, kind })
     }
+    const c = v.itemComponent
+    // itemAmmo resolves native aliases (e.g. RPGAmmo → RpgAmmo).
+    for (const ammo of v.itemAmmo ?? [c?.compatibleAmmoCodeName, ...(c?.compatibleAmmoCodeNames ?? [])]) link(ammo, 'direct')
+    for (const optional of [false, true]) {
+      for (const arm of v.armaments ?? []) {
+        if ((arm.kind === 'modular') !== optional) continue
+        for (const ammo of arm.ammoCodeNames ?? []) link(ammo, arm.kind)
+        link(arm.secondaryAmmoCodeName, arm.kind)
+      }
+    }
+    for (const ammo of v.grenadeAdapterAmmo ?? []) link(ammo, 'adapter')
   }
-  for (const items of index.values()) items.sort((a,b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code))
-  return index
+  for (const items of users.values()) items.sort((a,b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code))
+  return { loads, users }
+}
+
+export function ammoUsers(metadata) {
+  return ammoRelations(metadata).users
 }
 
 // Unlike a facility recipe, a Factory input, repair material or installed

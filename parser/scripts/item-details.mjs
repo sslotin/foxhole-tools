@@ -132,7 +132,7 @@ export function itemDetails(data, { resolveRef, collectProperties, codeName, ite
   const componentProps = component ? collectProperties(component, [
     ...UTILITY_FIELDS, ...timingKeys, 'ActivityStateInfos', 'ReloadDuration', 'ReloadTime', 'FiringRate',
     'BurstFiringRate', 'FiringMode', 'FiringPeriod', 'SpoolingDuration', 'TotalShotsFired', 'bIsAutomaticFire',
-    'bFireAsBurst', 'SingleShotCodeName', 'GrenadeReloadActivityStateInfo', 'GrenadeMultiAmmo', 'MitigationType',
+    'bFireAsBurst', 'SingleShotCodeName', 'GrenadeReloadActivityStateInfo', 'GrenadeMultiAmmo', 'MitigationType', 'BackpackCodeName',
   ]) : {}
   const grenades = componentProps.GrenadeMultiAmmo?.CompatibleAmmoNames
   if (Array.isArray(grenades)) result.grenadeAdapterAmmo = [...new Set(grenades.filter(code => typeof code === 'string' && code && code !== 'None'))]
@@ -150,10 +150,23 @@ export function itemDetails(data, { resolveRef, collectProperties, codeName, ite
   const codes = [comp?.compatibleAmmoCodeName || item.compatibleAmmoCodeName, ...(comp?.compatibleAmmoCodeNames ?? []), ...(item.deployedMount?.ammoCodeNames ?? [])]
     .filter(code => typeof code === 'string' && code !== '' && code !== 'None')
     .map(code => canonicalAmmoCode(code, ammoData))
-  if (codes.length) result.itemAmmo = [...new Set(codes)]
+  const payloads = [...new Set(codes)]
+  if (payloads.length) result.itemAmmo = payloads
+  // A shared internal payload is not the carried supply. Verify the named
+  // backpack against its pickup and provider, but keep damage on the payload.
+  const backpack = componentProps.BackpackCodeName
+  if (payloads.length === 1 && backpack && backpack !== 'None') {
+    const pack = resolveRef(`War/Content/Blueprints/ItemPickups/BP${backpack}Pickup.0`)
+    const pickupProps = pack && collectProperties(pack, ['CodeName', 'ItemComponentClass'])
+    const path = pickupProps?.CodeName === backpack && pickupProps.ItemComponentClass?.ObjectPath
+    const provider = path && resolveRef(path)
+    if (provider && collectProperties(provider, ['ProvidedAmmoName']).ProvidedAmmoName === payloads[0]) {
+      result.itemAmmo = [backpack]
+    }
+  }
   // For multi-ammo launchers retain the links, not an arbitrary ammo stat block.
   const rows = ammoData ?? {}
-  const compatible = result.itemAmmo?.length === 1 && result.itemAmmo[0]
+  const compatible = payloads.length === 1 && payloads[0]
   const ammoCode = compatible && Object.hasOwn(rows, compatible) ? compatible : canonicalAmmoCode(codeName, rows)
   const ammo = Object.hasOwn(rows, ammoCode) ? rows[ammoCode] : null
   const damageTypePath = ammo?.DamageType?.ObjectPath

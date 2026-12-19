@@ -17,6 +17,11 @@ export function exportStamp(text) {
   return stampPattern.test(stamp) ? stamp : null
 }
 
+// Validate a shared layout once, but build independent count objects for each scan.
+function validCodes(codes) {
+  return codes.length > 0 && codes.length <= MAX_ITEMS && codes.every(itemCode)
+}
+
 function normalizeReport(report, layouts) {
   if (!isRecord(report) || typeof report.isStockpile !== 'boolean' || !validHeader(report)) return null
 
@@ -28,11 +33,11 @@ function normalizeReport(report, layouts) {
   } else {
     if (!isRecord(report.items)) return null
     codes = Object.keys(report.items).sort()
+    if (!validCodes(codes)) return null
   }
-  if (!codes.length || codes.length > MAX_ITEMS) return null
   const items = {}
-  for (const [i, code] of codes.entries()) {
-    if (!itemCode(code) || Object.hasOwn(items, code)) return null
+  for (let i = 0; i < codes.length; i++) {
+    const code = codes[i]
     const count = layouts ? report.items[i] : report.items[code]?.count
     if (!Number.isSafeInteger(count) || count < 0) return null
     items[code] = { count }
@@ -96,8 +101,11 @@ export function readHistory(storage) {
   try {
     const data = JSON.parse(raw)
     if (!Array.isArray(data?.entries) || ![1, 2].includes(data.version)) return unreadable()
-    const layouts = data.version === 2 ? data.layouts : null
-    if (data.version === 2 && (!Array.isArray(layouts) || !layouts.length || layouts.length > MAX_SCANS || data.entries.length > MAX_SCANS)) return unreadable()
+    let layouts
+    if (data.version === 2) {
+      if (!Array.isArray(data.layouts) || !data.layouts.length || data.layouts.length > MAX_SCANS || data.entries.length > MAX_SCANS) return unreadable()
+      layouts = data.layouts.map(codes => Array.isArray(codes) && validCodes(codes) && new Set(codes).size === codes.length ? codes : null)
+    }
     const seen = new Set()
     const entries = []
     for (const value of data.entries) {
@@ -114,17 +122,31 @@ export function readHistory(storage) {
 // A full seaport repeats 460 keys on every scan. Share their exact order on
 // disk, not a reference to today's CSV parser: old item layouts must survive
 // game updates. Raw CSV and parsed-only snapshots remain independent.
-function encodeHistory(entries) {
-  const layouts = [], index = new Map()
-  const packed = entries.map(({ report, ...scan }) => {
+function packHistory(entries, budget = Infinity) {
+  const layouts = [], index = new Map(), packed = []
+  // Only join complete JSON values. Count their escaped UTF-16 lengths plus
+  // the commas in each array, stopping before the first row that won't fit.
+  const encode = () => `{"version":2,"layouts":[${layouts.join(',')}],"entries":[${packed.join(',')}]}`
+  let length = encode().length
+  for (const { report, ...scan } of entries) {
     const codes = Object.keys(report.items)
     const key = codes.join(',') // normalized item codes cannot contain commas
-    if (!index.has(key)) index.set(key, layouts.push(codes) - 1)
+    const layout = index.get(key) ?? layouts.length
     const items = codes.map(code => report.items[code].count)
-    return { ...scan, report:{ ...report, layout:index.get(key), items } }
-  })
-  return JSON.stringify({ version:2, layouts, entries:packed })
+    const row = JSON.stringify({ ...scan, report:{ ...report, layout, items } })
+    const newLayout = layout === layouts.length ? JSON.stringify(codes) : null
+    length += row.length + (packed.length ? 1 : 0)
+    if (newLayout) length += newLayout.length + (layouts.length ? 1 : 0)
+    if (length > budget) break
+    if (newLayout) {
+      index.set(key, layout)
+      layouts.push(newLayout)
+    }
+    packed.push(row)
+  }
+  return { raw: encode(), count: packed.length }
 }
+const encodeHistory = entries => packHistory(entries).raw
 
 function persist(storage, current, entries, raw = encodeHistory(entries)) {
   try {
@@ -144,21 +166,9 @@ function persist(storage, current, entries, raw = encodeHistory(entries)) {
 export function planImport(current, added) {
   if (added.length > MAX_SCANS) return { issue:`Select up to ${MAX_SCANS} files.` }
   const proposed = [...added, ...current.entries]
-  let entries = proposed.slice(0, MAX_SCANS)
-  let raw = encodeHistory(entries)
-  if (raw.length > MAX_LENGTH) {
-    // Find the longest fitting prefix without repeatedly encoding one row less.
-    let lo = added.length, hi = entries.length - 1
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2)
-      if (encodeHistory(proposed.slice(0, mid)).length <= MAX_LENGTH) lo = mid
-      else hi = mid - 1
-    }
-    entries = proposed.slice(0, lo)
-    raw = encodeHistory(entries)
-  }
-  if (raw.length > MAX_LENGTH) return { issue:'These scans do not fit in history. Select fewer files.' }
-  return { current, added, entries, raw, removed:proposed.slice(entries.length) }
+  const { count, raw } = packHistory(proposed.slice(0, MAX_SCANS), MAX_LENGTH)
+  if (count < added.length) return { issue:'These scans do not fit in history. Select fewer files.' }
+  return { current, added, entries:proposed.slice(0, count), raw, removed:proposed.slice(count) }
 }
 
 export function commitImport(storage, plan) {

@@ -142,7 +142,7 @@ function collectReferences(metadata, recipes, uiKeys, extraGroups) {
   return { groups, damageRows };
 }
 
-export function createIconCoverage({ exportsRoot, iconsDir, extraExportsRoots = [] }) {
+export function createIconCoverage({ exportsRoot, iconsDir, siteIconsDir, extraExportsRoots = [] }) {
   const roots = [exportsRoot, ...extraExportsRoots];
   const pngFiles = roots.map(root => {
     const files = globSync('War/Content/**/*.png', { cwd: root, nodir: true, nocase: true });
@@ -167,6 +167,12 @@ export function createIconCoverage({ exportsRoot, iconsDir, extraExportsRoots = 
         const result = await inspectPng(path.join(root, rel));
         if (result.state === 'ok') return { ...result, sourcePath: path.join(root, rel) };
         failure = result.state;
+      }
+      // Some buildings and fields have map art but no inventory Icon.
+      // The neutral game textures are already extracted by map-site-icons.
+      if (siteIconsDir && /^War\/Content\/Textures\/UI\/MapIcons\/[\w-]+$/.test(pkg)) {
+        const sourcePath = path.join(siteIconsDir, `${path.basename(pkg)}.png`);
+        return { ...await inspectPng(sourcePath), sourcePath };
       }
       return { state: failure, package: pkg };
     })());

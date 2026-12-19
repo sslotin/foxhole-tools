@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { displayStat, MAX_STAT_FORMULA } from './frontline-stats.mjs'
 import { useFormulaInput } from './formula-input.mjs'
 
-const props = defineProps({ stat: Object, context: Object, column: Number, editing: Boolean, expanded: Boolean })
+const props = defineProps({ stat: Object, context: Object, column: Number, editing: Boolean, isExpanded: Function })
+const expanded = computed(() => props.isExpanded?.(props.column) ?? false)
 const emit = defineEmits(['expand', 'close'])
 const trigger = ref(null)
 const result = computed(() => displayStat(props.stat, props.context))
@@ -14,13 +15,13 @@ function changeFormula(input) {
 }
 let preview = false
 function hover() {
-  if (props.expanded || document.activeElement?.closest('.tile-settings')) return
+  if (expanded.value || document.activeElement?.closest('.tile-settings')) return
   preview = true
   emit('expand')
 }
 function activate() {
   // The first click after a hover should keep the fields open, not toggle them shut.
-  emit(preview || !props.expanded ? 'expand' : 'close')
+  emit(preview || !expanded.value ? 'expand' : 'close')
   preview = false
 }
 function leave(event) {

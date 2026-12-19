@@ -26,6 +26,20 @@ it('prefixes only dates outside the current local year and keeps seconds', () =>
   } finally { vi.useRealTimers() }
 })
 
+it('centers elapsed war time between the dates independently of graph zoom and forecast time', async () => {
+  const wrapper = mount(MapTimeline, { props:{ ...bounds, cursor:start+86400+3*3600+5*60+59 } })
+  const duration = () => wrapper.get('.time-label strong + .duration:not(:last-child)').text()
+  expect(duration()).toBe('1d 3h 5m')
+  await wrapper.setProps({ from:start+86400 })
+  expect(duration()).toBe('1d 3h 5m')
+  await wrapper.setProps({ cursor:start })
+  expect(duration()).toBe('0d 0h 0m')
+  await wrapper.setProps({ cursor:end, warStart:start-600 })
+  expect(duration()).toBe('2d 0h 10m')
+  await wrapper.setProps({ end:start })
+  expect(wrapper.find('.duration').exists()).toBe(false)
+})
+
 it('wheels map time by five minutes across the timeline, stopping at the playable bounds', async () => {
   const wrapper = mount(MapTimeline, { props: bounds })
   function wheel(deltaY, options = {}, target = range(wrapper)) {

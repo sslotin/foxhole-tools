@@ -3,9 +3,9 @@ import { rateWindow } from './casualty-rates.mjs'
 // Local coordinates are normalized War API coordinates, not latitude/longitude.
 export const layers = { all: 'All sites', victory: 'Victory towns', base: 'Bases', stockpile: 'Storage', industry: 'Industry', resource: 'Resources', other: 'Other' }
 export const teams = { WARDENS: 'Warden', COLONIALS: 'Colonial', NONE: 'Unclaimed' }
-export function elapsedLabel(seconds) {
+export function elapsedLabel(seconds, full = false) {
   const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24)
-  return [days && `${days}d`, hours % 24 && `${hours % 24}h`, minutes % 60 && `${minutes % 60}m`]
+  return [days, hours % 24, minutes % 60].map((n,i) => full || n ? `${n}${'dhm'[i]}` : '')
     .filter(Boolean).join(' ') || '0m'
 }
 export const isVictory = site => !!(site.flags & 1)
@@ -39,40 +39,55 @@ export const formatMapCount = n => n == null ? '—' : n < 10_000 ? String(n) : 
 
 export function casualtyLabel(rate, total) {
   const counts = (pair, unit) => validCounts(pair)
-    ? `Warden ${formatMapCount(pair.wardens)} + Colonial ${formatMapCount(pair.colonials)} = ${formatMapCount(pair.wardens + pair.colonials)} ${unit}`
+    ? `Warden ${formatMapCount(pair.wardens)}, Colonial ${formatMapCount(pair.colonials)} ${unit}`
     : `— ${unit}`
-  return `${counts(rate, 'casualties/hr')} · ${counts(total, 'total')}`
+  return `${counts(rate, 'casualties/h')} · ${counts(total, 'total')}`
 }
 
 export function captureRate(snapshot, region) {
   const native = snapshot?.regions[region]?.casualtyRate
-  const rate = native ?? snapshot?.reportedRates?.[region] ?? snapshot?.recentRates?.[region]
+  const rate = native ?? snapshot?.recentRates?.[region]
   if (!validCounts(rate) || !validCounts(snapshot.regions[region]?.casualties) || snapshot.phase !== 'Conquest' ||
       !Number.isSafeInteger(rate.at) || rate.at <= 0) return
   const captured = Date.parse(snapshot.capturedAt)
-  if (!native) return (rate.source === 'FoxholeStats' || rate.source === 'War API') && rate.at <= captured && captured - rate.at <= 3_600_000 ? rate : undefined
+  if (!native && rate.source !== 'War API') return
   const elapsed = rate.at - rate.since
-  const observed = snapshot.regions[region].casualtiesLastUpdated ?? captured
+  const observed = native ? snapshot.regions[region].casualtiesLastUpdated ?? captured : rate.at
   if (rate.at === observed && rate.at <= captured && captured - rate.at <= 3_600_000 &&
       Number.isSafeInteger(rate.since) && elapsed === rateWindow) return rate
 }
 
-export function regionsIndex(atlas, snapshot) {
+function projectRegion(atlas, r, record) {
+  const observed = Array.isArray(record?.mapItems)
+  const sites = (observed ? record.mapItems : []).filter(validPoint).map((s, i) => {
+    const type = atlas.iconTypes?.[s.iconType]?.name ?? `Map icon ${s.iconType}`
+    const [px, py] = point(r, s, atlas.geometry.hexRadius)
+    return { ...s, i, type, category:category(atlas, s.iconType), px, py }
+  })
+  const labels = (record?.labels ?? r.labels ?? []).filter(l => validPoint(l) && l.name)
+  const counts = { WARDENS:0, COLONIALS:0, NONE:0 }
+  for (const s of sites) if (isVictory(s) && !isScorched(s) && Object.hasOwn(counts,s.teamId)) counts[s.teamId]++
+  // Color represents victory town(s) only, never ownership of the entire region.
+  const owners = Object.keys(counts).filter(t => counts[t])
+  return { ...r, observed, sites, labels, counts, owner:owners.length === 1 ? owners[0] : null }
+}
+
+// The live API shares unchanged immutable layer arrays. Keep the corresponding
+// projected markers stable, but always check the report clock for expired rates.
+export function regionsIndex(atlas, snapshot, cache) {
   return atlas.regions.map(r => {
     const record = snapshot?.regions[r.id]
-    const observed = Array.isArray(record?.mapItems)
-    const sites = (observed ? record.mapItems : []).filter(validPoint).map((s, i) => {
-      const type = atlas.iconTypes?.[s.iconType]?.name ?? `Map icon ${s.iconType}`
-      const [px, py] = point(r, s, atlas.geometry.hexRadius)
-      return { ...s, i, type, category: category(atlas, s.iconType), px, py }
-    })
-    const labels = (record?.labels ?? r.labels ?? []).filter(l => validPoint(l) && l.name)
-    const counts = { WARDENS: 0, COLONIALS: 0, NONE: 0 }
-    for (const s of sites) if (isVictory(s) && !isScorched(s) && Object.hasOwn(counts,s.teamId)) counts[s.teamId]++
-    // Color represents victory town(s) only, never ownership of the entire region.
-    const owners = Object.keys(counts).filter(t=>counts[t])
-    return { ...r, observed, sites, labels, counts, owner: owners.length === 1 ? owners[0] : null,
-      casualties: validCounts(record?.casualties) ? record.casualties : undefined, casualtyRate: captureRate(snapshot, r.id), casualtiesLastUpdated: record?.casualtiesLastUpdated, lastUpdated: record?.lastUpdated }
+    const { mapItems, labels, casualtiesLastUpdated, lastUpdated } = record ?? {}
+    const prior = cache?.get(r)
+    const reuse = prior?.atlas === atlas && prior.mapItems === mapItems && prior.labels === labels
+    const casualties = validCounts(record?.casualties) ? record.casualties : undefined
+    const casualtyRate = captureRate(snapshot, r.id)
+    const old = reuse && prior.row
+    if (old && old.casualties === casualties && old.casualtyRate === casualtyRate &&
+        old.casualtiesLastUpdated === casualtiesLastUpdated && old.lastUpdated === lastUpdated) return old
+    const row = { ...(old || projectRegion(atlas, r, record)), casualties, casualtyRate, casualtiesLastUpdated, lastUpdated }
+    cache?.set(r, { atlas, mapItems, labels, row })
+    return row
   })
 }
 export const normalizePlace = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/’/g, "'").toLowerCase()

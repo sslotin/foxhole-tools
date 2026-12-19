@@ -17,6 +17,20 @@ export function articleRows(v) {
     num('intelligence', 'Intel transmission interval', v.intelTransmitPeriodSeconds, ' s')
     if (v.mapIntelTargets?.length) add('intelligence', 'Intel targets', v.mapIntelTargets.join(', '))
   }
+  link('information', 'Primary material', v.resourceField?.primaryMaterial)
+  link('construction', 'Required resource field', v.structureBuild?.requiredResourceFieldCodeName)
+  const turret = v.structureOperating?.aiTurret
+  if (v.worldStructure && turret) {
+    num('operation', 'Maximum turret range', turret.maximumRange, ' m', 0.01)
+    num('operation', 'Primary weapon damage', turret.primary?.weaponDamage, '')
+    add('operation', 'Primary damage type', turret.primary?.damageType?.replace(/([a-z])([A-Z])/g, '$1 $2'))
+    num('operation', 'Alternate weapon damage', turret.alternate?.weaponDamage, '')
+    num('operation', 'Firing period', turret.primary?.firingPeriod, ' s')
+    num('operation', 'Explosion radius', turret.explosionRadius, ' m', 0.01)
+    num('operation', 'Damage delay', turret.damageDelay, ' s')
+    flag('operation', 'Reduced range at night', turret.reduceRangeAtNight)
+    flag('operation', 'Ignores line of sight', turret.ignoreLineOfSight)
+  }
   const build = v.structureBuild
   link('construction', 'Upgrades to', build?.upgradeStructureCodeName)
   num('construction', 'Concrete settling time', build?.concreteSettleDurationMins, ' h', 1/60)

@@ -19,7 +19,7 @@ function walkNumbers(obj, path, bad) {
 
 describe('metadata.json structural integrity', () => {
   it('has the expected entry count and valid top-level fields', () => {
-    expect(Object.keys(metaRaw).length).toBe(760)
+    expect(Object.keys(metaRaw).length).toBe(780)
     for (const [code, v] of Object.entries(metaRaw)) {
       expect(typeof v.displayName).toBe('string')
       expect(v.displayName.length).toBeGreaterThan(0)
@@ -36,8 +36,8 @@ describe('metadata.json structural integrity', () => {
   it('Update 68 families contain exactly the hidden tier members', () => {
     const infam = Object.values(metaRaw).filter(v => v.inFamily).length
     const fams = Object.values(metaRaw).filter(v => v.isFamily).length
-    expect(infam).toBe(96)
-    expect(fams).toBe(33)
+    expect(infam).toBe(98)
+    expect(fams).toBe(34)
     for (const [code, entry] of Object.entries(metaRaw)) {
       if (entry.inFamily) expect(metaRaw[entry.upgradeFamily]?.familyMembers, code).toContain(code)
       for (const member of entry.familyMembers ?? []) {

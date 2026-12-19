@@ -1,3 +1,10 @@
+<script>
+// Only cache static summaries of known catalog items. Recipe rows, focus,
+// placement and the selected presentation remain local to the current card.
+const summaries = new Map()
+const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+</script>
+
 <script setup>
 import { computed } from 'vue'
 import { metadata, recipes } from '../game-data.mjs'
@@ -8,6 +15,7 @@ import { stationRecipes } from '../facility-calc/legacy.mjs'
 import { displayName, isLiquid } from '../facility-calc/recipes.mjs'
 import { productionRecipes } from './production-recipes.js'
 import { unitsPerCrate } from './crate-size.mjs'
+import { tooltipAmmo } from './item-tooltip-ammo.mjs'
 import CatalogFacts from './CatalogFacts.vue'
 
 // Content only: its owner supplies positioning, visibility and tooltip semantics.
@@ -16,7 +24,12 @@ const props = defineProps({
   design: { type: String, default: 'compact' },
 })
 const design = computed(() => normalizeCatalogDesign(props.design))
-const card = computed(() => catalogPresentation(props.code, metadata, recipes.facilities, { limit: 3 }))
+const card = computed(() => {
+  const code = props.code
+  if (!Object.hasOwn(metadata, code)) return null
+  if (!summaries.has(code)) summaries.set(code, catalogPresentation(code, metadata, recipes.facilities, { limit: 3 }))
+  return summaries.get(code)
+})
 const crate = computed(() => unitsPerCrate(props.code))
 const rows = computed(() => {
   const code = props.code, entry = metadata[code]
@@ -33,16 +46,17 @@ const rows = computed(() => {
   }
   return made
 })
-const facts = computed(() => card.value.facts.filter(fact => fact.label !== 'Crate size' &&
+const ammo = computed(() => tooltipAmmo(props.code))
+const wide = computed(() => ammo.value.reduce((n, group) => n + group.items.length, 0) >= 10)
+const facts = computed(() => card.value.facts.filter(fact => fact.label !== 'Ammo' && fact.label !== 'Crate size' &&
   (fact.label !== 'Build cost' || !rows.value.some(row => row.kind === 'build'))))
-const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 function quantity({ quantity, channel }) {
   return amount.format(quantity) + (channel === 'liquid' ? ' L' : channel === 'crate' ? (quantity === 1 ? ' crate' : ' crates') : '')
 }
 </script>
 
 <template>
-  <div v-if="card" class="item-tooltip-card" :data-design="design">
+  <div v-if="card" class="item-tooltip-card" :class="{ wide }" :data-design="design">
     <div class="card-heading">
       <img :key="code" class="card-icon" :src="gameIconUrl(code)" alt="" @error="$event.target.style.visibility = 'hidden'" />
       <div>
@@ -52,6 +66,15 @@ function quantity({ quantity, channel }) {
       <a class="card-link" :href="itemPath(code)" target="_blank" rel="noopener noreferrer" :aria-label="`Open ${card.name} in data (new tab)`">data ↗</a>
     </div>
     <p v-if="card.description" class="card-excerpt">{{ card.description }}</p>
+    <div v-for="group in ammo" :key="group.label" class="card-ammo">
+      <p>{{ group.label }}<template v-if="group.items.length > 1"> · {{ group.items.length }}</template></p>
+      <ul>
+        <li v-for="item in group.items" :key="item.code">
+          <img :src="gameIconUrl(item.code)" alt="" width="20" height="20" @error="$event.target.style.visibility = 'hidden'">
+          {{ item.name }}
+        </li>
+      </ul>
+    </div>
     <div v-if="rows.length" class="card-recipes">
       <div v-for="(row, index) in rows" :key="index" class="card-recipe">
         <span class="station">{{ row.kind?.startsWith('mpf-') ? `MPF ×${row.crates}` : row.label }}</span>
@@ -83,6 +106,15 @@ function quantity({ quantity, channel }) {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.item-tooltip-card.wide { width: 34rem; max-width: 100%; }
+.card-ammo { margin-block: .5rem; font-size: .8rem; }
+.card-ammo p { margin: 0 0 .2rem; color: #bdc9db; font-size: .76rem; }
+.card-ammo ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: .15rem .6rem; list-style: none; margin: 0; padding: 0;
+}
+.card-ammo li { display: flex; align-items: center; gap: .35rem; }
+.card-ammo img { flex: none; object-fit: contain; }
 .card-heading { display: flex; gap: .65rem; align-items: center; }
 .card-heading + * { margin-top: .55rem; }
 .card-link { align-self: flex-start; margin-left: auto; white-space: nowrap; color: #b3cbdc; font-size: .82rem; text-decoration: none; }

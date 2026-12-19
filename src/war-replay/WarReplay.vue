@@ -6,14 +6,15 @@ import RandomTip from '../tips/RandomTip.vue'
 import ReplayGraphs from './ReplayGraphs.vue'
 import MapTimeline from './MapTimeline.vue'
 import RecentEvents from './RecentEvents.vue'
-import { eventKey, liveSignals, nativeFlips, recentEvents, siteEvents, victoryTowns } from './important-events.mjs'
+import { eventKey, liveSignals, nativeFlips, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 import { replaySites } from './openings.mjs'
 import { geographyFile, geographyFor, locateSites, replayAtlas } from './geography.mjs'
-import { liveChartUrl, liveOverviewUrl, readLiveCharts, readLiveOverview } from './live-charts.mjs'
+import { useWarHistory } from './use-war-history.mjs'
 import { victorySeries } from './victory.mjs'
 import { baseControl, captureAges } from './capture-ages.mjs'
 import { nativeHistory, withNativeRows } from './native-history.mjs'
 import { useOpening } from './use-opening.mjs'
+import { useHistoricalLayers } from './historical-layers.mjs'
 import { useReplayFile, useReplayManifest } from './use-replay-file.mjs'
 import { createMapCamera, mapCameraKey } from '../war-map/use-map-camera.mjs'
 import { matchSubregion, nativeSiteIndex } from '../war-map/subregions.mjs'
@@ -31,6 +32,7 @@ async function json(path, controller = new AbortController()) {
   const timeout = setTimeout(() => controller.abort(), path.startsWith('/.netlify/functions/history') ? 18_000 : 12_000)
   try {
     const response = await fetch(path, { signal:controller.signal })
+    if (response.status === 204) return null
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const result = await response.json()
     if (controller.signal.aborted) throw new Error('Request aborted')
@@ -41,7 +43,12 @@ async function json(path, controller = new AbortController()) {
   }
 }
 const { data:index, error:indexError, retry:retryIndex } = useReplayFile(json, () => INDEX_URL, readIndex)
-const { data:atlas, error:atlasError, retry:retryAtlas } = useReplayFile(json, () => ATLAS_URL, raw => {
+// The live canvas can mount before this request settles, even on a cache hit.
+const atlasRequest = shallowRef(null)
+function requestAtlas(url, controller) {
+  return atlasRequest.value = json(url, controller)
+}
+const { data:atlas, error:atlasError, retry:retryAtlas } = useReplayFile(requestAtlas, () => ATLAS_URL, raw => {
   if (raw?.schemaVersion !== 1 || !['width','height','hexRadius'].every(k => Number.isFinite(raw.geometry?.[k]) && raw.geometry[k] > 0)
     || !Array.isArray(raw.regions) || !raw.regions.length || raw.regions.some(r => !r?.id || typeof r.name !== 'string' || !Number.isFinite(r.cx) || !Number.isFinite(r.cy))) throw new Error('Invalid map atlas')
   return raw
@@ -55,28 +62,16 @@ const matching = computed(() => !!captureId.value && warId.value === captureId.v
 const samples = shallowRef([])
 watch(snapshot, map => { samples.value = nativeHistory(samples.value, map) })
 const points = computed(() => matching.value ? samples.value : [])
-// A direct War API update must not restart the much slower history requests.
-const chartCapture = computed(() => {
-  if (!matching.value) return null
-  return capture.value?.charts === undefined ? capture.value : capture.value.charts
-})
-const { data:historyFeed, loading:historyPending, error:feedError, retry:retryFeed } = useReplayFile(json,
-  () => liveChartUrl(chartCapture.value), raw => readLiveCharts(raw, chartCapture.value), { cacheSize:1 })
-// Keep the verified interval on screen while the next history file loads.
-// A slow snapshot can also briefly be newer than the last browser batch.
-const feed = computed(previous => {
-  const map = points.value.at(-1)?.map
-  if (map && previous?.entry?.anchorMs === map.anchorMs && previous.warId === map.warId && previous.end <= points.value.at(-1).t &&
-      (!chartCapture.value || historyPending.value || feedError.value && chartCapture.value.remote)) return previous
-  return historyFeed.value
+const { extra, feed, hexFeed, native, frozenOverview, frozenRegion, recovery, feedError, retryFeed } = useWarHistory(json, {
+  snapshot, capture, warId, matching, index, atlas, hex, rewind:() => !recorded.value && !atCapture.value,
 })
 const choices = computed(() => {
-  const entries = index.value?.wars ?? []
+  const entries = [...extra.value, ...index.value?.wars ?? []].map(w => w.id === warId.value && feed.value?.entry ? feed.value.entry : w)
   if (!captureId.value) return entries
   const existing = entries.find(w => w.id === captureId.value)
-  const current = snapshot.value.historical ? existing : feed.value?.entry
+  const current = snapshot.value.historical ? existing : matching.value && feed.value?.entry
   // Without a matching history feed only tab observations are seekable.
-  const entry = current ?? { id:captureId.value, war:snapshot.value.warNumber, shard:'able',
+  const entry = current || { id:captureId.value, war:snapshot.value.warNumber, shard:'able',
     anchorMs:points.value[0]?.map.anchorMs, startAt:points.value[0]?.t }
   return [entry, ...entries.filter(w => w.id !== captureId.value)]
 })
@@ -88,6 +83,8 @@ const { data:archive, error:warError, retry:retryWar } = useReplayFile(json,
   raw => readWar(raw, selected.value), { cacheSize:2 })
 const data = computed(() => selected.value?.rewind ?? archive.value)
 const start = computed(() => data.value?.startAt ?? points.value[0]?.t)
+// A tab-only timeline may begin days after the actual conquest started.
+const warStart = computed(() => selected.value?.anchorMs ? Math.ceil(selected.value.anchorMs / 1000) : start.value)
 // An offline map may be an earlier snapshot of a now complete archive.
 // Open at the snapshot, but let the user seek past it without reusing its map.
 const pinned = computed(() => matching.value && snapshot.value.historical ? Math.floor(Date.parse(snapshot.value.capturedAt) / 1000) : null)
@@ -107,10 +104,6 @@ const recorded = computed(() => {
 })
 const victory = computed(() => hex.value ? [] : victorySeries(scoreboards.value?.[warId.value], data.value,
   matching.value ? recorded.value ?? snapshot.value : null))
-// Historical rates are for rewind only, never a substitute for live counters.
-const { data:liveOverview } = useReplayFile(json,
-  () => matching.value && selected.value?.rewind && !recorded.value && !atCapture.value ? liveOverviewUrl(chartCapture.value) : null,
-  raw => readLiveOverview(raw, chartCapture.value, selected.value), { delay:150, pollWhilePending:2000, cacheSize:1 })
 const { data:overview } = useReplayFile(json, () => selected.value?.file && regional.value?.[warId.value]
   ? `/replay/regions/${warId.value}/overview.json` : null,
   raw => readOverview(raw, selected.value, regional.value[warId.value].regionCount), { cacheSize:2 })
@@ -122,15 +115,22 @@ const { data:geography, error:geographyError, retry:retryGeography } = useReplay
   return key ? `/replay/geography/${key}.json` : null
 }, raw => raw, { cacheSize:2 })
 const mapAtlas = computed(() => {
-  const layout = geographyFor(geography.value, selected.value)
+  let layout = geographyFor(geography.value, selected.value)
+  if (!layout && native.value && atlas.value) {
+    // Never assume an older footprint for a new war with a changed roster.
+    const roster = native.value.samples[0].regions
+    if (atlas.value.regions.length === Object.keys(roster).length && atlas.value.regions.every(r => Object.hasOwn(roster,r.id))) {
+      layout = { shape:'hex', regions:atlas.value.regions.map(({id}) => ({id})) }
+    }
+  }
   if (!layout) return null
   const result = replayAtlas(atlas.value, selected.value, index.value?.historicalGeography, layout)
   return result?.history ? result : null
 })
 // Statistical scope is independent of map hover, search, camera and routing.
 const hexes = computed(() => {
-  const live = matching.value && liveChartUrl(capture.value)
-  if (!live && !regional.value?.[warId.value]) return []
+  const live = matching.value && snapshot.value.phase === 'Conquest'
+  if (!live && !feed.value && !regional.value?.[warId.value]) return []
   const regions = mapAtlas.value?.regions ?? (matching.value ? atlas.value?.regions : null) ?? []
   return regions.filter(r => (!r.status || r.status === 'active') && (!live || Object.hasOwn(snapshot.value.regions, r.id)))
     .sort((a,b) => a.name.localeCompare(b.name))
@@ -141,14 +141,12 @@ watch(hexes, list => {
 const { data:hexControl } = useReplayFile(json, () => hex.value && index.value && shard.value === 'able' &&
   (regional.value?.[warId.value] || feed.value) ? `/replay/regions/control/${hex.value}.json` : null,
   raw => readHexControl(raw, hex.value, index.value.wars), { cacheSize:4 })
-const { data:hexFeed } = useReplayFile(json, () => hex.value ? liveChartUrl(chartCapture.value, hex.value) : null,
-  raw => readLiveCharts(raw, chartCapture.value, hex.value), { delay:100, cacheSize:6 })
 // The replay clock retains only its five archive columns. Live charts carry
 // the two original cumulative counters alongside their reported hourly rates.
 const world = computed(() => feed.value?.graph ?? data.value?.graph ?? [])
 const graph = computed(() => {
   if (!hex.value) return withNativeRows(world.value, points.value)
-  if (matching.value && !snapshot.value.historical) return withNativeRows(hexFeed.value?.graph ?? [], points.value, hex.value)
+  if (feed.value || matching.value && !snapshot.value.historical) return withNativeRows(hexFeed.value?.graph ?? [], points.value, hex.value)
   return hexGraph(hex.value, hexControl.value?.[warId.value], overview.value)
 })
 const references = computed(() => controlReferences(index.value?.wars ?? [], selected.value,
@@ -176,8 +174,17 @@ const { data:signals } = useReplayFile(json, () => selected.value?.file && shard
   raw => raw?.schemaVersion === 1 ? raw.wars : null, { cacheSize:1 })
 const reported = computed(() => siteEvents(mappedSites.value, feed.value?.storage ?? storage.value?.[warId.value]))
 const towns = computed(() => victoryTowns(scoreboards.value?.[warId.value], matching.value ? snapshot.value : null))
-const civil = computed(() => selected.value?.file ? signals.value?.[warId.value]
-  : liveSignals(points.value, liveOverview.value, hex.value, hexFeed.value))
+// Detection scans every regional sample. Only the checkpoint shown on the
+// event strip changes during a seek; do not run the detector on every frame.
+const reports = computed(previous => tabReports(points.value, previous))
+const liveCivil = computed(() => liveSignals(reports.value, frozenOverview.value, hex.value, frozenRegion.value,
+  native.value?.samples, selected.value?.anchorMs))
+const civil = computed(() => {
+  if (selected.value?.file) return signals.value?.[warId.value]
+  // The detector covers only the first 240 h, and the strip the last 24 h.
+  if (cursor.value > selected.value?.anchorMs / 1000 + 264 * 3600) return []
+  return liveCivil.value
+})
 const eventLog = computed(() => [...reported.value, ...nativeFlips(points.value, reported.value)])
 // Sampler incidents can predate the first seekable tab frame. They are
 // evidence of losses, not map positions, so never extend the timeline for them.
@@ -206,12 +213,16 @@ const ages = computed(() => {
 })
 const openingSites = computed(() => opening.value?.at == null || opening.value.at <= cursor.value ? opening.value?.sites : undefined)
 const anchors = computed(() => modern.value ? nativeSiteIndex : Map.groupBy(openingSites.value ?? [], s => s.region))
+const historicalWar = computed(() => !atCapture.value && !recorded.value ? selected.value?.id : null)
+const layers = useHistoricalLayers(json,historicalWar,mapAtlas)
 const historyMap = computed(() => {
   if (atCapture.value || recorded.value || !mapAtlas.value?.regions.length || cursor.value == null) return
   return { atlas:mapAtlas.value, observations:observations.value, anchors:anchors.value, openingSites:openingSites.value,
     useNativeSeeds:!!modern.value, cursor:cursor.value, warNumber:selected.value.war, shard:selected.value.shard,
-    hasRegional:!!regional.value?.[warId.value] || !!liveOverview.value,
-    casualties:selected.value?.rewind ? liveCasualtySnapshot(liveOverview.value, cursor.value) : casualtySnapshot(overview.value, cursor.value) }
+    terrain:layers.terrain.value, positions:layers.positions.value,
+    hasRegional:!!regional.value?.[warId.value] || !!frozenOverview.value || !!native.value,
+    casualties:recovery.value && cursor.value >= recovery.value.first && cursor.value <= recovery.value.last ? null
+      : selected.value?.rewind ? liveCasualtySnapshot(frozenOverview.value, cursor.value, native.value?.graphs) : casualtySnapshot(overview.value, cursor.value) }
 })
 const useCanvas = computed(() => atCapture.value || !!recorded.value || !!(historyMap.value && modern.value))
 const showNotes = computed(() => !props.embedded && camera.atOverview(historyMap.value?.atlas ?? (useCanvas.value ? atlas.value : null)))
@@ -281,13 +292,13 @@ onBeforeUnmount(() => {
     <div class="replay-board">
       <div class="map-slot">
         <div v-show="useCanvas" class="present-map">
-          <WarMap :embedded="props.embedded" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
-            :vehicle-target="vehicleTarget" improved rdz managed unified minimal @capture="capture = $event" />
+          <WarMap :embedded="props.embedded" :provided-atlas="atlas ?? atlasRequest" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
+            :vehicle-target="vehicleTarget" rdz managed unified minimal @capture="capture = $event" />
         </div>
         <template v-if="!useCanvas">
           <ReplayMap v-if="historyMap" :key="warId" :event-highlight="eventHighlight" :atlas="historyMap.atlas" :observations="historyMap.observations"
-            :anchors="historyMap.anchors" :cursor="cursor" :opening-sites="openingSites" :observed-at="mapTime"
-            :has-regional="historyMap.hasRegional" :casualties="historyMap.casualties" improved rdz minimal />
+            :terrain="historyMap.terrain" :positions="historyMap.positions" :anchors="historyMap.anchors" :cursor="cursor" :opening-sites="openingSites"
+            :has-regional="historyMap.hasRegional" :casualties="historyMap.casualties" rdz minimal />
           <div v-else class="empty-map" role="status">
             <p v-if="indexError">War list unavailable. <button @click="retryIndex">Retry</button></p>
             <p v-else-if="!index || !selected && capture === undefined">Loading map…</p>
@@ -335,11 +346,11 @@ onBeforeUnmount(() => {
           <div ref="vehicleTarget" class="vehicle-target"></div>
         </header>
         <small v-if="matching && atCapture && snapshot.historical" role="status">Live unavailable · showing historical snapshot</small>
-        <MapTimeline :recent-only="!data && !!points.length" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
+        <MapTimeline :recent-only="!data && !!points.length" :war-start="warStart" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
           @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
         <RecentEvents :key="`${warId}:${hex}`" :events="recent" :cursor="cursor" @hover="hoveredEvent = $event" />
-        <ReplayGraphs paired :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
-          :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length"
+        <ReplayGraphs paired :war-start="warStart" :recovery="recovery" :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
+          :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length || !!native"
           :inspect-only="end == null" @seek="seek" />
       </aside>
     </div>

@@ -103,6 +103,19 @@ it('remembers a pending return from a row without the Navigation API, but not a 
   expect(view.find('.returned').exists()).toBe(false)
 })
 
+it('does not share a pending return with a new workspace without Navigation API', async () => {
+  vi.stubGlobal('navigation', undefined)
+  const path = '/data/category/ammunition'
+  open(path)
+  await view.get('thead th:nth-child(3) button').trigger('click')
+  await view.get('tbody a[href="/data/RifleAmmo"]').trigger('click')
+  await view.setProps({ path: '/data/RifleAmmo' })
+  view.unmount()
+  open(path)
+  expect(view.get('thead [aria-sort]').text()).toMatch(/^Name/)
+  expect(view.find('.returned').exists()).toBe(false)
+})
+
 it('matches common material names and pasted straight quotes without changing display names', async () => {
   open('/data')
   const search = view.get('input.search')

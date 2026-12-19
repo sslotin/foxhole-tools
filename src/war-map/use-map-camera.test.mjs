@@ -100,6 +100,21 @@ it.each(['present', 142])('switches from hex labels to subhex details at 4× on 
   expect(surface().find('.subhex-names').exists()).toBe(true)
 })
 
+it.each(['present', 142])('culls names independently of detail markers on small viewports on %s', async mode => {
+  workspace(mode, false, null)
+  await size({ width:240, height:300 })
+  await key('+'); await key('+')
+  const svg = surface()
+  expect(svg.find('.hex-title').exists()).toBe(false)
+  expect(svg.find('.subhex-names').exists()).toBe(false)
+  if (mode === 142) expect(svg.find('.site').exists()).toBe(true)
+  await size(pane)
+  expect(svg.find('.subhex-names').exists()).toBe(true)
+  await size({ width:240, height:300 })
+  expect(svg.find('.subhex-names').exists()).toBe(false)
+  if (mode === 142) expect(svg.find('.site').exists()).toBe(true)
+})
+
 it.each(['present', 142])('zooms out to half the fitted map and resets on %s', async mode => {
   workspace(mode, false, null)
   await size()

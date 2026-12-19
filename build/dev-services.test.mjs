@@ -67,6 +67,32 @@ it('proxies only the deployed public casualty history, without any local request
   expect((await client(url)).status).toBe(204)
 })
 
+it('proxies only the explicit public history index and canonical war days, without local headers', async () => {
+  const { origin } = await start(false, await testDirectory())
+  const url = origin + base + 'history'
+  const client = globalThis.fetch
+  const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ days:[0] }))
+  clean.push(() => upstream.mockRestore())
+  for (const method of ['POST', 'HEAD']) expect((await client(url + '?index=1', { method })).status).toBe(405)
+  for (const query of ['', '?index=0', '?index=1&index=1', '?index=1&region=DeadLandsHex', '?index=%31',
+    '?war=143', '?day=0&war=143', '?war=0&day=0', '?war=01&day=0', '?war=1000000&day=0',
+    '?war=143&day=00', '?war=143&day=-1', '?war=143&day=1000', '?war=143&day=1&day=2', '?war=143&day=1&x=2']) {
+    expect((await client(url + query)).status, query).toBe(400)
+  }
+  expect(upstream).not.toHaveBeenCalled()
+  const queries = ['?index=1', '?war=1&day=0', '?war=999999&day=999']
+  for (const query of queries) {
+    const result = await client(url + query, { headers:{ cookie:'private=1', authorization:'local' } })
+    expect(await result.json()).toEqual({ days:[0] })
+  }
+  expect(upstream.mock.calls).toEqual(queries.map(query => ['https://foxhole-tools.netlify.app' + base + 'history' + query,
+    { credentials:'omit', redirect:'error', signal:expect.any(AbortSignal) }]))
+  for (const status of [400, 204]) {
+    upstream.mockResolvedValueOnce(new Response(null, { status }))
+    expect((await client(url + '?index=1')).status).toBe(204)
+  }
+})
+
 it('serves the same API through Vite dev and preview with durable private local storage', async () => {
   const directory = await testDirectory()
   await mkdir(`${directory}/dist`)

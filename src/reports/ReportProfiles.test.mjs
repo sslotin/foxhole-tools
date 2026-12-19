@@ -46,6 +46,21 @@ it('suggests a faction only for the inserted scan, using exclusive crate equival
   expect(hint()).toBe(false)
 })
 
+it('keeps focus when the faction hint expires but refreshes the inventory when a scan is replaced', async () => {
+  vi.useFakeTimers()
+  const scans = [scan('c', { counts: { ArmourUniformC: 11, SoldierSupplies: 240 } })]
+  const view = mount(ReportWorkspace, { attachTo: document.body, props: { mode:'frontline', currentId:'c', scans, pasteRevision:1 } })
+  expect(view.find('.faction-hint').exists()).toBe(true)
+  const slider = shirtSlider(view).element
+  slider.focus()
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(view.find('.faction-hint').exists()).toBe(false)
+  expect(document.activeElement).toBe(slider)
+  await view.setProps({ scans: [scan('c', { counts: { SoldierSupplies: 390 } })] })
+  expect(shirtSlider(view).element.value).toBe('390')
+  expect(view.get(item('SoldierSupplies')).element.parentElement.querySelector('.count').textContent).toMatch(/^390/)
+})
+
 it('counts midline crates directly, not loose vehicles or the number of items inside each crate', () => {
   const a = scan('a', {midline:true,counts:{'RifleC-crated':3,'ArmourUniformW-crated':2,TruckW:50}})
   const view = mount(ReportWorkspace, {props:{mode:'midline', scans:[a],currentId:'a',pasteRevision:1}, global:{stubs:{StockpileReport:true}}})
@@ -184,6 +199,8 @@ it('teleports profile controls and edits formulas and row order in independent n
   vi.stubGlobal('confirm', confirm)
   const remove = new DOMWrapper(header.querySelector('.fork + .delete-profile'))
   expect(remove.element.nextElementSibling).toBe(settings)
+  expect(remove.attributes('aria-label')).toBe('delete profile')
+  expect(remove.get('svg').attributes('aria-hidden')).toBe('true')
   await remove.trigger('click')
   expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/delete.*frontline.*rail depot/))
   expect(header.querySelector('select').value).toBe('custom-1')

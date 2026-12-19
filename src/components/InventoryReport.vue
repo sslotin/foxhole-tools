@@ -24,15 +24,23 @@ const groups = computed(() => {
 })
 const counts = Object.fromEntries(Object.entries(props.activeReport.items).map(([code, value]) => [code, value.count]))
 const context = computed(() => ({ targetShirts: settings.targetShirts, counts }))
-const configuredTargets = computed(() => {
-  if (!props.profile) return {}
-  return Object.fromEntries(props.profile.order.filter(Boolean).map(code => {
-    try {
-      const formula = props.profile.formulas[code] || defaultFormula(code, settings.warden)
-      return [code, formulaTarget(parseFormula(formula), context.value) ?? 0]
-    } catch { return [code, 0] }
-  }))
+// Compile once per distinct expression in this layout. A shirt slider change
+// only needs to evaluate it against the new context, not tokenize it again.
+const formulas = computed(() => {
+  if (!props.profile) return []
+  const compiled = new Map()
+  return props.profile.order.filter(Boolean).map(code => {
+    const text = props.profile.formulas[code] || defaultFormula(code, settings.warden)
+    if (!compiled.has(text)) {
+      try { compiled.set(text, parseFormula(text)) }
+      catch { compiled.set(text, null) }
+    }
+    return [code, compiled.get(text)]
+  })
 })
+const configuredTargets = computed(() => Object.fromEntries(formulas.value.map(([code, calculate]) =>
+  [code, calculate ? formulaTarget(calculate, context.value) ?? 0 : 0]
+)))
 </script>
 
 <template>

@@ -6,7 +6,9 @@ import { eventKey } from './important-events.mjs'
 
 defineProps({ events: Array, cursor: Number })
 const emit = defineEmits(['hover'])
-const labels = { 45:'relic base', 56:'town base', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
+const labels = { 45:'relic', 56:'town base', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
+const ordinals = new Intl.PluralRules('en', { type:'ordinal' })
+const suffix = { one:'st', two:'nd', few:'rd', other:'th' }
 function description(e) {
   const side = teams[e.team], when = timestamp(e.t)
   if (!e.icon) {
@@ -21,7 +23,9 @@ function description(e) {
   }
   const type = e.vp ? 'victory town' : labels[e.icon]
   const from = e.previous === 'NONE' ? 'previously neutral' : `previously held by the ${teams[e.previous]}s`
-  return `The ${side}s took the ${type} at ${where}, ${from}.\n${when}`
+  const n = e.captureCount
+  const repeat = n ? ` for the ${n}${suffix[ordinals.select(n)]} time` : ''
+  return `The ${side}s took the ${type}${repeat} at ${where}, ${from}.\n${when}`
 }
 function scroll(event) {
   if (!event.deltaY || event.deltaX || event.ctrlKey || event.shiftKey) return
@@ -41,6 +45,7 @@ function scroll(event) {
           <circle cx="5" cy="7" r="3"/><circle cx="19" cy="7" r="3"/>
           <path d="M0 20v-4q0-6 8-4l-1 8zm24 0v-4q0-5-6-4l-3 8zM15 0 8.5 13h3l-2 11L16 10h-3z"/>
         </svg>
+        <span v-if="e.captureCount" class="repeat">x{{ e.captureCount }}</span>
         <b v-if="e.vp">★</b>
       </span>
       {{ e.icon ? e.name : e.area }}
@@ -64,5 +69,6 @@ img,svg{width:29px;height:29px;object-fit:contain}
 /* The 48px textures leave 16px and 4px more transparent space above the artwork than below it. */
 .town{translate:0 -16.667%}
 .depot{translate:0 -4.167%}
+.repeat{position:absolute;top:-2px;left:-2px;color:#ccc;background:#222e;border-radius:2px;padding:0 2px;font:700 11px/1.1 system-ui;pointer-events:none}
 b{position:absolute;top:-3px;right:-2px;color:#ffd165;font:13px sans-serif;filter:drop-shadow(0 1px 1px #111)}
 </style>

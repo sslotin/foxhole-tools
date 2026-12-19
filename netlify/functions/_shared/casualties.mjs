@@ -15,6 +15,12 @@ export function withCasualtyStore(signal, run) {
   return Promise.race([run(db), timeout])
 }
 
+export function condition(record) {
+  if (!record) return { onlyIfNew: true }
+  if (!record.etag) throw new Error('Missing storage version')
+  return { onlyIfMatch: record.etag }
+}
+
 export function recent(samples, now) {
   return samples.filter(({ at }) => at >= now - 7_200_000 && at <= now).slice(-26)
 }

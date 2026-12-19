@@ -22,14 +22,18 @@ const frontline = computed(() => {
     width: 12 + 12*heat, edge: 1.2 + 2.4*heat,
   }
 })
-// Budget the two operators and /h separately from the tabular digits. Reduce
+// Budget the gap and both /h suffixes separately from the tabular digits. Reduce
 // type size only for long counters; never stretch the glyphs to fill the hex.
 const rows = computed(() => [props.rate, props.total].map((pair, i) => {
-  const figures = pair && [pair.wardens, pair.colonials, pair.wardens + pair.colonials].map(formatMapCount)
+  const figures = pair && [pair.wardens, pair.colonials].map(formatMapCount)
   const text = figures?.join('') ?? ''
   const commas = text.split(',').length - 1
-  const size = Math.min(i ? 13 : 16, 145 / ((text.length - commas) * .64 + commas * .32 + (i ? 2.6 : 3.6)))
-  return { figures, size }
+  const size = Math.min(i ? 13 : 16, 145 / ((text.length - commas) * .64 + commas * .32 + (i ? .7 : 2.8)))
+  const lower = pair && Math.min(pair.wardens, pair.colonials)
+  const gap = lower >= 10 && Math.abs(pair.wardens - pair.colonials)
+  const percent = gap && Math.round(100 * gap / lower)
+  const comparison = gap && (!i || gap <= 2 * lower) ? (percent ? `+${formatMapCount(percent)}%` : '<1%') : ''
+  return { figures, size, comparison, side: pair?.wardens > pair?.colonials ? 'w' : 'c' }
 }))
 </script>
 
@@ -50,16 +54,20 @@ const rows = computed(() => [props.rate, props.total].map((pair, i) => {
     <tspan class="hex-title" :x="hex.cx" :y="hex.cy+6">{{ hex.name }}</tspan>
     <tspan v-if="unavailable" :x="hex.cx" :y="hex.cy+34">{{ unavailable }}</tspan>
     <tspan v-else-if="showCasualties" class="casualty-count">
-      <tspan v-for="({figures,size},i) in rows" :key="i" :class="i ? 'cumulative' : 'hourly'" :x="hex.cx" :y="hex.cy+(i ? 34 : -23)" :font-size="size">
-        <template v-if="figures"><tspan class="w">{{ figures[0] }}</tspan> + <tspan class="c">{{ figures[1] }}</tspan> = {{ figures[2] }}{{ i ? '' : '/h' }}</template><template v-else>—</template>
-      </tspan>
+      <template v-for="({figures,size,comparison,side},i) in rows" :key="i">
+        <tspan :class="i ? 'cumulative' : 'hourly'" :x="hex.cx" :y="hex.cy+(i ? 34 : -23)" :font-size="size">
+          <template v-if="figures"><tspan class="w">{{ figures[0] }}<tspan v-if="!i" class="unit">/h</tspan></tspan> <tspan class="c">{{ figures[1] }}<tspan v-if="!i" class="unit">/h</tspan></tspan></template><template v-else>—</template>
+        </tspan>
+        <tspan v-if="comparison" class="comparison" :class="side" :x="hex.cx" :y="hex.cy+(i ? 52 : -45)">{{ comparison }}</tspan>
+      </template>
     </tspan>
   </text>
 </template>
 
 <style scoped>
 .region-name{font:600 16px system-ui;fill:#fff;paint-order:stroke;stroke:#13191c;stroke-width:3px;stroke-linejoin:round}
-.casualty-count{pointer-events:none;fill:#d7dada;font-variant-numeric:tabular-nums;word-spacing:-.12em;stroke-width:2.5px}
-.hourly{fill:#ffdc91;font-weight:700}.cumulative{font-weight:500}
-.w{fill:#b3cbdc}.c{fill:#bfd2b2}
+.casualty-count{pointer-events:none;fill:#d7dada;font-variant-numeric:tabular-nums;word-spacing:.35em;stroke-width:2.5px}
+.hourly{font-weight:700}.unit{font-size:.75em;font-weight:400;fill:#fff}.cumulative{font-weight:500}
+.comparison{font-size:11px;stroke-width:2px}
+.w{fill:#97caff}.c{fill:#afdc96}
 </style>

@@ -40,6 +40,21 @@ it('compares every earlier war on the same shard, including partial records only
   expect(controlReferences(wars,wars[12],regional,true)).toHaveLength(12)
 })
 
+it('clips comparison commands on rewind and reprojects replacement series, origins and bounds', async () => {
+  const references = [[[0,500],[100,750],[150,null],[200,250],[25000,500]],[[200,1000]]]
+  const { wrapper, plots:[control] } = charts({ references, referenceStart:start-50, cursor:start+150, count:1 })
+  const paths = () => control.findAll('.ghost').map(p => p.attributes('d'))
+  expect(paths()).toEqual(['M5.00000,28.00h.001M15.00000,72.00h.001','M15.00000,6.00h.001'])
+  await wrapper.setProps({cursor:start+149})
+  expect(paths()).toEqual(['M5.00000,28.00h.001'])
+  await wrapper.setProps({cursor:start+25000,end:start+50000,referenceStart:start})
+  expect(paths()).toEqual(['M0.00000,50.00h.001L2.00000,28.00M4.00000,72.00h.001M500.00000,50.00h.001','M4.00000,6.00h.001'])
+  await wrapper.setProps({references:[[[0,0],[30000,500]]]})
+  expect(paths()).toEqual(['M0.00000,94.00h.001'])
+  await wrapper.setProps({count:0})
+  expect(paths()).toEqual([])
+})
+
 it('smooths casualty lines by elapsed time, preserving raw readouts and resetting each faction at gaps', async () => {
   const reports = [[start,1,1,0,80],[start+3600,1,1,100,null],[start+5400,1,1,0,30],[start+9001,1,1,100,0]]
   const rows = smoothRates(reports)
@@ -55,6 +70,24 @@ it('smooths casualty lines by elapsed time, preserving raw readouts and resettin
   await rates.trigger('pointermove',{clientX:61})
   expect(read()).toContain('wardens 100')
   expect(reports[1][3]).toBe(100)
+})
+
+it('restarts clipped lines at the preceding report without drawing through a missing value or into the future', async () => {
+  const reports = [[start,1,1,40,0],[start+100,3,1,50,null],[start+200,1,3,null,10],[start+300,1,1,500,0]]
+  const { wrapper, plots:[control, rates] } = charts({paired:true, native:true, directRates:true,
+    graph:reports, cursor:start+350, count:4, from:start+110})
+  const line = (plot, team = 'warden') => plot.get(`.series.${team}`).attributes('d')
+  expect(line(control)).toBe('M10.00000,28.00h.001H20.00000V72.00H30.00000V50.00H35')
+  expect(line(rates)).toBe('M10.00000,85.20h.001M30.00000,6.00h.001H35')
+  expect(line(rates,'colonial')).toBe('M20.00000,92.24h.001L30.00000,94.00H35')
+  await wrapper.setProps({cursor:start+250,count:3})
+  expect(line(rates)).toBe('M10.00000,6.00h.001')
+  expect(line(rates,'colonial')).toBe('M20.00000,76.40h.001H25')
+  await wrapper.setProps({from:start+220})
+  expect(rates.find('.series.warden').exists()).toBe(false)
+  expect(line(rates,'colonial')).toBe('M20.00000,6.00h.001H25')
+  await wrapper.setProps({graph:[[start+200,1,1,10,5]],count:1})
+  expect(line(rates)).toBe('M20.00000,6.00h.001H25')
 })
 
 it('plots the weighted native rate directly without a second hour of smoothing', () => {
@@ -122,6 +155,26 @@ it('crops both plots to the timeline without shifting the elapsed day boundaries
     expect(plot.attributes('viewBox')).toBe('0 0 1000 100')
     expect(plot.find('.days').exists()).toBe(false)
   }
+})
+
+it('numbers elapsed war days in both plots without restarting at graph zoom or a tab-only start', async () => {
+  const { wrapper } = charts({paired:true,warStart:start-86400,end:start+3*86400,cursor:start+2.5*86400})
+  const labels = () => wrapper.findAll('.day-mark').map(n=>n.text())
+  expect(labels()).toEqual(['2','3','2','3'])
+  await wrapper.setProps({from:start+1.5*86400})
+  expect(labels()).toEqual(['3','3'])
+  expect(wrapper.get('.day-mark').element.style.left).toBe('50%')
+  await wrapper.setProps({cursor:start+1.75*86400})
+  expect(labels()).toEqual([])
+})
+
+it('distinguishes recovered world estimates from missing totals and native rates', async () => {
+  const { wrapper, plots:[,rate], read } = charts({paired:true, native:true, directRates:true,
+    recovery:{first:start+50,last:start+150}, graph:[[start+100,1,1,100,200,null,null]], count:1, cursor:start+100})
+  expect(wrapper.findAll('.graph > .values')[1].attributes('title')).toContain('WCSitrep estimate')
+  await rate.trigger('focus')
+  expect(read()).toContain('WCSitrep estimate')
+  expect(read()).not.toContain('total')
 })
 
 it('fills a window between reports with the last valid step, and maps inspection and clicks to that range', async () => {

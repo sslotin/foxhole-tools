@@ -1,59 +1,62 @@
 <script setup>
-import { computed, shallowRef, watch } from 'vue'
-import { RATE_FRESHNESS_SECONDS, dayGrid, hourlyGraph, smoothRates, timestamp, upperBound } from './model.mjs'
+import { computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { RATE_FRESHNESS_SECONDS, dayGrid, hourlyGraph, smoothRates, timestamp, upperBound, warDays } from './model.mjs'
+import { comparisonPaths, rateCeiling, seriesPath, timeScale } from './graph-paths.mjs'
 import { useGraphPointer } from './use-graph-pointer.mjs'
 import { formatMapCount as value } from '../war-map/model.mjs'
 
-const props = defineProps({ native:Boolean, paired: Boolean, victory: Array, inspectOnly:Boolean, directRates:Boolean, graph: Array, overview: Object, count: Number, start: Number, end: Number, from: Number, cursor: Number, beyondCoverage: Boolean, capabilities: Object, references: Array, referenceStart: Number, region: String, regionalRows: Array, regionalLoading: Boolean, regionalError: Boolean, regionSelected: Boolean })
+const props = defineProps({ native:Boolean, warStart:Number, recovery:Object, paired: Boolean, victory: Array, inspectOnly:Boolean, directRates:Boolean, graph: Array, overview: Object, count: Number, start: Number, end: Number, from: Number, cursor: Number, beyondCoverage: Boolean, capabilities: Object, references: Array, referenceStart: Number, region: String, regionalRows: Array, regionalLoading: Boolean, regionalError: Boolean, regionSelected: Boolean })
 const emit = defineEmits(['seek', 'retry-region'])
 const metrics = [
   { title: 'territory', detail: 'Share of captured locations. VP: held victory towns / required to win, where recorded.', columns: [1, 2], share:true },
   { title: 'casualties', columns: [3, 4], rate: true },
 ]
-const MAX_STEP_SECONDS = 3600
 const isRegional = computed(()=>!props.paired && !!props.regionalRows)
 const world = computed(() => props.directRates ? props.graph : hourlyGraph(props.graph, props.overview))
 const activeRows = computed(()=>isRegional.value ? props.regionalRows : world.value)
 // Native rates already weight the last 30 minutes; don't smooth them twice.
-const rateRows = computed(() => props.native ? activeRows.value : smoothRates(activeRows.value))
+const rateRows = computed(() => props.native ? activeRows.value : smoothRates(activeRows.value,props.recovery))
 const count = computed(()=>isRegional.value ? upperBound(activeRows.value,props.cursor) : props.count)
 const preview = shallowRef(null)
 const { cancelPress, inspect, press, release, seek } = useGraphPointer(preview, emit)
 const share = (row,i) => row?.[1]!=null && row?.[2]!=null && row[1]+row[2]>0 ? 100*row[i]/(row[1]+row[2]) : null
 const from = computed(() => Math.max(props.start, Math.min(props.from ?? props.start, props.cursor)))
-const grid = computed(() => props.cursor > from.value ? dayGrid(props.start, props.end) : '')
-const duration = computed(() => Math.max(1, props.end - props.start))
-const x = t => Math.max(0, Math.min(1, (t - props.start) / duration.value)) * 1000
+const grid = computed(() => props.cursor > from.value ? dayGrid(props.start, props.end, props.warStart) : '')
+const graphs = shallowRef(null), width = shallowRef(320)
+let resize
+onMounted(() => {
+  if (!globalThis.ResizeObserver) return
+  resize = new ResizeObserver(([entry]) => { width.value = entry.contentRect.width })
+  resize.observe(graphs.value.querySelector('.plot') ?? graphs.value)
+})
+onUnmounted(() => resize?.disconnect())
+const marks = computed(() => {
+  const span = props.cursor - from.value, pixels = Math.max(1,width.value)
+  // Keep the 24-hour lines even when neighboring two-digit labels would touch.
+  const step = Math.max(1,Math.ceil(span / 86400 * 16 / pixels))
+  return warDays(from.value,props.cursor,props.warStart ?? props.start).flatMap(({day,t}) => {
+    const offset = (t-from.value)/span
+    if (day % step || Math.min(offset,1-offset)*pixels < 8) return []
+    return [{day,left:`${100*offset}%`}]
+  })
+})
+const recovered = row => row && props.recovery && row[0] >= props.recovery.first && row[0] <= props.recovery.last
+const scale = computed(() => timeScale(props.start, props.end))
+const x = t => scale.value(t)
 // Both plots use the same timeline interval. Crop in war coordinates so day
 // lines and earlier-war comparisons stay anchored while either thumb moves.
 const viewBox = computed(() => props.cursor > from.value
   ? `${x(from.value)} 0 ${x(props.cursor) - x(from.value)} 100` : '0 0 1000 100')
+// Keep the preceding step when the left thumb falls between observations.
+const first = computed(() => Math.max(0, upperBound(activeRows.value, from.value) - 1))
+const ceiling = computed(() => rateCeiling(rateRows.value, first.value, count.value))
+// Both shares are reported, but only the Warden line is plotted.
+const territory = computed(() => seriesPath(activeRows.value, scale.value, row => share(row, 1), 100, true))
+const rates = computed(() => [3, 4].map(i => seriesPath(rateRows.value, scale.value, row => row[i], ceiling.value)))
 const plots = computed(() => metrics.filter(metric => props.paired || (isRegional.value ? metric.rate :
   props.capabilities?.[metric.share ? 'captures' : 'casualties'] !== false)).map(metric => {
-  // Keep the preceding step when the left thumb falls between observations.
-  const first = Math.max(0, upperBound(activeRows.value, from.value) - 1)
-  const rows = (metric.rate ? rateRows.value : activeRows.value).slice(first, count.value)
-  const columns = metric.columns
-  const max = rows.reduce((v, row) => Math.max(v, row[columns[0]] ?? 0, row[columns[1]] ?? 0), 0)
-  const unit = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, max)) - .001))
-  const ceiling = metric.share ? 100 : Math.max(1, Math.ceil(max / unit) * unit)
-  // The Colonial territory share is the exact complement. Keep both readings,
-  // but draw only the Warden line against the Warden comparison traces.
-  const paths = (metric.share ? [1] : columns).map(i => {
-    let previous, path = ''
-    for (const row of rows) {
-      const n = metric.share ? share(row,i) : row[i]
-      if (n == null) { previous = undefined; continue }
-      const pos = x(row[0]).toFixed(5), y = (94 - 88 * n / ceiling).toFixed(2)
-      if (previous == null || row[0] - previous > MAX_STEP_SECONDS) path += `M${pos},${y}h.001`
-      else path += metric.share ? `H${pos}V${y}` : `L${pos},${y}`
-      previous = row[0]
-    }
-    // A report still valid at the cursor extends to the right edge. Never
-    // stretch a stale value through an outage or use the next report.
-    if (previous != null && previous < props.cursor && props.cursor - previous <= MAX_STEP_SECONDS) path += `H${x(props.cursor)}`
-    return path
-  })
+  const lines = metric.share ? [territory.value] : rates.value
+  const paths = lines.map(line => line(first.value, count.value, props.cursor))
   const source = props.directRates || isRegional.value || props.overview ? 'Deaths/hour as reported by FoxholeStats.' : 'Hourly average between consecutive archive reports.'
   const detail = metric.detail ?? (props.native
     ? 'Live War API deaths/hour over the last 30 minutes (10-minute intervals weighted 4:2:1, newest first). Earlier history uses rates reported by FoxholeStats where available.'
@@ -61,20 +64,11 @@ const plots = computed(() => metrics.filter(metric => props.paired || (isRegiona
   const key = `${isRegional.value ? props.region : 'world'}:${metric.title}`
   const latest = activeRows.value[count.value - 1]
   const stale = latest && props.cursor - latest[0] > RATE_FRESHNESS_SECONDS
-  return { ...metric, key, detail, paths, ceiling, start:from.value, end:props.cursor, latest, stale }
+  const estimate = metric.rate && recovered(latest) && latest[3] != null && !stale
+  return { ...metric, key, detail, paths, ceiling:metric.share ? 100 : ceiling.value, start:from.value, end:props.cursor, latest, stale, estimate }
 }))
-const ghosts = computed(()=> (count.value ? props.references ?? [] : []).map(rows=>{
-  let previous, path=''
-  for(const [age,p] of rows){
-    const t=(props.referenceStart ?? props.start)+age
-    if(t>props.cursor || t>props.end)break
-    if(t<props.start || p==null){previous=undefined;continue}
-    const X=x(t).toFixed(5),Y=(94-88*p/1000).toFixed(2)
-    path += previous!=null && age-previous<=21600 ? `L${X},${Y}` : `M${X},${Y}h.001`
-    previous=age
-  }
-  return path
-}).filter(Boolean))
+const comparisons = computed(() => comparisonPaths(props.references ?? [], props.start, props.end, props.referenceStart ?? props.start))
+const ghosts = computed(() => count.value ? comparisons.value(props.cursor) : [])
 // Keep isolated regional comparisons legible without washing out a dense world overlay.
 const traceOpacity = computed(() => Math.min(.42, 1.65 / Math.sqrt(ghosts.value.length || 1)))
 // Inspect the step at the seek target, not the nearest (possibly future) sample.
@@ -107,7 +101,7 @@ function observation(plot) {
   if (plot.columns.every(i => row[i] == null)) return `Missing at ${timestamp(row[0])}`
   if (plot.rate && plot.stale) return 'No rate reported in the past hour'
   if (plot.rate && !props.directRates && !isRegional.value && !props.overview) return `Interval average · ${timestamp(row[0])}`
-  return `${props.cursor - row[0] > MAX_STEP_SECONDS ? 'Gap · last report' : 'Observed'} ${timestamp(row[0])}`
+  return `${props.cursor - row[0] > RATE_FRESHNESS_SECONDS ? 'Gap · last report' : 'Observed'} ${timestamp(row[0])}`
 }
 function keys(e, plot) {
   const { title } = plot
@@ -139,7 +133,7 @@ function keys(e, plot) {
 </script>
 
 <template>
-  <div class="graphs" :class="{paired}">
+  <div ref="graphs" class="graphs" :class="{paired}">
     <p v-if="!paired && region" class="region-caption">
       <strong>{{ region }}</strong><span v-if="regionalLoading"> · loading regional casualties… showing war totals.</span>
       <span v-else-if="regionalError" role="status"> · regional casualties failed to load. Showing war totals.
@@ -151,9 +145,9 @@ function keys(e, plot) {
     <section v-for="plot in plots" :key="plot.key" class="graph" :class="{ inspecting: preview?.title === plot.title }">
       <div class="heading"><h3 :title="plot.share && ghosts.length ? `${plot.detail} Gray: Warden share in ${ghosts.length} earlier wars on this shard, aligned by elapsed time.` : plot.detail">{{ plot.title }}</h3>
       </div>
-      <p class="values">
+      <p class="values" :title="plot.estimate ? 'WCSitrep estimate · 30-minute losses × 2' : undefined">
         <span v-for="(column,i) in plot.columns" :key="column" :class="i ? 'colonial' : 'warden'">
-          {{ i ? 'colonials' : 'wardens' }} <strong>{{ value(plot.rate && plot.stale ? null : plot.latest?.[column]) }}</strong>{{ extraStats(plot, plot.latest, column, cursor) }}
+          {{ i ? 'colonials' : 'wardens' }} <strong>{{ plot.estimate ? '≈' : '' }}{{ value(plot.rate && plot.stale ? null : plot.latest?.[column]) }}</strong>{{ extraStats(plot, plot.latest, column, cursor) }}
         </span>
       </p>
       <div class="plot">
@@ -174,14 +168,16 @@ function keys(e, plot) {
           </template>
           <line v-if="preview?.title === plot.title" class="probe" :x1="x(preview.time)" :x2="x(preview.time)" y1="0" y2="100" />
         </svg>
+        <span v-for="mark in marks" :key="mark.day" class="day-mark" aria-hidden="true" :style="{left:mark.left}">{{ mark.day }}</span>
         <div v-if="preview?.title === plot.title" class="readout" :role="preview.keyboard ? 'status' : undefined">
           <strong>{{ plot.title }}</strong> · {{ inspectOnly ? 'Inspect reports' : preview.keyboard ? '← → · Enter to seek' : preview.touch ? 'Tap to seek' : 'Click to seek' }}
           <div>{{ timestamp(preview.time) }}</div>
           <template v-if="report">
             <div v-if="plot.rate && reportAge > RATE_FRESHNESS_SECONDS">No rate reported in the past hour</div>
             <template v-else>
-              <div v-if="reportAge"><span v-if="reportAge > MAX_STEP_SECONDS">Gap · </span>Last report {{ timestamp(report[0]) }}</div>
+              <div v-if="reportAge"><span v-if="reportAge > RATE_FRESHNESS_SECONDS">Gap · </span>Last report {{ timestamp(report[0]) }}</div>
               <div v-else>Report at this time</div>
+              <div v-if="recovered(report) && plot.rate && report[3] != null">WCSitrep estimate · 30-minute losses × 2</div>
               <div v-if="plot.columns.every(i => report[i] == null)">Missing at this report</div>
               <div v-if="plot.columns.some(i => report[i] != null || plot.rate && extraStats(plot, report, i))" class="values">
                 <span v-for="(column,i) in plot.columns" :key="column" :class="i ? 'colonial' : 'warden'">
@@ -217,6 +213,7 @@ h3{font-size:.87rem;font-weight:400}.values{display:flex;flex-wrap:wrap;gap:.15r
 .heading{align-self:center}
 .inspecting>:is(.heading,.values){opacity:0}.inspecting>.observed{color:#ffdd98}
 .plot{display:flex;align-items:stretch;gap:.35rem;position:relative}
+.day-mark{position:absolute;bottom:1px;transform:translateX(-50%);font-size:10px;line-height:1;color:#83909a;text-shadow:0 0 2px #131c23;pointer-events:none;user-select:none}
 /* Match the top gridline without stretching the number with the SVG viewBox. */
 .rate-ceiling{position:absolute;left:4px;top:max(6%,.55rem);transform:translateY(-50%);font-size:.7rem;line-height:1;color:#bac6ca;background:#131c23dc;padding:1px 3px;pointer-events:none}
 .readout{position:absolute;inset:auto -.4rem 100%;z-index:1;pointer-events:none;background:#101a21;color:#f1f5f7;border:1px solid #90b8cc;border-radius:.35rem;padding:.18rem .4rem;font-size:.7rem;font-variant-numeric:tabular-nums;line-height:1.32}

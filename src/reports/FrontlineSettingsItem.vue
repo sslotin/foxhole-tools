@@ -2,12 +2,14 @@
 import { computed, ref, watch } from 'vue'
 import { metadata } from '../game-data.mjs'
 import Item from '../components/Item.vue'
+import TrashIcon from './TrashIcon.vue'
 import { getTarget, relevantItems } from '../components/items.js'
 import { defaultFormula } from './profiles.mjs'
 import { MAX_ITEM_FORMULA, parseFormula, formulaTarget } from './formula.mjs'
 import { useFormulaInput } from './formula-input.mjs'
 
-const props = defineProps({ code: String, profile: Object, context: Object, expanded: Boolean, unlisted: Boolean })
+const props = defineProps({ code: String, profile: Object, context: Object, isExpanded: Function, unlisted: Boolean })
+const expanded = computed(() => props.isExpanded?.(props.code) ?? false)
 const emit = defineEmits(['drag-item', 'expand', 'close', 'list', 'remove'])
 const tile = ref(null)
 function hover() {
@@ -62,7 +64,7 @@ function changeFormula(input) {
         <span v-if="!unlisted && !check.note" v-show="expanded" :id="`formula-status-${code}`" class="computed-target"> / {{ check.result }}</span>
       </template>
     </Item>
-    <button v-if="!unlisted" v-show="expanded" type="button" class="tile-action" :aria-label="`unlist ${code}`" @click="emit('remove')">×</button>
+    <button v-if="!unlisted" v-show="expanded" type="button" class="tile-action" :aria-label="`unlist ${code}`" @click="emit('remove')"><TrashIcon width="14" height="14" /></button>
     <Transition v-if="!unlisted" name="expand">
       <div v-show="expanded" class="tile-settings" :inert="!expanded">
         <div class="settings-body">
@@ -91,7 +93,7 @@ function changeFormula(input) {
 .item[aria-expanded=true] :deep(.change) { width: 50px; line-height: 11px; }
 .tile-action {
   position: absolute; right: 0; top: 0; width: 18px; height: 16px; padding: 0;
-  background: none; border: 0; color: #bbb; font: 17px/1 sans-serif; cursor: pointer;
+  background: none; border: 0; color: #bbb; cursor: pointer;
 }
 .tile-action:hover, .tile-action:focus-visible { color: white; }
 .tile-settings {

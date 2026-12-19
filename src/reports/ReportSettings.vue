@@ -7,6 +7,7 @@ import FrontlineSettingsItem from './FrontlineSettingsItem.vue'
 import FrontlineStat from './FrontlineStat.vue'
 import MidlineSettingsRow from './MidlineSettingsRow.vue'
 import MidlineFilters from './MidlineFilters.vue'
+import TrashIcon from './TrashIcon.vue'
 import { dropPosition, focusControl, move, settingsDrag, settleRows, sorted, visibleRows } from './settings-order.mjs'
 
 const props = defineProps({ mode: String, profile: Object, activeName: String, counts: Object, targetShirts: Number, activeReport: Object, referenceReport: Object })
@@ -14,11 +15,14 @@ const frontline = computed(() => props.mode === 'frontline')
 const editor = ref(null)
 const drag = settingsDrag(editor)
 const expanded = ref(null)
+// Each row tracks its own boolean. Reading the active key in these slots would
+// redraw both the listed and unlisted catalog on every hover or focus change.
+const isExpanded = key => expanded.value === key
 function expand(code) {
   if (!drag.item) expanded.value = code
 }
 function close(code) {
-  if (expanded.value === code) expanded.value = null
+  if (isExpanded(code)) expanded.value = null
 }
 const inventory = computed(() => props.activeReport ?? {
   items: Object.fromEntries(Object.entries(props.counts ?? {}).map(([code, count]) => [code, { count }]))
@@ -32,15 +36,29 @@ provide('settings', {
   get targetShirts() { return props.targetShirts ?? props.profile.targetShirts },
   get targetShirtCrates() { return props.profile.targetShirtCrates },
 })
-const unlisted = computed(() => sorted(catalog[props.mode].filter(code => !props.profile.order.includes(code))))
-const visibleOrder = computed(() => visibleRows(props.profile.order))
+// Keep the native drag source mounted (but hidden) until dragend. Only the
+// destination gets a preview row; existing drop indices stay in profile space.
+const unlisting = computed(() => drag.preview?.from === 'order' ? drag.preview.code : undefined)
+const listing = computed(() => drag.preview?.from === 'unlisted' ? drag.preview.code : undefined)
+const unlisted = computed(() => sorted(catalog[props.mode].filter(code => code === unlisting.value || !props.profile.order.includes(code))))
+const visibleOrder = computed(() => {
+  const rows = visibleRows(props.profile.order)
+  if (listing.value) {
+    const index = drag.preview.boundary
+    rows.splice(index, 0, { code: listing.value, index, preview: true })
+  }
+  return rows
+})
 // Empty frontline columns keep their stat slot and remain available as drop targets.
 const frontlineGroups = computed(() => {
-  const groups = [{ column: 0, start: 0, items: [] }]
+  const groups = [{ column: 0, items: [] }]
   for (const row of visibleOrder.value) {
-    if (row.code === null) groups.push({ column: groups.length, start: row.index + 1, items: [] })
-    else groups.at(-1).items.push(row)
+    if (row.code === null) {
+      groups.at(-1).end = row.index
+      groups.push({ column: groups.length, items: [] })
+    } else groups.at(-1).items.push(row)
   }
+  groups.at(-1).end = props.profile.order.length
   return groups
 })
 watch(() => props.profile, () => {
@@ -53,12 +71,17 @@ function begin(event, value) {
   expanded.value = null
   drag.start(event, value)
 }
-function orderOver(event, index) {
+function orderOver(event, index, row = false) {
   const item = drag.item
   if (!item || item.from === 'filter' || item.from === 'category') return
-  const boundary = index === undefined ? undefined : dropPosition(event, index)
+  const boundary = row ? dropPosition(event, index) : index
+  if (item.from === 'unlisted') {
+    drag.over(event, 'move')
+    drag.previewAt(event.currentTarget.closest('.frontline-group, .listed-rows, .divider'), boundary)
+    return
+  }
   const same = item.from === 'order' && (boundary === item.index || boundary === item.index + 1)
-  drag.over(event, item.from === 'separator' ? 'copy' : 'move', same ? undefined : index, boundary)
+  drag.over(event, item.from === 'separator' ? 'copy' : 'move', same || !row ? undefined : index, boundary)
   if (same) drag.clearEdge()
 }
 function orderSource({ code, index }) {
@@ -80,7 +103,9 @@ function orderDrop(event, index, row = false) {
   if (item.from === 'separator') addToOrder(null, boundary)
 }
 function unlistOver(event) {
-  if (drag.item?.from === 'order') drag.over(event, 'move')
+  if (drag.item?.from !== 'order') return
+  drag.over(event, 'move')
+  if (drag.item.code) drag.previewAt(event.currentTarget)
 }
 function unlistDrop(event) {
   if (drag.item?.from !== 'order') return
@@ -113,22 +138,23 @@ function unlist(index, before, after) {
   <div ref="editor" class="report-settings" :class="{ frontline }">
     <InventoryReport v-if="frontline" :key="scanKey" :active-report="inventory" :reference-report="referenceReport"
       :profile="profile" class="frontline-grid" v-slot="{ stats, context }">
-      <div v-for="{ column, start, items } in frontlineGroups" :key="column" class="section frontline-group"
-        @dragover="orderOver($event)" @drop="orderDrop($event, items.length ? items.at(-1).index + 1 : start)">
+      <div v-for="{ column, end, items } in frontlineGroups" :key="column" class="section frontline-group"
+        @dragover="orderOver($event, end)" @drop="orderDrop($event, end)">
         <FrontlineStat v-if="stats[column]" :stat="stats[column]" :column="column" :context="context" editing
-          :expanded="expanded === column" @expand="expand(column)" @close="close(column)" />
-        <FrontlineSettingsItem v-for="{ code, index, before, after } in items" :key="code" :code="code" :profile="profile" :context="context"
-          :expanded="expanded === code" @expand="expand(code)" @close="close(code)" @remove="unlist(index, before, after)"
-          :data-order-index="index" @drag-item="begin($event, { from:'order', code, index })" @dragend="drag.end"
+          :is-expanded="isExpanded" @expand="expand(column)" @close="close(column)" />
+        <FrontlineSettingsItem v-for="{ code, index, before, after, preview } in items" :key="code" :code="code" :profile="profile" :context="context"
+          :is-expanded="isExpanded" @expand="expand(code)" @close="close(code)" @remove="unlist(index, before, after)"
+          v-show="code !== unlisting" :class="{ preview }" :data-order-index="preview ? undefined : index"
+          @drag-item="begin($event, { from:'order', code, index })" @dragend="drag.end"
           @keydown.alt.up.prevent="moveOrder(index, before)" @keydown.alt.down.prevent="moveOrder(index, after)"
-          @dragover="orderOver($event, index)" @dragleave="drag.leave" @drop="orderDrop($event, index, true)" />
-        <div v-if="!items.length" class="empty-group">empty column</div>
+          @dragover="orderOver($event, index, !preview)" @dragleave="drag.leave" @drop="orderDrop($event, index, !preview)" />
+        <div v-if="items.every(item => item.code === unlisting)" class="empty-group">empty column</div>
       </div>
-      <div class="divider" @dragover="orderOver($event)" @drop="orderDrop($event, profile.order.length)"></div>
+      <div class="divider" @dragover="orderOver($event, profile.order.length)" @drop="orderDrop($event, profile.order.length)"></div>
       <div class="unlisted-rows" @dragover="unlistOver" @drop="unlistDrop">
         <h3 class="unlisted-heading">unlisted items</h3>
         <FrontlineSettingsItem v-for="code in unlisted" :key="code" :code="code" :profile="profile" :context="context"
-          unlisted @list="appendOrder(code)" @drag-item="begin($event, { from:'unlisted', code })" @dragend="drag.end" />
+          v-show="code !== listing" :class="{ preview: code === unlisting }" unlisted @list="appendOrder(code)" @drag-item="begin($event, { from:'unlisted', code })" @dragend="drag.end" />
         <small v-if="!unlisted.length">no unlisted items</small>
       </div>
     </InventoryReport>
@@ -140,24 +166,25 @@ function unlist(index, before, after) {
       </template>
       <template #crates>
         <div class="listed-rows">
-          <template v-for="{ code, index, before, after } in visibleOrder" :key="code ?? `separator-${index}`">
-            <MidlineSettingsRow v-if="code" :code="code" :profile="profile" :data-order-index="index"
-              :expanded="expanded === code" @expand="expand(code)" @close="close(code)" @remove="unlist(index, before, after)"
+          <template v-for="{ code, index, before, after, preview } in visibleOrder" :key="code ?? `separator-${index}`">
+            <MidlineSettingsRow v-if="code" :code="code" :profile="profile"
+              v-show="code !== unlisting" :class="{ preview }" :data-order-index="preview ? undefined : index"
+              :is-expanded="isExpanded" @expand="expand(code)" @close="close(code)" @remove="unlist(index, before, after)"
               @drag-item="begin($event, { from:'order', code, index })" @dragend="drag.end"
               @keydown.alt.up.prevent="moveOrder(index, before)" @keydown.alt.down.prevent="moveOrder(index, after)"
-              @dragover="orderOver($event, index)" @dragleave="drag.leave" @drop="orderDrop($event, index, true)" />
-            <div v-else class="editor-row separator" :data-order-index="index" @dragover="orderOver($event, index)" @dragleave="drag.leave" @drop="orderDrop($event, index, true)"
+              @dragover="orderOver($event, index, !preview)" @dragleave="drag.leave" @drop="orderDrop($event, index, !preview)" />
+            <div v-else class="editor-row separator" :data-order-index="index" @dragover="orderOver($event, index, !preview)" @dragleave="drag.leave" @drop="orderDrop($event, index, !preview)"
               @keydown.alt.up.prevent="moveOrder(index, before)" @keydown.alt.down.prevent="moveOrder(index, after)">
               <span class="grip" draggable="true" tabindex="0" @dragstart="begin($event, { from:'order', code, index })" @dragend="drag.end">separator</span>
-              <button type="button" aria-label="remove separator" @click="unlist(index, before, after)">×</button>
+              <button type="button" aria-label="remove separator" @click="unlist(index, before, after)"><TrashIcon /></button>
             </div>
           </template>
-          <div class="drop-zone" @dragover="orderOver($event)" @drop="orderDrop($event, profile.order.length)">{{ !visibleOrder.length ? 'no listed crates' : '' }}</div>
+          <div class="drop-zone" @dragover="orderOver($event, profile.order.length)" @drop="orderDrop($event, profile.order.length)">{{ !visibleOrder.length ? 'no listed crates' : '' }}</div>
         </div>
         <div class="unlisted-rows" @dragover="unlistOver" @drop="unlistDrop">
           <h3 class="unlisted-heading">unlisted items</h3>
           <MidlineSettingsRow v-for="code in unlisted" :key="code" :code="code" :profile="profile" unlisted
-            @list="appendOrder(code)" @drag-item="begin($event, { from:'unlisted', code })" @dragend="drag.end" />
+            v-show="code !== listing" :class="{ preview: code === unlisting }" @list="appendOrder(code)" @drag-item="begin($event, { from:'unlisted', code })" @dragend="drag.end" />
           <small v-if="!unlisted.length">no unlisted items</small>
         </div>
       </template>
@@ -168,6 +195,7 @@ function unlist(index, before, after) {
 <style scoped>
 .report-settings { min-width: 0; --gap: 44px; }
 .report-settings.frontline { --gap: 56px; }
+.preview { opacity: .6; outline: 1px dashed #aaa; }
 .unlisted-heading { width: 100%; margin-block: .5rem; font-size: .95rem; }
 small { color: #aaa; }
 .divider { width: 100%; margin-top: 1.25rem; border-top: 2px solid #666; }

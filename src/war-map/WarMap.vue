@@ -1,7 +1,6 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import OpeningControl from '../war-replay/OpeningControl.vue'
-import ArchivedReplay from '../war-replay/ArchivedReplay.vue'
 import { openingSites } from '../war-replay/openings.mjs'
 import { mapAt, timestamp } from '../war-replay/model.mjs'
 import { useOpening } from '../war-replay/use-opening.mjs'
@@ -26,7 +25,7 @@ import { formatRouteTime } from './routing-solver.mjs'
 import { searchPlaces } from './place-search.mjs'
 import { isScorched, isVictory, layers, matchesLayer, readSnapshot, regionsIndex, teams } from './model.mjs'
 
-const props=defineProps({embedded:Boolean,managed:Boolean,unified:Boolean,minimal:Boolean,history:Object,recorded:Object,ages:Object,eventHighlight:Object,faction:String,visible:{type:Boolean,default:true},inspectorTarget:Object,vehicleTarget:Object,improved:Boolean,rdz:Boolean})
+const props=defineProps({embedded:Boolean,managed:Boolean,unified:Boolean,minimal:Boolean,providedAtlas:Object,history:Object,recorded:Object,ages:Object,eventHighlight:Object,faction:String,visible:{type:Boolean,default:true},inspectorTarget:Object,vehicleTarget:Object,rdz:Boolean})
 const emit=defineEmits(['navigation','capture'])
 const atlas=shallowRef(null), archive=shallowRef(null), published=shallowRef(null)
 const loadError=ref(''), latestError=ref(''), archiveError=ref(''), updating=ref(false), ready=ref(false)
@@ -44,6 +43,9 @@ function setRegion(id) {
 }
 const controllers=new Set()
 async function json(url, abort = new AbortController()) {
+  // An aborted seed or shared atlas can settle after unmount. Its fallback
+  // must not start a new request after the controller cleanup has run.
+  if (disposed) throw new DOMException('Map closed', 'AbortError')
   controllers.add(abort); const timer=setTimeout(()=>abort.abort(),8000)
   try {const response=await fetch(url,{signal:abort.signal,cache:url.endsWith('live.json')?'no-cache':'default'});if(!response.ok) throw Error(`HTTP ${response.status}`);return await response.json()}
   finally {clearTimeout(timer);controllers.delete(abort)}
@@ -75,14 +77,20 @@ watch(() => direct.value, value => {
 const historical=computed(()=>!!snapshot.value && snapshot.value===archive.value)
 const OpeningMap = defineAsyncComponent(() => import('../war-replay/ReplayMap.vue'))
 const warId = computed(() => !props.unified && snapshot.value ? `able-${snapshot.value.warNumber}` : null)
-const { opening, showOpening } = useOpening(warId, atlas, () => ({ id: warId.value, endAt: Date.parse(snapshot.value?.capturedAt) / 1000 }), json)
+// The unified parent already loads the opening for the selected war.
+const { opening, showOpening } = props.unified ? {} : useOpening(warId, atlas,
+  () => ({ id: warId.value, endAt: Date.parse(snapshot.value?.capturedAt) / 1000 }), json)
 const openingRegion = ref('')
 const openingMap = computed(() => mapAt(openingSites(opening.value), opening.value?.at ?? 0))
 function toggleOpening() {
   if (!showOpening.value) openingRegion.value = regionId.value
   showOpening.value = !showOpening.value
 }
-const indexed = computed(() => atlas.value ? regionsIndex(atlas.value, snapshot.value) : [])
+const projections = new WeakMap()
+const indexed = computed(previous => {
+  const next = atlas.value ? regionsIndex(atlas.value, snapshot.value, projections) : []
+  return previous?.length === next.length && next.every((r,i) => r === previous[i]) ? previous : next
+})
 const rows = computed(() => {
   if (props.history) return historyRows(props.history.atlas, props.history)
   const expired = row => row.casualtyRate && (row.casualtyRate.at > checkedAt.value || checkedAt.value - row.casualtyRate.at > 3_600_000)
@@ -96,8 +104,7 @@ const rateStatus = computed(() => {
     const times = rates.map(rate => rate.at)
     const from = rates[0].since ?? Math.min(...times), until = Math.max(...times)
     const interval = from === until ? date(until) : `${date(from)} → ${date(until)}`
-    const source = rates[0].source === 'FoxholeStats' ? 'FoxholeStats reports' : 'War API average'
-    return `${source} · ${rates.length}/${rows.value.length} regions · ${interval}`
+    return `War API average · ${rates.length}/${rows.value.length} regions · ${interval}`
   }
   if (historical.value) return 'This archived capture contains totals only.'
   if (refreshing.value) return 'Checking for recent casualty reports…'
@@ -195,16 +202,10 @@ const selectedReport=computed(()=>{
 })
 const ageHours=computed(()=>selectedReport.value ? Math.floor((Date.parse(snapshot.value.capturedAt)-selectedReport.value.at)/3600000) : null)
 const archivedAt=computed(()=>snapshot.value?date(snapshot.value.capturedAt):'')
-watch([current, published], ([value, seed]) => {
+watch(current, value => {
   if (!props.unified || !value) return
   const war = `WC${value.warNumber}`
-  // Vite binds history to a local capture. Netlify caches it independently of
-  // the browser's direct War API clock; never request it for the offline map.
-  let charts = null
-  if (import.meta.env.PROD && value === direct.value) charts = { war, snapshot:value, remote:true }
-  if (import.meta.env.DEV && seed?.warId && seed.warId === value.warId && seed.warNumber === value.warNumber &&
-      seed.phase === value.phase && Date.parse(seed.capturedAt) <= Date.parse(value.capturedAt)) charts = { war, snapshot:seed }
-  emit('capture', { war, at:timestamp(Math.floor(Date.parse(value.capturedAt) / 1000)), snapshot:value, charts })
+  emit('capture', { war, at:timestamp(Math.floor(Date.parse(value.capturedAt) / 1000)), snapshot:value })
 })
 const captureLabel=computed(()=>historical.value?'Historical snapshot':checkedAt.value-Date.parse(snapshot.value?.capturedAt)>60*60_000?'Last published snapshot · over 1 h old':'Published snapshot')
 function loadArchive() {
@@ -220,10 +221,8 @@ function latest() {
     const next=readSnapshot(raw)
     refreshing.value = raw.updating === true
     nextRefreshAt.value = Number.isFinite(raw.nextRefreshAt) ? raw.nextRefreshAt : 0
-    if (next && next.capturedAt === published.value?.capturedAt) {
-      // A supplemental report can arrive after the native map, without a new capture.
-      if (next.reportedRates && !published.value.reportedRates) published.value = next
-    } else if (next) {
+    if (next && next.capturedAt === published.value?.capturedAt) return
+    if (next) {
       const marker = snapshot.value?.warNumber === next.warNumber ? selected.value : null
       published.value = next
       label.value = null
@@ -250,14 +249,24 @@ function checkVisible() {
 watch(() => props.visible && !props.history && !props.recorded, visible => { if (visible && ready.value) checkVisible() })
 const loadCapture=()=>source.value==='archive'?loadArchive():latest()
 watch(source,()=>{if(ready.value)loadCapture()})
+async function loadAtlas() {
+  if (props.providedAtlas) {
+    try { return await props.providedAtlas }
+    catch { /* Retry independently if the replay atlas failed. */ }
+  }
+  return json('/map/atlas.json')
+}
 async function init() {
   loadError.value=''
   try {
-    const [a]=await Promise.all([json('/map/atlas.json'),loadCapture()]);
+    // Unified live polling also uses the archive as a position/name reference.
+    // Start that request alongside the seed, not one round trip after it.
+    if (props.unified && props.visible && !document.hidden) void loadArchive()
+    const [a]=await Promise.all([loadAtlas(),loadCapture()])
     if(a?.schemaVersion!==1||!a.geometry?.hexRadius||!a.regions?.length) throw Error('Invalid map geography')
     atlas.value=a;ready.value=true
   } catch {loadError.value='Could not load the region map.'}
-  if (props.unified && !snapshot.value && !awaitingLive.value) emit('capture', null)
+  if (!disposed && props.unified && !snapshot.value && !awaitingLive.value) emit('capture', null)
 }
 onMounted(() => {
   if (!props.embedded && !props.managed) document.title = 'Able war map · Foxhole tools'
@@ -303,13 +312,12 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
       <p v-if="archiveError && !snapshot" role="status">{{archiveError}} <button @click="loadArchive">Retry archive</button></p>
       <p v-if="latestError && source!=='archive'" class="notice" role="status">{{latestError}} <template v-if="historical">Showing the dated archive, not live conditions.</template></p></div>
       </Teleport>
-      <ArchivedReplay v-if="!unified" shard="able" :war="snapshot?.warNumber" />
       <OpeningControl v-if="!unified" :opening="opening" :pressed="showOpening" @toggle="toggleOpening" />
       <OpeningMap v-if="!unified && showOpening" :atlas="atlas" :observations="openingMap" :region="openingRegion" opening use-native-seeds :opening-basis="opening?.basis" @region="openingRegion = $event" />
       <div v-else class="grid" :class="{ unified }"><div class="map-column">
         <PlaceSearch v-if="visible" v-model:query="query" :results="results" @select="openResult" />
         <div v-if="!unified" class="layerbar" aria-label="Map layers"><button v-for="(name,key) in layers" :key="key" :aria-pressed="layer===key" @click="filter(key)">{{name}}</button></div>
-        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="rows" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="highlightedPlaces" :improved="improved" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
+        <MapCanvas ref="canvas" :ages="ages" :minimal="minimal" :history="history" :rate-status="minimal ? undefined : rateStatus" :atlas="history?.atlas ?? atlas" :regions="rows" :region="active" :layer="layer" :selected="fromMap ? null : selected" :label="label" :matches="highlightedPlaces" :rdz="rdz" :inspector-target="inspectorTarget" :visible="visible" @region="choose" @site="selectSite($event,true)" @hover="hover=$event"
           :route-tool="unified ? 'map' : routeActive ? routeTool : 'inspect'" :route-drawing="unified ? autoDrawing : routeDrawing" :route-hover-drawing="hoverDrawing" :road-layer="roadLayer" :water-stops="waterStops" :has-route-waypoints="routeEditing" :route-issue="routeIssue"
           :route-busy="!!routeBusy" @route-undo="mapRouting?.undoWaypoint()" @route-hover="(mapRouting?.updateHover ?? updateHover)($event)"
           @route-waypoint="(mapRouting?.addWaypoint ?? addWaypoint)($event)" @route-exit="mapRouting ? mapRouting.clearWaypoints() : routeTool='inspect'" />
@@ -368,7 +376,7 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
           <CasualtyFigures v-if="focused.casualties" :rate="focused.casualtyRate" :total="focused.casualties" />
           <p v-else>no casualty report in this capture</p>
           <small v-if="focused.casualties && focused.casualtiesLastUpdated">reported {{date(focused.casualtiesLastUpdated)}}</small>
-          <p v-if="focused.casualtyRate"><small v-if="focused.casualtyRate.since">War API average {{date(focused.casualtyRate.since)}} → {{date(focused.casualtyRate.at)}}</small><small v-else>FoxholeStats · {{date(focused.casualtyRate.at)}}</small></p>
+          <p v-if="focused.casualtyRate"><small>War API average {{date(focused.casualtyRate.since)}} → {{date(focused.casualtyRate.at)}}</small></p>
           <p v-else-if="focused.casualties">Recent rate unavailable. {{ rateStatus }}</p>
         </section>
         <label class="field">Region<select :value="active?.id??''" @change="choose($event.target.value)"><option value="">World overview</option><option v-for="r in ordered" :key="r.id" :value="r.id">{{r.name}}</option></select></label>

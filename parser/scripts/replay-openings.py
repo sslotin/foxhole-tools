@@ -11,6 +11,7 @@ import json
 from math import hypot
 from pathlib import Path
 import re
+import runpy
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +65,16 @@ def coordinates(snapshot):
     return result
 
 
+def in_bin(point, x, y):
+    # Mapmaker truncates the icon origin. Recover integer half-pixels before
+    # comparing the half-open bounds to avoid rounding errors at the edges.
+    for axis, center, size in (('x', x, 341), ('y', y, 296)):
+        middle = round(center * 2 * size)
+        if not (middle - 1) / (2 * size) <= point[axis] < (middle + 1) / (2 * size):
+            return False
+    return True
+
+
 def svg_markers(data, geometry, positions):
     # SVG is inert input, not a browser document; reject DTDs or entity expansion.
     if b'<!' in data:
@@ -106,6 +117,9 @@ def svg_markers(data, geometry, positions):
             nearby = [(dist, point) for dist, point in nearby if dist < .025]
             if len(nearby) == 1 and nearby[0][0] <= .008:
                 point = nearby[0][1]
+                if not in_bin(point, x, y):
+                    # Identity can survive a small move; the later location cannot.
+                    point = {**point, 'x': x, 'y': y, 'approximate': True, 'positionSource': 'svg-bin-center'}
                 result[region, kind, point['name']].append({**point, 'owner': owner})
     if seen_regions != visible_regions:
         raise ValueError('missing composed SVG regions')
@@ -253,11 +267,36 @@ def registered_area_owner(samples):
     return area_votes(samples, 'relic')
 
 
+def identity(point):
+    return point['region'], point['kind'], point['name']
+
+
+def same_war_positions(displaced, rows):
+    # Only use a unique, same-kind marker in this war and in the reference
+    # marker's original pixel bin. No teams or flags from the later capture.
+    result = {}
+    for key, marker in displaced.items():
+        region, kind, name = key
+        icons = (45,) if kind == 'relic' else (56, 57, 58)
+        x, y = marker['x'], marker['y']
+        nearby = [item for item in rows.get(region, []) if item['iconType'] in icons and
+                  hypot(item['x'] - x, item['y'] - y) < .025]
+        if len(nearby) == 1 and in_bin(nearby[0], x, y):
+            item = nearby[0]
+            result[key] = {'region': region, 'name': name, 'kind': kind,
+                           'x': item['x'], 'y': item['y'], 'positionSource': 'same-war-map'}
+    return result
+
+
 def build(config):
     atlas = json.loads(pinned(DATA / 'atlas.json', config['atlasSha256']))
     snapshot = json.loads(pinned(DATA / 'snapshot.json', config['coordinateSha256']))
     geometry = {r['id']: r for r in atlas['regions']}
     positions = coordinates(snapshot)
+    reference = {identity(p): p for points in positions.values() for p in points}
+    resources = runpy.run_path(str(Path(__file__).with_name('replay-resources.py')))
+    pins = json.loads(resources['PINS'].read_text())
+    starts = {w['id']: w['startAt'] for w in json.loads((ROOT / 'public/replay/manifest.json').read_text())['wars']}
     anchors, era_terrain = {}, {}
     old_atlas = classic_atlas(source_data(config['coordinateSources']['128']), atlas)
     for key, source in config['coordinateSources'].items():
@@ -296,6 +335,10 @@ def build(config):
             sources.extend(war.get('corroboration', []))
             note = (f'{len(sites)} of {sum(totals.values())} displayed town/relic markers '
                     'have an unambiguous named position. No observation for unmatched sites.')
+            approximate = sum(p.get('approximate', False) for p in sites)
+            if approximate:
+                note += (f' Approximate positions: {approximate} at SVG pixel-bin centers where '
+                         'the later coordinates fall outside the marker bin.')
         elif basis == 'area' and war['kind'] == 'configured' and war['at'] is None:
             # Only the raster supplies ownership; the reference SVG contributes
             # same-kind named anchors and map geometry, not faction or flags.
@@ -304,8 +347,20 @@ def build(config):
             registration = war['registration'] if 'registration' in war else config['registrations'][war['layout']]
             profile = config['rasterProfiles'][war['profile']] if 'profile' in war else None
             tiles = (era_terrain[war['anchors']] if profile is not None or war['anchors'] != 142 else terrain)
-            sites = area_markers(source_data(source), registration, crop_atlas,
-                                 [{k: v for k, v in p.items() if k != 'owner'} for p in allowed], tiles, profile)
+            # Never transfer an approximate SVG bin center into a different
+            # war. Re-sample displaced anchors at corroborated same-war points;
+            # without those, retain the original calibrated reference sample.
+            displaced = {identity(p): p for p in allowed if p.get('approximate')}
+            pin = pins.get(war_id)
+            exact = {}
+            if displaced and pin and pin['format'] in ('grid', 'states'):
+                rows = resources['html_items'](source_data(pin).decode(), war_id, pin, starts[war_id])
+                exact = same_war_positions(displaced, dict(rows))
+            points = [exact.get(identity(p), reference[identity(p)]) for p in allowed]
+            sites = area_markers(source_data(source), registration, crop_atlas, points, tiles, profile)
+            if any(p.get('positionSource') == 'same-war-map' for p in sites):
+                sources.append({**{k: pin[k] for k in ('url', 'sha256', 'capturedAt')},
+                                'label': 'Same-war FoxholeStats base positions only (same-war-map)'})
             anchor = provenance(config['coordinateSources'][str(war['anchors'])])
             sources.append({**anchor, 'label': 'Spatial anchor reference (coordinates only)'})
             colored = sum(p['owner'] is not None for p in sites)

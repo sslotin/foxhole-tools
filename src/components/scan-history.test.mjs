@@ -123,6 +123,30 @@ it.each([['Seaport', stockpile, 40], ['Town Base', base, MAX_SCANS]])(
     expect(entries).toEqual(expected)
   })
 
+it('fits the exact escaped UTF-16 budget without retaining layouts for evicted scans', () => {
+  const store = storage()
+  const current = saveScan(store, scan(stockpile, 1000))
+  const first = scan(base, 3000), second = scan(base, 2000)
+  const added = [first, second]
+  first.raw += '\r\n"\\\t🚚'
+  const initial = planImport(current, added)
+  first.raw += ' '.repeat(600_000 - initial.raw.length)
+  const exact = planImport(current, added)
+  expect(exact.raw.length).toBe(600_000)
+  expect(JSON.stringify(JSON.parse(exact.raw))).toBe(exact.raw)
+  expect(JSON.parse(exact.raw).layouts).toHaveLength(2)
+  expect(exact.removed).toEqual([])
+
+  first.raw += 'x'
+  const over = planImport(current, added)
+  expect(over.removed).toEqual(current.entries)
+  expect(JSON.parse(over.raw).layouts).toHaveLength(1)
+  expect(commitImport(store, over).issue).toBe('')
+  const { entries } = readHistory(store)
+  expect(entries).toEqual(added)
+  expect(entries[0].report.items.SoldierSupplies).not.toBe(entries[1].report.items.SoldierSupplies)
+})
+
 it('previews every eviction, writes once and refuses a stale confirmation from another tab', () => {
   const store = storage()
   const first = scan(base, 1000), second = scan(stockpile, 2000)

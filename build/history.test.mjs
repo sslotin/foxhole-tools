@@ -1,105 +1,221 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { getStore } from '@netlify/blobs'
 import history from '../netlify/functions/history.mjs'
+import sample from '../netlify/functions/sample-casualties.mjs'
 import { base } from '../src/war-map/war-api.mjs'
+import { DAY_MS, decodeDay, encodeDay } from '../src/war-map/history-codec.mjs'
 
-const now = 1_800_000_000_000, t = now / 1000
-const war = { warId: 'able', warNumber: 143, conquestStartTime: now - 3_600_000 + 123 }
+vi.mock('@netlify/blobs', () => ({ getStore: vi.fn() }))
+
+const start = 1_800_000_000_000
+const identity = { warId: 'native', warNumber: 143, anchorMs: start }
 const hex = 'DeadLandsHex'
-const roster = [hex, 'HomeRegionW', 'HomeRegionC']
-const columns = ['Time', 'Warden Players', 'Collie Players', 'Warden Captures', 'Collie Captures', 'Warden Casualties',
-  'Collie Casualties', 'Warden Casualty Rate', null, 'Collie Casualty Rate', null].map((name, i) =>
-  name ? `data1.addColumn('${i ? 'number' : 'datetime'}', '${name}');` : "data1.addColumn({type: 'string', role: 'tooltip'});")
-const row = ms => `data1.addRow([new Date(${ms}),0,0,5,6,18,16,2,'tip',3,'tip']);`
-const event = `<a class="mapLink" href="./?map=${hex}&days=999">Deadlands</a>
-<li data-iconType='56' class='' title='[1]'><span class='WARDENS'><img src='images/MapIcons/cache/MapIconTownBaseTier1Warden.png' /> Deadlands - The Plaza Town Base T1 was Taken by Wardens</span><span class='WARDENS'> Game Day 1, <span style='font-weight:normal;' class='time'>${t - 50}</span> </span></li>`
-const page = `World Conquest 143
-<a class='active' href="https://foxholestats.com/">ABLE</a>
-window.location.href = "/index.php?map=Conquest_Total&days="+this.value;
-<option selected='selected' value='999'>WC143</option>
-${columns.join('\n')}
-${[now - 3_600_000, now - 1800_000, now, now + 1000].map(row).join('\n')}
-${event}`
-const request = (query = '', options) => history(new Request('https://example.org/.netlify/functions/history' + query, options))
-function upstream(html = page, current = war, names = roster) {
-  vi.stubGlobal('fetch', vi.fn(async url => {
-    if (url === base + 'war') return Response.json(current)
-    if (url === base + 'maps') return Response.json(names)
-    return new Response(html)
-  }))
-}
+const marker = { x: 0.123456789, y: 1, iconType: 58, teamId: 'WARDENS', flags: 4 }
+const markers = { [hex]: [[marker.x, marker.y, 58, 'WARDENS', 4]], West: [] }
+const regions = { [hex]: [9, 3], West: [0, 7] }
+const index = 'history-v1/index'
+const request = (query = '?index=1', options) => history(new Request('https://example.org/.netlify/functions/history' + query, options))
+const dayRequest = (day = 0, war = 143) => request(`?war=${war}&day=${day}`)
+let db, api, docs, now, set
 
 beforeEach(() => {
-  vi.spyOn(Date, 'now').mockReturnValue(now)
-  upstream()
+  now = start + 500
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
+  docs = new Map()
+  let version = 0
+  set = async (key, data, condition) => {
+    const present = docs.get(key)
+    if (present ? condition.onlyIfMatch !== present.etag : !condition.onlyIfNew) return { modified: false }
+    docs.set(key, { data: structuredClone(data), etag: String(++version) })
+    return { modified: true }
+  }
+  db = {
+    get: vi.fn(async key => structuredClone(docs.get(key)?.data ?? null)),
+    getWithMetadata: vi.fn(async key => structuredClone(docs.get(key) ?? null)),
+    setJSON: vi.fn(set),
+  }
+  getStore.mockReturnValue(db)
+  api = {
+    war: { warId: identity.warId, warNumber: 143, conquestStartTime: start },
+    maps: ['HomeRegionC', hex, 'West', 'HomeRegionW'],
+    [`warReport/${hex}`]: { wardenCasualties: 9, colonialCasualties: 3 },
+    'warReport/West': { wardenCasualties: 0, colonialCasualties: 7 },
+    [`maps/${hex}/dynamic/public`]: { lastUpdated: now, mapItems: [marker, { ...marker, iconType: 9 }] },
+    'maps/West/dynamic/public': { lastUpdated: now, mapItems: [] },
+  }
+  vi.stubGlobal('fetch', vi.fn(async url => Response.json(api[url.slice(base.length)])))
 })
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.clearAllMocks() })
 
-it.each([null, hex])('serves only dated Able observations for %s with a shared deadline and query-specific cache', async region => {
-  const scope = region ?? 'Conquest_Total'
-  if (region) upstream(page.replace('Conquest_Total', region).replace(event, ''))
-  const response = await request(region ? `?region=${region}` : '')
-  expect(response.status).toBe(200)
-  expect(response.headers.get('netlify-cdn-cache-control')).toMatch(/durable.*s-maxage=900/)
+it('stores public observations by native day, keeps prior wars and never rewrites an unchanged index', async () => {
+  const first = now
+  await sample()
+  expect(fetch.mock.calls.map(([url]) => url.slice(base.length))).toEqual([
+    'war', 'maps', `warReport/${hex}`, 'warReport/West', `maps/${hex}/dynamic/public`, 'maps/West/dynamic/public', 'maps', 'war',
+  ])
+  for (const [url, options] of fetch.mock.calls) {
+    expect(url.startsWith(base)).toBe(true)
+    expect(options).toMatchObject({ redirect: 'error', credentials: 'omit' })
+    expect(options.headers).toBeUndefined()
+  }
+  const writes = () => db.setJSON.mock.calls.filter(([key]) => key === index).length
+  expect(writes()).toBe(1)
+  now += 300000
+  api['warReport/West'].wardenCasualties = 42
+  await sample()
+  expect(writes()).toBe(1)
+  const active = await dayRequest()
+  const raw = await active.json()
+  expect(raw.rows[1]).toEqual([300500, [1, 42, 7], []])
+  expect(decodeDay(raw)).toEqual([
+    { at: first, regions, markers }, { at: now, regions: { ...regions, West: [42, 7] }, markers },
+  ])
+  expect(active.headers.get('netlify-cdn-cache-control')).toMatch(/durable.*s-maxage=300$/)
+  now = start + 2 * DAY_MS
+  await sample()
+  expect(writes()).toBe(2)
+  expect(decodeDay(await (await dayRequest(2)).json())).toEqual([{ at: now, regions: { ...regions, West: [42, 7] }, markers }])
+  expect((await dayRequest(1)).status).toBe(204)
+  now += DAY_MS
+  api.war = { warId: 'next', warNumber: 144, conquestStartTime: now }
+  await sample()
+  expect(writes()).toBe(3)
+  expect(docs.get('able').data.samples).toHaveLength(1)
+  expect((await dayRequest(0, 144)).status).toBe(200)
+  const archived = await dayRequest()
+  expect(archived.headers.get('netlify-cdn-cache-control')).toMatch(/s-maxage=31536000/)
+  expect(await archived.json()).toEqual(raw)
+  const response = await request()
+  expect(await response.json()).toEqual({ schemaVersion: 1, wars: [
+    { ...identity, days: [0, 2] }, { warId: 'next', warNumber: 144, anchorMs: now, days: [0] },
+  ] })
+  expect(response.headers.get('netlify-cdn-cache-control')).toMatch(/durable.*s-maxage=300$/)
   expect(response.headers.get('netlify-vary')).toBe('query')
-  expect(response.headers.get('cache-control')).toBe('public, max-age=60')
-  expect(await response.json()).toEqual({ source: 'FoxholeStats', warId: 'able', warNumber: 143, shard: 'Able',
-    capturedAt: new Date(now).toISOString(), start: t - 3599, anchorMs: war.conquestStartTime,
-    graph: [[t - 1800, 5, 6, 2, 3, 18, 16], [t, 5, 6, 2, 3, 18, 16]],
-    ...(region ? { region } : { regions: [{ id: hex, name: 'Deadlands' }], sites: [{ region: 0, name: 'The Plaza', kind: 'town' }],
-      map: [[t - 50, 0, 'WARDENS']], storage: [] }) })
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([base + 'war', base + 'maps', `https://foxholestats.com/index.php?map=${scope}&days=999`])
-  for (const [, options] of fetch.mock.calls) {
-    expect(options).toMatchObject({ credentials: 'omit', redirect: 'error' })
-    expect(options.signal).toBe(fetch.mock.calls[0][1].signal)
-  }
+  expect(response.headers.get('cross-origin-resource-policy')).toBe('same-origin')
+  expect(getStore).toHaveBeenCalledWith(expect.objectContaining({ name: 'site-casualties-v1', consistency: 'strong' }))
 })
 
-async function rejected(promise, status = 503) {
-  const result = await promise
-  expect(result.status).toBe(status)
-  expect(result.headers.get('cache-control')).toBe('no-store')
-  expect(result.headers.has('netlify-cdn-cache-control')).toBe(false)
-}
+it('never repoints a cached war number to a different identity or conquest clock', async () => {
+  await sample()
+  const first = await (await dayRequest()).json()
+  now += 300000
+  db.setJSON.mockClear()
+  api.war.warId = 'conflict'
+  await sample()
+  api.war.warId = identity.warId
+  api.war.conquestStartTime = now
+  await sample()
+  expect(db.setJSON).not.toHaveBeenCalled()
+  expect(await (await dayRequest()).json()).toEqual(first)
+})
 
-it('rejects foreign origins, unsupported methods and arbitrary parameters before fetching', async () => {
-  await rejected(request('', { method: 'POST' }), 405)
-  await rejected(request('', { headers: { origin: 'https://other.example' } }), 403)
-  for (const query of ['?war=143', '?region=', '?source=https://example.org', `?region=${hex}&region=${hex}`, `?region=${hex}&at=1`]) {
-    await rejected(request(query), 400)
+it('preserves complete counters on invalid or partial layers and reseeds the next map', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const first = now
+  await sample()
+  now += 300000
+  api['maps/West/dynamic/public'].mapItems.push({ ...marker, flags: -1 })
+  api['warReport/West'].wardenCasualties = 3
+  await sample()
+  const second = { at: now, regions: { ...regions, West: [3, 7] }, markers: null }
+  now += 300000
+  api['maps/West/dynamic/public'].mapItems = []
+  const upstream = fetch.getMockImplementation()
+  fetch.mockImplementation(async url => url.endsWith('West/dynamic/public')
+    ? Response.json(api['maps/West/dynamic/public'], { status: 206 }) : upstream(url))
+  await sample()
+  const third = { ...second, at: now }
+  now += 300000
+  fetch.mockImplementation(upstream)
+  await sample()
+  const rows = decodeDay(await (await dayRequest()).json())
+  expect(rows).toEqual([{ at: first, regions, markers }, second, third, { ...third, at: now, markers }])
+  expect(docs.get('able').data.samples).toEqual(rows.map(({ at, regions }) => ({ at, regions })))
+})
+
+it('can start a day with counters even when a layer exceeds the marker budget', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  api['maps/West/dynamic/public'].mapItems = Array(257).fill(marker)
+  await sample()
+  expect(decodeDay(await (await dayRequest()).json())).toEqual([{ at: now, regions, markers: null }])
+})
+
+it('bounds concurrent official requests and does not mix a changing roster', async () => {
+  const names = Array.from({ length: 53 }, (_, i) => `Map${i}`)
+  let pending = 0, peak = 0, polls = 0
+  fetch.mockImplementation(async url => {
+    peak = Math.max(peak, ++pending)
+    await Promise.resolve()
+    pending--
+    const path = url.slice(base.length)
+    if (path === 'maps') return Response.json(++polls === 1 ? names : names.slice(1))
+    return Response.json(api[path] ?? (path.startsWith('warReport/') ? api['warReport/West'] : api['maps/West/dynamic/public']))
+  })
+  await sample()
+  expect(peak).toBe(10)
+  expect(fetch).toHaveBeenCalledTimes(110)
+  expect(db.setJSON).not.toHaveBeenCalled()
+})
+
+it('merges concurrent day and index winners and never overwrites a newer seed', async () => {
+  let race = true
+  db.setJSON.mockImplementation(async (key, data, condition) => {
+    if (key === index && !docs.has(key)) {
+      await set(key, { schemaVersion: 1, wars: [{ ...identity, warNumber: 142, days: [9] }] }, condition)
+    } else if (key !== 'able' && key !== index && race) {
+      race = false
+      await set(key, encodeDay({ ...identity, day: 0 }, [{ at: start, regions, markers }]), condition)
+    }
+    return set(key, data, condition)
+  })
+  await sample()
+  expect(decodeDay(await (await dayRequest()).json()).map(row => row.at)).toEqual([start, now])
+  expect((await (await request()).json()).wars.map(w => w.warNumber)).toEqual([142, 143])
+  now -= 1
+  db.setJSON.mockClear()
+  await sample()
+  expect(db.setJSON).not.toHaveBeenCalled()
+})
+
+it('repairs an interrupted index write without losing the committed sample', async () => {
+  db.setJSON.mockImplementation(async (key, ...args) => {
+    if (key === index) throw Error('interrupted')
+    return set(key, ...args)
+  })
+  await expect(sample()).rejects.toThrow('interrupted')
+  expect((await request()).status).toBe(204)
+  db.setJSON.mockImplementation(set)
+  now += 300000
+  await sample()
+  expect(decodeDay(await (await dayRequest()).json())).toHaveLength(2)
+})
+
+it('only allows canonical same-origin reads, without sending anything upstream', async () => {
+  expect((await request('', { method: 'POST' })).status).toBe(405)
+  expect((await request('?index=1', { headers: { origin: 'https://other.example' } })).status).toBe(403)
+  expect((await request('?index=1', { headers: { 'sec-fetch-site': 'cross-site' } })).status).toBe(403)
+  for (const query of ['', '?index=0', '?index=1&index=1', '?region=West', '?war=143', '?war=1&day=0&',
+    '?day=0&war=1', '?war=1&day=1&day=2', '?war=1&day=01', '?war=01&day=0', '?war=0&day=0', '?war=1&day=-1',
+    '?war=1&day=1000', '?war=1000000&day=0', '?war=%31&day=0', '?war=../&day=0', '?index=1&url=/able']) {
+    expect((await request(query)).status, query).toBe(400)
   }
+  expect(getStore).not.toHaveBeenCalled()
+  expect((await request()).status).toBe(204)
+  expect((await dayRequest()).status).toBe(204)
+  expect(db.setJSON).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
 })
 
-it('never loads stats for unknown or home regions or unverified campaigns', async () => {
-  for (const region of ['AbsentHex', 'HomeRegionC', 'HomeRegionW', 'Conquest_Total', '../war']) {
-    await rejected(request(`?region=${region}`), 400)
+it('never returns or caches mismatched blobs, arbitrary metadata or storage errors', async () => {
+  await sample()
+  const day = [...docs.entries()].find(([key]) => key !== 'able' && key !== index)[1].data
+  day.warId = 'private'
+  for (const fail of [() => {}, () => { docs.get(index).data.extra = 'private' }, () => db.get.mockRejectedValue(Error('private'))]) {
+    fail()
+    const response = await dayRequest()
+    expect(response.status).toBe(503)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.has('netlify-cdn-cache-control')).toBe(false)
+    expect(await response.text()).not.toContain('private')
   }
-  expect(fetch.mock.calls.every(([url]) => url.startsWith(base))).toBe(true)
-  for (const patch of [{ conquestStartTime: now + 1 }, { conquestEndTime: now }, { resistanceStartTime: now }, { warId: '' }]) {
-    upstream(page, { ...war, ...patch })
-    await rejected(request())
-    expect(fetch).toHaveBeenCalledTimes(2)
-  }
-  upstream(page, war, [hex, hex])
-  await rejected(request())
-  expect(fetch).toHaveBeenCalledTimes(2)
-})
-
-it('retains older reports from a quiet hex at their actual times', async () => {
-  upstream(page.replace('Conquest_Total', hex))
-  vi.mocked(Date.now).mockReturnValue(now + 4_000_000)
-  const response = await request(`?region=${hex}`)
-  expect(response.status).toBe(200)
-  expect((await response.json()).graph.at(-1)[0]).toBe(t + 1)
-})
-
-it('rejects foreign, chart-only, oversized and unavailable responses', async () => {
-  for (const html of [page.replace('ABLE', 'BAKER'), page.replace('WC143', 'WC142'), page + ' World Conquest 142',
-    page.replace('Conquest_Total', hex), page.replace(event, ''), page.replace('Game Day 1', 'Game Day 2'),
-    page + ' '.repeat(16 * 1024 * 1024)]) {
-    upstream(html)
-    await rejected(request())
-  }
-  fetch.mockRejectedValue(Error('offline'))
-  await rejected(request())
 })

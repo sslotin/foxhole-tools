@@ -18,15 +18,21 @@ let db, stored, api
 
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(now)
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
   stored = null
   db = {
     get: vi.fn(async () => stored),
-    getWithMetadata: vi.fn(async () => stored && { data: stored, etag: 'version' }),
-    setJSON: vi.fn(async (_, data) => { stored = data; return { modified: true } }),
+    getWithMetadata: vi.fn(async key => key === 'able' && stored ? { data: stored, etag: 'version' } : null),
+    setJSON: vi.fn(async (key, data) => {
+      if (key === 'able') stored = data
+      return { modified: true }
+    }),
   }
   getStore.mockReturnValue(db)
   api = {
     war: [war, war], maps: [['HomeRegionC', 'West', 'East'], ['East', 'West']],
+    'maps/East/dynamic/public': [new Response(null, { status: 503 })],
+    'maps/West/dynamic/public': [{ lastUpdated: now, mapItems: [] }],
     'warReport/West': [{ wardenCasualties: 0, colonialCasualties: 3 }],
     'warReport/East': [{ wardenCasualties: 2, colonialCasualties: 1 }],
   }
@@ -42,7 +48,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-it('collects only direct Able reports, then serves the same cumulative counters from durable CDN cache', async () => {
+it('still collects direct Able counters and serves them from durable CDN cache when a dynamic layer fails', async () => {
   expect(config.schedule).toBe('*/5 * * * *')
   await sample()
   expect(getStore).toHaveBeenCalledWith(expect.objectContaining({ name: 'site-casualties-v1', consistency: 'strong' }))
@@ -54,7 +60,8 @@ it('collects only direct Able reports, then serves the same cumulative counters 
   expect(response.headers.get('netlify-vary')).toBe('query')
   expect(db.get).toHaveBeenCalledWith('able', { type: 'json' })
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(
-    ['war', 'maps', 'warReport/East', 'warReport/West', 'maps', 'war'].map(path => base + path))
+    ['war', 'maps', 'warReport/East', 'warReport/West', 'maps/East/dynamic/public', 'maps/West/dynamic/public', 'maps', 'war'].map(path => base + path))
+  expect(db.setJSON.mock.calls[1][1].rows[0][2]).toBeNull()
   for (const [, options] of fetch.mock.calls) expect(options).toMatchObject({ redirect: 'error', credentials: 'omit' })
 })
 
@@ -116,6 +123,20 @@ it.each([new Response(null, { status: 503 }), { wardenCasualties: 2 }, { wardenC
   api['warReport/West'] = [report]
   await expect(sample()).rejects.toThrow()
   expect(db.setJSON).not.toHaveBeenCalled()
+})
+
+it('reserves time to commit the rolling seed if a dynamic request stalls', async () => {
+  const deadline = new AbortController()
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(new AbortController().signal).mockReturnValueOnce(deadline.signal)
+  const upstream = fetch.getMockImplementation()
+  fetch.mockImplementation(async (url, options) => {
+    if (!url.endsWith('East/dynamic/public')) return upstream(url, options)
+    deadline.abort()
+    options.signal.throwIfAborted()
+  })
+  await sample()
+  expect(timeout.mock.calls[0][0] - timeout.mock.calls[1][0]).toBeGreaterThanOrEqual(5000)
+  expect(stored).toEqual(history([now]))
 })
 
 it('bounds retries by the same deadline as report collection', async () => {

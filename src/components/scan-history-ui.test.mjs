@@ -64,6 +64,37 @@ it('replaces the old neutral map preference and toggles only the two factions', 
   expect(localStorage.getItem('foxhole.map.faction')).toBe('colonial')
 })
 
+it('reads history on demand and invalidates suspended reports on cross-tab changes', async () => {
+  const storage = localStorage
+  const get = vi.fn(storage.getItem.bind(storage))
+  vi.stubGlobal('localStorage', new Proxy(storage, { get:(store, key) => key === 'getItem' ? get : store[key] }))
+  const reads = () => get.mock.calls.filter(([key]) => key === HISTORY_KEY).length
+  const sync = key => window.dispatchEvent(new StorageEvent('storage', { key }))
+  async function visit(path) {
+    history.pushState(null, '', path)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await flushPromises()
+  }
+  await start()
+  sync(HISTORY_KEY)
+  await visit('/about')
+  expect(reads()).toBe(0)
+  await visit('/base')
+  expect(reads()).toBe(1)
+  expect(app.get('.test-report').text()).toContain('0 scans')
+  await visit('/')
+  saveScan(storage, snapshot(parseCSV(base), base))
+  sync(HISTORY_KEY)
+  expect(reads()).toBe(1)
+  await visit('/base')
+  expect(app.get('.test-report').text()).toContain('1 scans')
+  expect(reads()).toBe(2)
+  storage.clear()
+  sync(null)
+  await flushPromises()
+  expect(app.get('.test-report').text()).toContain('0 scans')
+})
+
 it('routes valid CSVs from any page, stores exact raw exports, and deduplicates history', async () => {
   await start('/tips')
   await paste(base)

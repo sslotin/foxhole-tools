@@ -1,14 +1,24 @@
+<script>
+import { damageModel } from '../game-data.mjs'
+const { blastPayloads } = damageModel
+const hasContactModel = Object.values(blastPayloads).some(p => p.impact)
+
+// Factory ingredients, construction materials and aircraft fits are static
+// across articles. Build the reverse index only on the first detail visit.
+let uses
+</script>
+
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import { gameIconUrl } from '../game-icon.mjs'
 import { catalogWikiUrl } from './catalog-wiki.mjs'
 import { followCatalogLink, itemPath } from './catalog-comparison.mjs'
-import { hitCounts, linearBlastImpact } from '../../parser/hit-counts.mjs'
-import { metadata, recipes as recipeIndex, damageModel, factoryOperations, facilityStandaloneMods, mpfPacks } from '../game-data.mjs'
-const { blastPayloads } = damageModel
-const hasContactModel = Object.values(blastPayloads).some(p => p.impact)
+import { linearBlastImpact } from '../../parser/hit-counts.mjs'
+import { articleDamage } from './article-damage.mjs'
+import { metadata, recipes as recipeIndex, factoryOperations, facilityStandaloneMods, mpfPacks } from '../game-data.mjs'
 import { formatEntry } from './metadata-format.js'
-import { articleType, detailLayout, ammoUsers, otherUses } from './detail-layout.mjs'
+import { articleType, detailLayout, otherUses } from './detail-layout.mjs'
+import { catalogAmmo } from './item-tooltip-ammo.mjs'
 import { articleRows } from './article-rows.mjs'
 import { catalogPresentation, normalizeCatalogDesign } from './catalog-presentation.mjs'
 import CatalogFacts from './CatalogFacts.vue'
@@ -16,10 +26,11 @@ import DetailRows from './DetailRows.vue'
 import VehicleComponents from './VehicleComponents.vue'
 import ResourceGathering from './ResourceGathering.vue'
 import resourceFields from '../../parser/data/resource-fields.json'
-const compatible = ammoUsers(metadata)
-const uses = otherUses(metadata, recipeIndex.factory)
 import ProductionBox from './ProductionBox.vue'
 import { productionRecipes, buildingRecipes } from './production-recipes.js'
+
+const { users: compatible } = catalogAmmo()
+uses ??= otherUses(metadata, recipeIndex.factory)
 
 const props = defineProps({
   codeName: { type: String, default: undefined },
@@ -54,27 +65,18 @@ const detailCode = computed(() => {
   const members = selected.value?.familyMembers
   return members?.includes(tierChoice.value) ? tierChoice.value : members?.[0] ?? props.codeName
 })
-// Raw metadata: show the item's own entry, minus the derived analysis blobs
-// (resistances / destruction) which are already presented in dedicated blocks above.
-const rawOpen = ref(false)
-watch(detailCode, () => { rawOpen.value = false })
-const RAW_EXCLUDE = new Set(['resistances', 'destruction'])
-const rawEntry = computed(() => {
-  const s = metadata[detailCode.value]
-  if (!s) return null
-  const out = {}
-  for (const k of Object.keys(s)) if (!RAW_EXCLUDE.has(k)) out[k] = s[k]
-  return out
-})
+const detailEntry = computed(() => metadata[detailCode.value])
 
 function hideIcon(e) {
   e.target.style.visibility = 'hidden'
 }
 
 const isFamily = computed(() => !!selected.value?.isFamily)
+// Editing a projectile scenario must not reformat the rest of the article.
+const hasResistances = computed(() => !!(isFamily.value || selected.value?.resistances || selected.value?.destruction))
 
 const formatted = computed(() => {
-  const code = detailCode.value, entry = metadata[code]
+  const code = detailCode.value, entry = detailEntry.value
   if (!entry) return null
   const { rows } = formatEntry(code, entry)
   const type = articleType(entry, recipeIndex.facilities[code])
@@ -94,8 +96,8 @@ const formatted = computed(() => {
     }
   }
   return { overview, ...detailLayout(entry, type, rows, {
-    production: prodRecipes.value.length, buildingRecipes: buildingRecipesList.value.length, resistances: merged.value,
-    vehicleComponents: entry.shipRooms?.length || entry.aircraftComponents, gathering: resourceFields.byCode[code], refining: refining.value.length,
+    production: prodRecipes.value.length, buildingRecipes: buildingRecipesList.value.length, resistances: hasResistances.value,
+    vehicleComponents: entry.shipRooms?.length || entry.aircraftComponents, gathering: entry.resourceField || resourceFields.byCode[code], refining: refining.value.length,
   }) }
 })
 
@@ -111,121 +113,33 @@ const armourLabel = computed(() => {
   return armourType ? (hpPart ? `${hpPart} (${armourType})` : `(${armourType})`) : hpPart
 })
 
-function prettyDamageType(dt) {
-  return dt
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/^./, c => c.toUpperCase())
-}
-
-// Sort key: "amount needed to kill" — fewer rounds = stronger. Infinity if none.
-function killKey(counts) {
-  for (const c of counts) if (c && c.toKill != null) return c.toKill
-  return Infinity
-}
-// A damage-type group's strength = its strongest ammo (lowest toKill).
-function groupKey(row) {
-  let m = Infinity
-  for (const a of row.ammo) m = Math.min(m, killKey(a.counts))
-  return m
-}
-
-// Damage types that are pure binary noise (only 0%/100%, no graded resistance)
-// and carry no logistics info. Hidden from the Resistances display — including
-// Incendiary and Extinguishing. IncendiaryHighExplosive is KEPT (distinct mechanic).
-// Values are faithful in the data — only filtered at render.
-const HIDDEN_DAMAGE_TYPES = new Set([
-  'Karate', 'PoisonGas', 'GroundZero', 'Decay', 'Environment', 'Incendiary', 'Extinguishing',
-])
+const targets = computed(() => isFamily.value
+  ? selected.value.familyMembers.map(code => metadata[code]).filter(Boolean)
+  : [selected.value])
+const damage = computed(() => articleDamage(targets.value, hasContactModel ? blastPayloads : null))
 
 // Geometry is supplied per scenario, not guessed from the ammo code or damage type.
 const blastCode = ref(''), blastDistance = ref('')
 watch(() => props.codeName, () => { blastCode.value = ''; blastDistance.value = '' })
 watch(blastCode, code => { blastDistance.value = blastPayloads[code]?.impact?.bumpCm ?? '' })
-const blastOptions = computed(() => {
-  if (!hasContactModel) return []
-  const entries = selected.value?.isFamily ? selected.value.familyMembers.map(k => metadata[k]) : [selected.value]
-  const options = new Map()
-  for (const entry of entries) for (const a of entry?.destruction?.ammo ?? []) {
-    if (blastPayloads[a.code]?.radiusCm > 0 && !HIDDEN_DAMAGE_TYPES.has(a.damageType)) options.set(a.code, a)
-  }
-  return [...options.values()].sort((a, b) => a.label.localeCompare(b.label))
-})
+const blastOptions = computed(() => damage.value.options)
 const blastImpact = computed(() => {
   const a = blastOptions.value.find(o => o.code === blastCode.value)
   return a ? linearBlastImpact(a.baseDamage, blastPayloads[a.code].radiusCm, blastDistance.value) : null
 })
-function countsFor(a, target) {
-  if (a.code === blastCode.value && blastImpact.value != null) {
-    return hitCounts(blastImpact.value, a.mult, target.health, target.disablePercent)
-  }
-  return { toKill: a.toKill, toDisable: a.toDisable }
-}
 
-// ── Merged Resistances pane (resistance % + kill counts, grouped by damage type) ──
-// Handles both single items and upgrade families (T1/T2/T3 columns).
 const merged = computed(() => {
-  const s = selected.value
-  if (!s) return null
-  if (s.isFamily) return familyMerged(s)
-  const res = s.resistances
-  const destr = s.destruction
-  if (!res && !destr) return null
-  const isVehicle = !!destr?.isVehicle
-  const health = res?.health ?? destr?.health ?? null
-  const groups = {}
-  const order = []
-  for (const a of destr?.ammo || []) {
-    if (HIDDEN_DAMAGE_TYPES.has(a.damageType)) continue
-    if (!groups[a.damageType]) { groups[a.damageType] = []; order.push(a.damageType) }
-    groups[a.damageType].push(a)
+  if (!hasResistances.value) return null
+  const dtRows = damage.value.rowsFor(blastCode.value, blastImpact.value)
+  if (isFamily.value) {
+    const tiers = targets.value.map((_, i) => `T${i + 1}`)
+    const health = targets.value.map(m => m.resistances?.health ?? m.maxHealth ?? null)
+    return { isFamily: true, isVehicle: false, tiers, health, armour: null, dtRows }
   }
-  let dtRows = order.map((dt) => {
-    const ammo = groups[dt]
-      .map((a, i) => ({ code: a.code, label: a.label, hasIcon: a.hasIcon, counts: [countsFor(a, destr)], _i: i }))
-      .sort((x, y) => (killKey(y.counts) - killKey(x.counts)) || (x._i - y._i))
-      .map(({ _i, ...r }) => r)
-    return {
-      dt,
-      label: prettyDamageType(dt),
-      resist: [res?.byDamageType?.[dt] != null ? Math.round(res.byDamageType[dt] * 100) : 100],
-      ammo,
-    }
-  })
-  dtRows.sort((x, y) => groupKey(y) - groupKey(x))
-  return { isFamily: false, isVehicle, health, armour: armourLabel.value, tiers: [''], dtRows }
+  const { resistances, destruction } = selected.value
+  const health = resistances?.health ?? destruction?.health ?? null
+  return { isFamily: false, isVehicle: !!destruction?.isVehicle, health, armour: armourLabel.value, tiers: [''], dtRows }
 })
-
-function familyMerged(s) {
-  const members = s.familyMembers.map((c) => metadata[c]).filter(Boolean)
-  const tiers = members.map((_, i) => 'T' + (i + 1))
-  const health = members.map((m) => m.resistances?.health ?? m.maxHealth ?? null)
-  const groups = {}
-  const order = []
-  members.forEach((m, ti) => {
-    for (const a of m.destruction?.ammo || []) {
-      if (HIDDEN_DAMAGE_TYPES.has(a.damageType)) continue
-      if (!groups[a.damageType]) { groups[a.damageType] = {}; order.push(a.damageType) }
-      if (!groups[a.damageType][a.code]) groups[a.damageType][a.code] = { code: a.code, label: a.label, hasIcon: a.hasIcon, perTier: new Array(members.length).fill(null) }
-      groups[a.damageType][a.code].perTier[ti] = countsFor(a, m.destruction)
-    }
-  })
-  let dtRows = order.map((dt) => {
-    const ammo = Object.values(groups[dt])
-      .map((g, i) => ({ code: g.code, label: g.label, hasIcon: g.hasIcon, counts: g.perTier, _i: i }))
-      .sort((x, y) => (killKey(y.counts) - killKey(x.counts)) || (x._i - y._i))
-      .map(({ _i, ...r }) => r)
-    return {
-      dt,
-      label: prettyDamageType(dt),
-      resist: members.map((m) => m.resistances?.byDamageType?.[dt] != null ? Math.round(m.resistances.byDamageType[dt] * 100) : 100),
-      ammo,
-    }
-  })
-  dtRows.sort((x, y) => groupKey(y) - groupKey(x))
-  return { isFamily: true, isVehicle: false, tiers, health, armour: null, dtRows }
-}
-
-
 
 const mergedHeader = computed(() => {
   const m = merged.value
@@ -237,17 +151,9 @@ const mergedHeader = computed(() => {
   return h
 })
 
-// "Production" infobox: every way the item is made/consumed (facility recipes,
-// Garage/Construction Yard build, Factory/MPF crate production). For upgrade
-// families the representative entry is the original Tier 1 member.
-const prodCode = detailCode
-const prodEntry = computed(() => (prodCode.value ? metadata[prodCode.value] : null))
-const prodRecipes = computed(() =>
-  prodEntry.value ? productionRecipes(prodCode.value, prodEntry.value) : [])
-
-// "RECIPES" infobox for production buildings: every item the building makes.
-const buildingRecipesList = computed(() =>
-  prodEntry.value ? buildingRecipes(prodCode.value) : [])
+// Production and building outputs follow the selected family tier.
+const prodRecipes = computed(() => detailEntry.value ? productionRecipes(detailCode.value, detailEntry.value) : [])
+const buildingRecipesList = computed(() => detailEntry.value ? buildingRecipes(detailCode.value) : [])
 const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter(r =>
   detailCode.value === 'Refinery' || r.sourceCodeName === detailCode.value || r.outputCodeName === detailCode.value))
 </script>
@@ -286,13 +192,12 @@ const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter
           <li v-for="section in formatted.sections" :key="section.id">
             <a :href="`#${sectionAnchor(section.id)}`" @click="jumpTo($event, section.id)">{{ section.title || sectionNames[section.id] }}</a>
           </li>
-          <li><a :href="`#${sectionAnchor('technical')}`" @click="jumpTo($event, 'technical')">Technical data</a></li>
         </ul>
       </nav>
       <div class="article-sections">
         <div v-for="section in formatted?.sections" :id="sectionAnchor(section.id)" :key="detailCode + section.id" class="section-target" tabindex="-1">
-          <details v-if="!expanded && section.id === 'modifications' && section.rows.length > 8" class="infobox" data-section="modifications">
-            <summary class="infoclass">{{ section.title }} · costs by tier</summary>
+          <details v-if="!expanded && (section.id === 'technical' || section.id === 'modifications' && section.rows.length > 8)" class="infobox" :data-section="section.id">
+            <summary class="infoclass">{{ section.title }}<template v-if="section.id === 'modifications'"> · costs by tier</template></summary>
             <DetailRows :rows="section.rows" :expanded="expanded" @select="emit('select', $event)" />
           </details>
           <section v-else-if="section.rows.length" class="infobox" :data-section="section.id">
@@ -301,7 +206,7 @@ const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter
           </section>
           <ProductionBox v-else-if="section.id === 'production'" :title="section.title" :recipes="prodRecipes" :expanded="expanded" @select="emit('select', $event)" />
           <ProductionBox v-else-if="section.id === 'buildingRecipes'" :recipes="buildingRecipesList" :expanded="expanded" title="Production at this building" @select="emit('select', $event)" />
-          <VehicleComponents v-else-if="section.id === 'vehicleComponents'" :ship-rooms="prodEntry.shipRooms" :aircraft-components="prodEntry.aircraftComponents" @select="emit('select', $event)" />
+          <VehicleComponents v-else-if="section.id === 'vehicleComponents'" :ship-rooms="detailEntry.shipRooms" :aircraft-components="detailEntry.aircraftComponents" @select="emit('select', $event)" />
           <ResourceGathering v-else-if="section.id === 'gathering'" :resource-fields="resourceFields" :metadata="metadata" :code-name="detailCode" />
           <section v-else-if="section.id === 'refining'" class="infobox" data-section="refining">
             <h3 class="infoclass">Refinery queues</h3>
@@ -331,7 +236,7 @@ const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter
             <thead v-if="merged.tiers.length > 1">
               <tr><td class="klabel"></td><th v-for="(t, i) in merged.tiers" :key="t" scope="col">{{ t }} ({{ merged.health[i] }})</th></tr>
             </thead>
-            <tbody v-for="row in merged.dtRows" :key="row.dt">
+            <tbody v-for="row in merged.dtRows" :key="row.dt" v-memo="[row, detailCode, expanded]">
               <tr class="resist-row">
                 <th scope="rowgroup" class="klabel" :colspan="1 + merged.tiers.length">{{ row.label }} ({{ row.resist.map((r, i) => i === row.resist.length - 1 ? r + '%' : r).join('-') }})</th>
               </tr>
@@ -348,26 +253,12 @@ const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter
             </tbody>
             <tbody v-if="!merged.dtRows.length">
               <tr>
-                <td class="klabel" :colspan="1 + merged.tiers.length">Unarmored — no damage-resistance profile.</td>
+                <td class="klabel" :colspan="1 + merged.tiers.length">No damage-resistance profile available.</td>
               </tr>
             </tbody>
           </table>
           </component>
         </div>
-
-        <section v-if="expanded" class="raw section-target">
-          <h3>Technical data</h3>
-          <DetailRows v-if="formatted?.technical.length" :rows="formatted.technical" :expanded="expanded" @select="emit('select', $event)" />
-          <h4>Raw metadata · {{ detailCode }}</h4>
-          <pre>{{ JSON.stringify(rawEntry, null, 2) }}</pre>
-        </section>
-        <details v-else :id="sectionAnchor('technical')" :key="detailCode" class="raw section-target" tabindex="-1" @toggle="rawOpen = $event.target.open">
-          <summary>Technical data</summary>
-          <template v-if="rawOpen">
-            <DetailRows v-if="formatted?.technical.length" :rows="formatted.technical" :expanded="expanded" @select="emit('select', $event)" />
-            <details><summary>Raw metadata · {{ detailCode }}</summary><pre>{{ JSON.stringify(rawEntry, null, 2) }}</pre></details>
-          </template>
-        </details>
       </div>
     </div>
   </article>
@@ -611,14 +502,6 @@ const refining = computed(() => (metadata.Refinery?.refineryQueues ?? []).filter
 summary
   cursor: pointer
 
-pre
-  font-size: 13px
-  line-height: 1.4
-  white-space: pre-wrap
-  word-break: break-word
-  color: #ccc
-  margin: 0
-
 .infobox
   box-sizing: border-box
   border: 1px solid #2a2a2a
@@ -639,28 +522,6 @@ pre
 
     .sub
       text-transform: none
-
-.raw
-  margin: 8px 0
-  overflow-wrap: anywhere
-
-  summary
-    cursor: pointer
-    color: #888
-    font-size: 13px
-    padding: 4px 0
-    user-select: none
-
-    &:hover
-      color: #ddd
-
-  pre
-    font-size: 13px
-    line-height: 1.4
-    white-space: pre-wrap
-    word-break: break-word
-    color: #ccc
-    margin: 0
 
 @container item-article (max-width: 560px)
   .ktab

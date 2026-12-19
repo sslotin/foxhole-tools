@@ -69,12 +69,15 @@ async function writeResponse(res, result) {
   res.end(result.body ? Buffer.from(await result.arrayBuffer()) : undefined)
 }
 
-// Proxy only the public counters: Netlify doesn't allow cross-origin reads.
-// Never forward local headers, cookies, request bodies or query parameters.
-async function casualtyHistory(request) {
+// Only these public reads need a same-origin proxy. Do not send local headers,
+// cookies or bodies, or request the legacy queryless history endpoint.
+async function publicHistory(request) {
   if (request.method !== 'GET') return json(405, null, { allow: 'GET' })
-  if (new URL(request.url).search) return json(400, null)
-  const response = await fetch('https://foxhole-tools.netlify.app/.netlify/functions/casualties', {
+  const { pathname, search } = new URL(request.url)
+  if (pathname === `${ENDPOINT}history`) {
+    if (search !== '?index=1' && !/^\?war=[1-9]\d{0,5}&day=(?:0|[1-9]\d{0,2})$/.test(search)) return json(400, null)
+  } else if (search) return json(400, null)
+  const response = await fetch(`https://foxhole-tools.netlify.app${pathname}${search}`, {
     credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(7500),
   })
   if (response.status === 200 && response.headers.get('content-type')?.startsWith('application/json')) {
@@ -91,7 +94,8 @@ export function localSiteServices({ directory = 'tmp/site-services', now = Date.
     const shares = fileStore(resolve(root, 'shares'), isShareId)
     const events = fileStore(resolve(root, 'events'), isEventKey)
     const handlers = new Map([
-      [`${ENDPOINT}casualties`, casualtyHistory],
+      [`${ENDPOINT}casualties`, publicHistory],
+      [`${ENDPOINT}history`, publicHistory],
       [`${ENDPOINT}share`, shareHandler({ store: () => shares })],
       [`${ENDPOINT}events`, eventsHandler({ store: () => events, now })],
     ])

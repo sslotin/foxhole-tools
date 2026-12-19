@@ -33,16 +33,24 @@ export function groupScans(scans) {
   for (const scan of [...scans].sort((a, b) => b.savedAt - a.savedAt)) {
     const hasIdentity = sameSite(scan, scan)
     // A recipient's newer scan at the same coordinates is not part of the shared timeline.
-    const key = hasIdentity ? JSON.stringify([!!scan.shared, ...(knownScope(scan) ? scope(scan) : ['unverified']), ...header(scan), coords(scan)]) : scan.id
+    // History can retain just a shard or war label. Even a partial label
+    // must keep destructive actions separate from conflicting or unlabeled scans.
+    const site = [!!scan.shared, ...scope(scan), coords(scan), ...header(scan)]
+    const key = hasIdentity ? JSON.stringify(site) : scan.id
     if (groups.has(key)) groups.get(key).scans.push(scan)
-    else groups.set(key, { key, shared: !!scan.shared, scans: [scan], number: null })
+    else {
+      // Public and reserve timelines at one depot share a location, not an inventory.
+      // Do not combine missing coordinates, different scopes or shared and local data.
+      const locationKey = hasIdentity && scan.report.isStockpile ? JSON.stringify(site.slice(0, -1)) : key
+      groups.set(key, { key, locationKey, shared: !!scan.shared, scans: [scan], number: null })
+    }
   }
   const districts = new Map()
   for (const group of groups.values()) {
     const [scan] = group.scans
     group.latestAt = group.scans.reduce((latest, row) => Math.max(latest, row.latestAt ?? 0), scan.savedAt)
     if (!sameSite(scan, scan) || scan.report.isStockpile) continue
-    const key = JSON.stringify([!!scan.shared, ...(knownScope(scan) ? scope(scan) : ['unverified']), ...header(scan).slice(0, 3)])
+    const key = JSON.stringify([!!scan.shared, ...scope(scan), ...header(scan).slice(0, 3)])
     if (!districts.has(key)) districts.set(key, [])
     districts.get(key).push(group)
   }

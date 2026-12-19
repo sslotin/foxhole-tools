@@ -1,13 +1,14 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, ref } from 'vue'
 import Crate from '../components/Crate.vue'
+import TrashIcon from './TrashIcon.vue'
 import { metadata } from '../game-data.mjs'
 import { crateTypes } from './layout.mjs'
 import { MAX_CRATES, readCrateInput } from './quantities.mjs'
 
-const props = defineProps({ code: String, profile: Object, expanded: Boolean, unlisted: Boolean })
+const props = defineProps({ code: String, profile: Object, isExpanded: Function, unlisted: Boolean })
+const expanded = computed(() => props.isExpanded?.(props.code) ?? false)
 const emit = defineEmits(['drag-item', 'expand', 'close', 'list', 'remove'])
-const targets = inject('targets')
 const row = ref(null)
 
 function expand() {
@@ -17,7 +18,7 @@ function hover() {
   if (!document.activeElement?.closest('.crate-editor .target-count')) expand()
 }
 function leave(event) {
-  if (!row.value || !props.expanded) return
+  if (!row.value || !expanded.value) return
   const next = event.type === 'focusout' ? event.relatedTarget : document.activeElement
   if (!next && row.value.matches(':hover')) return
   if (!row.value.contains(next)) emit('close')
@@ -41,11 +42,11 @@ function changeTarget(input) {
       :aria-label="`${unlisted ? 'list' : 'edit'} ${metadata[code].displayName}`" :class="{ targeting: expanded && !unlisted }"
       @dragstart="emit('drag-item', $event)" @click="expand"
       @keydown.enter.self.prevent="emit(unlisted ? 'list' : 'expand')" @keydown.space.self.prevent="emit(unlisted ? 'list' : 'expand')">
-      <template v-if="!unlisted" #target>
+      <template v-if="!unlisted" #target="{ target }">
         <input v-show="expanded" class="crate-target" type="number" inputmode="numeric" min="0" :max="MAX_CRATES"
-          :aria-label="`${code} crate target`" :value="profile.targets[code] ?? ''" :placeholder="targets[code]"
+          :aria-label="`${code} crate target`" :value="profile.targets[code] ?? ''" :placeholder="target"
           @wheel.passive="$event.currentTarget.blur()" @input="changeTarget($event.target)">
-        <button v-show="expanded" type="button" data-action="remove" :aria-label="`unlist ${code}`" @click.stop="emit('remove')">×</button>
+        <button v-show="expanded" type="button" data-action="remove" :aria-label="`unlist ${code}`" @click.stop="emit('remove')"><TrashIcon /></button>
       </template>
     </Crate>
   </div>
@@ -68,7 +69,7 @@ function changeTarget(input) {
   background: #181818; border: 1px solid #555; border-radius: 4px;
 }
 .crate-target::-webkit-inner-spin-button { appearance: none; }
-.crate-editor .line button { right: 100%; cursor: pointer; font-size: 19px; width: 28px; border: 0; background: none; }
+.crate-editor .line button { right: 100%; cursor: pointer; width: 28px; border: 0; background: none; }
 @container report (width < 560px) {
   .crate-editor .line button { width: 40px; }
 }

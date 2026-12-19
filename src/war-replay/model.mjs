@@ -3,6 +3,12 @@ import { validPoint } from '../war-map/model.mjs'
 export const INDEX_URL = '/replay/manifest.json'
 export const ATLAS_URL = '/map/atlas.json'
 
+// Native frames, sampler days and frozen prefixes belong to the same
+// conquest only when the public number, provider ID and clock all agree.
+export function sameConquest(a, b) {
+  return !!a && !!b && a.warNumber === b.warNumber && a.warId === b.warId && a.anchorMs === b.anchorMs
+}
+
 const isTime = t => Number.isSafeInteger(t) && t > 0 && t <= 8.64e12
 const validBounds = x => isTime(x.startAt) && isTime(x.endAt) && x.startAt <= x.endAt
 const isSlug = x => typeof x === 'string' && /^[a-z][a-z0-9-]*$/.test(x)
@@ -40,10 +46,11 @@ export function readWar(raw, entry) {
   const inWar = row => Array.isArray(row) && isTime(row[0]) && row[0] >= startAt && row[0] <= endAt
   const moments = new Set([startAt, endAt])
   const events = sorted(raw.map.filter(row => inWar(row) && Number.isInteger(row[1]) && sites[row[1]] && owners.includes(row[2])))
-  for (const [t, site, owner] of events) {
+  for (const [t, site, owner, source] of events) {
     if (owner === null && raw.sites[site].scorchedAt === t) sites[site].scorchedAt = t
     const lostBy = owner === null && raw.sites[site].lostBy?.[t]
-    sites[site].observations.push(lostBy && owners.includes(lostBy) ? [t, null, 'loss', lostBy] : [t, owner])
+    const observed = source === 'baseline' || source === 'gap' && owner === null
+    sites[site].observations.push(observed ? [t, owner, source] : lostBy && owners.includes(lostBy) ? [t, null, 'loss', lostBy] : [t, owner])
     moments.add(t)
   }
   const graph = sorted(raw.graph.filter(inWar).map(row => [row[0], ...[1, 2, 3, 4].map(i => isCount(row[i]) ? row[i] : null)]))
@@ -89,9 +96,11 @@ function takeover(rows, index, owner) {
   let takenAt
   for (let i = index; i >= 0; i--) {
     const [at, team, source, lostBy] = rows[i]
+    if (source === 'gap') return
     const previous = team ?? lostBy
     if (previous !== 'WARDENS' && previous !== 'COLONIALS') continue
     if (previous !== owner) return takenAt
+    if (source === 'baseline') return
     if (team) takenAt = source === 'opening' ? undefined : at
   }
 }
@@ -113,6 +122,7 @@ export function mapAt(sites, time) {
       let needsTint = owner == null, needsLabel = true
       for (let j = i; j >= 0 && (needsTint || needsLabel); j--) {
         const [seen, team, from, lostBy] = s.observations[j]
+        if (from === 'gap') break
         if (needsTint && j < i && team != null) {
           if (team === 'WARDENS' || team === 'COLONIALS') wasTeam = team
           needsTint = false
@@ -123,7 +133,7 @@ export function mapAt(sites, time) {
             lastOwner = previous
             lastOwnerAt = seen
           }
-          if (lastOwner || from === 'opening') needsLabel = false
+          if (lastOwner || from === 'opening' || from === 'baseline') needsLabel = false
         }
       }
     }
@@ -143,11 +153,15 @@ export function timestamp(t) {
   return `${prefix}${weekday} ${month} ${Number(day)} ${date.toTimeString().slice(0,8)}`
 }
 
-// Both axes use the full war clock. Graph zoom crops this grid with the data.
-export function dayGrid(start, end) {
-  const days = (end - start) / 86400
-  if (!(days > 1 && days <= 366)) return ''
-  return Array.from({ length: Math.ceil(days) - 1 }, (_, i) => `M${1000 * (i + 1) / days} 0V100`).join('')
+// Both axes use elapsed 24-hour boundaries, independent of local dates or DST.
+export function warDays(start, end, anchor = start) {
+  const first = Math.max(1,Math.floor((start-anchor)/86400)+1)
+  const count = Math.ceil((end-anchor)/86400)-first
+  if (!(count > 0 && count <= 365)) return []
+  return Array.from({length:count}, (_,i) => ({ day:first+i, t:anchor+(first+i)*86400 }))
+}
+export function dayGrid(start, end, anchor) {
+  return warDays(start,end,anchor).map(({t}) => `M${1000*(t-start)/(end-start)} 0V100`).join('')
 }
 
 export function replayTech(data, war, startMs = data?.startsMs?.[war?.id]) {
@@ -263,12 +277,14 @@ export function hourlyGraph(graph, overview) {
 
 // Display only: a one-hour exponential half-life on actual report intervals.
 // A causal filter keeps the same result when rewinding or moving the left thumb.
-export function smoothRates(rows) {
+export function smoothRates(rows, recovery) {
   const result = []
   for (const row of rows) {
     const previous = result.at(-1)
     const dt = row[0] - previous?.[0]
-    const weight = dt > 0 && dt <= RATE_FRESHNESS_SECONDS ? 2 ** (-dt / 3600) : 0
+    // Do not smooth another provider's half-hour estimates or carry them back into the primary series.
+    const overlap = recovery && row[0] >= recovery.first && previous?.[0] <= recovery.last
+    const weight = !overlap && dt > 0 && dt <= RATE_FRESHNESS_SECONDS ? 2 ** (-dt / 3600) : 0
     const next = row.slice()
     for (const i of [3, 4]) {
       if (weight && row[i] != null && previous[i] != null) next[i] += (previous[i] - row[i]) * weight
@@ -287,12 +303,20 @@ function casualtyPairs([w,c,wr,cr], fresh) {
 
 // A live batch can be incomplete, and its regions can have different clocks.
 // Never carry forward a missing report or borrow a newer region's timestamp.
-export function liveCasualtySnapshot(overview, cursor) {
-  if (!overview) return null
+export function liveCasualtySnapshot(overview, cursor, sampled) {
+  if (!overview && !sampled) return null
   const regions = {}
-  for (const [id, rows] of Object.entries(overview.regions)) {
+  for (const [id, rows] of Object.entries(overview?.regions ?? {})) {
     const row = rows[upperBound(rows, cursor) - 1]
     if (row) regions[id] = casualtyPairs(row.slice(1), cursor - row[0] <= RATE_FRESHNESS_SECONDS)
+  }
+  // Reuse the sampled chart rows instead of keeping a second copy for the
+  // map. The frozen prefix wins through its own final report in each hex.
+  for (const [id, rows] of Object.entries(sampled ?? {})) {
+    const row = rows[upperBound(rows, cursor) - 1]
+    if (!row || row[0] <= (overview?.regions[id]?.at(-1)?.[0] ?? 0)) continue
+    const [at,,,wr,cr,w,c] = row
+    regions[id] = casualtyPairs([w,c,wr,cr], cursor - at <= RATE_FRESHNESS_SECONDS)
   }
   return { regions }
 }

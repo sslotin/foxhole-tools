@@ -1,35 +1,24 @@
 import { readWar, validChartRows } from './model.mjs'
 
 // Bind both world and regional observations to the displayed capture.
-function liveUrl(capture, endpoint, region) {
+function liveUrl(capture, file, region) {
   const map = capture?.snapshot
   if (map?.shard !== 'Able' || map.phase !== 'Conquest' || !map.warId || capture.war !== `WC${map.warNumber}`) return null
   if (region != null && !Object.hasOwn(map.regions ?? {}, region)) return null
-  if (capture.remote) {
-    if (endpoint !== 'live-charts' || !Number.isSafeInteger(map.anchorMs)) return null
-    // The fragment keys the tab's replay cache, not the CDN. Marker polls
-    // must not cancel an in-flight request or create unique upstream URLs.
-    const interval = Math.floor(Date.parse(map.capturedAt) / 900_000)
-    const query = region ? `?region=${encodeURIComponent(region)}` : ''
-    return `/.netlify/functions/history${query}#${map.warId}:${interval}`
-  }
-  const query = new URLSearchParams({ war:map.warId, at:map.capturedAt })
-  if (region != null) query.set('region', region)
-  return `/map/${endpoint}.json?${query}`
+  if (!Number.isSafeInteger(map.warNumber) || map.warNumber < 1 || region && !/^[a-zA-Z0-9_]+$/.test(region)) return null
+  return `/replay/frozen/able-${map.warNumber}/${region ?? file}.json`
 }
 
-export const liveChartUrl = (capture, region) => liveUrl(capture, 'live-charts', region)
-export const liveOverviewUrl = capture => liveUrl(capture, 'live-overview')
+export const liveChartUrl = (capture, region) => liveUrl(capture, 'world', region)
+export const liveOverviewUrl = capture => liveUrl(capture, 'overview')
 
 function checkIdentity(raw, capture, region) {
   const map = capture?.snapshot
   const end = Math.floor(Date.parse(raw?.capturedAt) / 1000)
   const invalid = () => { throw Error('Invalid live chart observations') }
-  if (!liveChartUrl(capture, region) || raw?.region !== region || raw?.source !== 'FoxholeStats' || raw.shard !== map.shard || raw.warNumber !== map.warNumber ||
+  if (!liveChartUrl(capture, region) || raw?.region !== region || !['FoxholeStats','War API'].includes(raw?.source) || raw.shard !== map.shard || raw.warNumber !== map.warNumber ||
       raw.warId !== map.warId || !Number.isSafeInteger(end) || !Number.isSafeInteger(raw.start) || raw.start <= 0 || raw.start > end) invalid()
-  if (capture.remote) {
-    if (raw.anchorMs !== map.anchorMs || raw.start !== Math.ceil(map.anchorMs / 1000)) invalid()
-  } else if (raw.capturedAt !== map.capturedAt) invalid()
+  if (!Number.isSafeInteger(map.anchorMs) || raw.anchorMs !== map.anchorMs || raw.start !== Math.ceil(map.anchorMs / 1000)) invalid()
   return end
 }
 
@@ -53,7 +42,7 @@ export function readLiveCharts(raw, capture, region) {
   // events (via readWar) and chart rows must stop at the live capture.
   const end = Math.min(reported, Math.floor(Date.parse(map.capturedAt) / 1000))
   const graph = raw.graph.filter(row => row[0] <= end)
-  if (graph.length < 2) throw Error('Invalid live chart observations')
+  if (graph.length < (raw.source === 'War API' ? 1 : 2)) throw Error('Invalid live chart observations')
   const result = { graph, end, warId:map.warId }
   if (region) return result
   // Old/chart-only responses remain inspectable but never unlock a different

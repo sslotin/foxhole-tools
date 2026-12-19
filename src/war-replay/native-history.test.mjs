@@ -7,7 +7,7 @@ const capture = seconds => {
   const rate = { at, since:at-1_800_000, wardens:0, colonials:11 }
   const record = { mapItems:[{ iconType:45, teamId:'COLONIALS' }, { iconType:56, teamId:'WARDENS', flags:16 },
     { iconType:52, teamId:'WARDENS' }], casualties:{ wardens:200, colonials:500 }, casualtyRate:rate }
-  return { phase:'Conquest', warId:'w', anchorMs:(start-1000)*1000, capturedAt:new Date(at).toISOString(),
+  return { phase:'Conquest', warId:'w', warNumber:143, anchorMs:(start-1000)*1000, capturedAt:new Date(at).toISOString(),
     regions:{ A:record, B:{ ...record, casualtyRate:seconds ? rate : undefined } } }
 }
 
@@ -26,6 +26,8 @@ it('keeps bounded minute checkpoints and the last poll only within the same conq
   expect(history.length).toBeLessThanOrEqual(122)
   expect(history[0].t).toBeGreaterThanOrEqual(start+63)
   expect(history.slice(-3).map(p=>p.t)).toEqual([start+7200,start+7260,start+7263])
-  expect(nativeHistory(history,{...capture(7266), warId:'new'})).toHaveLength(1)
+  for (const change of [{warId:'new'}, {warNumber:144}, {anchorMs:start*1000}]) {
+    expect(nativeHistory(history,{...capture(7266), ...change})).toHaveLength(1)
+  }
   expect(nativeHistory(history,{...capture(7266), phase:'Resistance'})).toEqual([])
 })

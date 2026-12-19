@@ -39,6 +39,52 @@ class OpeningTests(unittest.TestCase):
         point, = [p for p in positions['DeadLandsHex', 'town'] if p['name'] == 'Abandoned Ward']
         self.assertEqual(set(point), {'name', 'region', 'kind', 'x', 'y'})
 
+    def test_svg_bin_includes_only_its_lower_edges(self):
+        center = 132.5 / 341, 232.5 / 296
+        self.assertTrue(openings.in_bin({'x': 132 / 341, 'y': 232 / 296}, *center))
+        self.assertFalse(openings.in_bin({'x': 133 / 341, 'y': 232 / 296}, *center))
+        self.assertFalse(openings.in_bin({'x': 132 / 341, 'y': 233 / 296}, *center))
+
+    def test_displaced_marker_requires_one_same_kind_in_bin(self):
+        key = ('KingsCageHex', 'relic', 'Scarlethold')
+        displaced = {key: {'x': 132.5 / 341, 'y': 232.5 / 296}}
+        old = {'x': .3872267, 'y': .78413093, 'iconType': 45, 'teamId': 'WARDENS'}
+        later = {**old, 'x': .38255212, 'y': .7876575}
+        wrong_kind = {**old, 'iconType': 56}
+        for items in ([later], [wrong_kind], [old, later], [old, old]):
+            self.assertFalse(openings.same_war_positions(displaced, {key[0]: items}))
+        result = openings.same_war_positions(displaced, {key[0]: [old, wrong_kind]})
+        self.assertEqual(result[key]['positionSource'], 'same-war-map')
+        self.assertNotIn('teamId', result[key])
+        self.assertNotIn('owner', result[key])
+
+    def test_displaced_openings_do_not_transfer_svg_centers_or_colors(self):
+        centers = {'Scarlethold': (132.5, 232.5), 'Leiri Hermanni': (181.5, 199.5),
+                   'Windburn Landing': (215.5, 54.5), 'Syrinx Pass': (136.5, 229.5)}
+        flagged = Counter()
+        for war_id in CONFIG['wars']:
+            payload = json.loads((PUBLIC / f'{war_id}.json').read_text())
+            for point in payload['sites']:
+                source = point.get('positionSource')
+                if source is None:
+                    self.assertNotIn('approximate', point)
+                    continue
+                flagged[source] += 1
+                x, y = centers[point['name']]
+                if source == 'svg-bin-center':
+                    self.assertIn(war_id, ('able-128', 'able-132', 'able-133'))
+                    self.assertTrue(point['approximate'])
+                    self.assertEqual((point['x'], point['y']), (x / 341, y / 296))
+                else:
+                    self.assertEqual(payload['basis'], 'area')
+                    self.assertNotIn('approximate', point)
+                    self.assertTrue(openings.in_bin(point, x / 341, y / 296))
+                    self.assertTrue(any('same-war-map' in s['label'] for s in payload['sources']))
+                    if war_id in {'able-119', 'able-120', 'able-121', 'able-123', 'able-124'} or (
+                            war_id == 'able-134' and point['name'] == 'Windburn Landing'):
+                        self.assertIsNone(point['owner'])
+        self.assertEqual(flagged, {'svg-bin-center': 9, 'same-war-map': 22})
+
     def test_published_contract(self):
         manifest = json.loads((PUBLIC / 'manifest.json').read_text())
         self.assertEqual(manifest['schemaVersion'], 1)
@@ -131,6 +177,9 @@ class OpeningTests(unittest.TestCase):
         files = [source['file'] for source in CONFIG['coordinateSources'].values()]
         files += [war['source']['file'] for war in CONFIG['wars'].values()]
         files += [f'tmp/replay-openings/official{war}.png' for war in (128, 132, 133)]
+        pins = json.loads((HERE / 'replay-resources.sources.json').read_text())
+        files += [pins[war]['file'] for war, entry in CONFIG['wars'].items()
+                  if entry.get('anchors') in (128, 133) and pins.get(war, {}).get('format') in ('grid', 'states')]
         if any(not (ROOT / file).is_file() for file in files):
             self.skipTest('reproduction requires pinned raw captures under tmp/')
         for war, payload in openings.build(CONFIG).items():

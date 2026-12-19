@@ -57,6 +57,7 @@ const speed = key => text(`speed-${key}`, `${key === 'offRoad' ? 'Off-road' : ke
 })
 const reload = detail('Reload')
 const hull = [health, inventory, buildCost]
+const world = [health, buildCost, number('repair', 'Repair (Basic Materials)', v => v.structureData?.repairCost), buildTools]
 const handling = [ammo, detail('Range'), number('magazine', 'Magazine', v => positive(v.mountData?.maxAmmo ?? v.weaponData?.maxAmmo)), reload]
 const ammoData = v => v.ammoData ?? v.ammoStats
 
@@ -83,6 +84,14 @@ const definitions = [
   ['Shippable structure', 'Shippable structures', [className, ...hull, size, buildTools]],
   ['Bunker or trench', 'Bunkers & trenches', [...hull, buildTools, detail('Tunnel connection range')]],
   ['Defensive structure', 'Defensive structures', [...hull, buildTools, detail('Detection radius')]],
+  ['Bridge', 'Bridges', world],
+  ['World structure', 'World structures', [...world, number('range', 'Turret range (m)', v => v.structureOperating?.aiTurret?.maximumRange, '', 0.01)]],
+  ['Resource field', 'Resource fields', [
+    links('material', 'Primary material', v => [v.resourceField.primaryMaterial]),
+    number('nodes', 'Max concurrent nodes', v => v.resourceField.maxConcurrentNodes),
+    number('replenishment', 'Resources per replenishment', v => v.resourceField.resourcesPerReplenishment),
+    number('interval', 'Replenishment setting (min)', v => v.resourceField.timeToReplenishSeconds, '', 1/60),
+  ]],
   ['World base', 'World bases', [health, inventory, detail('Base tunnel connection range'), detail('Detection radius')]],
   ['Structure', 'Other structures', [className, ...hull, size, buildTools]],
 ]
@@ -132,7 +141,11 @@ export function comparisonTable(category, metadata, productionRecipes) {
   const rows = category.entries.map(entry => {
     const v = metadata[entry.baseCode]
     let detailRows, productionRows
-    const ctx = { v, metadata, details: () => detailRows ??= formatEntry(entry.baseCode, v).rows, production: () => productionRows ??= productionRecipes(entry.baseCode, v) }
+    const ctx = {
+      v, metadata,
+      details: () => detailRows ??= formatEntry(entry.baseCode, v).rows,
+      production: () => productionRows ??= productionRecipes(entry.baseCode, v, { includeUses: false }),
+    }
     const cells = { [comparisonName.id]: { value: entry.displayName, text: entry.displayName } }
     for (const { id, read } of candidates) {
       const value = read(ctx)
@@ -147,14 +160,15 @@ export function comparisonTable(category, metadata, productionRecipes) {
 export function comparisonRows(rows, filter, column, descending) {
   const q = filter.trim().toLowerCase()
   const compare = (a, b) => typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(a, b)
-  return rows.filter(r => [r.displayName, r.chassisName, r.codeName, r.cells.faction?.text].some(s => s?.toLowerCase().includes(q)))
-    .sort((a, b) => {
-      const av = a.cells[column]?.value, bv = b.cells[column]?.value
-      if (av == null && bv != null) return 1
-      if (bv == null && av != null) return -1
-      const order = av == null ? 0 : compare(av, bv)
-      return (descending ? -order : order) || collator.compare(a.displayName, b.displayName) || collator.compare(a.codeName, b.codeName)
-    })
+  const matches = q ? rows.filter(r => [r.displayName, r.chassisName, r.codeName, r.cells.faction?.text]
+    .some(s => s?.toLowerCase().includes(q))) : rows.slice()
+  return matches.sort((a, b) => {
+    const av = a.cells[column]?.value, bv = b.cells[column]?.value
+    if (av == null && bv != null) return 1
+    if (bv == null && av != null) return -1
+    const order = av == null ? 0 : compare(av, bv)
+    return (descending ? -order : order) || collator.compare(a.displayName, b.displayName) || collator.compare(a.codeName, b.codeName)
+  })
 }
 
 export const itemPath = code => `/data/${encodeURIComponent(code)}`

@@ -124,6 +124,9 @@ function aiTurret(component, { resolveRef, collectProperties }) {
   if (!['AITurretComponent', 'AIGunTurretComponent', 'AIArtilleryGunTurretComponent'].includes(component?.Type)) return
   const props = component.Properties
   const out = fields(props, AI_FIELDS)
+  if (component.Type === 'AIArtilleryGunTurretComponent') {
+    Object.assign(out, fields(props, ['ExplosionRadius', 'DamageDelay', 'bReduceRangeAtNight', 'bIgnoreLineOfSight']))
+  }
   for (const [field, key] of [['DamageAttributes', 'primary'], ['DamageAttributesAlternate', 'alternate']]) {
     const damage = props?.[field]
     const stats = fields(damage, AI_DAMAGE_FIELDS)

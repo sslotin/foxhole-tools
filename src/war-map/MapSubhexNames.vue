@@ -29,7 +29,25 @@ function age(takenAt) {
 // don't overwrite each other. As the map zooms in, more names fit.
 const labels = computed(() => {
   const scale = props.pixelsPerUnit, [left,top,w,h] = props.view
-  const boxes = props.icons.map(s => [s.px*scale,s.py*scale,9,9])
+  // Index occupied screen rows; even a long name only has to check the
+  // icons and earlier labels sharing its vertical span. Keep exact overlap
+  // tests and placement order so touching edges still fit.
+  const rows = new Map()
+  const row = y => Math.floor(y / 32)
+  function reserve(x, y, w, h) {
+    const box = { x, y, w, h }
+    for (let i = row(y-h); i <= row(y+h); i++) {
+      if (!rows.has(i)) rows.set(i, [])
+      rows.get(i).push(box)
+    }
+  }
+  function overlaps(x, y, w, h) {
+    for (let i = row(y-h); i <= row(y+h); i++) {
+      if (rows.get(i)?.some(b => Math.abs(x-b.x) < w+b.w && Math.abs(y-b.y) < h+b.h)) return true
+    }
+    return false
+  }
+  for (const s of props.icons) reserve(s.px*scale,s.py*scale,9,9)
   const result = []
   for (const {px,py,name,takenAt,lastOwner} of props.places) {
     if (!name || px < left || px > left+w || py < top || py > top+h) continue
@@ -43,8 +61,8 @@ const labels = computed(() => {
       [-width,-offset],[width,-offset],[-width,offset],[width,offset]]) {
       const x = px*scale+dx, y = py*scale+dy
       if (x-width < left*scale || x+width > (left+w)*scale || y-height < top*scale || y+height > (top+h)*scale) continue
-      if (boxes.some(([a,b,r,t]) => Math.abs(x-a)<r+width && Math.abs(y-b)<t+height)) continue
-      boxes.push([x,y,width,height])
+      if (overlaps(x,y,width,height)) continue
+      reserve(x,y,width,height)
       result.push({ label, elapsed, x, y, star:star ? teamClass(lastOwner) : null,
         description:star ? `${label}, last controlled by the ${teams[lastOwner]}s` : undefined })
       break

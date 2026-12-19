@@ -12,6 +12,27 @@ function start(snapshot,params='',responses={}) {
   const fetch=vi.fn(async path=>({ok:true,json:async()=>responses[path] ?? (path.includes('atlas')?atlas:path.includes('snapshot')?archive:snapshot)}));vi.stubGlobal('fetch',fetch)
   w=mount(WarMap);return fetch
 }
+it('retries an unavailable parent atlas independently', async () => {
+  const request = Promise.withResolvers()
+  const fetch = vi.fn(async path => ({ok:true, json:async () => path.includes('atlas') ? atlas : archive}))
+  vi.stubGlobal('fetch', fetch)
+  w = mount(WarMap, { props:{ providedAtlas:request.promise }, global:{ stubs:{ MapCanvas:true } } })
+  request.reject(Error('offline'))
+  await flushPromises()
+  expect(fetch.mock.calls.filter(([url]) => url === '/map/atlas.json')).toHaveLength(1)
+  expect(w.find('map-canvas-stub').exists()).toBe(true)
+})
+it('does not retry the atlas or seed after leaving the map during startup', async () => {
+  const request = Promise.withResolvers(), seed = Promise.withResolvers()
+  const fetch = vi.fn(async path => path === '/map/live.json' ? seed.promise : {ok:true, json:async () => archive})
+  vi.stubGlobal('fetch', fetch)
+  const view = mount(WarMap, { props:{ providedAtlas:request.promise } })
+  view.unmount()
+  request.reject(Error('cancelled'))
+  seed.reject(Error('cancelled'))
+  await flushPromises()
+  expect(fetch.mock.calls.map(([url]) => url).filter(url => url.startsWith('/map/'))).toEqual(['/map/live.json'])
+})
 it('opens a replay immediately when live war discovery is still pending', async () => {
   const fetch = vi.fn(async path => {
     if (!path.startsWith('/')) return new Promise(() => {})
@@ -27,6 +48,27 @@ it('opens a replay immediately when live war discovery is still pending', async 
   expect(w.find('map-canvas-stub').exists()).toBe(true)
   const request = fetch.mock.calls.find(([path]) => !path.startsWith('/'))
   expect(request[1].signal.aborted).toBe(false)
+})
+
+it.each(['loaded', 'pending'])('shares a %s parent atlas and starts one name reference alongside the seed', async state => {
+  const request = Promise.withResolvers()
+  const seed = Promise.withResolvers()
+  const fetch = vi.fn(async path => {
+    if (path === '/map/live.json') return seed.promise
+    if (path === '/map/snapshot.json') return {ok:true, json:async () => archive}
+    return new Promise(() => {})
+  })
+  vi.stubGlobal('fetch', fetch)
+  w = mount(WarMap, { props:{ unified:true, minimal:true, providedAtlas:state === 'pending' ? request.promise : atlas }, global:{ stubs:{ MapCanvas:true, VehicleSelect:true } } })
+  await flushPromises()
+  const files = () => fetch.mock.calls.map(([url]) => url).filter(url => url.startsWith('/map/')).sort()
+  expect(files()).toEqual(['/map/live.json','/map/snapshot.json'])
+  request.resolve(atlas)
+  seed.resolve({ok:true,json:async () => ({available:false})})
+  await flushPromises()
+  expect(files()).toEqual(['/map/live.json','/map/snapshot.json'])
+  expect(fetch.mock.calls.some(([path]) => path.endsWith('/worldconquest/war'))).toBe(true)
+  expect(fetch.mock.calls.some(([path]) => path === openingManifest)).toBe(false)
 })
 
 it('explicitly falls back to history, supports region links and local pins',async()=>{
@@ -110,10 +152,11 @@ it('distinguishes a reported zero casualty rate from missing on hover', async()=
   const at = Date.now()
   const live={...archive,phase:'Conquest',capturedAt:new Date(at).toISOString(),regions:{DeadLandsHex:{...archive.regions.DeadLandsHex,casualtiesLastUpdated:at,casualtyRate:{since:at-1_800_000,at,wardens:0,colonials:0}}}}
   start(live); await flushPromises()
-  expect(w.get('[aria-label="Inspect Deadlands"] .hourly').text()).toBe('0 + 0 = 0/h')
+  expect(w.get('[aria-label="Inspect Deadlands"] .hourly').text()).toBe('0/h 0/h')
   await w.get('.region-name[aria-label="Inspect Deadlands"]').trigger('focus')
   expect(w.get('[aria-label="Inspect The Oarbreaker Isles"] .hourly').text()).toBe('—')
-  expect(w.get('.casualty-summary .hourly strong').text()).toBe('0/h')
+  expect(w.get('.casualty-summary .hourly').text()).toBe('0/h 0/h')
+  expect(w.findAll('.casualty-summary .hourly small').map(n => n.text())).toEqual(['/h', '/h'])
 })
 
 it('keeps storage icons free of rings when switching factions',async()=>{
@@ -126,7 +169,7 @@ it('keeps storage icons free of rings when switching factions',async()=>{
   expect(w.find('svg .site circle:not(.site-hit)').exists()).toBe(false)
 })
 
-it('polls through an in-progress capture, then replaces cold-start reports with native rates without a reload', async () => {
+it('polls through an in-progress capture, ignoring legacy estimates until native rates arrive', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   const at = Date.now(), nextRefreshAt = at + 30 * 60_000
   const first = { ...archive, phase: 'Conquest', capturedAt: new Date(at).toISOString(), nextRefreshAt,
@@ -138,14 +181,14 @@ it('polls through an in-progress capture, then replaces cold-start reports with 
   expect(w.text()).toContain('Checking for recent casualty reports')
   replies[path] = { ...first, reportedRates: { DeadLandsHex: { source: 'FoxholeStats', at, wardens: 7, colonials: 0 } } }
   await vi.advanceTimersByTimeAsync(3000)
-  expect(w.text()).toContain('FoxholeStats reports · 1/53')
-  expect(w.get('.casualty-summary .hourly').text()).toBe('7 + 0 = 7/h')
+  expect(w.text()).not.toContain('FoxholeStats reports')
+  expect(w.find('.casualty-summary .hourly').exists()).toBe(false)
   replies[path] = { ...first, updating: true }
   await vi.advanceTimersByTimeAsync(nextRefreshAt - Date.now() + 250)
   replies[path] = { ...first, capturedAt: new Date(nextRefreshAt).toISOString(),
     regions: { DeadLandsHex: { ...first.regions.DeadLandsHex, casualtiesLastUpdated: nextRefreshAt, casualtyRate: { since: at, at: nextRefreshAt, wardens: 15, colonials: 4 } } } }
   await vi.advanceTimersByTimeAsync(3000)
-  expect(w.get('.casualty-summary .hourly').text()).toBe('15 + 4 = 19/h')
+  expect(w.get('.casualty-summary .hourly').text()).toBe('15/h 4/h')
   expect(w.text()).toContain('War API average · 1/53')
   expect(w.text()).not.toContain('FoxholeStats reports')
   vi.setSystemTime(nextRefreshAt + 3_600_001)

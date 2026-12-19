@@ -1,0 +1,21 @@
+Foxhole map images © Siege Camp (Clapfoot).
+Creative Commons Attribution-NonCommercial 4.0 International
+https://creativecommons.org/licenses/by-nc/4.0/
+https://github.com/clapfoot/warapi/blob/master/LICENSE.md
+Native War API textures resized to 640×555 and converted to WebP.
+These period API releases may differ from individual client builds.
+
+0.41: able-67, able-68, able-69, able-70
+https://github.com/clapfoot/warapi/tree/b754e793789924551d90bdc066e5460bc078f5de/Images/Maps
+0.46: able-83, able-84, able-85, baker-23, baker-24
+https://github.com/clapfoot/warapi/tree/5a48af7128e398f28b0e5596cce8c366f313220b/Images/Maps
+1.53: able-105, able-106, able-107
+https://github.com/clapfoot/warapi/tree/8f0496ca8d66e87e79e84a6ceb91f9cebee01a65/Images/Maps
+1.59: able-119, able-120, able-121, able-122, charlie-9, charlie-10, charlie-11
+https://github.com/clapfoot/warapi/tree/13cd5f02846d1cfc0edf4f369c98938209cd5d75/Images/Maps
+1.61 / 1.62: able-126, able-127, able-128, able-129, able-130, able-131, charlie-14, charlie-15, charlie-16, charlie-17, charlie-18, charlie-19, charlie-20
+https://github.com/clapfoot/warapi/tree/43e39cba7e5288bd511d2cbc698c82c0411288eb/Images/Maps
+1.63: able-132, able-133, able-134, charlie-21, charlie-22
+https://github.com/clapfoot/warapi/tree/883362928f487000cca5c7df36bcfb43693b4a31/Images/Maps
+1.64 / 1.67: able-135, able-136, able-141, able-142
+https://github.com/clapfoot/warapi/tree/f13e3bf28c105842e4890363b1196cd1e5569c2f/Images/Maps

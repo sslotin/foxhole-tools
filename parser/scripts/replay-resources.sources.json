@@ -1,0 +1,285 @@
+{
+  "able-119": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20241201014947.html",
+    "sha256": "7a3845180862ce39b5c8a19158df539c515dd14807b0f499a4abfada18c8491a",
+    "url": "https://web.archive.org/web/20241201014947/https://foxholestats.com/",
+    "capturedAt": "2024-12-01T01:49:00Z",
+    "day": 294
+  },
+  "able-120": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250112204343.html",
+    "sha256": "879ba281fb39b06406599704b075c77be2c4591e3d0aaacd7c3fd96d52afc28b",
+    "url": "https://web.archive.org/web/20250112204343/https://foxholestats.com/",
+    "capturedAt": "2025-01-12T20:43:01Z",
+    "day": 482
+  },
+  "able-121": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250125191738.html",
+    "sha256": "7682144224a6eabc70f17c025fc2cf57003e8cfe8867b45a60c2eb018cdf369d",
+    "url": "https://web.archive.org/web/20250125191738/https://foxholestats.com/",
+    "capturedAt": "2025-01-25T19:17:01Z",
+    "day": 145
+  },
+  "able-122": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250301062318.html",
+    "sha256": "a3d2b6b26171a5617bc8c822a4cd771400b85ca9f7f5c85311f0ee2ef2bd2b8c",
+    "url": "https://web.archive.org/web/20250301062318/https://foxholestats.com/",
+    "capturedAt": "2025-03-01T06:23:01Z",
+    "day": 420
+  },
+  "able-123": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250401014729.html",
+    "sha256": "4c50f945e7a376886239318c2f060ea0d0a7c2b2a7b1ad9f325037df53af4f54",
+    "url": "https://web.archive.org/web/20250401014729/https://foxholestats.com/",
+    "capturedAt": "2025-04-01T01:47:01Z",
+    "day": 104
+  },
+  "able-124": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250501122925.html",
+    "sha256": "13a1595520f8b62ba6891eae30813df2b2c9c18220170829e59bd220aae316e0",
+    "url": "https://web.archive.org/web/20250501122925/https://foxholestats.com/",
+    "capturedAt": "2025-05-01T12:29:01Z",
+    "day": 523
+  },
+  "able-125": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250601010830.html",
+    "sha256": "301fae248cb033426e239b0b5408b80fd4449a59a920fc045f3896b62b3fdc2f",
+    "url": "https://web.archive.org/web/20250601010830/https://foxholestats.com/",
+    "capturedAt": "2025-06-01T01:08:01Z",
+    "day": 296
+  },
+  "able-126": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250701002127.html",
+    "sha256": "77c8577999802a11c6602015cf812afddc64069522c9be90701b4df9b166ca8d",
+    "url": "https://web.archive.org/web/20250701002127/https://foxholestats.com/",
+    "capturedAt": "2025-07-01T00:21:01Z",
+    "day": 294
+  },
+  "able-127": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20250901045701.html",
+    "sha256": "ff33eced5f241cf6e212e013a2a0a21ae1fd2afe595e991d7e95d8c43fcef458",
+    "url": "https://web.archive.org/web/20250901045701/https://foxholestats.com/",
+    "capturedAt": "2025-09-01T04:56:02Z",
+    "day": 83
+  },
+  "able-128": {
+    "format": "svg",
+    "file": "tmp/replay-openings/Able-wc128-start-with-resources.svg",
+    "sha256": "8d8ed0b925b72af5626430ef0103189b3d68349bef12d450af1206a19293b9d7",
+    "url": "https://foxhole.wiki.gg/images/Able-wc128-start-with-resources.svg?58f3ae",
+    "publishedAt": "2025-10-14T22:49:38Z"
+  },
+  "able-129": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20251204115128.html",
+    "sha256": "f32e740adb66ac3dc602f3de2bb498f247f5459c6365bcd37f2c71e2298c1856",
+    "url": "https://web.archive.org/web/20251204115128/https://foxholestats.com/",
+    "capturedAt": "2025-12-04T11:51:01Z",
+    "day": 305
+  },
+  "able-130": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20251217041531.html",
+    "sha256": "9b68e8465125c1f95f916d3d133e6537704b1f3c7344418c9c0dc80a162b33f8",
+    "url": "https://web.archive.org/web/20251217041531/https://foxholestats.com/",
+    "capturedAt": "2025-12-17T04:15:01Z",
+    "day": 58
+  },
+  "able-131": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20260118030606.html",
+    "sha256": "7aea4972a0de48b4ae07680df764c0cb719c043e50a25445a16255052a5e4430",
+    "url": "https://web.archive.org/web/20260118030606/https://foxholestats.com/",
+    "capturedAt": "2026-01-18T03:05:01Z",
+    "day": 201
+  },
+  "able-132": {
+    "format": "svg",
+    "file": "tmp/replay-openings/Able-wc132-start-with-resources.svg",
+    "sha256": "6549c13c0fc68435b5287075623dd83c5dd0f4993a0786d0183d0aeed131385b",
+    "url": "https://foxhole.wiki.gg/images/Able-wc132-start-with-resources.svg?1bf677",
+    "publishedAt": "2026-03-24T20:26:59Z"
+  },
+  "able-133": {
+    "format": "svg",
+    "file": "tmp/replay-openings/Able-wc133-start-with-resources.svg",
+    "sha256": "708598ce411ea31e65f5014c93381258bfe054710a03580147f2f45129e022c4",
+    "url": "https://foxhole.wiki.gg/images/Able-wc133-start-with-resources.svg?3f0935",
+    "publishedAt": "2026-03-26T18:06:12Z"
+  },
+  "able-134": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20260521040200.html",
+    "sha256": "d3c4f8df49d7b73062e3c3ee881316c37ecccbd0d412ae5d90b55a51c3414955",
+    "url": "https://web.archive.org/web/20260521040200/https://foxholestats.com/",
+    "capturedAt": "2026-05-21T04:01:01Z",
+    "day": 539
+  },
+  "able-135": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20260617131157.html",
+    "sha256": "4de0aa06d6b2149d5a52c203b072b658affe6d6a4c74cae75c8ec10a608e330c",
+    "url": "https://web.archive.org/web/20260617131157/https://foxholestats.com/",
+    "capturedAt": "2026-06-17T13:11:01Z",
+    "day": 524
+  },
+  "able-136": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20260626083747.html",
+    "sha256": "0895054c9ac5c4b6660d701abba09d392d2a23bc3ad8318a59d179783396dafa",
+    "url": "https://web.archive.org/web/20260626083747/https://foxholestats.com/",
+    "capturedAt": "2026-06-26T08:37:01Z",
+    "day": 15
+  },
+  "able-137": {
+    "format": "grid",
+    "file": "tmp/war-independent/more/20260716142335.html",
+    "sha256": "4c22864ab50b3a0889f93fb5f37fbdc8d8a73015654d9db2f2fb5f89d46f433c",
+    "url": "https://web.archive.org/web/20260716142335/https://foxholestats.com/",
+    "capturedAt": "2026-07-16T14:23:01Z",
+    "day": 213
+  },
+  "able-138": {
+    "format": "states",
+    "file": "tmp/war-independent/more/20260816155315.html",
+    "sha256": "8b1f13b51c7b339ba12522e4b289afcc4b85c3e72c79d32363e8ed3a6ef5596a",
+    "url": "https://web.archive.org/web/20260816155315/https://foxholestats.com/",
+    "capturedAt": "2026-08-16T15:53:01Z",
+    "day": 119
+  },
+  "able-139": {
+    "format": "states",
+    "file": "tmp/foxholestats/999_full.html",
+    "sha256": "4b85faacefd395ae88dc18f124f0a5527977a59df2af616ba890635dc9401a23",
+    "capturedAt": "2026-08-19T18:50:01Z",
+    "day": 26
+  },
+  "able-140": {
+    "format": "states",
+    "file": "tmp/war-independent/more/20260915234422.html",
+    "sha256": "861376775fa7831e3e63601a36a0ceefaf91b3152906954f80ad132eecc32a15",
+    "url": "https://web.archive.org/web/20260915234422/https://foxholestats.com/",
+    "capturedAt": "2026-09-15T23:44:02Z",
+    "day": 511
+  },
+  "able-141": {
+    "format": "svg",
+    "file": "tmp/replay-openings/Able-wc141-start-with-resources.svg",
+    "sha256": "855a5565dae4cb1f59bfd6cf7b873299ba824fbd160c539616c8938da587d76f",
+    "url": "https://foxhole.wiki.gg/images/Able-wc141-start-with-resources.svg?89dded",
+    "publishedAt": "2026-10-01T17:01:05Z"
+  },
+  "able-142": {
+    "format": "snapshot",
+    "file": "public/map/snapshot.json",
+    "sha256": "64549cbaebb82092a5d43919eab4dba9a65c3c3a399d1325d8d1d53de7568c21",
+    "capturedAt": "2026-11-15T17:32:02Z",
+    "archiveSha256": "9fe98e4875dcd2249e78f825c4fd8879ec8dd44920b2cafa8ebc790011ab7361"
+  },
+  "able-143": {
+    "format": "official",
+    "file": "tmp/war-independent/resources/able-143-20261211.json",
+    "sha256": "c635b7f675c46a4ce531879a53dc3021a8a935a57b74f824c262a641aff82032",
+    "capturedAt": "2026-12-11T20:32:12.199Z",
+    "warId": "b5dc2157-a68f-4663-b7d8-568db62aec38"
+  },
+  "baker-3": {
+    "format": "grid",
+    "file": "tmp/wc142-outcome/shards/way-20210418211802.html",
+    "sha256": "900cf34bf6cdb752cf6512c42620a68ac4a8cfa5bc5ad867bddd4c6788122312",
+    "url": "https://web.archive.org/web/20210418211802id_/https://shard2.foxholestats.com/",
+    "capturedAt": "2021-04-18T21:18:02Z",
+    "day": 150,
+    "archiveTime": true
+  },
+  "baker-20": {
+    "format": "grid",
+    "file": "tmp/wc142-outcome/shards/way-20210802181214.html",
+    "sha256": "cd7ec082a02ac50d38d430445c7c8510bbd47a069057a5c9ef21bcffb35b1c29",
+    "url": "https://web.archive.org/web/20210802181214id_/https://shard2.foxholestats.com/",
+    "capturedAt": "2021-08-02T18:12:14Z",
+    "day": 173,
+    "archiveTime": true
+  },
+  "baker-23": {
+    "format": "grid",
+    "file": "tmp/wc142-outcome/shards/way-20210924095343.html",
+    "sha256": "dd43ac62ea2527c309e599d4871f0b5fc77fec73977c7caebdbd0cdf20f92043",
+    "url": "https://web.archive.org/web/20210924095343id_/https://shard2.foxholestats.com/",
+    "capturedAt": "2021-09-24T09:53:01Z",
+    "day": 42
+  },
+  "baker-24": {
+    "format": "grid",
+    "file": "tmp/war-replay-baker/way-capture-24-mid",
+    "sha256": "39ce9008f2c596c287c68c26c6193e70cdee54a11bed6cb1c7aa93abaeb7a384",
+    "url": "https://web.archive.org/web/20211103140343id_/https://shard2.foxholestats.com/",
+    "capturedAt": "2021-11-03T14:03:01Z",
+    "day": 312
+  },
+  "baker-26": {
+    "format": "grid",
+    "file": "tmp/war-replay-baker/way-capture-26-start",
+    "sha256": "d79eb833f1d0f1d5b168aa263f8684ea0228dd801138c3beaa172640acf2ed1e",
+    "url": "https://web.archive.org/web/20221004094619id_/https://shard2.foxholestats.com/",
+    "capturedAt": "2022-10-04T09:46:01Z",
+    "day": 137
+  },
+  "charlie-3": {
+    "format": "grid",
+    "file": "tmp/wc142-outcome/shards/way-20221212123834.html",
+    "sha256": "73d8c3847fb06cfe2a11c2478c030c327aca54836b493272c071cac1a42ef6b3",
+    "url": "https://web.archive.org/web/20221212123834id_/https://shard3.foxholestats.com/",
+    "capturedAt": "2022-12-12T12:38:01Z",
+    "day": 210
+  },
+  "charlie-4": {
+    "format": "grid",
+    "file": "tmp/wc142-outcome/shards/way-20221224163129.html",
+    "sha256": "46abad6a950aaeb92a16aa0491116f3f444fb2e1b68514b9f2f64ebe92c7f5bd",
+    "url": "https://web.archive.org/web/20221224163129id_/https://shard3.foxholestats.com/",
+    "capturedAt": "2022-12-24T16:31:01Z",
+    "day": 263
+  },
+  "charlie-15": {
+    "format": "grid",
+    "file": "tmp/shard-geography/live-charlie-20250811183556",
+    "sha256": "6d27f057313aadce031eecd028019538f0cbf59758b7adae6303f57ee705c3ad",
+    "url": "https://web.archive.org/web/20250811183556id_/https://shard3.foxholestats.com/",
+    "capturedAt": "2025-08-11T18:35:02Z",
+    "day": 1
+  },
+  "charlie-19": {
+    "format": "grid",
+    "file": "tmp/shard-geography/live-charlie-20260120011055",
+    "sha256": "7ca11b12ccdce877735c2a4d2b82c0de470638fcda3c0cd3021f013aa2b0e3ad",
+    "url": "https://web.archive.org/web/20260120011055id_/https://shard3.foxholestats.com/",
+    "capturedAt": "2026-01-20T01:10:01Z",
+    "day": 295
+  },
+  "charlie-20": {
+    "format": "grid",
+    "file": "tmp/shard-geography/live-charlie-20260129053110",
+    "sha256": "254a4aae8daf42fcb2c752cb25a8304d511b6803e3b44c1f2122021b1b2b7713",
+    "url": "https://web.archive.org/web/20260129053110id_/https://shard3.foxholestats.com/?map=GreatMarchHex&days=3",
+    "capturedAt": "2026-01-29T05:31:01Z",
+    "day": 155
+  },
+  "charlie-21": {
+    "format": "grid",
+    "file": "tmp/shard-geography/live-charlie-20260210163403",
+    "sha256": "b2981d4b3fce6d69211ac0d75a8624081be2aa6c09d44bbf21f6995fff79b3ce",
+    "url": "https://web.archive.org/web/20260210163403id_/https://shard3.foxholestats.com/",
+    "capturedAt": "2026-02-10T16:33:01Z",
+    "day": 23
+  }
+}

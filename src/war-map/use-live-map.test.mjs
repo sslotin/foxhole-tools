@@ -26,9 +26,9 @@ it('keeps the previous native rate dated, separate from the latest counters and 
   }
 })
 
-it('retains independently dated supplemental rates across direct polls without refreshing their age', () => {
-  const report = { source:'FoxholeStats', at:at-60_000, wardens:0, colonials:28 }
-  const supplemental = { ...seed, regions:current.regions, reportedRates:{ A:report } }
+it('retains independently dated native rates across direct polls without refreshing their age', () => {
+  const report = { source:'War API', since:at-1_860_000, at:at-60_000, wardens:0, colonials:28 }
+  const supplemental = { ...seed, regions:current.regions, recentRates:{ A:report } }
   const first = warmRates(current, supplemental)
   expect(captureRate(first,'A')).toEqual(report)
   const later = ms => ({ ...current, capturedAt:new Date(at+ms).toISOString() })

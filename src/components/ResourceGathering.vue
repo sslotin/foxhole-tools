@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 // Pass the generated resource-fields.json, the material catalog and the selected catalog code.
-// This panel renders only codes indexed under byCode; it never adds field/node search entries.
+// Field articles show their own primary node; material articles use the reverse index.
 const props = defineProps({
   resourceFields: { type: Object, required: true },
   metadata: { type: Object, required: true },
@@ -33,8 +33,13 @@ const roleLabels = {
   secondaryPickup: 'Secondary pickup candidate',
   nextTierCandidate: 'Next-tier node candidate',
 }
-const index = computed(() => Object.hasOwn(props.resourceFields.byCode ?? {}, props.codeName)
-  ? props.resourceFields.byCode[props.codeName] : undefined)
+const index = computed(() => {
+  const code = props.codeName
+  if (Object.hasOwn(props.resourceFields.fields, code)) {
+    return { fields: [{ fieldId: code, roles: ['primary'] }], nodeIds: [props.resourceFields.fields[code].primaryNodeId] }
+  }
+  if (Object.hasOwn(props.resourceFields.byCode ?? {}, code)) return props.resourceFields.byCode[code]
+})
 const fields = computed(() => (index.value?.fields ?? []).map(({ fieldId, roles }) => {
   const field = props.resourceFields.fields[fieldId]
   const primary = roles.includes('primary')
@@ -56,7 +61,7 @@ const valueLabel = value => typeof value === 'boolean' ? (value ? 'Yes' : 'No') 
     <p>Static game settings, not live respawn times, drop odds or actual yields. Settings absent from the shipped assets are omitted.</p>
     <div v-for="{ fieldId, field, roles, relevantSettings, picks } in fields" :key="fieldId" class="record">
       <h4>{{ field.displayName }}</h4>
-      <p>{{ roles.map(role => roleLabels[role]).join(' · ') }}</p>
+      <p v-if="codeName !== fieldId">{{ roles.map(role => roleLabels[role]).join(' · ') }}</p>
       <p v-if="field.settings.maxConcurrentNodes === 0 && field.settings.resourcesPerReplenishment === 0">
         This asset has zero configured concurrent nodes and replenishment resources. A linked node does not establish hand-gathering availability.
       </p>

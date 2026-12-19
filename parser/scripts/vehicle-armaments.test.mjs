@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { structureDetails } from './structure-details.mjs'
 import { vehicleArmaments } from './vehicle-armaments.mjs'
 
 const root = 'War/Content/Blueprints/Vehicles'
 const native = name => ({ ObjectName: `Class'${name}'`, ObjectPath: '/Script/War' })
 
-function blueprint(name, { parent, defaults, seats = [], overrides = [] } = {}) {
+function blueprint(name, { parent, defaults, seats = [], overrides = [], seatType = 'VehicleSeatComponent' } = {}) {
   const path = `${root}/${name}`
   const entries = []
   function add(type, Name, Properties, outer = '') {
@@ -17,17 +18,17 @@ function blueprint(name, { parent, defaults, seats = [], overrides = [] } = {}) 
   const generated = entries[0]
   generated.SuperStruct = parent ?? native('Vehicle')
   generated.ClassDefaultObject = add(bp, `Default__${bp}`, defaults)
-  const template = (name, properties) => add('VehicleSeatComponent', `${name}_GEN_VARIABLE`, properties, `${bp}:`)
+  const template = (name, properties) => add(seatType, `${name}_GEN_VARIABLE`, properties, `${bp}:`)
   if (seats.length) {
     const AllNodes = seats.map(([name, guid, properties], i) => add('SCS_Node', `SCS_Node_${i}`, {
-      ComponentClass: native('VehicleSeatComponent'), ComponentTemplate: template(name, properties),
+      ComponentClass: native(seatType), ComponentTemplate: template(name, properties),
       InternalVariableName: name, VariableGuid: guid,
     }, `${bp}:SimpleConstructionScript_0.`))
     generated.Properties.SimpleConstructionScript = add('SimpleConstructionScript', 'SimpleConstructionScript_0', { AllNodes }, `${bp}:`)
   }
   if (overrides.length) {
     const Records = overrides.map(([name, guid, properties]) => ({
-      ComponentClass: native('VehicleSeatComponent'), ComponentTemplate: template(name, properties),
+      ComponentClass: native(seatType), ComponentTemplate: template(name, properties),
       ComponentKey: { OwnerClass: parent, SCSVariableName: name, AssociatedGuid: guid },
     }))
     generated.Properties.InheritableComponentHandler = add('InheritableComponentHandler', 'InheritableComponentHandler', { Records }, `${bp}:`)
@@ -39,6 +40,23 @@ function extract(bp, mountData, ...packages) {
   const resolveRef = ref => packages.find(p => p.path === ref.split('.')[0])?.entries ?? null
   return vehicleArmaments(bp.entries, { resolveRef, mountData })
 }
+
+it('uses only enabled, armed structure seats and their linked mount payloads', () => {
+  const gun = blueprint('Gun', { defaults: { AmmoName: 'Shell', MultiAmmo: { CompatibleAmmoNames: ['Shell', 'Smoke'] } } })
+  const base = blueprint('Battery', { seatType: 'StructureSeatComponent', seats: [
+    ['Gunner', 'a', { MountCodeName: 'Gun', MountComponent: gun.ref }],
+    ['Rotator', 'b', { MountCodeName: 'Rotate', MountComponent: gun.ref }],
+    ['Disabled', 'c', { MountCodeName: 'Gun', MountComponent: gun.ref, bIsEnabled: false }],
+    ['Unlinked', 'd', { MountCodeName: 'Gun' }],
+  ] })
+  const battery = blueprint('BatteryVariant', { parent: base.ref })
+  const resolveRef = path => [base, gun].find(bp => bp.path === path.split('.')[0])?.entries
+  const mountData = { Gun: { MaxAmmo: 1 }, Rotate: { MaxAmmo: 0 } }
+  expect(structureDetails(battery.entries, { resolveRef, mountData, collectProperties: () => ({}) })).toEqual({
+    armaments: [{ kind: 'mount', station: 'Gunner', mountCodeName: 'Gun', ammoCodeNames: ['Shell', 'Smoke'] }],
+  })
+  expect(vehicleArmaments(battery.entries, { resolveRef, mountData })).toEqual({})
+})
 
 describe('vehicleArmaments', () => {
   it('resolves class and component overrides without renumbering or conflating guns', () => {

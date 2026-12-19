@@ -27,8 +27,11 @@ export function defaultProfile(mode, legacy) {
   const list = original.display[mode === 'frontline' ? mode : 'stockpile']
   const order = (mode === 'frontline' ? frontlineOrder : midlineOrder).filter(code => {
     if (list.exclude.includes(code)) return false
+    if (mode !== 'frontline') return true
+    const side = relevantItems[code]?.defaultSide
+    if (side) return side === (original.warden ? 'warden' : 'colonial')
     const item = metadata[code]
-    if (mode === 'frontline' && item?.itemCategory === 'Uniforms' && typeof item.warden === 'boolean') return item.warden === original.warden
+    if (item?.itemCategory === 'Uniforms' && typeof item.warden === 'boolean') return item.warden === original.warden
     return true
   })
   const extras = list.include.filter(code => allowed[mode].has(code) && !order.includes(code))

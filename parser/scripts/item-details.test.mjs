@@ -54,6 +54,23 @@ describe('itemDetails', () => {
     })
   })
 
+  it('links only the named, matching ammo backpack while retaining internal payload stats', () => {
+    const pickup = { ItemComponentClass: { ObjectPath: 'torch' } }
+    const item = { itemType: 'item', itemComponent: { compatibleAmmoCodeName: 'InternalFuel' } }
+    const ammoData = { InternalFuel: { Damage: 5 } }
+    const packages = {
+      torch: { BackpackCodeName: 'Pack' },
+      'War/Content/Blueprints/ItemPickups/BPPackPickup.0': { CodeName: 'Pack', ItemComponentClass: { ObjectPath: 'pack' } },
+      pack: { ProvidedAmmoName: 'InternalFuel' },
+    }
+    const details = () => itemDetails(pickup, { ...context, item, ammoData, resolveRef: path => packages[path] })
+    expect(details()).toEqual({ itemAmmo: ['Pack'], ammoStats: { damage: 5 } })
+    packages.pack.ProvidedAmmoName = 'OtherFuel'
+    expect(details().itemAmmo).toEqual(['InternalFuel'])
+    packages.torch.BackpackCodeName = 'Missing'
+    expect(details().itemAmmo).toEqual(['InternalFuel'])
+  })
+
   it('resolves unique ammo case without guessing damage or penetration for multi-ammo', () => {
     const ammoData = { RpgAmmo: { Damage: 550, ExplosionRadius: 175, DamageType: { ObjectPath: 'damage' } } }
     const item = { itemType: 'item', itemComponent: { compatibleAmmoCodeNames: ['RPGAmmo'] } }

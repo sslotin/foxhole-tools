@@ -52,7 +52,12 @@ const report = ref(null), calculator = ref(null)
 // The lazy workspace can have a loading component ref before it exposes its selection.
 const canShare = computed(() => isReport.value ? !!report.value?.selectedIds?.length
   : activePage.value === 'calc' && route.value.page !== 'share' && !!calculator.value?.hasProducts)
-const history = shallowRef(readHistory(storage)), ephemeral = shallowRef([])
+// Decoding up to 80 saved inventories is unnecessary on map, catalog and
+// calculator visits. A paste already gives us an up-to-date history.
+const history = shallowRef(null), ephemeral = shallowRef([])
+watch(isReport, active => {
+  if (active && !history.value) history.value = readHistory(storage)
+}, { immediate:true })
 const allScans = computed(() => [...ephemeral.value.map(scan => ({ ...scan, temporary:true })), ...history.value.entries]
   .sort((a, b) => b.savedAt - a.savedAt))
 const scans = computed(() => allScans.value.filter(s => s.report.isStockpile === (activePage.value === 'midline')))
@@ -313,7 +318,9 @@ function onPaste(event) {
   if (looksLikeScan(text)) { event.preventDefault(); return openExport({ text }) }
 }
 function onStorage(event) {
-  if (event.key === HISTORY_KEY || event.key === null) history.value = readHistory(storage)
+  if (event.key !== HISTORY_KEY && event.key !== null) return
+  // Invalidate off-page history rather than decoding every other tab's paste.
+  history.value = isReport.value || batch.value ? readHistory(storage) : null
 }
 const handlers = { paste: onPaste, dragover: ignoreFiles, drop: ignoreFiles }
 onMounted(async () => {
@@ -380,6 +387,7 @@ onBeforeUnmount(() => {
     <p>Access management, notifications, specialized statistics and other features that require persistent tracking are omitted by design. For group coordination, I recommend using share links and standard Discord features, or writing a simple bot that suits your specific needs.</p>
     <p>The app has been significantly updated on December 15, 2026. Expect some bugs.</p>
     <p>All feedback is welcome via Discord DMs: <a href="https://discord.com/users/___s6">___s6</a></p>
+    <p>Historical map images © Siege Camp (Clapfoot), <a href="https://github.com/clapfoot/warapi">War API</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="/replay/terrain/credits.txt">Resized and converted to WebP.</a></p>
     <h1>Privacy</h1>
     <p>Your settings and stockpile data are stored locally in the browser. Shared links never expire; anyone with a link can view its contents.</p>
     <p>The app sends page visits and valid stockpile CSVs to the analytics server, along with a random browser-generated user ID. This data is retained privately to improve the tools and never shared with anyone.</p>

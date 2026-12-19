@@ -15,9 +15,9 @@ const sourceStockpile = inject('sourceStockpile');
 const targetStockpile = inject('targetStockpile');
 const settings = inject('settings');
 const shoppingList = inject('shoppingList');
-const targets = inject('targets');
+const crateTarget = inject('crateTarget');
 
-const target = computed(() => targets.value[props.name]);
+const target = computed(() => crateTarget(name));
 
 if (!props.editing) shoppingList[name] ??= 0;
 const planned = computed(() => shoppingList[name] ?? 0);
@@ -73,7 +73,7 @@ function resourceCount(crates) {
       title="+1 · Ctrl: +10 · Shift: all from source" @click="processChange($event, 1)">&gt;</button>
 
     <CrateCount :total='targetTotal' :target='target' :needed='0' class='target-count' :resources="resourceCount(targetTotal)">
-      <slot name="target" />
+      <slot name="target" :target="target" />
     </CrateCount>
   </div>
 </template>

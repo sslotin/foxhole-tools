@@ -18,8 +18,8 @@ describe('wiki-style detail pages', () => {
   it('routes every formatted row exactly once and only shows populated sections', () => {
     for (const [code,v] of Object.entries(metadata)) {
       const rows = [...formatEntry(code,v).rows, ...articleRows(v)]
-      const { sections, technical } = detailLayout(v,type(code),rows)
-      const shown = [...sections.flatMap(s=>s.rows), ...technical]
+      const { sections } = detailLayout(v,type(code),rows)
+      const shown = sections.flatMap(s=>s.rows)
       expect(shown.length,code).toBe(rows.length)
       expect(new Set(shown).size,code).toBe(rows.length)
       expect(sections.every(s=>s.rows.length && s.title),code).toBe(true)
@@ -32,13 +32,19 @@ describe('wiki-style detail pages', () => {
     expect(uses.get('Cloth').find(x=>x.label==='Factory production').items.some(x=>x.code==='RifleW')).toBe(true)
     expect(uses.get('AircraftPartLargeEngineW').some(x=>x.label==='Fitted to aircraft')).toBe(true)
   })
-  it('puts core vehicle sections first, and folds the hit model and source JSON', async () => {
+  it('puts core vehicle sections first and folds the hit model at the end', async () => {
     const w=mount(ItemDetail,{props:{codeName:'BattleTankATC'},global:{stubs:{ProductionBox:true}}})
     const ids=w.findAll('section[data-section]').map(s=>s.attributes('data-section'))
     expect(ids.slice(0,5)).toEqual(['information','crew','armament','inventory','mobility'])
     expect(w.get('[data-section=armament]').text()).toContain('6 s external reload')
     expect(w.get('details[data-section=resistances]').element.open).toBe(false)
-    expect(w.find('.raw pre').exists()).toBe(false)
+    expect(w.findAll('nav a').at(-1).attributes('href')).toMatch(/-resistances$/)
+    for (const codeName of ['BattleTankATC','FacilityPipe','WallSplineT']) {
+      await w.setProps({codeName,design:'technical'})
+      expect(w.get('.article-sections > :last-child [data-section=resistances]').exists()).toBe(true)
+      expect(w.find('pre').exists()).toBe(false)
+      expect(w.text()).not.toContain('Raw metadata')
+    }
     await w.setProps({codeName:'RifleAmmo'})
     expect(w.find('[data-section=crew]').exists()).toBe(false)
     await w.get('[data-section=usage] a[href="/data/RifleW"]').trigger('click')
