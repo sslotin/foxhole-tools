@@ -10,6 +10,7 @@ PINS = json.loads(resources.PINS.read_text())
 INDEX = json.loads((resources.OUTPUT / 'manifest.json').read_text())
 RESOURCE = {20, 21, 23, 32, 38, 40, 61, 62, 75}
 INDUSTRY = {12, 17, 18, 19, 34, 39, 51, 89}
+WORLD_SITES = {11, 27, 28, 33, 35, 52, 53, 84, 88, 97}
 
 
 def sidecar(war):
@@ -51,10 +52,12 @@ class HistoricalResources(unittest.TestCase):
                     self.assertEqual(len(points), len(set(map(tuple, points))))
                     for x, y, icon in points:
                         self.assertTrue(0 <= x <= 1 and 0 <= y <= 1)
-                        self.assertIn(icon, RESOURCE | INDUSTRY)
+                        self.assertIn(icon, RESOURCE | INDUSTRY | WORLD_SITES)
                         icons.append(icon)
                 self.assertEqual(sum(i in RESOURCE for i in icons), row['resources'])
                 self.assertEqual(sum(i in INDUSTRY for i in icons), row['industry'])
+                self.assertGreater(row['worldSites'], 0)
+                self.assertEqual(sum(i in WORLD_SITES for i in icons), row['worldSites'])
 
     def test_distinct_war_locations_and_known_totals(self):
         for war, counts in {'able-128': (754, 308), 'able-139': (959, 406), 'able-142': (954, 406),
@@ -62,6 +65,8 @@ class HistoricalResources(unittest.TestCase):
                             'charlie-19': (392, 145), 'charlie-21': (958, 425)}.items():
             row = INDEX['wars'][war]
             self.assertEqual((row['resources'], row['industry']), counts)
+        for war, count in {'able-128': 634, 'able-142': 818, 'able-143': 809}.items():
+            self.assertEqual(INDEX['wars'][war]['worldSites'], count, war)
         self.assertIn([0.479472, 0.143581, 21], sidecar('able-128')['regions']['TheFingersHex'])
         for n, icon in [(142, 20), (143, 21)]:
             self.assertIn([0.22280613, 0.43052363, icon], sidecar(f'able-{n}')['regions']['AcrithiaHex'])

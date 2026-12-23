@@ -6,7 +6,7 @@ import RandomTip from '../tips/RandomTip.vue'
 import ReplayGraphs from './ReplayGraphs.vue'
 import MapTimeline from './MapTimeline.vue'
 import RecentEvents from './RecentEvents.vue'
-import { eventKey, liveSignals, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { eventKey, liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 import { liveSites } from './live-sites.mjs'
 import { replaySites } from './openings.mjs'
 import { geographyFile, geographyFor, locateSites, replayAtlas } from './geography.mjs'
@@ -16,6 +16,7 @@ import { baseControl, captureAges } from './capture-ages.mjs'
 import { nativeHistory, withNativeRows } from './native-history.mjs'
 import { useOpening } from './use-opening.mjs'
 import { useHistoricalLayers } from './historical-layers.mjs'
+import MapFrame from './MapFrame.vue'
 import { useReplayFile, useReplayManifest } from './use-replay-file.mjs'
 import { createMapCamera, mapCameraKey } from '../war-map/use-map-camera.mjs'
 import { matchSubregion, nativeSiteIndex } from '../war-map/subregions.mjs'
@@ -62,7 +63,7 @@ const matching = computed(() => !!captureId.value && warId.value === captureId.v
 const samples = shallowRef([])
 watch(snapshot, map => { samples.value = nativeHistory(samples.value, map) })
 const points = computed(() => matching.value ? samples.value : [])
-const { extra, feed, hexFeed, native, frozenOverview, frozenRegion, recovery, feedError, retryFeed } = useWarHistory(json, {
+const { extra, feed, hexFeed, native, conquest, frozenOverview, frozenRegion, recovery, feedError, retryFeed } = useWarHistory(json, {
   snapshot, capture, warId, matching, index, atlas, hex, rewind:() => !recorded.value && !atCapture.value,
 })
 const choices = computed(() => {
@@ -190,8 +191,16 @@ const eventLog = computed(() => siteEvents(combinedSites.value, feed.value?.stor
 // evidence of losses, not map positions, so never extend the timeline for them.
 const eventStart = computed(() => points.value.length && !selected.value?.file
   ? Math.ceil(points.value[0].map.anchorMs / 1000) : start.value)
+const losses = computed(() => {
+  // Between minute checkpoints the sparse poll log can already contain a
+  // loss or a rebuild that isn't in the last full frame. Never look ahead.
+  if (recorded.value && Date.parse(recorded.value.capturedAt) < cursor.value * 1000) {
+    return pendingLosses(mapAt(combinedSites.value, cursor.value))
+  }
+  return pendingLosses(observations.value, ages.value)
+})
 const recent = computed(() => recentEvents(eventLog.value, civil.value, towns.value,
-  (mapAtlas.value ?? atlas.value)?.regions ?? [], cursor.value, hex.value, eventStart.value))
+  (mapAtlas.value ?? atlas.value)?.regions ?? [], cursor.value, hex.value, eventStart.value, losses.value))
 const hoveredEvent = ref(null)
 const eventHighlight = computed(() => hoveredEvent.value && recent.value.find(e => eventKey(e) === hoveredEvent.value))
 watch([warId, hex], () => { hoveredEvent.value = null })
@@ -214,13 +223,20 @@ const ages = computed(() => {
 })
 const openingSites = computed(() => opening.value?.at == null || opening.value.at <= cursor.value ? opening.value?.sites : undefined)
 const anchors = computed(() => modern.value ? nativeSiteIndex : Map.groupBy(openingSites.value ?? [], s => s.region))
-const historicalWar = computed(() => !atCapture.value && !recorded.value ? selected.value?.id : null)
-const layers = useHistoricalLayers(json,historicalWar,mapAtlas)
+// Start on first rewind, but don't cancel an in-flight layout when the
+// slider briefly crosses a full native frame of the same war.
+const historicalWar = computed(previous => {
+  const id = selected.value?.id
+  return previous === id || (!atCapture.value && !recorded.value) ? id : null
+})
+const layers = useHistoricalLayers(json, historicalWar, mapAtlas, {
+  snapshot:computed(() => matching.value && modern.value ? snapshot.value : null), conquest, native, cursor,
+})
 const historyMap = computed(() => {
   if (atCapture.value || recorded.value || !mapAtlas.value?.regions.length || cursor.value == null) return
   return { atlas:mapAtlas.value, observations:observations.value, anchors:anchors.value, openingSites:openingSites.value,
     useNativeSeeds:!!modern.value, cursor:cursor.value, warNumber:selected.value.war, shard:selected.value.shard,
-    terrain:layers.terrain.value, positions:layers.positions.value,
+    terrain:layers.terrain.value, positions:layers.positions.value, statusFor:layers.statusFor,
     hasRegional:!!regional.value?.[warId.value] || !!frozenOverview.value || !!native.value,
     casualties:recovery.value && cursor.value >= recovery.value.first && cursor.value <= recovery.value.last ? null
       : selected.value?.rewind ? liveCasualtySnapshot(frozenOverview.value, cursor.value, native.value?.graphs) : casualtySnapshot(overview.value, cursor.value) }
@@ -322,16 +338,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="war-replay" aria-label="War map">
-    <div class="replay-board">
-      <div class="map-slot">
+  <!-- Keep the grid mounted on the first rewind: changing the range's
+       containing layout during a drag cancels pointer capture in Chromium. -->
+  <MapFrame :live="(!requested || matching) && !snapshot?.historical">
+      <template #default>
         <div v-show="useCanvas" class="present-map">
           <WarMap v-if="atlasRequest" :embedded="props.embedded" :provided-atlas="atlas ?? atlasRequest" :event-highlight="eventHighlight" :faction="props.faction" :visible="useCanvas" :recorded="recorded" :ages="ages" :history="modern ? historyMap : undefined"
             :vehicle-target="vehicleTarget" rdz managed unified minimal @capture="capture = $event" />
         </div>
         <template v-if="!useCanvas">
           <ReplayMap v-if="historyMap" :key="warId" :event-highlight="eventHighlight" :atlas="historyMap.atlas" :observations="historyMap.observations"
-            :terrain="historyMap.terrain" :positions="historyMap.positions" :anchors="historyMap.anchors" :cursor="cursor" :opening-sites="openingSites"
+            :terrain="historyMap.terrain" :positions="historyMap.positions" :status-for="historyMap.statusFor" :anchors="historyMap.anchors" :cursor="cursor" :opening-sites="openingSites"
             :has-regional="historyMap.hasRegional" :casualties="historyMap.casualties" rdz minimal />
           <div v-else class="empty-map" role="status">
             <p v-if="indexError">War list unavailable. <button @click="retryIndex">Retry</button></p>
@@ -358,13 +375,14 @@ onBeforeUnmount(() => {
               <dt>esc</dt><dd>reset</dd>
             </dl>
           </details>
-          <RandomTip v-show="showNotes" class="map-note" />
+          <RandomTip v-show="showNotes || !atlas" class="map-note" :style="!atlas && { visibility:'hidden' }" />
         </template>
-      </div>
-      <aside class="replay-side">
+      </template>
+      <template #side>
         <header class="filters">
           <div class="war-choices">
             <select aria-label="shard" :value="shard" @change="chooseShard($event.target.value)">
+              <option v-if="!index" disabled value="able">Able</option>
               <option v-for="s in index?.shards" :key="s.id" :value="s.id">{{ s.name }}</option>
             </select>
             <select aria-label="war" :value="warId" @change="chooseWar($event.target.value)">
@@ -380,25 +398,18 @@ onBeforeUnmount(() => {
           <div ref="vehicleTarget" class="vehicle-target"></div>
         </header>
         <small v-if="matching && atCapture && snapshot.historical" role="status">Live unavailable · showing historical snapshot</small>
-        <MapTimeline :recent-only="!data && !!points.length" :war-start="warStart" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
+        <MapTimeline :key="warId" :recent-only="!data && !!points.length" :war-start="warStart" :start="start" :end="end" :cursor="cursor" :from="graphFrom" :capture="matching ? capture?.at : undefined" :updated="matching && atCapture && !snapshot.historical" :tech="tech ?? undefined"
           :playing="playing" @playback="togglePlayback" @stop="stopPlayback" @seek="seek" @keys="sliderKeys" @from="setFrom" @from-keys="sliderKeys($event, true)" />
         <RecentEvents :key="`${warId}:${hex}`" :events="recent" :cursor="cursor" @hover="hoveredEvent = $event" />
         <ReplayGraphs paired :war-start="warStart" :recovery="recovery" :from="graphFrom" :victory="victory" :graph="graph" :overview="overview" :count="graphCount" :start="graphStart" :end="graphEnd"
           :references="references" :reference-start="world[0]?.[0] ?? (points.length ? Math.ceil(snapshot.anchorMs / 1000) : graph[0]?.[0])" :cursor="graphTime" :direct-rates="!!hex || !!feed || !!points.length" :native="!!points.length || !!native"
           :inspect-only="end == null" @seek="seek" />
-      </aside>
-    </div>
-  </section>
+      </template>
+  </MapFrame>
 </template>
 
 <style scoped>
-.war-replay{container:replay-view / inline-size;min-width:0;color:#e8eef0;color-scheme:dark;font:inherit}
-.replay-board{--map-height:calc(100dvh - var(--bar-height, 3rem));display:grid;min-width:0;align-items:start}
-.replay-board>*,.replay-side>*{min-width:0}
-.map-slot{container:map-pane / inline-size;position:relative}
-.map-slot :deep(:is(.canvas,.replay-map)){border:0;border-radius:0}
 /* Only the controls intercept input; the map stays usable under both notes. */
-.map-note{box-sizing:border-box;padding:8px 12px 11px;background:rgb(34 34 34 / 85%);border-radius:5px;color:#ccc;font-size:14px;line-height:1.5;pointer-events:none}
 .map-help{position:absolute;top:8px;right:8px;max-width:calc(100% - 16px)}
 .map-help summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;pointer-events:auto;font-weight:600;color:#ddd;min-height:27px}
 .map-help summary::after{content:'▾';color:#aaa}
@@ -412,21 +423,14 @@ onBeforeUnmount(() => {
 }
 .map-help dt{text-align:right;color:#aaa}
 .map-help dd{text-align:left;margin:0}
-.map-slot:has(:deep(.place-search:focus-within)) .map-help{display:none}
+:deep(.map-slot:has(.place-search:focus-within) .map-help){display:none}
 @media (pointer:coarse){.map-help summary{min-height:42px}}
-@container replay-view (width < 676px){.map-note{padding-block:0 5px}}
 @media (max-height:640px){.map-help[open]{max-height:calc(var(--map-height) - 16px);overflow:auto;pointer-events:auto}}
 .empty-map{display:grid;place-items:center;box-sizing:border-box;height:var(--map-height);padding:1rem;text-align:center}
 .empty-map button{font:inherit;color:inherit;background:#25343e;border:1px solid #536674;cursor:pointer}
-.replay-side{display:flex;flex-direction:column;gap:.55rem;box-sizing:border-box;padding:.65rem 6px 6px}
-.replay-side>*{flex-shrink:0}
-.replay-side :deep(.graphs){flex:1 0 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
-@container replay-view (min-width:1000px){
-  .replay-board{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-  .replay-side{height:var(--map-height);overflow:auto;overscroll-behavior:contain}
-}
 .filters{container:map-filters / inline-size;display:flex;align-items:center;gap:.4rem;font-size:.9rem;min-width:0}
 .war-choices{display:flex;align-items:center;column-gap:.4rem;min-width:0}
+.war-choices select:nth-child(2){min-width:calc(5.7ch + 20px)}
 .war-choices select:last-child{max-width:10rem;text-overflow:ellipsis}
 .filters select{font:inherit;border:0;background:transparent;color:#aaa;padding:.25rem 0;min-width:0;field-sizing:content;cursor:pointer}
 .filters option{color:#ddd;background:#222}
@@ -437,11 +441,6 @@ onBeforeUnmount(() => {
   .war-choices select:last-child{grid-column:1/-1;max-width:100%;justify-self:start}
   .war-choices select{max-width:100%}
 }
+@container replay-view (width < 1000px){.filters select{min-height:40px}}
 @media (pointer:coarse){.filters select{min-height:42px}}
-@container replay-view (width < 1000px){
-  .replay-board{display:flex;flex-direction:column;align-items:stretch;--map-height:clamp(11.5rem,min(90cqw,100svh - 20rem),51svh)}
-  @media (max-height:34rem) and (orientation:landscape){.replay-board{--map-height:65svh}}
-  .filters select{min-height:40px}
-  .replay-side{min-height:calc(100svh - var(--bar-height,3rem) - var(--map-height))}
-}
 </style>

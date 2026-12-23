@@ -6,6 +6,7 @@ import { timestamp } from '../war-replay/model.mjs'
 import { metadata } from '../game-data.mjs'
 import { isCrateCounted, matchesFaction } from '../components/items.js'
 import { localStamp } from '../local-time.mjs'
+import { exportTime } from '../components/scan-history.mjs'
 
 const props = defineProps({ mode: String, scans: Array, profile: Object, targetIds: Array, sourceIds: Array, shared: Boolean, focusedId: String, pasteRevision: Number, repeat: Object })
 const emit = defineEmits(['select', 'remove', 'height'])
@@ -131,23 +132,14 @@ function toggleGroup(group, entry, event) {
     if (button.isConnected && document.activeElement === document.body) button.focus()
   })
 }
-function stampOf(scan) {
-  if (scan.exportedAt) {
-    const [day, clock] = scan.exportedAt.split('-')
-    const date = day.replaceAll('.', '-'), time = clock.replaceAll('.', ':')
-    return { date, time, label: `exported ${date} ${time} (timezone unknown)` }
-  }
-  const [date, time] = localStamp(scan.savedAt).split(' ')
-  return { date, time, label: `${scan.temporary ? 'pasted' : 'saved'} ${date} ${time}` }
-}
-// Only borrow the local zone to compare CSV wall times and format their day.
-// Keep the literal CSV clock even during a skipped daylight-saving hour.
 const today = ref('')
 const captures = computed(() => new Map(props.scans.map(scan => {
-  const stamp = stampOf(scan)
-  const at = scan.exportedAt ? Date.parse(`${stamp.date}T${stamp.time}`) : scan.savedAt
-  const date = stamp.date !== today.value ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
-  return [scan.id, { ...stamp, date }]
+  const exported = exportTime(scan.exportedAt)
+  const at = exported ?? scan.savedAt
+  const source = exported != null ? 'exported' : scan.temporary ? 'pasted' : 'saved'
+  const [day, time] = localStamp(at).split(' ')
+  const date = day !== today.value ? timestamp(Math.floor(at / 1000)).replace(/ \d\d:\d\d:\d\d$/, '') : ''
+  return [scan.id, { time, date, label:`${source} ${day} ${time}` }]
 })))
 watch(groups, (currentGroups, _, cleanup) => {
   const keys = new Set(currentGroups.map(group => group.key))

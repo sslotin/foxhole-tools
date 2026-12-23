@@ -3,7 +3,7 @@ import { getStore } from '@netlify/blobs'
 import history from '../netlify/functions/history.mjs'
 import sample from '../netlify/functions/sample-casualties.mjs'
 import { base } from '../src/war-map/war-api.mjs'
-import { DAY_MS, decodeDay, encodeDay } from '../src/war-map/history-codec.mjs'
+import { DAY_MS, decodeDay, encodeDay, hasExtendedMarkers } from '../src/war-map/history-codec.mjs'
 
 vi.mock('@netlify/blobs', () => ({ getStore: vi.fn() }))
 
@@ -93,6 +93,75 @@ it('stores public observations by native day, keeps prior wars and never rewrite
   expect(response.headers.get('netlify-vary')).toBe('query')
   expect(response.headers.get('cross-origin-resource-policy')).toBe('same-origin')
   expect(getStore).toHaveBeenCalledWith(expect.objectContaining({ name: 'site-casualties-v1', consistency: 'strong' }))
+})
+
+it('extends a legacy day in place and preserves exact status deltas from the same public poll', async () => {
+  const icons = [11, 27, 28, 33, 35, 52, 53, 84, 88, 97, 12, 17, 18, 19, 34, 39, 51, 89,
+    20, 21, 23, 32, 38, 40, 61, 62, 75]
+  await sample()
+  const legacy = await (await dayRequest()).json()
+  const items = icons.map((iconType, i) => ({ ...marker, iconType, x: i / 32, flags: i, teamId: i % 2 ? 'NONE' : 'COLONIALS' }))
+  const layer = api['maps/West/dynamic/public']
+  layer.mapItems = [...items, { ...marker, iconType: 91 }, { ...marker, iconType: 92 }]
+  now += 300000
+  await sample()
+  layer.mapItems.reverse()
+  now += 300000
+  await sample()
+  layer.mapItems.pop()
+  layer.mapItems[2] = { ...items.at(-1), teamId: 'WARDENS', flags: 16 }
+  now += 300000
+  await sample()
+  expect(fetch).toHaveBeenCalledTimes(4 * 8)
+  const raw = await (await dayRequest()).json()
+  expect(raw.rows[0]).toEqual(legacy.rows[0])
+  expect(raw.rows[2][2]).toEqual([])
+  const rows = decodeDay(raw)
+  expect(rows.map(row => hasExtendedMarkers(row.markers))).toEqual([false, true, true, true])
+  expect(rows[1].markers.West).toEqual(items.map(m => [m.x, m.y, m.iconType, m.teamId, m.flags]))
+  expect(rows[3].markers.West).toEqual([...rows[1].markers.West.slice(1, -1), [items.at(-1).x, 1, 75, 'WARDENS', 16]])
+  expect(rows[3].markers[hex]).toEqual(markers[hex])
+})
+
+it('falls back across the whole roster, retains base and storage evidence, then resumes full coverage', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const extra = { ...marker, iconType: 35 }
+  api[`maps/${hex}/dynamic/public`].mapItems.push(extra)
+  const west = api['maps/West/dynamic/public']
+  west.mapItems = [{ ...marker, iconType: 33 }]
+  await sample()
+  now += 300000
+  west.mapItems.push(...Array(256).fill(extra))
+  await sample()
+  now += 300000
+  west.mapItems.pop()
+  await sample()
+  const rows = decodeDay(await (await dayRequest()).json())
+  expect(rows.map(row => hasExtendedMarkers(row.markers))).toEqual([true, false, true])
+  expect(rows[1].markers).toEqual({ ...markers, West: [[marker.x, 1, 33, 'WARDENS', 4]] })
+  expect(rows[2].markers.West).toHaveLength(256)
+  expect(rows[2].markers[hex]).toEqual(rows[0].markers[hex])
+})
+
+it('reserves room for counters and legacy markers after repeated full reseeds exhaust the extended budget', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await sample()
+  const day = [...docs.entries()].find(([key]) => key !== 'able' && key !== index)[1]
+  const extra = Array(199).fill([0.3, 0.4, 35, 'NONE', 0])
+  const full = { ...markers, West: extra }
+  const prior = Array.from({ length: 240 }, (_, i) => ({
+    at: start + i * 300000, regions, markers: i % 2 ? null : full,
+  }))
+  day.data = encodeDay({ ...identity, day: 0 }, prior) // 120 × 200 insertions
+  now = start + 240 * 300000
+  api['maps/West/dynamic/public'].mapItems.push({ ...marker, iconType: 35 })
+  api['warReport/West'].wardenCasualties++
+  await sample()
+  const rows = decodeDay(await (await dayRequest()).json())
+  expect(rows).toHaveLength(241)
+  expect(rows.at(-3).markers).toEqual(full)
+  expect(rows.at(-2).markers).toBeNull()
+  expect(rows.at(-1)).toEqual({ at: now, regions: { ...regions, West: [1, 7] }, markers })
 })
 
 it('never repoints a cached war number to a different identity or conquest clock', async () => {

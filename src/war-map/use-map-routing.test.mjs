@@ -354,9 +354,12 @@ it('prices two explicit seaport transfers with the faction default truck, omitti
   expect(barge).toMatchObject({crates:30,runs:2,craneSeconds:0})
   expect(barge.landSeconds).toBeGreaterThan(50)
   expect(ferry.landSeconds).toBe(barge.landSeconds)
-  expect(ferry.sailingSeconds).toBeCloseTo(517.9,1)
-  expect(ferry.seconds).toBeCloseTo(6*barge.landSeconds + 517.9 + 100,1)
-  expect(barge.seconds).toBeCloseTo(2*barge.landSeconds + 581.27,1)
+  // Both vessels follow the same refined corridor, including two border waits.
+  const sailing = speed => 2997.31 / speed + 20
+  expect(ferry.sailingSeconds).toBeCloseTo(sailing(6.2),1)
+  expect(barge.sailingSeconds).toBeCloseTo(sailing(5.5),1)
+  expect(ferry.seconds).toBeCloseTo(6*barge.landSeconds + sailing(6.2) + 100,1)
+  expect(barge.seconds).toBeCloseTo(2*barge.landSeconds + sailing(5.5),1)
   await routes.undoWaypoint()
   expect(routes.drawing.value.landShapes).toHaveLength(1)
   await routes.undoWaypoint()

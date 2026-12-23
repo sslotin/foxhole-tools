@@ -1,3 +1,4 @@
+import { refineLegs } from './routing-refine.mjs'
 import { maxSnapMetres } from './routing-graph.mjs'
 
 export const borderDelay = 10
@@ -5,7 +6,7 @@ const speedFits = (path, profile) => profile.speed?.[path.kind]?.mps > 0 && (!pa
 const canUse = (path, profile) => speedFits(path, profile) && (!profile.permit || profile.permit(path))
 const cost = (path, fraction, profile) => path.metres * fraction / profile.speed[path.kind].mps + path.borderCrossings * (profile.borderDelay ?? borderDelay)
 const whole = (path, forward, profile) => ({ shape: forward ? path.shape : [...path.shape].reverse(), seconds: cost(path, 1, profile),
-  metres: path.metres, borders: path.borderCrossings, roadOnly: path.kind === 'road', bridge: path.bridge, terrain: path.kind === 'terrain',
+  metres: path.metres, borders: path.borderCrossings, roadOnly: path.kind === 'road', bridge: path.bridge, terrain: path.kind === 'terrain', surface: path.surface,
   ocean: path.ocean && [{ names: forward ? path.ocean : [...path.ocean].reverse(), depart: path.shape[forward ? 1 : 2], arrive: path.shape[forward ? 2 : 1] }] })
 const endpoint = (point, node) => ({ point, node })
 
@@ -77,7 +78,7 @@ function section(path, a, b, profile) {
   const fraction = (b.at - a.at) / path.length
   return {
     shape: [a.point, ...path.shape.slice(a.segment + 1, b.segment + 1), b.point],
-    seconds: cost(path, fraction, profile), metres: path.metres * fraction, borders: 0, roadOnly: path.kind === 'road', bridge: path.bridge, terrain: path.kind === 'terrain',
+    seconds: cost(path, fraction, profile), metres: path.metres * fraction, borders: 0, roadOnly: path.kind === 'road', bridge: path.bridge, terrain: path.kind === 'terrain', surface: path.surface,
   }
 }
 function exits(position, profile, toGoal = false) {
@@ -205,13 +206,15 @@ function growFrom(graph, profile, sources, { estimate = () => 0, visit = () => t
   return inherited ? { get:lookup } : states
 }
 
-function finishForward(best, profile) {
+function finishForward(best, profile, graph, waterMasks) {
   if (!best) return null
   const legs = [best.leg]
   let state = best.state
   while (state?.prev) { legs.push(whole(state.path, state.forward, profile)); state = state.prev }
   if (state) legs.push(state.leg)
-  return combine(legs.reverse(), state?.label ?? best.label)
+  legs.reverse()
+  const masks = graph?.assumedRail ? null : waterMasks ?? graph?.terrainMasks
+  return combine(masks?.size && !profile.permit ? refineLegs(legs,masks) : legs, state?.label ?? best.label)
 }
 
 // A base tree is reusable only for an additive overlay under the same costs,
@@ -228,7 +231,7 @@ export function routeSourceTree(graph, profile, sources, { base } = {}) {
   return { graph, states, byPath, profile }
 }
 
-export function routeTo(position, { states, byPath, profile }) {
+export function routeTo(position, { states, byPath, profile, graph }) {
   let best
   for (const { node, leg } of exits(position, profile, true)) {
     const state = states.get(node)
@@ -238,7 +241,7 @@ export function routeTo(position, { states, byPath, profile }) {
     const leg = sameEdge(source.position, position, profile)
     if (leg && (!best || leg.seconds < best.seconds)) best = { leg, seconds: leg.seconds, label: source.label }
   }
-  return finishForward(best, profile)
+  return finishForward(best, profile, graph)
 }
 
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by)
@@ -262,10 +265,10 @@ function secondsPerUnit(graph, profile) {
   return bound
 }
 
-export function routeBetween(graph, profile, from, to) {
+export function routeBetween(graph, profile, from, to, waterMasks) {
   const direct = sameEdge(from, to, profile)
   let best = direct && { leg: direct, seconds: direct.seconds }
-  if (best?.seconds === 0) return finishForward(best, profile)
+  if (best?.seconds === 0) return finishForward(best, profile, graph, waterMasks)
 
   const entries = exits(to, profile, true).map(entry => ({ ...entry, point: graph.nodes.get(entry.node) }))
   const targets = new Map(entries.map(({ node, leg }) => [node, leg]))
@@ -289,7 +292,7 @@ export function routeBetween(graph, profile, from, to) {
     return !best || state.priority < best.seconds
   }
   growFrom(graph, profile, [{ position: from }], { estimate, visit })
-  return finishForward(best, profile)
+  return finishForward(best, profile, graph, waterMasks)
 }
 
 export function routeWaypoints(graph, profile, points) {
@@ -301,7 +304,8 @@ export function routeWaypoints(graph, profile, points) {
 export function routeThrough(graph, profile, snaps) {
   const legs = []
   for (let i = 1; i < snaps.length; i++) {
-    const leg = routeBetween(graph, profile, snaps[i - 1], snaps[i])
+    // Water corridor and seaport comparisons still need the raw graph cost.
+    const leg = routeBetween(graph, profile, snaps[i - 1], snaps[i], graph.waterMasks)
     if (!leg) return { issue: `no path in the supplied graph for leg ${i}` }
     legs.push(leg)
   }

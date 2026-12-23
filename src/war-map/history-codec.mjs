@@ -1,6 +1,19 @@
 // One independently decodable, conquest-relative day. Treat decoded arrays as
 // immutable: successive observations share all unchanged pairs and marker lists.
-export const HISTORY_ICONS = new Set([33, 52, 88, 45, 46, 47, 56, 57, 58])
+export const LEGACY_HISTORY_ICONS = new Set([33, 52, 88, 45, 46, 47, 56, 57, 58])
+export const HISTORY_ICONS = new Set([
+  ...LEGACY_HISTORY_ICONS,
+  11, 27, 28, 35, 53, 84, 97, // other stationary structures
+  12, 17, 18, 19, 34, 39, 51, 89, // industry
+  20, 21, 23, 32, 38, 40, 61, 62, 75, // resources
+])
+
+// Coverage is all-or-nothing across the active roster, never inferred per hex.
+// A map with no extended icon provides no evidence of extended coverage.
+export function hasExtendedMarkers(markers) {
+  return !!markers && Object.values(markers).some(items => items.some(item => !LEGACY_HISTORY_ICONS.has(item[2])))
+}
+
 export const DAY_MS = 86_400_000
 const teams = new Set(['NONE', 'WARDENS', 'COLONIALS'])
 const count = n => Number.isSafeInteger(n) && n >= 0
@@ -67,6 +80,10 @@ function applyEdits(before, remove, insert) {
 }
 
 export function decodeDay(raw) {
+  return readDay(raw, false)
+}
+
+function readDay(raw, reserve) {
   identity(raw)
   const { schemaVersion, anchorMs, day, names, rows } = raw
   check(schemaVersion === 1 && Object.keys(raw).length === 7 && validDay(day) &&
@@ -113,7 +130,7 @@ export function decodeDay(raw) {
       const i = changes[j], name = nameAt(i), remove = changes[j + 1], insert = changes[j + 2]
       check(!seen.has(i) && Object.hasOwn(regions, name) && list(insert, 512))
       edits += insert.length / 2
-      check(edits <= 32000)
+      check(edits <= (reserve ? 24000 : 32000))
       seen.add(i)
       markers[name] = applyEdits(Object.hasOwn(markers, name) ? markers[name] : [], remove, insert)
     }
@@ -130,7 +147,7 @@ export function decodeDay(raw) {
     check(total <= 4096)
     samples.push({ at: start + elapsed, regions, markers })
   }
-  check(!unused.size && new TextEncoder().encode(JSON.stringify(raw)).length <= 2 * 1024 * 1024)
+  check(!unused.size && new TextEncoder().encode(JSON.stringify(raw)).length <= (reserve ? 1536 : 2048) * 1024)
   return samples
 }
 
@@ -192,6 +209,8 @@ export function appendDay(raw, sample) {
   if (last.at >= sample.at) return null
   const next = { ...raw, names: raw.names.slice(), rows: raw.rows.slice() }
   append(next, last, sample)
-  decodeDay(next)
+  // A run of failed polls forces repeated full reseeds. Leave the final
+  // quarter of both budgets for base/storage updates and casualty counters.
+  readDay(next, hasExtendedMarkers(sample.markers))
   return next
 }

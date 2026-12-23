@@ -1,4 +1,4 @@
-import { DAY_MS, appendDay, decodeDay, encodeDay, validateHistoryIndex } from '../../../src/war-map/history-codec.mjs'
+import { DAY_MS, LEGACY_HISTORY_ICONS, appendDay, decodeDay, encodeDay, hasExtendedMarkers, validateHistoryIndex } from '../../../src/war-map/history-codec.mjs'
 import { condition } from './casualties.mjs'
 
 const indexKey = 'history-v1/index'
@@ -46,6 +46,26 @@ async function publishDay(db, signal, identity, day) {
   throw new Error('War history index contention')
 }
 
+function encodePoll(encode, sample) {
+  try {
+    return encode(sample)
+  } catch (error) {
+    if (!sample.markers) throw error
+  }
+  // Retry the whole roster, not just oversized regions: clients must be
+  // able to distinguish extended observations from base/storage-only polls.
+  if (hasExtendedMarkers(sample.markers)) {
+    const markers = Object.fromEntries(Object.entries(sample.markers).map(([name, items]) =>
+      [name, items.filter(item => LEGACY_HISTORY_ICONS.has(item[2]))]))
+    console.warn('Retrying with only base and storage markers: map exceeds extended history limits')
+    try {
+      return encode({ ...sample, markers })
+    } catch { /* Even the original marker set can exceed the daily limits. */ }
+  }
+  console.warn('Recording counters without markers: map exceeds history limits')
+  return encode({ ...sample, markers: null })
+}
+
 export async function storeHistory(db, signal, identity, sample) {
   const day = Math.floor((sample.at - identity.anchorMs) / DAY_MS)
   const key = dayKey(identity, day)
@@ -54,16 +74,7 @@ export async function storeHistory(db, signal, identity, sample) {
     const record = await db.getWithMetadata(key, { type: 'json' })
     if (record) verifyDay(record.data, identity, day)
     const encode = row => record ? appendDay(record.data, row) : encodeDay({ ...identity, day }, [row])
-    let next
-    try {
-      next = encode(sample)
-    } catch (error) {
-      // Even a valid API layer may exceed the codec's regional or daily
-      // budget. The retry still validates the entire stored day and counters.
-      if (!sample.markers) throw error
-      next = encode({ ...sample, markers: null })
-      console.warn('Recording counters without markers: map exceeds history limits')
-    }
+    const next = encodePoll(encode, sample)
     signal.throwIfAborted()
     if (!next || (await db.setJSON(key, next, condition(record))).modified) {
       return publishDay(db, signal, identity, day)

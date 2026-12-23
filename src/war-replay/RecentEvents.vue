@@ -17,11 +17,13 @@ function description(e) {
     const hours = Math.round(e.seconds / 360) / 10
     return `Suspected ${side} civil war in ${e.area}\n${warden ? e.wardens : e.colonials} ${side} casualties against ${warden ? e.colonials : e.wardens} ${other} during a ~${hours}h window\n${when}`
   }
-  const where = `${e.name}, ${e.area}`
+  // Some native names (Lachesis’ Tally) include trailing whitespace.
+  const where = `${e.name.trimEnd()}, ${e.area}`
   if (e.taken != null) {
     return `The ${side}s built the ${labels[e.icon]} at ${where}.\nFirst completion ${elapsedLabel(e.t-e.taken)} after taking the base.\n${when}`
   }
   const type = e.vp ? 'victory town' : labels[e.icon]
+  if (e.lastOwner) return `The ${teams[e.lastOwner]}s lost control of the ${type} at ${where}.\n${when}`
   const from = e.previous === 'NONE' ? 'previously neutral' : `previously held by the ${teams[e.previous]}s`
   const n = e.captureCount
   const repeat = n ? ` for the ${n}${suffix[ordinals.select(n)]} time` : ''
@@ -48,7 +50,7 @@ function scroll(event) {
         <span v-if="e.captureCount" class="repeat">x{{ e.captureCount }}</span>
         <b v-if="e.vp">★</b>
       </span>
-      {{ e.icon ? e.name : e.area }}
+      <span><span v-if="e.lastOwner" class="last-owner" :class="teamClass(e.lastOwner)" aria-hidden="true">*&nbsp;</span>{{ e.icon ? e.name : e.area }}</span>
       <small>{{ elapsedLabel(cursor-e.t) }}</small>
     </li>
   </ol>
@@ -63,6 +65,10 @@ function scroll(event) {
 .recent-events li:first-child{border:0;padding-left:2px}
 .recent-events li:hover{background:#303030}
 .warden{color:#8abde8}.colonial{color:#abce86}
+.neutral{color:#fff}
+.last-owner{font-size:15px;font-weight:600;line-height:0}
+.last-owner.warden{color:#76b9f4}
+.last-owner.colonial{color:#a1ce79}
 small{grid-column:2;color:#aaa;font-size:12px}
 .symbol{grid-row:1/3;position:relative;display:grid;place-items:center}
 img,svg{width:29px;height:29px;object-fit:contain}

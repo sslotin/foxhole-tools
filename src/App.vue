@@ -8,8 +8,9 @@ import { createShare, getShare, sendEvent } from './site/services.mjs'
 import SiteHeader from './site/SiteHeader.vue'
 import FactionLogo from './site/FactionLogo.vue'
 import { page } from './site/async-page.mjs'
+import MapFrame from './war-replay/MapFrame.vue'
 
-const MapWorkspace = page(() => import('./war-map/MapWorkspace.vue'))
+const MapWorkspace = page(() => import('./war-map/MapWorkspace.vue'), MapFrame)
 const Search = page(() => import('./components/Search.vue'))
 const ReportWorkspace = page(() => import('./reports/ReportWorkspace.vue'))
 const TipsPage = page(() => import('./tips/TipsPage.vue'))
@@ -102,6 +103,12 @@ function syncRoute() {
     trackPage(next.page)
   }
   document.title = next.page === 'map' ? "s6's foxhole tools" : `${next.page} · foxhole tools`
+  // Shared links already identify their mode, even while the payload is loading.
+  const mode = next.mode ?? next.page
+  const icon = ['frontline', 'midline', 'calc', 'data', 'tips', 'about'].includes(mode)
+    ? `/favicons/${mode}.png` : '/favicon.png'
+  const link = document.querySelector('link[rel="icon"]')
+  if (link && link.getAttribute('href') !== icon) link.href = icon
 }
 function navigate(to) {
   if (typeof to !== 'string' || !to.startsWith('/') || to.startsWith('//')) return
@@ -422,6 +429,11 @@ body
   color: #ddd
   margin: 0
   overflow-x: clip
+// A transient scrollbar must not lock a full-width map into the stacked
+// layout at the 1000px breakpoint. Embedded maps still size to their host.
+@media (min-width: 1000px)
+  #app > .war-replay, #app > .map-workspace.managed
+    width: 100vw
 .workspace-sidebar
   background: var(--sidebar-bg)
   border-right: 1px solid var(--sidebar-border)

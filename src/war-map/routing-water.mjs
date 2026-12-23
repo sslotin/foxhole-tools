@@ -1,7 +1,8 @@
 import { point as atlasPoint, validPoint } from './model.mjs'
 import { readRoutingGraph, sourceKey } from './routing-graph.mjs'
 import { vehicleOptions, vehicleProfile } from './routing-profiles.mjs'
-import { borderDelay, routeSourceTree, routeThrough, routeTo, snapPoint } from './routing-solver.mjs'
+import { borderDelay, routeBetween, routeSourceTree, routeThrough, routeTo, snapPoint } from './routing-solver.mjs'
+import { clearSegment } from './routing-refine.mjs'
 import { readNativeMask } from './routing-terrain.mjs'
 import { oceanOverlay } from './ocean.mjs'
 import { remember, retryDelay } from './routing-cache.mjs'
@@ -25,6 +26,7 @@ function waterMask(encoded, cell, atlas) {
   if (![cell?.cx, cell?.cy, xScale, yScale].every(Number.isFinite) || !(xScale > 0 && yScale > 0)) return null
   const isWet = readNativeMask(encoded, cell, atlas)
   if (!isWet) return null
+  isWet.clear = (a,b) => clearSegment(a,b,isWet.open)
   const wetGap = ([x,y], [a,b]) => {
     const dx = a - x, dy = b - y
     const steps = Math.ceil(Math.hypot(dx * xScale, dy * yScale))
@@ -79,7 +81,14 @@ function indexManifest(raw, atlas, withinAtlas, active, ocean) {
   return index
 }
 
-function readShard(raw, region, atlas) {
+// Crossing strips can override the ordinary wet mask up to 18 m inland.
+// Leave 22 m on every face for the strip plus raster rounding on both sides.
+function interior([col,row]) {
+  const x = Math.abs(2*col-1092), y = Math.abs(2*row-945)
+  return y < 945-22 && 1-x/1092-y/1890 > 22*Math.hypot(1/1092,1/1890)
+}
+
+function readShard(raw, region, atlas, portals) {
   // Exact portal distances assume undirected topology with identical eligibility on every edge.
   if ((raw?.region !== undefined && raw.region !== region) || raw?.access?.length !== 0 || raw.warNumbers !== undefined ||
       !Array.isArray(raw.nodes) || raw.nodes.length > 12_000 || !Array.isArray(raw.edges) || raw.edges.length > 12_000 ||
@@ -92,7 +101,15 @@ function readShard(raw, region, atlas) {
   const graph = readRoutingGraph(raw, atlas)
   graph.profiles = graph.profiles.filter(profile => vessels.includes(profile.id))
   // Only the validated native network extends eligibility, reusing the exact same edges and wet mask.
-  for (const edge of graph.edges) edge.vehicles = vessels
+  const surface = new Set()
+  for (const [id,point] of graph.nodes) {
+    if (id.startsWith(`${region}:surface:`) && interior(mask.isWet.project(point))) surface.add(id)
+  }
+  for (const portal of portals) surface.delete(portal.id)
+  for (const edge of graph.edges) {
+    edge.vehicles = vessels
+    if (edge.shape.length === 2 && surface.has(edge.from) && surface.has(edge.to)) edge.surface = region
+  }
   graph.isWet = mask.isWet
   graph.snapWater = (point, profile) => {
     if (!pointPair(point) || !mask.isWet(point)) return null
@@ -191,7 +208,9 @@ function assemble(shards, index, approaches) {
     const usable = [...ids].filter(id => isWetNode(graph, id))
     if (usable.length) access.set(key, new Set(usable))
   }
-  if (shards.size === 1) return { ...first, access, waterRegions: shards }
+  // Only final waypoint routes may use these masks, never local portal trees.
+  const waterMasks = new Map(Array.from(shards, ([region,graph]) => [region,graph.isWet]))
+  if (shards.size === 1) return { ...first, access, waterRegions: shards, waterMasks }
   const nodes = new Map(), incident = new Map(), incoming = new Map(), cells = new Map(), edges = [], wide = []
   for (const graph of shards.values()) {
     for (const [id, point] of graph.nodes) nodes.set(id, point)
@@ -218,7 +237,7 @@ function assemble(shards, index, approaches) {
     // picking could make an ordinary seam click ambiguous, or snap across the border.
   }
   const { isWet: _isWet, snapWater: _snapWater, ...metadata } = first
-  return { ...metadata, nodes, incident, incoming, cells, edges, wide, access, waterRegions: shards }
+  return { ...metadata, nodes, incident, incoming, cells, edges, wide, access, waterRegions: shards, waterMasks }
 }
 
 export function createWaterRouting(atlas, json, active) {
@@ -239,7 +258,8 @@ export function createWaterRouting(atlas, json, active) {
     }
     if (loading.has(region)) return loading.get(region)
     if (failed.has(region) && Date.now() - failed.get(region) < retryDelay) return null
-    const task = get(directory + index.regions.get(region).file).then(raw => readShard(raw, region, atlas)).catch(() => null).then(graph => {
+    const { file, portals } = index.regions.get(region)
+    const task = get(directory + file).then(raw => readShard(raw, region, atlas, portals)).catch(() => null).then(graph => {
       loading.delete(region)
       if (graph) {
         failed.delete(region)
@@ -377,7 +397,7 @@ export function createWaterRouting(atlas, json, active) {
       if (stale()) return null
       const key = sourceKey({ ...storage, region:region.id })
       if (storage.iconType !== 52 || storage.flags & 20 || !teams.includes(storage.teamId) || !access.get(region.id).has(key) ||
-          reachable.get(region.id) >= (best?.route.seconds ?? Infinity)) continue
+          reachable.get(region.id) >= (best?.seconds ?? Infinity)) continue
       const cell = atlas.regions.find(r => r.id === region.id)
       const start = { region:region.id, point:atlasPoint(cell,storage,atlas.geometry.hexRadius), storage }
       const candidate = await forTrip([start,target], vesselId)
@@ -388,12 +408,17 @@ export function createWaterRouting(atlas, json, active) {
       const profile = vehicleProfile(graph, vesselId)
       const to = graph.waterRegions.get(target.region).snapWater(target.point,profile)
       if (!to) continue
-      const route = routeThrough(graph,profile,[from,to])
-      if (route.issue || route.seconds >= (best?.route.seconds ?? Infinity)) continue
-      route.label = `${storage.name || 'seaport'} (waterside stop) · ${region.name}`
-      best = { route, profile, point:to.point }
+      // Compare only graph times against portal bounds. Refine the winner once.
+      const route = routeBetween(graph,profile,from,to)
+      if (!route || route.seconds >= (best?.seconds ?? Infinity)) continue
+      best = { graph, profile, from, to, seconds:route.seconds, label:`${storage.name || 'seaport'} (waterside stop) · ${region.name}` }
     }
-    return stale() ? null : best ? [best] : []
+    if (stale()) return null
+    if (!best) return []
+    const { graph, profile, from, to, label } = best
+    const route = routeThrough(graph,profile,[from,to])
+    route.label = label
+    return [{ route, profile, point:to.point }]
   }
   async function stopKeys() {
     const index = await getIndex()

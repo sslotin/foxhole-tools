@@ -163,7 +163,7 @@ export function useWarHistory(json, { snapshot, capture, warId, matching, index,
     const regions = Object.fromEntries(Object.entries(raw.regions).map(([id,rows]) => [id,rows.slice(0,upperBound(rows,end))]))
     return { ...raw, regions }
   })
-  return { extra, feed, hexFeed, native, frozenOverview, frozenRegion:region.feed,
+  return { extra, feed, hexFeed, native, conquest:war, frozenOverview, frozenRegion:region.feed,
     recovery:computed(() => prefix.data.value?.raw.recovery),
     feedError:computed(() => invalid.value || unavailable.value || prefix.error.value),
     retryFeed:() => { prefix.retry(); remote.retry() } }

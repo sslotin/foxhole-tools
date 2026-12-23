@@ -101,6 +101,16 @@ it('keeps the recent strip below the timeline and rewinds captures, construction
   expect(rows()).toHaveLength(1)
   await timeline().setValue(String(startAt+20))
   expect(rows()).toHaveLength(0)
+  await timeline().setValue(String(startAt+10))
+  expect(rows()).toHaveLength(1)
+  expect(rows()[0].get('.last-owner.warden').text()).toBe('*')
+  expect(rows()[0].get('b').text()).toBe('★')
+  expect(rows()[0].attributes('title')).toBe(`The Wardens lost control of the victory town at able base, Deadlands.\n${timestamp(startAt+10)}`)
+  await rows()[0].trigger('pointerenter')
+  expect(highlighted()).toHaveLength(1)
+  await timeline().setValue(String(startAt+15))
+  expect(rows()).toHaveLength(0)
+  expect(highlighted()).toHaveLength(0)
 })
 
 it('marks only repeat captures beside the victory star, preserving hover and individual events', async () => {
@@ -390,12 +400,19 @@ it('shows a just-observed capture immediately, then times the loss and reversal 
   const neutral = await poll(7303,'NONE')
   expect(neutral.lastOwners.get(site.id)).toBe('COLONIALS')
   expect(neutral.losses.get(site.id)).toBe(startAt+7303)
+  expect(cards()).toHaveLength(2)
+  expect(cards()[0].get('.last-owner.colonial').text()).toBe('*')
+  expect(cards()[0].attributes('title')).toContain('The Colonials lost control')
   expect((await poll(7306,'NONE')).losses.get(site.id)).toBe(startAt+7303)
   expect((await poll(7309,'WARDENS')).times.get(site.id)).toBe(startAt+7309)
   expect(cards()).toHaveLength(2)
   expect(cards()[0].classes()).toContain('warden')
   await poll(7360,'WARDENS')
   expect(cards().map(row => row.get('small').text())).toEqual(['<1m','1m'])
+  await timeline().setValue(String(startAt+7308))
+  expect(cards()[0].get('.last-owner.colonial').text()).toBe('*')
+  await timeline().setValue(String(startAt+7309))
+  expect(wrapper.find('.recent-events .neutral').exists()).toBe(false)
   await timeline().setValue(String(startAt+7300))
   expect(cards()).toHaveLength(1)
   expect(warMap().props('ages').times.get(site.id)).toBe(startAt+7300)
@@ -980,6 +997,36 @@ it('ignores a cancelled layout when a previous shard resolves late and reloads i
   await flushPromises()
   expect(replay().props('atlas').history.label).toBe('Able footprint')
   expect(fetch.mock.calls.filter(([url]) => url.includes('/geography/')).map(([url]) => url)).toEqual([ableGeography, shardGeography, ableGeography])
+})
+
+it('finishes one same-war location request even when scrubbing across the live endpoint', async () => {
+  const delayed = Promise.withResolvers(), war = 'able-143', file = `${war}.json`
+  const path = `/replay/resources/${file}`
+  const fetch = await load({}, { ...currentFiles,
+    [ATLAS_URL]:{...nativeAtlas, iconTypes:{20:{category:'resource'}, 35:{category:'base'}}},
+    '/replay/resources/manifest.json':{schemaVersion:1,wars:{[war]:{file,resources:1,industry:0,worldSites:1}}},
+    [path]:delayed.promise })
+  const tab = directCapture(7300)
+  tab.snapshot.regions[region.id].mapItems.push({iconType:20,x:.5,y:.5,teamId:'WARDENS',flags:16})
+  await showCapture(tab)
+  const loads = () => fetch.mock.calls.filter(([url]) => url === path)
+  expect(loads()).toHaveLength(0)
+  const slider = timeline().element
+  expect(wrapper.get('.replay-side').classes()).toContain('live')
+  await timeline().setValue(String(startAt+50))
+  await flushPromises()
+  // Changing the grid to flex on the first input ends a native Chromium drag.
+  expect(wrapper.get('.replay-side').classes()).toContain('live')
+  expect(timeline().element).toBe(slider)
+  expect(projection().positions.get(region.id).map(s => s.iconType)).toEqual([20])
+  await step('End')
+  expect(projection()).toBeUndefined()
+  expect(loads()[0][1].signal.aborted).toBe(false)
+  delayed.resolve({schemaVersion:1,war,regions:{[region.id]:[[.5,.5,20],[.45,.5,35]]}})
+  await flushPromises()
+  await timeline().setValue(String(startAt+100))
+  expect(projection().positions.get(region.id).map(s => s.iconType)).toEqual([20,35])
+  expect(loads()).toHaveLength(1)
 })
 
 it('does not leak delayed resource positions or terrain across shard switches', async () => {

@@ -73,6 +73,17 @@ it('uses the same passive, detail-only positions and period artwork on both hist
     expect(markers.attributes('pointer-events')).toBe('none')
     expect(markers.get('image').attributes('href')).toBe('/map/site-icons/MapIconManufacturing.png')
     expect(markers.find('.site').exists()).toBe(false)
+    expect(markers.get('title').text()).toContain('status unknown')
+    const update = statusFor => w.setProps(w.props('history') ? {history:{...history,statusFor}} : {statusFor})
+    await update(() => ({at:100,teamId:'WARDENS',flags:4}))
+    expect(markers.get('image').attributes('href')).toContain('Manufacturing-warden.png')
+    expect(markers.get('title').text()).toContain('Warden build site\nlast observed')
+    expect(markers.find('path').exists()).toBe(true)
+    await update(() => ({at:101,teamId:'NONE',flags:0}))
+    expect(markers.get('image').attributes('opacity')).toBe('1')
+    expect(markers.get('title').text()).toContain('Unclaimed')
+    await update(() => undefined)
+    expect(markers.get('image').attributes('opacity')).toBe('0.55')
     expect(w.findAll('.subhex')).toHaveLength(cells)
     w.unmount()
   }
@@ -191,4 +202,30 @@ it('keeps archive-only states distinct and keeps shading anchors out of search r
   expect(replay.find('.subhex.contested').exists()).toBe(false)
   expect(replay.find('.subhex.colonial').exists()).toBe(true)
   replay.unmount()
+})
+
+it('restores detail at the same camera pose when toggling between native, sampled and archived frames', async () => {
+  const native = [20,35,33].map((iconType,i) => ({i,iconType,px:hex.cx+i,py:hex.cy,teamId:'WARDENS',flags:0}))
+  const live = {regions:[{...hex,sites:native,labels:[]}],history:undefined}
+  const history = {...props,observations:new Map()}
+  const replay = icons => ({regions:historyRows(atlas,history),history:{...history,
+    positions:new Map([[hex.id,icons.map((iconType,i) => ({iconType,region:hex.id,px:hex.cx+i,py:hex.cy}))]])}})
+  const w = mount(MapCanvas,{props:{atlas,layer:'all',...live}})
+  await zoomToDetails(w)
+  const surface = w.get('.surface'), camera = surface.attributes('viewBox')
+  const icons = () => w.findAll('image.site-icon').map(icon => icon.attributes('href').split('/').at(-1))
+  const active = ['SalvageMapIcon.png','MapIconSafehouse-warden.png','MapIconStorageFacility-warden.png']
+  const passive = ['SalvageMapIcon.png','MapIconSafehouse.png','MapIconStorageFacility.png']
+  expect(icons()).toEqual(active)
+  for (const [next,expected] of [[replay([20,35]),passive.slice(0,2)],[replay([20,35,33]),passive],[live,active],[replay([20,35]),passive.slice(0,2)],[live,active]]) {
+    await w.setProps(next)
+    expect(icons()).toEqual(expected)
+    expect(w.findAll('.site')).toHaveLength(next.history ? 0 : 3)
+    expect(surface.attributes('viewBox')).toBe(camera)
+    await surface.trigger('keydown',{key:'-'})
+    expect(icons()).toHaveLength(0)
+    await surface.trigger('keydown',{key:'+'})
+    expect(icons()).toEqual(expected)
+  }
+  w.unmount()
 })

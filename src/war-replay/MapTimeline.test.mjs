@@ -102,6 +102,62 @@ it('shows an exact local range and seeks to either endpoint, committing only on 
   expect(wrapper.emitted('commit')).toEqual([[]])
 })
 
+async function drag(slider, ...times) {
+  await slider.trigger('pointerdown')
+  for (const time of times) {
+    slider.element.valueAsNumber = time
+    await slider.trigger('input')
+  }
+}
+
+it('seeks once per drag frame without letting an unrelated render reset the native thumb', async () => {
+  vi.useFakeTimers()
+  try {
+    const wrapper = mount(MapTimeline, { props:{ ...bounds, playing:true } })
+    const slider = range(wrapper)
+    await drag(slider, cursor + 1, cursor + 2, cursor + 3)
+    expect(wrapper.emitted('stop')).toHaveLength(1)
+    expect(wrapper.emitted('seek')).toBeUndefined()
+    await wrapper.setProps({ playing:false, end:end + 60 })
+    expect(slider.element.valueAsNumber).toBe(cursor + 3)
+    vi.advanceTimersToNextFrame()
+    expect(wrapper.emitted('seek')).toEqual([[cursor + 3, false]])
+    await wrapper.setProps({ cursor:cursor + 3 })
+    slider.element.valueAsNumber = end
+    await slider.trigger('input')
+    expect(wrapper.emitted('seek')).toHaveLength(1)
+    await slider.trigger('pointerup')
+    expect(wrapper.emitted('seek').at(-1)).toEqual([end, false])
+    await slider.trigger('change')
+    vi.advanceTimersToNextFrame()
+    expect(wrapper.emitted('commit')).toHaveLength(1)
+    expect(wrapper.emitted('seek')).toHaveLength(2)
+  } finally { vi.useRealTimers() }
+})
+
+it('flushes before change commits and drops stale drag frames on keyboard, war change or unmount', async () => {
+  vi.useFakeTimers()
+  try {
+    const calls = []
+    const wrapper = mount(MapTimeline, { props:{ ...bounds,
+      onSeek:time => calls.push(time), onCommit:() => calls.push('commit'), onKeys:event => calls.push(event.key),
+    } })
+    const slider = range(wrapper)
+    await drag(slider, end)
+    await slider.trigger('change')
+    await drag(slider, start)
+    await slider.trigger('keydown', { key:'Home' })
+    expect(slider.element.valueAsNumber).toBe(cursor)
+    await drag(slider, cursor + 1)
+    await wrapper.setProps({ start:start - 60 })
+    vi.advanceTimersToNextFrame()
+    await drag(slider, cursor + 2)
+    wrapper.unmount()
+    vi.advanceTimersToNextFrame()
+    expect(calls).toEqual([end, 'commit', 'Home'])
+  } finally { vi.useRealTimers() }
+})
+
 it('moves the graph start without seeking and leaves the cursor free to rewind past it', async () => {
   const wrapper = mount(MapTimeline, { props: bounds })
   const left = graphStart(wrapper)

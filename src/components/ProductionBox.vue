@@ -3,7 +3,7 @@
 // made or consumed as facility-calculator-style recipe rows (no active
 // highlighting). Items link back to their own catalog pages.
 import { computed } from 'vue'
-import { gameIconUrl } from '../game-icon.mjs'
+import { recipeStationIconUrl } from './recipe-station-icon.mjs'
 import FacItem from './FacItem.vue'
 import PowerChip from './PowerChip.vue'
 import { fmtDuration } from './powerFormat.mjs'
@@ -30,7 +30,7 @@ const isMpf = row => row.kind.startsWith('mpf-')
     </component>
     <div v-for="(row, i) in g.rows" :key="i" class="recipe-row">
       <span class="fac-info">
-        <img v-if="row.iconKey" :src="gameIconUrl(row.iconKey)" class="fac-icon" loading="lazy" alt=""
+        <img v-if="row.iconKey" :src="recipeStationIconUrl(row.iconKey)" class="fac-icon" loading="lazy" alt=""
              @error="$event.target.style.visibility = 'hidden'" />
         <span class="fac-label">{{ row.label }}</span>
         <span v-if="!row.powerDelta" class="fac-label" :title="row.timing">

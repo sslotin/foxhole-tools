@@ -14,8 +14,11 @@ const baseCSV = readFileSync('parser/examples/u68_base.csv', 'utf8')
 const stockCSV = readFileSync('parser/examples/u68_stockpile.csv', 'utf8')
 const savedAt = new Date(2026, 11, 8, 23, 19).getTime()
 const able = { shard: 'able', war: '142' }
+// Set up known local clocks, including midnight, in any test runner zone.
+const gameStamp = local => local.toISOString().slice(0,19).replace(/[-:]/g, '.').replace('T', '-')
 function scan(id, offset, { csv = baseCSV, scope = able } = {}) {
-  const exported = csv.replace(/,2026\.12\.07-09\.\d{2}\.\d{2}/, `,2026.12.07-09.44.${10 + offset}`)
+  const stamp = gameStamp(new Date(2026, 11, 7, 9, 44, 10 + offset))
+  const exported = csv.replace(/,2026\.12\.07-09\.\d{2}\.\d{2}/, `,${stamp}`)
   return { ...snapshot(parseCSV(exported), exported, savedAt + offset * 1000), ...scope, id }
 }
 const time = (wrapper, id) => wrapper.get(`[data-scan-id="${id}"]`)
@@ -49,7 +52,7 @@ it('pins both selected captures at narrow widths and distinguishes repeated expo
   expect(time(wrapper, 'reference').text()).toContain('09:44:12')
   expect(time(wrapper, 'target').classes()).toContain('target')
   expect(time(wrapper, 'reference').classes()).toContain('source')
-  expect(time(wrapper, 'reference').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12 (timezone unknown), reference')
+  expect(time(wrapper, 'reference').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12, reference')
   expect(trigger(wrapper).attributes('aria-label')).toBe('show more scans (1)')
   await wrapper.setProps({ scans, targetIds: ['new'] })
   expect(times(wrapper)).toEqual(['new', '6', '5', '4', 'reference'])
@@ -119,8 +122,8 @@ it('shows five timeline rows with one heading per date before older history', as
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 11, 12))
   const scans = [1,2,3,4,5,6].map(i => scan(`${i}`, i))
-  scans[4].exportedAt = '2026.12.08-14.00.00'
-  scans[5].exportedAt = '2026.12.08-14.00.05'
+  scans[4].exportedAt = gameStamp(new Date(2026, 11, 8, 14))
+  scans[5].exportedAt = gameStamp(new Date(2026, 11, 8, 14, 0, 5))
   const { wrapper } = rail({ scans })
   expect(wrapper.get('.scan-filter input').attributes('placeholder')).toBe('6 scans in 1 base')
   expect(times(wrapper)).toEqual(['6','5','4','3','2'])
@@ -268,7 +271,20 @@ it('keeps shared rows selectable but only local rows manageable outside a read-o
   expect(times(wrapper)).toEqual(['shared:1', 'shared:0', 'local-4', 'local-3'])
 })
 
-it('keeps local save times distinct from export wall time and separates independent base coordinates', async () => {
+it.each(['frontline','midline'])('groups %s exports by local day across midnight, including shared scans', mode => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 11, 8, 0, 5))
+  const csv = mode === 'frontline' ? baseCSV : stockCSV
+  const scans = [new Date(2026,11,7,23,59,59), new Date(2026,11,8,0,0,1)].map((date,i) =>
+    ({ ...scan(String(i), i, { csv }), exportedAt:gameStamp(date), shared:true }))
+  const { wrapper } = rail({ mode, scans })
+  expect(time(wrapper,'0').get('.scan-date').text()).toBe('Mon Dec 7')
+  expect(time(wrapper,'0').get('.scan-time').text()).toBe('23:59:59')
+  expect(time(wrapper,'1').find('.scan-date').exists()).toBe(false)
+  expect(time(wrapper,'1').get('.scan-time').text()).toBe('00:00:01')
+})
+
+it('keeps local save times distinct from local export times and separates independent base coordinates', async () => {
   const undatedCSV = baseCSV.replace('2026.12.07-09.43.59', '')
   const dated = scan('dated', 2)
   const undated = scan('undated', 1, { csv: undatedCSV })
@@ -280,7 +296,9 @@ it('keeps local save times distinct from export wall time and separates independ
   expect(section('other').textContent).toContain('Town Base #2')
   expect(time(wrapper, 'undated').text()).toContain('23:19')
   expect(time(wrapper, 'undated').attributes('aria-label')).toBe('saved 2026-12-08 23:19:01, target')
-  expect(time(wrapper, 'dated').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12 (timezone unknown)')
+  expect(time(wrapper, 'dated').attributes('aria-label')).toBe('exported 2026-12-07 09:44:12')
+  await wrapper.setProps({ scans:[{ ...dated, exportedAt:'2026.02.31-10.00.00' }] })
+  expect(time(wrapper, 'dated').attributes('aria-label')).toBe('saved 2026-12-08 23:19:02')
 })
 
 it('keeps partial legacy labels separate when removing a location', async () => {

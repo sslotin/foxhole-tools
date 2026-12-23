@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { sourceKey } from './routing-graph.mjs'
-import { routeThrough, snapPoint } from './routing-solver.mjs'
+import { routeBetween, routeThrough, snapPoint } from './routing-solver.mjs'
 import { createWaterRouting } from './routing-water.mjs'
 
 const dir = '/map/water-routing/'
@@ -57,7 +57,59 @@ function fixture(localMetres = 70) {
   return { data, calls, ...createWaterRouting(atlas, json) }
 }
 
+function channel() {
+  const water = fixture()
+  const nodes = [[-40,0],[-20,20],[0,0],[10,40],[20,0]]
+  const points = nodes.map(([x,y]) => point('A',50+x*200/2184,50+y*atlas.geometry.hexHeight/1890))
+  const ids = nodes.map(xy => `surface:${xy}`)
+  water.data['A.json'] = shard('A',points.map(({point},i) => [ids[i],...point]),
+    ids.slice(1).map((id,i) => [ids[i],id,i < 2 ? Math.sqrt(800) : Math.sqrt(1700)]))
+  return { ...water, points, ids }
+}
+
 describe('bundled water routing', () => {
+  it('pulls clear water only after selection and preserves intermediate snaps', async () => {
+    const { forTrip, points:[start,bend,end] } = channel()
+    const trip = await forTrip([start,end])
+    const { graph } = trip, profile = graph.profiles.find(p => p.id === 'freighter')
+    const snaps = [start,end].map(p => graph.snapWater(p.point,profile))
+    expect(routeBetween(graph,profile,...snaps).metres).toBeCloseTo(Math.sqrt(800)*2)
+    const pulled = voyages(trip,[start,end])
+    expect(pulled.shape).toEqual([start.point,end.point])
+    expect(pulled.metres).toBeCloseTo(40)
+    expect(pulled.seconds).toBeCloseTo(5)
+    expect(voyages(trip,[start,bend,end]).shape).toEqual([start.point,bend.point,end.point])
+  })
+
+  it('rejects shortcuts touching a dry pixel or an ocean portal approach', async () => {
+    for (const portal of [false,true]) {
+      const { data, forTrip, points:[start,bend,end] } = channel()
+      if (portal) data['manifest.json'].portals.push({ ...data['A.json'].nodes[0], region:'A' })
+      else data['A.json'].wetMask = wetExcept(bend.point[0],50)
+      const trip = await forTrip([start,end])
+      expect(voyages(trip,[start,end]).shape).toEqual([start.point,bend.point,end.point])
+    }
+  })
+
+  it('does not repurpose crossing-strip pixels as local shortcuts', async () => {
+    const { data, points:[start,bend,end] } = channel()
+    const cy = 50 + 927*atlas.geometry.hexHeight/1890 // 18 m from the north edge
+    const edge = createWaterRouting({ ...atlas, regions:atlas.regions.map(r => ({ ...r, cy })) }, path => data[path.slice(dir.length)])
+    const trip = await edge.forTrip([start,end])
+    expect(voyages(trip,[start,end]).shape).toEqual([start.point,bend.point,end.point])
+  })
+
+  it('chooses by the original seaport time even when the loser would refine to a shorter chord', async () => {
+    const { data, fromSeaports, ids, points } = channel()
+    const sites = [0,4].map(i => ({ iconType:52, region:'A', node:`A:${ids[i]}`, approach:'waterside',
+      name:`Port ${i}`, teamId:'WARDENS', x:.5+i/100, y:.5 }))
+    data['approaches.json'] = { ...version, access:sites }
+    const [{ route }] = await fromSeaports(points[2],[{ id:'A', name:'A', sites }],['WARDENS'])
+    expect(route.label).toBe('Port 0 (waterside stop) · A')
+    expect(route.shape).toEqual([points[0].point,points[2].point])
+    expect(route.seconds).toBeCloseTo(5)
+  })
+
   it('loads one shard for a start, then only endpoint and winning corridor shards', async () => {
     const { forTrip, calls, data } = fixture()
     const start = await forTrip([a])

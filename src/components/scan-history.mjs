@@ -10,11 +10,21 @@ export function browserStorage() {
   try { return globalThis.localStorage } catch { return undefined }
 }
 
-// The CSV header contains a wall-clock export stamp without a timezone or war/shard ID.
+// Keep the literal CSV stamp for duplicate detection, saved scans and sharing.
 export function exportStamp(text) {
   const [header] = text.trimStart().split(/\r?\n/, 1)
   const [, stamp] = exportRow(header)
   return stampPattern.test(stamp) ? stamp : null
+}
+
+// The game omits the zone suffix. The U68 exports match UTC, not the
+// exporting machine's wall clock. Reject normalized dates such as February 31.
+export function exportTime(stamp) {
+  if (!stampPattern.test(stamp)) return
+  const [day, clock] = stamp.split('-')
+  const iso = `${day.replaceAll('.', '-')}T${clock.replaceAll('.', ':')}.000Z`
+  const at = Date.parse(iso)
+  if (Number.isFinite(at) && new Date(at).toISOString() === iso) return at
 }
 
 // Validate a shared layout once, but build independent count objects for each scan.

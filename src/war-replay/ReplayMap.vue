@@ -19,7 +19,7 @@ import MapLayer from '../war-map/MapLayer.vue'
 import { useMapDisplay } from '../war-map/use-map-display.mjs'
 import RdzOverlay from '../war-map/RdzOverlay.vue'
 
-const props = defineProps({ terrain:Object, positions:Map, minimal: Boolean, eventHighlight: Object, atlas: Object, observations: Map, anchors: Map, openingSites: Array, useNativeSeeds: Boolean, region: String, cursor: Number, opening: Boolean, openingBasis: String, casualties: Object, hasRegional: Boolean, modernArt: Boolean, rdz: Boolean })
+const props = defineProps({ terrain:Object, positions:Map, statusFor:Function, minimal: Boolean, eventHighlight: Object, atlas: Object, observations: Map, anchors: Map, openingSites: Array, useNativeSeeds: Boolean, region: String, cursor: Number, opening: Boolean, openingBasis: String, casualties: Object, hasRegional: Boolean, modernArt: Boolean, rdz: Boolean })
 const emit = defineEmits(['region','hover'])
 const query = ref(''), svg = ref(null)
 const camera = useMapCamera(() => props.atlas, svg)
@@ -264,7 +264,7 @@ const hexSummary = hex => availability(hex) || (!props.hasRegional ? summary(pro
         <MapOverviewLabel v-for="hex in visible" :key="hex.id" :class="hex.status" :hex="hex" :rate="rate(hex.id)" :total="total(hex.id)" :show-casualties="hasRegional"
           :unavailable="availability(hex) && (hex.status === 'disabled' ? 'Disabled' : '?')" />
       </g></MapLayer>
-      <HistoricalPositions v-if="historical.length" :sites="historical" :scale="symbolScale" :radius="iconRadius" />
+      <HistoricalPositions v-if="historical.length" :sites="historical" :status-for="statusFor" :scale="symbolScale" :radius="iconRadius" />
       <MapSubhexNames v-if="details && pixelsPerUnit >= .9" :view="view" :pixels-per-unit="pixelsPerUnit" :places="names" :icons="visibleIcons" :time="cursor" />
       <MapLayer><g v-for="site in visibleSites" :key="`${site.region}-${site.id}`" class="site" :class="controlTone(markerOwner(site))" :transform="`translate(${site.px},${site.py}) scale(${symbolScale})`"
         :data-region="site.region" :data-site="site.id" :aria-label="`${site.name}: ${team(site)}`" :aria-pressed="site.region === regionId && site.id === markerId" role="button" tabindex="0"

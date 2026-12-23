@@ -5,6 +5,7 @@ import App from '../App.vue'
 import { HISTORY_KEY, readHistory, saveScan, snapshot } from '../components/scan-history.mjs'
 import { parseCSV } from '../../parser/csv-parser.js'
 import base from '../../parser/examples/u68_base.csv?raw'
+import { localStamp } from '../local-time.mjs'
 import stock from '../../parser/examples/u68_stockpile.csv?raw'
 
 vi.mock('../site/services.mjs', async original => ({ ...await original(), sendEvent: async () => {} }))
@@ -157,6 +158,8 @@ it('reviews several original exports without writing or merging, then opens the 
   const dialog = await batch(base, second, base, 'not a CSV', stock)
   const rows = dialog.findAll('.batch-row')
   expect(rows).toHaveLength(5)
+  expect(rows[0].text()).toContain(localStamp('2026-12-07T09:43:59Z'))
+  expect(rows[1].text()).toContain(localStamp('2026-12-07T09:44:27Z'))
   expect(rows[1].text()).toContain('Other Seaport')
   expect(rows[2].text()).toMatch(/duplicate/)
   expect(rows[3].text()).toMatch(/not a|unrecognized/i)

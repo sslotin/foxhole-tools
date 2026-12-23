@@ -305,7 +305,7 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
 </script>
 
 <template>
-  <section class="war-map" :class="{compact:embedded}">
+  <section class="war-map" :class="{compact:embedded, unified}">
     <header v-if="!unified" class="headline"><div><p class="eyebrow">Public map · Able shard</p><component :is="embedded?'h2':'h1'" class="map-title">War map</component></div><div v-if="snapshot" class="stamp"><strong>{{captureLabel}} · WC{{snapshot.warNumber}}</strong><span>Captured {{archivedAt}}<template v-if="snapshot.phase || snapshot.warStatus==='active'"> · {{snapshot.phase ?? 'Conquest'}}</template></span></div></header>
     <div v-if="!ready" class="loading-map" role="status"><p v-if="loadError">{{loadError}} <button @click="init">Retry</button></p><p v-else>Loading map…</p></div>
     <template v-else>
@@ -422,5 +422,5 @@ function togglePin(id) {pins.value=pins.value.includes(id)?pins.value.filter(k=>
 .vehicle-choices{display:flex;justify-content:flex-end;align-items:center;gap:0 .55rem;min-width:0}
 @container map-filters (width < 34rem){.vehicle-choices{flex-direction:column;align-items:flex-end}}
 .route-note{color:#bac6ca;font-size:.81rem;padding:.45rem 0}.grid.unified{display:block;margin:0}.loading-map{min-height:var(--map-height,22rem);display:grid;place-items:center}.capture-info :is(button,input,select),.inspector :is(button,input,select){font:inherit;color:#e4e9e7;border:1px solid #58666b;border-radius:.28rem;background:#232e33;padding:.23rem .5rem}.inspector button[aria-pressed=true]{color:#ffdc91;border-color:#bf9e5e;background:#36342b}
-@media (max-width:760px){.grid,.compact .grid{grid-template-columns:minmax(0,1fr)}.summary label{margin-left:0}.headline{gap:.65rem}.war-map:not(:has(.grid.unified)){padding:.7rem}.sites{max-height:14rem}}
+@media (max-width:760px){.grid,.compact .grid{grid-template-columns:minmax(0,1fr)}.summary label{margin-left:0}.headline{gap:.65rem}.war-map:not(.unified){padding:.7rem}.sites{max-height:14rem}}
 </style>

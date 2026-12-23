@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest'
+import { clearSegment } from './routing-refine.mjs'
+import { routeBetween, routeSourceTree, routeThrough, routeTo, snapPoint } from './routing-solver.mjs'
 import { readTerrainOverlay, readTerrainTransit, withTerrain } from './routing-terrain.mjs'
 import { readRoutingGraph } from './routing-graph.mjs'
 
@@ -58,4 +60,66 @@ it('only adds approximate dry-ground starts on loaded grid node IDs', () => {
   expect([...combined.access.values()].map(ids => [...ids])).toEqual([[solid]])
   expect([...combined.groundside.values()].map(ids => [...ids])).toEqual([[solid]])
   expect(world.access.size).toBe(0)
+})
+
+const corner = `${region}:surface:1,2`
+const dryMask = Buffer.alloc(Math.ceil(1093*946/8),255).toString('base64')
+const bend = { ...raw, dryMask, nodes:[...raw.nodes,{ id:corner,x:204,y:204 }], edges:[raw.edges[0],
+  { ...raw.edges[1],metres:45 },{ from:bare,to:corner,metres:45,kind:'terrain' }] }
+const network = changes => withTerrain(world,[readTerrainOverlay({ ...bend,...changes },region,atlas,world)])
+const walk = world.profiles.find(p => p.id === 'walk')
+const at = (graph,node) => ({ node,point:graph.nodes.get(node) })
+
+it('tests all closed cells, even near a rounded corner, endpoint, or shared pixel boundary', () => {
+  const clear = (a,b) => clearSegment(a,b,(x,y) => x !== 1 || y !== 1)
+  for (const [a,b] of [[[0,1],[1,0]],[[1,0],[0,1]],[[0,0],[.49998,.49998]],
+    [[.49998,0],[.49998,2]],[[2,1.50002],[0,1.50002]],[[0,1],[1,.999]]]) expect(clear(a,b)).toBe(false)
+  expect(clear([0,1.501],[2,1.501])).toBe(true)
+  expect(clear([.499,2],[.499,0])).toBe(true)
+})
+
+it('refines both partial ends after selecting the graph path, preserving its slope overhead and tree', () => {
+  const graph = network(), a = snapPoint(graph,[202,200],walk), b = snapPoint(graph,[204,202],walk)
+  const tree = routeSourceTree(graph,walk,[{ position:a,label:'start' }])
+  const route = routeBetween(graph,walk,a,b)
+  expect(route).toMatchObject({ shape:[a.point,b.point],terrain:true,roadOnly:false,borders:0 })
+  const x = 2*2184/atlas.geometry.hexWidth, y = 2*1890/atlas.geometry.hexHeight
+  expect(route.metres).toBeCloseTo(45 - x - y + Math.hypot(x,y),9)
+  expect(route.seconds).toBeCloseTo(route.metres/5,9)
+  expect(routeTo(b,tree)).toEqual({ ...route,label:'start' })
+  expect(tree.states.get(corner).seconds).toBeCloseTo(67.5/5)
+  expect(routeBetween(graph,walk,b,a).shape).toEqual([b.point,a.point])
+  const via = routeThrough(graph,walk,[a,at(graph,bare),b])
+  expect(via.shape).toEqual([a.point,[204,200],b.point])
+  expect(via.metres).toBe(45)
+  const extended = routeThrough(graph,walk,[a,b,at(graph,corner)])
+  expect(extended.legs[0]).toEqual(route)
+  expect(routeBetween(graph,walk,at(graph,road),at(graph,corner)).shape).toEqual([[197,200],[200,200],[204,204]])
+})
+
+it('never cuts across wet, blocked, unavailable or policy-restricted terrain, or an unloaded transit run', () => {
+  const bits = Buffer.alloc(Math.ceil(1093*946/8)), bit = 483*1093+557
+  bits[bit>>3] |= 1<<(bit&7)
+  const blockedMask = bits.toString('base64')
+  const transit = withTerrain(world,[readTerrainTransit(bend,atlas,world)])
+  const route = (graph,profile = walk) => routeBetween(graph,profile,at(graph,solid),at(graph,corner))
+  for (const graph of [transit,network({ dryMask:null }),network({ blockedMask }),network({ blockedMask:'bad' }),
+    network({ dryMask:bits.map(b => ~b).toString('base64') }),{ ...network(),assumedRail:true }]) {
+    expect(route(graph)).toMatchObject({ shape:[[200,200],[204,200],[204,204]],metres:90 })
+  }
+  expect(route(network(),{ ...walk,permit:() => true }).metres).toBe(90)
+  expect(route(withTerrain(transit,[readTerrainOverlay(bend,region,atlas,world)])).metres).toBeLessThan(90)
+})
+
+it('rejects a shorter chord if it would replace two bends with a sharper turn at the join', () => {
+  const graph = network({ nodes:[{id:solid,x:197,y:203},{id:bare,x:200,y:203},{id:corner,x:200,y:200}] })
+  expect(routeBetween(graph,walk,at(graph,road),at(graph,corner)).shape).toEqual([[197,200],[197,203],[200,203],[200,200]])
+})
+
+it('does not reselect a storage source using a speculative shortcut', () => {
+  const graph = network({ edges:[...bend.edges,{ from:road,to:corner,metres:75,kind:'terrain' }] })
+  const sources = [road,solid].map(node => ({ position:at(graph,node),label:node }))
+  const end = at(graph,corner)
+  expect(routeTo(end,routeSourceTree(graph,walk,sources))).toMatchObject({ label:road,metres:75 })
+  expect(routeTo(end,routeSourceTree(graph,walk,sources.slice(1))).metres).toBeLessThan(75)
 })

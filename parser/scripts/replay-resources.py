@@ -10,6 +10,7 @@ from datetime import datetime
 import gzip
 from hashlib import sha256
 import json
+from math import floor
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -22,11 +23,16 @@ PINS = HERE / 'replay-resources.sources.json'
 LABELS = {'grid': 'Archived FoxholeStats map', 'states': 'Archived FoxholeStats map',
           'snapshot': 'Archived FoxholeStats map', 'official': 'Archived War API map',
           'svg': 'Foxhole Wiki opening markers'}
+# Fixed world locations, including depots whether rebuilt or not. Exclude
+# player structures and runways (the icon itself would imply a specific tier).
+WORLD_SITES = {11, 27, 28, 33, 35, 52, 53, 84, 88, 97}
 SVG_ICONS = {
     'Salvage': 20, 'Components': 21, 'Sulfur': 23, 'SulfurMine': 32, 'SalvageMine': 38,
     'ComponentMine': 40, 'Coal': 61, 'OilWell': 62, 'FacilityMineOilRig': 75,
     'Vehicle': 12, 'Manufacturing': 17, 'Shipyard': 18, 'TechCenter': 19, 'Factory': 34,
     'ConstructionYard': 39, 'MassProductionFactory': 51, 'AircraftFactory': 89,
+    'Medical': 11, 'Keep': 27, 'ObservationTower': 28, 'StorageFacility': 33, 'Safehouse': 35,
+    'Seaport': 52, 'CoastalGun': 53, 'MortarHouse': 84, 'AircraftDepot': 88,
 }
 SVG = '{http://www.w3.org/2000/svg}'
 
@@ -75,7 +81,19 @@ def timestamp(pin):
     return datetime.fromisoformat(pin['capturedAt'].replace('Z', '+00:00')).timestamp()
 
 
-def html_items(page, war, pin, start):
+def layout_id(regions):
+    """FNV-1a over the ordered marker indices, shared with the replay client."""
+    records = []
+    for region, points in sorted(regions.items()):
+        rows = ';'.join(f'{floor(x * 1e8 + .5)},{floor(y * 1e8 + .5)},{icon}' for x, y, icon in points)
+        records.append(f'{region}:{rows}')
+    value = 2166136261
+    for byte in '|'.join(records).encode('ascii'):
+        value = ((value ^ byte) * 16777619) & 0xffffffff
+    return value
+
+
+def html_items(page, war, pin, start, *, include_time=False):
     shard, number = war.split('-')
     # S2W24 and WC26 use the archive selectors, not developer post numbering.
     prefix = 'S2W' if shard == 'baker' and 3 < int(number) < 26 else 'WC'
@@ -110,10 +128,18 @@ def html_items(page, war, pin, start):
         if not start <= int(region['time']) <= timestamp(pin):
             raise ValueError(f'out-of-war regional map: {war}')
         items = region['mapItems']
-        yield region['mapName'], items['mapItems'] if pin['format'] == 'states' else items
+        if pin['format'] == 'states':
+            at_ms = items['lastUpdated'] if include_time else None
+            items = items['mapItems']
+        else:
+            at_ms = int(region['time']) * 1000
+        if include_time:
+            yield region['mapName'], at_ms, items
+        else:
+            yield region['mapName'], items
 
 
-def snapshot_items(data, war, pin):
+def snapshot_items(data, war, pin, *, include_time=False):
     snapshot = json.loads(data)
     if snapshot['capturedAt'] != pin['capturedAt'] or f"{snapshot['shard'].lower()}-{snapshot['warNumber']}" != war:
         raise ValueError(f'wrong snapshot: {war}')
@@ -126,7 +152,10 @@ def snapshot_items(data, war, pin):
           snapshot['source']['sha256'] != pin['archiveSha256']):
         raise ValueError(f'not the active historical archive: {war}')
     for region, entry in snapshot['regions'].items():
-        yield region, entry['mapItems']
+        if include_time:
+            yield region, entry['lastUpdated'], entry['mapItems']
+        else:
+            yield region, entry['mapItems']
 
 
 def locations(entries, expected, categories):
@@ -157,8 +186,9 @@ def build():
     atlas = json.loads((ROOT / 'public/map/atlas.json').read_text())
     categories = {int(k): v['category'] for k, v in atlas['iconTypes'].items()
                   if v['category'] in ('resource', 'industry')}
-    if categories.keys() != set(SVG_ICONS.values()):
+    if categories.keys() != set(SVG_ICONS.values()) - WORLD_SITES:
         raise ValueError('review changed map icon categories before regenerating')
+    categories.update(dict.fromkeys(WORLD_SITES, 'worldSites'))
     shards = json.loads((REPLAY / 'geography/shards.json').read_text())['wars']
     eras = json.loads((REPLAY / 'geography/able.json').read_text())['eras']
     timeline = {w['id']: w for w in json.loads((REPLAY / 'manifest.json').read_text())['wars']}
@@ -191,6 +221,7 @@ def build():
         filename = war + '.json'
         files[filename] = {'schemaVersion': 1, 'war': war, 'regions': regions}
         manifest[war] = {'file': filename, 'resources': counts['resource'], 'industry': counts['industry'],
+                         'worldSites': counts['worldSites'],
                          'source': LABELS[kind], **{k: pin[k] for k in ('capturedAt', 'publishedAt') if k in pin}}
     files['manifest.json'] = {'schemaVersion': 1, 'wars': manifest}
     return files

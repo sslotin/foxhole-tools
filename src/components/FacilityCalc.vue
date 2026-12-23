@@ -13,9 +13,9 @@ import { defaultProduction, focusItems, recipeOptions, isActiveFor } from '../fa
 import FacItem from './FacItem.vue'
 import PowerChip from './PowerChip.vue'
 import { facilityTimingHelp, fmtDuration, fmtMW, recipeTimingHelp } from './powerFormat.mjs'
+import { recipeStationIconUrl } from './recipe-station-icon.mjs'
 
 const props = defineProps({ readonly: Boolean })
-const stationIcon = ({ facilityKey }) => gameIconUrl(facilityKey === 'Garage' ? 'MapIconVehicle' : facilityKey)
 const fmt = n => String(Math.ceil(n - 1e-6))
 const fmtEnergyMWh = v => v < 0.1 ? '<0.1' : Math.ceil(v * 10 - 1e-9) / 10
 const calc = inject(calculatorKey, sharedCalc)
@@ -306,7 +306,7 @@ function focusResource (code) {
           <h3>facilities</h3>
           <div class="power-list">
             <div v-for="f in powerByFacility" :key="f.facilityKey + '|' + (f.mod || '')" class="power-row">
-              <img :src="stationIcon(f)" :data-item-code="f.facilityKey"
+              <img :src="recipeStationIconUrl(f.facilityKey)" :data-item-code="f.facilityKey"
                    class="fac-icon" alt=""
                    @error="$event.target.style.visibility = 'hidden'" />
               <span class="nm" :data-item-code="f.facilityKey" :title="f.label">{{ f.label }}</span>
@@ -339,7 +339,7 @@ function focusResource (code) {
             @click="handleRecipePick($event.currentTarget, g.codeName, entry)"
           >
             <span class="fac-info">
-              <img :src="stationIcon(entry.r)" class="fac-icon" :data-item-code="entry.r.facilityKey" alt=""
+              <img :src="recipeStationIconUrl(entry.r.facilityKey)" class="fac-icon" :data-item-code="entry.r.facilityKey" alt=""
                    @error="$event.target.style.visibility = 'hidden'" />
               <span class="fac-label" :data-item-code="entry.r.facilityKey">{{ modLabel(entry.r) }}</span><sup v-if="recipeTechTier(entry.r) >= 2"
                          class="tier-badge"

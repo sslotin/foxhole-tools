@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest'
+import { captureAges } from './capture-ages.mjs'
 import { liveSites } from './live-sites.mjs'
 import { nativeHistory } from './native-history.mjs'
 import { mapAt } from './model.mjs'
 import { nativeSites } from '../war-map/subregions.mjs'
-import { liveSignals, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 
 const w = 'WARDENS', c = 'COLONIALS', id = 'DeadLandsHex'
 const site = nativeSites(id).find(s => s.kind === 'town')
@@ -64,6 +65,45 @@ function polls(...entries) {
 const merged = (points, observations) => liveSites(points, [{ ...base, observations }])
 const cards = (sites, at=100) => recentEvents(siteEvents(sites), [], new Set(), regions, at, id, 1)
   .map(e => [e.t,e.team,e.captureCount])
+
+it('shows only unresolved losses at the cursor without changing capture ordinals', () => {
+  const sites = [{ ...base, observations:[[1,w],[2,c],[3,null],[4,'NONE'],[5,c],[6,null],[7,w],[8,c],[9,null,'loss',w]] }]
+  const history = siteEvents(sites)
+  const towns = victoryTowns({ towns:[[id,site.name]] })
+  const recent = (at,hex=id) => recentEvents(history, [], towns, regions, at, hex, 1, pendingLosses(mapAt(sites,at)))
+  const loss = { t:3, team:'NONE', lastOwner:c, icon:56, vp:true, site:3, name:site.name, region:id, area:'Deadlands' }
+  expect(recent(4)[0]).toEqual(loss)
+  expect(recent(4,'other')).toEqual([])
+  expect(recent(5)).toEqual(recent(2))
+  expect(recent(6)[0]).toEqual({...loss,t:6})
+  expect(recent(8).map(e => [e.t,e.team,e.captureCount])).toEqual([[8,c,2],[7,w,undefined],[2,c,undefined]])
+  expect(recent(9)[0]).toEqual({...loss,t:9,lastOwner:w})
+  expect(recent(3)[0]).toEqual(loss)
+  expect(recent(86409)).toEqual([])
+})
+
+it('requires a known loss, never carrying a holder across a gap or neutral opening', () => {
+  for (const reset of [[2,null,'gap'],[2,null,'baseline'],[2,'NONE','opening']]) {
+    const sites = [{ ...base, kind:'relic', observations:[[1,w],reset,[3,null],[4,null,'loss',c],[5,w]] }]
+    expect(pendingLosses(mapAt(sites,3))).toEqual([])
+    expect(pendingLosses(mapAt(sites,4))).toMatchObject([{t:4,icon:45,lastOwner:c}])
+    expect(pendingLosses(mapAt(sites,5))).toEqual([])
+  }
+})
+
+it('uses native frame evidence instead of stale replay losses, including on rewind', () => {
+  const points = polls([10,w],[70,'NONE'],[130,'NONE'],[190,w],[250,'NONE'],[310,c],[370],[430,'NONE'])
+  const sites = merged(points,[[1,c],[2,null]])
+  const stale = mapAt(sites,2)
+  const losses = t => {
+    const { controls } = points.find(p => p.t === t)
+    return pendingLosses(stale, captureAges(controls, mapAt(sites,t), t))
+  }
+  expect(losses(130)).toMatchObject([{t:70,team:'NONE',lastOwner:w,site:site.id}])
+  expect(losses(250)).toMatchObject([{t:250,lastOwner:w}])
+  for (const t of [10,190,310,370,430]) expect(losses(t)).toEqual([])
+  expect(losses(70)).toEqual(losses(130))
+})
 
 it('takes the first direct observation after an opposing hold or loss, retaining it after sampler confirmation', () => {
   const points = polls([35,c],[38,c],[41,c])

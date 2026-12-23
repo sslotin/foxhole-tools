@@ -367,7 +367,7 @@ const hasRates = computed(() => props.regions.some(hex => hex.casualtyRate))
           <title>{{ hex.name }} · {{ summary(hex) }}</title>
         </MapOverviewLabel>
       </g></MapLayer>
-      <HistoricalPositions v-if="positions.length" :sites="positions" :scale="symbolScale" :radius="iconRadius" />
+      <HistoricalPositions v-if="positions.length" :sites="positions" :status-for="history?.statusFor" :scale="symbolScale" :radius="iconRadius" />
       <MapSubhexNames v-if="modeDetails && pixelsPerUnit >= .9" :view="view" :pixels-per-unit="pixelsPerUnit" :places="names" :icons="visibleIcons" :time="history?.cursor ?? ages?.at" :live="!history && ages?.live" />
       <MapLayer><g v-for="{hex,site:s,transfer} in sites" :key="`${hex.id}-${s.i}`" :transform="`translate(${s.px},${s.py}) scale(${symbolScale})`" class="site" :class="[teamClass(s.teamId),{scorched:isScorched(s)}]"
         :data-region="history && hex.id" :data-route-storage="s.category==='stockpile' ? s.i : null" :data-route-region="hex.id" :data-site="s.i">

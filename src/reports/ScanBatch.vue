@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { duplicateScan, planImport, scanCSV } from '../components/scan-history.mjs'
+import { duplicateScan, exportTime, planImport, scanCSV } from '../components/scan-history.mjs'
+import { localStamp } from '../local-time.mjs'
 import { looksLikeScan } from '../site/navigation.mjs'
 
 const props = defineProps({ files:Array, history:Object, temporary:Array, issue:String, activeIds:Array })
@@ -10,8 +11,7 @@ const openFirst = ref(!props.activeIds.length)
 
 onMounted(async () => {
   dialog.value.showModal()
-  // The game stamp has no timezone. Preserve file order, not file mtime or
-  // guessed UTC, even when one file takes longer to read than its neighbors.
+  // Preserve paste order regardless of export time or file read latency.
   const now = Date.now()
   rows.value = await Promise.all(props.files.map(async file => {
     const name = file.name
@@ -19,7 +19,8 @@ onMounted(async () => {
       if (file.type.startsWith('image/')) return { name, issue:'open screenshots separately' }
       const text = await file.text()
       if (!looksLikeScan(text)) return { name, issue:'not a CSV scan' }
-      return { name, scan:scanCSV(text, now) }
+      const scan = scanCSV(text, now)
+      return { name, scan, exported:exportTime(scan.exportedAt) }
     } catch (e) { return { name, issue:e.message || 'could not read file' } }
   }))
   // Only preselect files available at first review. A deletion in another
@@ -81,7 +82,7 @@ function site(scan) {
             <input type="checkbox" :disabled="!!row.issue" :checked="!row.issue && checked.has(row.scan.id)"
               @change="$event.target.checked ? checked.add(row.scan.id) : checked.delete(row.scan.id)" />
             <span><span v-if="row.scan">{{ site(row.scan) }}</span>
-              <small>{{ row.name }}<template v-if="row.scan?.exportedAt"> · {{ row.scan.exportedAt }}</template></small>
+              <small>{{ row.name }}<template v-if="row.exported != null"> · {{ localStamp(row.exported) }}</template></small>
               <small v-if="row.issue" class="warning">{{ row.issue }}</small>
             </span>
           </label>

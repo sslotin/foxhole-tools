@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { appendDay, DAY_MS, decodeDay, encodeDay, validateHistoryIndex } from './history-codec.mjs'
+import { appendDay, DAY_MS, decodeDay, encodeDay, hasExtendedMarkers, validateHistoryIndex } from './history-codec.mjs'
 
 const identity = { warId: 'native', warNumber: 143, anchorMs: 1800000000123 }
 const partition = { ...identity, day: 2 }
@@ -53,6 +53,26 @@ it('keeps a busy 53-region day compact and does not synthesize missing observati
   const raw = encodeDay(partition, samples)
   expect(JSON.stringify(raw).length).toBeLessThan(320000)
   expect(decodeDay(raw).map(row => row.at)).toEqual(samples.map(row => row.at))
+})
+
+it('stores a full day of 53-region extended markers with frequent status changes as sparse edits', () => {
+  const names = Array.from({ length: 53 }, (_, i) => `Map${i}`)
+  const sites = [...items, ...Array.from({ length: 41 }, (_, j) =>
+    [(j + 1) / 43, 0.456789, 35, 'COLONIALS', 0])]
+  const samples = Array.from({ length: 288 }, (_, i) => ({
+    at: at + i * 300000,
+    markers: Object.fromEntries(names.map(name => [name, [...sites.slice(0, -1), [1, 1, 35, 'WARDENS', i % 2]]])),
+    regions: Object.fromEntries(names.map((name, j) => [name, [i * 1000 + j, i * 2000 + j]])),
+  }))
+  const raw = appendDay(encodeDay(partition, samples.slice(0, -1)), samples.at(-1))
+  expect(JSON.stringify(raw).length).toBeLessThan(1200000)
+  const rows = decodeDay(raw)
+  expect(rows).toHaveLength(288)
+  expect(rows.at(-1)).toEqual(samples.at(-1))
+  expect(rows[287].markers.Map0[0]).toBe(rows[0].markers.Map0[0])
+  expect(hasExtendedMarkers(null)).toBe(false)
+  expect(hasExtendedMarkers(sample.markers)).toBe(false)
+  expect(hasExtendedMarkers(rows[287].markers)).toBe(true)
 })
 
 it('rejects invalid epochs, counters, roster and layers before storage', () => {

@@ -92,17 +92,48 @@ function wheel(event) {
   if (!hasSpan.value || !event.deltaY || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
       Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
   event.preventDefault()
+  cancelDrag()
   // Wheel units vary by device; follow the slider's ArrowUp/ArrowDown direction.
   const time = Math.max(props.start, Math.min(props.end, thumb.value - Math.sign(event.deltaY) * 300))
   if (time !== thumb.value) emit('seek', time, true)
 }
+
+// Updating the whole replay for every pointer sample can starve paint. Keep
+// the native range ahead of the map even if Vue patches it before the frame.
+const pending = shallowRef(null)
+let dragging = false, seekFrame = null
+function beginDrag() {
+  dragging = true
+  emit('stop')
+}
+function cancelDrag() {
+  dragging = false
+  if (seekFrame !== null) cancelAnimationFrame(seekFrame)
+  seekFrame = null
+  pending.value = null
+}
+function finishDrag() {
+  const time = pending.value
+  cancelDrag()
+  if (time !== null) emit('seek', time, false)
+}
+watch(() => props.start, cancelDrag)
+onUnmounted(cancelDrag)
 
 function input(event, left = false) {
   dismiss()
   const time = event.target.valueAsNumber
   if (!Number.isFinite(time)) return
   if (left) emit('from', time)
-  else emit('seek', time, false)
+  else if (!dragging) emit('seek', time, false)
+  else {
+    pending.value = time
+    if (seekFrame === null) seekFrame = requestAnimationFrame(() => {
+      seekFrame = null
+      emit('seek', pending.value, false)
+      pending.value = null
+    })
+  }
 }
 
 function preview(row, event) {
@@ -184,8 +215,9 @@ onUnmounted(() => {
         <path :d="grid" vector-effect="non-scaling-stroke" />
       </svg>
       <div class="playable">
-        <input type="range" :min="start" :max="end" step="1" :value="thumb" :disabled="!hasSpan" :style="{ '--from': position(fromTime), '--progress': position(thumb) }" aria-label="Map time" :aria-valuetext="timeLabel"
-          @pointerdown="emit('stop')" @input="input" @change="emit('commit')" @keydown="emit('keys', $event)" />
+        <input type="range" :min="start" :max="end" step="1" :value="pending ?? thumb" :disabled="!hasSpan" :style="{ '--from': position(fromTime), '--progress': position(pending ?? thumb) }" aria-label="Map time" :aria-valuetext="timeLabel"
+          @pointerdown="beginDrag" @pointerup="finishDrag" @pointercancel="finishDrag" @blur="finishDrag"
+          @input="input" @change="finishDrag(); emit('commit')" @keydown="cancelDrag(); emit('keys', $event)" />
         <div v-if="hasSpan" class="from-axis">
           <input type="range" :min="start" :max="fromMax" step="1" :value="fromTime" :style="{ '--limit': position(fromMax) }"
             aria-label="Graph start" :aria-valuetext="fromLabel" @input="input($event, true)" @keydown="emit('from-keys', $event)" />

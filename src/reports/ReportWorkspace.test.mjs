@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ReportWorkspace from './ReportWorkspace.vue'
+import { localStamp } from '../local-time.mjs'
 import { able, scan, select, button, item, shirtQuantity } from './workspace-fixture.mjs'
 import { parseFormula, formulaTarget } from './formula.mjs'
 import { validShare } from '../../netlify/functions/_shared/validation.mjs'
@@ -407,10 +408,10 @@ it('drops a suspended plan when a label change separates its saved sites', async
   expect(resumed.text()).toContain('updated scan labels')
 })
 
-it('preserves export wall time, save time and existing scope in shared scans', () => {
+it('displays the local export time but preserves the raw stamp, save time and scope in shares', () => {
   const a = { ...scan('a', {scope: able}), exportedAt: '2026.12.06-11.45.59' }
   const wrapper = mount(ReportWorkspace, {props:{mode: 'frontline', scans:[a], currentId:'a'}})
   const timeBox = wrapper.get('[data-scan-id="a"]')
-  expect(timeBox.attributes('aria-label')).toContain('11:45:59 (timezone unknown), target')
+  expect(timeBox.attributes('aria-label')).toBe(`exported ${localStamp('2026-12-06T11:45:59Z')}, target`)
   expect(wrapper.vm.shareView().targets[0]).toMatchObject({ ...able, savedAt:a.savedAt, exportedAt:a.exportedAt })
 })

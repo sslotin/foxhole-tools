@@ -1,4 +1,5 @@
 import { readRoutingGraph, sourceKey, storageTypes } from './routing-graph.mjs'
+import { clearSegment } from './routing-refine.mjs'
 import { validPoint } from './model.mjs'
 
 const ground = { status:'partial', note:'Approximate native dry-ground grid; no live collision or obstacles.' }
@@ -16,11 +17,24 @@ export function readNativeMask(raw, region, atlas) {
     const lower = Math.floor(n)
     return Math.abs(n - lower - .5) <= .00005 ? lower + (lower % 2 !== 0 ? 1 : 0) : Math.round(n)
   }
-  return ([x,y]) => {
-    const col = roundEven(((x-cx)*2184/hexWidth + 1092)/2), row = roundEven(((y-cy)*1890/hexHeight + 945)/2)
+  const project = ([x,y]) => [((x-cx)*2184/hexWidth + 1092)/2, ((y-cy)*1890/hexHeight + 945)/2]
+  const open = (col,row) => {
     if (col < 0 || col >= maskWidth || row < 0 || row >= maskHeight) return false
     const i = row * maskWidth + col
     return !!(bytes.charCodeAt(i >> 3) & (1 << (i & 7)))
+  }
+  const test = point => {
+    const [x,y] = project(point)
+    return open(roundEven(x),roundEven(y))
+  }
+  return Object.assign(test,{ project,open })
+}
+
+function markSurface(graph) {
+  for (const path of graph.edges) {
+    const region = path.from.split(':')[0], prefix = `${region}:surface:`
+    if (path.kind === 'terrain' && path.shape.length === 2 && !path.oneWay && !path.borderCrossings &&
+        !path.vehicles && path.from.startsWith(prefix) && path.to.startsWith(prefix)) path.surface = region
   }
 }
 
@@ -50,10 +64,15 @@ export function readTerrainOverlay(raw, region, atlas, world) {
     coverage:{ ...world.coverage, terrain:ground }, nodes:[...raw.nodes,...shared.values()],
     edges:raw.edges.map(({ from,to,metres }) => ({ from,to,metres,kind:'terrain' })), access:[],
   }, atlas)
+  markSurface(overlay)
   const cell = atlas.regions.find(r => r.id === region)
   const isBlocked = cell ? readNativeMask(raw.blockedMask, cell, atlas) : null
-  return { ...overlay, newIds:added, region, isBlocked,
-    isDry:cell ? readNativeMask(raw.dryMask, cell, atlas) : null }
+  const isDry = cell ? readNativeMask(raw.dryMask, cell, atlas) : null
+  if (isDry && (raw.blockedMask === undefined || isBlocked)) {
+    const open = (x,y) => isDry.open(x,y) && !isBlocked?.open(x,y)
+    isDry.clear = (a,b) => clearSegment(a,b,open)
+  }
+  return { ...overlay, newIds:added, region, isBlocked, isDry }
 }
 
 // Transit is an exact subset of the full grids plus the surveyed inter-region,
@@ -91,6 +110,7 @@ export function readTerrainTransit(raw, atlas, world) {
   }
   const graph = readRoutingGraph({ schemaVersion:1, atlasBuild:raw.atlasBuild, source:world.source,
     coverage:{ ...world.coverage, terrain:ground }, nodes:[...raw.nodes,...shared.values()], edges:raw.edges, access:[] }, atlas)
+  markSurface(graph)
   return { ...graph, newIds:added }
 }
 

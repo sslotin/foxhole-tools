@@ -1,15 +1,36 @@
 import { isVictory } from '../war-map/model.mjs'
-import { matchSubregion } from '../war-map/subregions.mjs'
+import { matchSubregion, nativeSiteIndex } from '../war-map/subregions.mjs'
 import { civilWars } from './civil-wars.mjs'
 import { sameConquest, upperBound } from './model.mjs'
 
 const faction = team => team === 'WARDENS' || team === 'COLONIALS'
-const capture = e => e.icon === 45 || e.icon === 56
+const capture = e => faction(e.team) && (e.icon === 45 || e.icon === 56)
 const base = (site, t, team) => ({ t, team, region:site.region, site:site.id, name:site.name, icon:site.kind === 'relic' ? 45 : 56 })
 const key = (region, name) => `${region}:${name}`
 
-// A loss is evidence of who held the base, not a capture. Neutralization and
-// upgrades never erase the preceding faction or produce their own cards.
+// Losses belong to the current map state, not the permanent capture log.
+// A native frame requires an explicit unheld marker, even if a dated replay
+// observation still shows a loss at that site.
+export function pendingLosses(observations, ages) {
+  const losses = []
+  function add(site, lastOwner, lostAt) {
+    if (faction(lastOwner) && Number.isSafeInteger(lostAt)) {
+      losses.push({ ...base(site, lostAt, 'NONE'), lastOwner })
+    }
+  }
+  if (ages) {
+    for (const sites of nativeSiteIndex.values()) for (const site of sites) {
+      add(site, ages.lastOwners.get(site.id), ages.losses.get(site.id))
+    }
+  } else {
+    for (const [region, row] of observations) for (const site of row.sites) {
+      if (site.lastOwner) add({ ...site, region }, site.lastOwner, site.lostAt)
+    }
+  }
+  return losses
+}
+
+// A loss is evidence of who held the base, not a capture.
 export function siteEvents(sites, storage) {
   const events = [], byId = new Map()
   for (const site of sites) {
@@ -132,9 +153,9 @@ export function liveSignals(tab, overview, region, chart, stored = [], anchorMs)
 
 export const eventKey = e => `${e.t}:${e.region}:${e.site}:${e.icon}:${e.team}`
 
-export function recentEvents(events, signals, towns, regions, cursor, hex, start) {
+export function recentEvents(events, signals, towns, regions, cursor, hex, start, losses = []) {
   const names = new Map(regions.map(r => [r.id, r.name]))
-  const all = [...events]
+  const all = [...events, ...losses]
   for (const row of Array.isArray(signals) ? signals : []) {
     if (!Array.isArray(row)) continue
     const [t, region, team, checkpoints] = row
