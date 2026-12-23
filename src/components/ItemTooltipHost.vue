@@ -115,6 +115,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.catalog-hover { position: fixed; z-index: 1000; width: min(21rem, calc(100vw - 12px)); max-height: calc(100dvh - 12px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; box-shadow: 0 .45rem 1.5rem #0008; color-scheme: dark }
+.catalog-hover {
+  position: fixed; z-index: 1000; width: min(21rem, calc(100vw - 12px)); max-height: calc(100dvh - 12px);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; color-scheme: dark;
+  /* Chromium can trap wheel input over a scroll container's box-shadow, even outside the card. */
+  filter: drop-shadow(0 .45rem .75rem #0008);
+}
 .catalog-hover:has(.wide) { width: min(34rem, calc(100vw - 12px)); }
 </style>

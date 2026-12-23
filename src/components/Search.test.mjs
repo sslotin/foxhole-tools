@@ -156,7 +156,7 @@ it('reopens the same query after clearing, and updates selection and controls on
   expect(view.get('.result-link').element.tagName).toBe('BUTTON')
   expect(view.find('.open-calculator').exists()).toBe(false)
   await click(results()[0])
-  expect(view.vm.serializeCalculatorState().desired).toEqual([{ codeName: 'RifleAmmo', qty: 40 }])
+  expect(view.vm.serializeCalculatorState().desired).toEqual([{ codeName: 'RifleAmmo', qty: 1, inCrates: true }])
 })
 
 it('starts typing only from idle page focus and restores focus after clearing', async () => {
@@ -210,7 +210,7 @@ it('pins a focused facility result like a click and replaces its lost focus', as
   focused.click()
   await nextTick()
   await nextTick()
-  expect(view.vm.serializeCalculatorState().desired).toEqual([{ codeName: 'FacilityMaterials1', qty: 1 }])
+  expect(view.vm.serializeCalculatorState().desired).toEqual([{ codeName: 'FacilityMaterials1', qty: 1, inCrates: true }])
   expect(view.find('.result-link[data-item-code="FacilityMaterials1"]').exists()).toBe(false)
   expect(document.activeElement).toBe(results()[0]?.element ?? search().element)
 })
@@ -258,8 +258,11 @@ it('pins products from all production sites in one ranked list', async () => {
   expect(view.findAll('.pin-row')).toHaveLength(products.length)
   expect(view.find('select, .total-tools, .recipe-tools, .copy-plan').exists()).toBe(false)
   await search().setValue('oil enriched')
-  expect(view.get('.no-results').text()).toBe('already added')
+  expect(results()).toHaveLength(0)
+  expect(view.find('.no-results').exists()).toBe(false)
   expect(await key(search().element, 'Enter')).toBe(false)
+  await search().setValue('nonexistent-product-123')
+  expect(view.get('.no-results').text()).toBe('no matches')
 })
 
 it('renders only the chosen steps and quantities in a read-only share, isolated from the editor', async () => {
@@ -273,7 +276,7 @@ it('renders only the chosen steps and quantities in a read-only share, isolated 
   expect(snapshot.selectedRecipes).toEqual({ RifleAmmo: 'MassProduction::0', Cloth: 'Refinery::0' })
   // Reusing the catalog index must not cache pin eligibility or recipe choices.
   await search().setValue('7.62 mm')
-  expect(view.get('.no-results').text()).toBe('already added')
+  expect(view.find('.no-results').exists()).toBe(false)
   await view.setProps({ mode: 'data', path: '/data/RifleAmmo' })
   await search().setValue('7.62 mm')
   expect(selected()).toBe('/data/RifleAmmo')

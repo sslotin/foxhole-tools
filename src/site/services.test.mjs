@@ -93,6 +93,16 @@ describe('shares', () => {
     expect([...db.db.keys()]).toEqual([id])
   })
 
+  it('allows only a boolean crate display preference alongside the whole target count', () => {
+    const valid = extra => validShare({ mode:'calc', data:{ ...calc, desired:[{ codeName:'RifleAmmo', qty:40, ...extra }] } })
+    expect(valid({})).toBe(true)
+    expect(valid({ inCrates:true })).toBe(true)
+    expect(valid({ inCrates:false })).toBe(true)
+    expect(valid({ inCrates:'false' })).toBe(false)
+    expect(valid({ inCrates:true, qty:0.5 })).toBe(false)
+    expect(valid({ inCrates:true, extra:1 })).toBe(false)
+  })
+
   it('rejects invalid mode-specific payloads and unrelated fields before touching storage', async () => {
     const share = shareHandler({ store: () => { throw new Error('must not use storage') } })
     for (const data of [

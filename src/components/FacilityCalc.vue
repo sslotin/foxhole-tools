@@ -246,7 +246,8 @@ function focusResource (code) {
         <section v-if="readonly" class="fc-block products">
           <h3>products</h3>
           <div v-for="item in calc.desired" :key="item.codeName">
-            <FacItem :code-name="item.codeName" :qty="item.qty" wrap />
+            <FacItem :code-name="item.codeName" :qty="item.qty" wrap
+                     :channel="item.inCrates === undefined ? null : item.inCrates ? 'crate' : 'item'" />
           </div>
         </section>
         <section v-if="imports.length || energyInImports" class="fc-block">

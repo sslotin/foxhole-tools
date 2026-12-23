@@ -7,7 +7,7 @@ import { addDesired, calc } from '../facility-calc/store.mjs'
 
 it('distinguishes the batch timer from throughput in recipe and facility rows', () => {
   calc.desired = []
-  addDesired('MaintenanceSupplies')
+  addDesired('MaintenanceSupplies', 2) // Two crates of 100 supplies.
   const w = mount(FacilityCalc)
   try {
     const row = w.get('.recipe-row.active')
@@ -15,7 +15,7 @@ it('distinguishes the batch timer from throughput in recipe and facility rows', 
     expect(row.get('.power-chip').text()).toBe('3MW × 40s (/5)')
     expect(row.get('.power-chip').attributes('title')).toBe(help)
     expect(row.get('.io-time').attributes('title')).toBe(help)
-    expect(w.get('.power-row .pw').attributes('title')).toBe('this building needs to consume 0.0003333MWh of energy to complete the batch (3MW for 0.4s at 5/5 orders)')
+    expect(w.get('.power-row .pw').attributes('title')).toBe('this building needs to consume 0.06667MWh of energy to complete the batch (3MW for 1.33m at 5/5 orders)')
   } finally { w.unmount(); calc.desired = [] }
 })
 

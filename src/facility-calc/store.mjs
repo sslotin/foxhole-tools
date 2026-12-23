@@ -1,6 +1,6 @@
 import { reactive, watch } from 'vue'
-import { defaultProduction, toggleRecipe } from './activation.mjs'
-import { hydrateCalculatorState, isCalculatorTarget, MAX_TARGET_QTY, serializeState } from './state.mjs'
+import { toggleRecipe } from './activation.mjs'
+import { hydrateCalculatorState, isCalculatorTarget, MAX_TARGET_QTY, serializeState, targetCrateSize } from './state.mjs'
 export { sanitizeCalculatorState } from './state.mjs'
 
 export const calculatorKey = Symbol('calculator state')
@@ -20,18 +20,17 @@ export function loadCalculatorPreview(payload) {
 export const calc = loadCalculatorPreview()
 export const serializeCalculatorState = (state = calc) => serializeState(state)
 
-export function addDesired (codeName, qty, state = calc) {
+export function addDesired (codeName, qty = 1, state = calc) {
   if (!isCalculatorTarget(codeName)) return
-  // Start at a full factory/MPF order; subsequent edits are desired output.
-  if (qty === undefined) {
-    const recipe = defaultProduction(codeName)
-    qty = recipe?.order?.crates ? recipe.outputs[0].quantity : 1
-  }
-  if (!Number.isSafeInteger(qty) || qty < 1) return
-  if (!state.desired.some(d => d.codeName === codeName) && state.desired.length >= 250) return
   const existing = state.desired.find(d => d.codeName === codeName)
+  if (!existing && state.desired.length >= 250) return
+  if (!Number.isSafeInteger(qty) || qty < 1) return
   if (existing) existing.qty = Math.min(MAX_TARGET_QTY, existing.qty + qty)
-  else state.desired.push({ codeName, qty: Math.min(MAX_TARGET_QTY, qty) })
+  else {
+    const target = { codeName, qty: Math.min(MAX_TARGET_QTY, qty) }
+    if (targetCrateSize(codeName)) target.inCrates = !['LightArtilleryAmmo', 'HeavyArtilleryAmmo', 'LRArtilleryAmmo'].includes(codeName)
+    state.desired.push(target)
+  }
   state.active = true
 }
 

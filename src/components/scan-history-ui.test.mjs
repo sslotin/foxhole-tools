@@ -314,7 +314,7 @@ it('copies a calculator link with the same icon and no extra confirmation or per
   await app.get('.share-icon').trigger('click')
   await vi.dynamicImportSettled()
   await flushPromises()
-  expect(createShare).toHaveBeenCalledWith('calc', expect.objectContaining({ desired:[{ codeName:'Bandages', qty:expect.any(Number) }] }))
+  expect(createShare).toHaveBeenCalledWith('calc', expect.objectContaining({ desired:[{ codeName:'Bandages', qty:1, inCrates:true }] }))
   expect(copy).toHaveBeenCalledWith(`${location.origin}/calc/nEw45`)
   expect(app.get('.share-feedback').text()).toBe('link copied to clipboard')
   expect(app.find('.site-notice').exists()).toBe(false)

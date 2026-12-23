@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 import { afterEach, expect, it } from 'vitest'
 import FacDesired from './FacDesired.vue'
 import FacilityCalc from './FacilityCalc.vue'
-import { calculatorKey, loadCalculatorPreview, serializeCalculatorState } from '../facility-calc/store.mjs'
-import { MAX_TARGET_QTY } from '../facility-calc/state.mjs'
+import { addDesired, calculatorKey, loadCalculatorPreview, serializeCalculatorState } from '../facility-calc/store.mjs'
+import { MAX_TARGET_QTY, resolveCalculator } from '../facility-calc/state.mjs'
 
 let wrapper
 afterEach(() => wrapper?.unmount())
@@ -17,6 +17,56 @@ function mountPlan(choices = {}, withEditor = false) {
   })
   return { w: wrapper, state }
 }
+
+it('offers crate units only for multi-item crates and defaults artillery to rounds', async () => {
+  const { w, state } = mountPlan({ desired: [] }, true)
+  const codes = ['RifleAmmo', 'LightArtilleryAmmo', 'HeavyArtilleryAmmo', 'LRArtilleryAmmo', 'Diesel', 'TruckW', 'MediumTankC', 'ShippingContainer']
+  for (const code of codes) addDesired(code, undefined, state)
+  await nextTick()
+  const rows = w.findAll('.pin-row')
+  expect(rows.map(r => r.get('input').element.value)).toEqual(codes.map(() => '1'))
+  expect(w.findAll('.crate-toggle')).toHaveLength(3)
+  expect(rows.slice(0, 3).map(r => r.get('.crate-toggle').attributes('aria-pressed'))).toEqual(['true', 'false', 'false'])
+  const shell = rows[1]
+  await shell.get('input').setValue('7')
+  const before = resolveCalculator(state).raw.HeavyExplosive
+  await shell.get('.crate-toggle').trigger('click')
+  expect(shell.get('input').element.value).toBe('7')
+  expect(shell.get('.crate-toggle').attributes('title')).toContain('35 items')
+  expect(resolveCalculator(state).raw.HeavyExplosive - before).toBe(56)
+  await shell.get('.crate-toggle').trigger('click')
+  expect(resolveCalculator(state).raw.HeavyExplosive).toBe(before)
+})
+
+it('ignores a crate flag on vehicles and structures even when supplied by a share', () => {
+  const desired = ['MediumTankC', 'ShippingContainer'].map(codeName => ({ codeName, qty: 3 }))
+  const state = loadCalculatorPreview({ version: 1, desired: desired.map(t => ({ ...t, inCrates: true })) })
+  expect(state.desired).toEqual(desired)
+})
+
+it('converts whole pieces back to native crate recipes and preserves legacy share quantities', async () => {
+  const { w, state } = mountPlan({ desired: [] }, true)
+  addDesired('ATRifleAmmo', undefined, state)
+  await nextTick()
+  const legacy = loadCalculatorPreview({ version: 1, desired: [{ codeName:'ATRifleAmmo', qty:1 }] })
+  const cost = resolveCalculator(legacy).raw
+  expect(resolveCalculator(state).raw).toEqual(cost)
+  await w.get('.crate-toggle').trigger('click')
+  expect(w.get('input').element.value).toBe('1')
+  expect(resolveCalculator(state).raw.Metal).toBeCloseTo(cost.Metal / 10)
+  await w.get('input').setValue('5')
+  expect(resolveCalculator(state).raw.Metal).toBeCloseTo(cost.Metal / 2)
+  const share = loadCalculatorPreview(serializeCalculatorState(state))
+  expect(share.desired).toEqual([{ codeName:'ATRifleAmmo', qty:5, inCrates:false }])
+  expect(resolveCalculator(share).raw).toEqual(resolveCalculator(state).raw)
+  wrapper.unmount()
+  wrapper = mount(FacilityCalc, { props: { readonly: true }, global: { provide: { [calculatorKey]: share } } })
+  expect(wrapper.get('.products .qty').text()).toBe('5')
+  share.desired[0].inCrates = true
+  await nextTick()
+  expect(wrapper.get('.products .qty').text()).toBe('5c')
+  expect(resolveCalculator(share).raw.Metal).toBeCloseTo(cost.Metal * 5)
+})
 
 it('uses the same whole quantity in the editor, plan and shared state', async () => {
   const { w, state } = mountPlan({}, true)

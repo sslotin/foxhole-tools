@@ -1,4 +1,6 @@
 import { metadata } from '../game-data.mjs'
+import { unitsPerCrate } from '../components/crate-size.mjs'
+import { crateItems } from './recipes.mjs'
 import { recipeOptions } from './activation.mjs'
 import { resolvePlan } from './resolver.mjs'
 
@@ -8,6 +10,10 @@ const MAX_ITEMS = 250
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isCatalogCode = code => typeof code === 'string' && Object.hasOwn(metadata, code)
 export const isCalculatorTarget = code => isCatalogCode(code) && recipeOptions(code).length > 0
+export function targetCrateSize(code) {
+  const size = metadata[code]?.itemType === 'item' && unitsPerCrate(code)
+  return size > 1 ? size : null
+}
 const knownRecipeOutput = code => (code === 'Energy' || isCatalogCode(code)) && recipeOptions(code).length > 0
 const validInteger = (value, limit) => Number.isSafeInteger(value) && value >= 1 && value <= limit
 const codeList = (raw, allowed) => Array.isArray(raw) ? [...new Set(raw.slice(0, MAX_ITEMS).filter(allowed))] : []
@@ -30,7 +36,9 @@ export function sanitizeCalculatorState(raw) {
     for (const target of raw.desired.slice(0, MAX_ITEMS)) {
       if (!isRecord(target) || !isCalculatorTarget(target.codeName) || !validInteger(target.qty, MAX_TARGET_QTY) || seen.has(target.codeName)) continue
       seen.add(target.codeName)
-      desired.push({ codeName: target.codeName, qty: target.qty })
+      const { codeName, qty, inCrates } = target
+      const switchable = typeof inCrates === 'boolean' && targetCrateSize(codeName)
+      desired.push(switchable ? { codeName, qty, inCrates } : { codeName, qty })
     }
   }
   const energyImported = !desired.length || raw.energyImported !== false
@@ -54,7 +62,15 @@ export function resolveCalculator(state) {
   for (const code of DEFAULT_IMPORTED) {
     if (!state.skipAutoImport?.includes(code)) imports.add(code)
   }
-  return resolvePlan(state.desired, state.selectedRecipes, imports, { energyImported: state.energyImported })
+  // The field and shared plan keep the entered count. Convert only for recipes
+  // whose unit differs from the toggle. Legacy plans already use recipe units.
+  const targets = state.desired.map(target => {
+    const { codeName, qty, inCrates } = target
+    if (inCrates === undefined || inCrates === crateItems.has(codeName)) return target
+    const size = targetCrateSize(codeName)
+    return size ? { codeName, qty: inCrates ? qty * size : qty / size } : target
+  })
+  return resolvePlan(targets, state.selectedRecipes, imports, { energyImported: state.energyImported })
 }
 
 export function serializeState(state) {

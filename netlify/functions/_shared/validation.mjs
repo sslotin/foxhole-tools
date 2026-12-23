@@ -98,7 +98,9 @@ function reports(data, midline) {
 function calculator(data) {
   return keys(data, ['version', 'desired', 'selectedRecipes', 'imported', 'skipAutoImport', 'energyImported'])
     && data.version === 1 && Array.isArray(data.desired) && data.desired.length > 0 && data.desired.length <= 250
-    && data.desired.every(target => keys(target, ['codeName', 'qty']) && code(target.codeName) && integer(target.qty, 1, 1_000_000))
+    && data.desired.every(target => (keys(target, ['codeName', 'qty'])
+      || (keys(target, ['codeName', 'qty', 'inCrates']) && typeof target.inCrates === 'boolean'))
+      && code(target.codeName) && integer(target.qty, 1, 1_000_000))
     && new Set(data.desired.map(target => target.codeName)).size === data.desired.length
     && codeMap(data.selectedRecipes, 250, id => typeof id === 'string' && /^[A-Za-z0-9_-]+:[A-Za-z0-9_-]*:\d+$/.test(id) && id.length <= 128)
     && codeList(data.imported, 250) && codeList(data.skipAutoImport, 250) && typeof data.energyImported === 'boolean'

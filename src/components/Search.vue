@@ -66,7 +66,6 @@ const results = computed(() => {
   if (dataMode.value) return deduplicateEntries(matches.value, metadata)
   return searchText.value ? matches.value.filter(e => !pinned.value.has(e.codeName)) : []
 })
-const pinnedMatch = computed(() => !dataMode.value && matches.value.length > 0)
 
 // On a phone the results sit *above* the article or plan. Let a selection
 // uncover it, but keep the query and scroll position for the next search.
@@ -194,7 +193,7 @@ watch(() => props.mode, () => { query.value = ''; scrollToTop() })
             <CalculatorLauncherIcon />
           </a>
         </div>
-        <p v-if="searchText && !results.length" class="no-results">{{ pinnedMatch ? 'already added' : 'no matches' }}</p>
+        <p v-if="searchText && !matches.length" class="no-results">no matches</p>
       </div>
       <nav v-else class="categories" aria-label="Catalog categories">
         <ul>

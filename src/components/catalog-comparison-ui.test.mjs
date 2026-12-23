@@ -165,10 +165,15 @@ it('opens a genuine Factory recipe from Data and scales the request', async () =
   expect(view.emitted('navigate').at(-1)).toEqual(['/calc'])
   await view.setProps({ mode: 'calc', path: '/calc' })
   expect(view.get('.recipe-row.active .fac-label').text()).toBe('Factory')
-  expect(view.get('.fac-pinned input').element.value).toBe('40')
-  await view.get('.fac-pinned input').setValue(120)
+  const input = view.get('.fac-pinned input')
+  expect(input.element.value).toBe('1')
+  await input.setValue(3)
   expect(view.get('.input-row[data-res="Cloth"] .qty').text()).toBe('240')
-  expect(serializeCalculatorState().desired).toEqual([{ codeName: 'RifleAmmo', qty: 120 }])
+  expect(serializeCalculatorState().desired).toEqual([{ codeName: 'RifleAmmo', qty: 3, inCrates: true }])
+  await view.get('.crate-toggle').trigger('click')
+  expect(input.element.value).toBe('3')
+  expect(view.get('.input-row[data-res="Cloth"] .qty').text()).toBe('6')
+  expect(serializeCalculatorState().desired).toEqual([{ codeName: 'RifleAmmo', qty: 3, inCrates: false }])
 })
 
 it('makes unverified aircraft depot timing explicit in both catalog and facility plans', async () => {
