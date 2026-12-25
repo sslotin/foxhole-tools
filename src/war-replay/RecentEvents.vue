@@ -6,7 +6,7 @@ import { eventKey } from './important-events.mjs'
 
 defineProps({ events: Array, cursor: Number })
 const emit = defineEmits(['hover'])
-const labels = { 45:'relic base', 56:'town base', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
+const labels = { 45:'relic base', 56:'town base', 17:'refinery', 33:'storage depot', 52:'seaport', 88:'aircraft depot' }
 const ordinals = new Intl.PluralRules('en', { type:'ordinal' })
 const suffix = { one:'st', two:'nd', few:'rd', other:'th' }
 function description(e) {
@@ -19,8 +19,9 @@ function description(e) {
   }
   // Some native names (Lachesis’ Tally) include trailing whitespace.
   const where = `${e.name.trimEnd()}, ${e.area}`
-  if (e.taken != null) {
-    return `The ${side}s built the ${labels[e.icon]} at ${where}.\nFirst completion ${elapsedLabel(e.t-e.taken)} after taking the base.\n${when}`
+  if ('taken' in e) {
+    const interval = e.taken == null ? '' : `Completed ${elapsedLabel(e.t-e.taken)} after the last base capture.\n`
+    return `The ${side}s built the ${labels[e.icon]} at ${where}.\n${interval}${when}`
   }
   const type = e.vp ? 'victory town' : labels[e.icon]
   if (e.lastOwner) return `The ${teams[e.lastOwner]}s lost control of the ${type} at ${where}.\n${when}`

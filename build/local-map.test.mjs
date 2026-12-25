@@ -106,19 +106,22 @@ it.each(['Someone', 'Colonials'])('retains the first explicit destruction timest
   expect(result.map).toEqual([[t-40,0,'WARDENS'],[t-30,0,null]])
 })
 
-it('adds only the first matching storage completion per hold, in event order, without changing map observations', () => {
+it.each([
+  [33, 'Storage Facility', 'StorageFacility'],
+  [17, 'Refinery', 'Manufacturing'],
+])('adds only the first matching %i completion per hold without changing map observations', (code, suffix, image) => {
   const t = now / 1000
-  const depot = (id, offset, verb = 'Taken') => report(id, t-offset, { code:33,
-    icon:`StorageFacility${verb === 'Lost' ? '' : 'Warden'}`, text:`The Plaza Storage Facility was ${verb} by Wardens` })
+  const asset = (id, offset, verb = 'Taken') => report(id, t-offset, { code,
+    icon:`${image}${verb === 'Lost' ? '' : 'Warden'}`, text:`The Plaza ${suffix} was ${verb} by Wardens` })
   const loss = (id, offset) => report(id, t-offset, { icon:'TownBaseTier1', text:'The Plaza Town Base T1 was Lost by Wardens' })
   const result = reportedCharts(observations + link + [
-    report(1,t-90), depot(2,89,'Under Construction'), depot(3,88), depot(4,88,'Lost'),
-    depot(5,84), report(6,t-80,{code:57,icon:'TownBaseTier2Warden',text:'The Plaza Town Base T2 was Upgraded to T2 by Wardens'}),
-    depot(7,70,'Lost'), depot(8,60), loss(9,50), report(10,t-45), depot(11,44),
-    depot(12,40,'Lost'), loss(13,40), report(14,t-38), depot(15,38),
+    report(1,t-90), asset(2,89,'Under Construction'), asset(3,88), asset(4,88,'Lost'),
+    asset(5,84), report(6,t-80,{code:57,icon:'TownBaseTier2Warden',text:'The Plaza Town Base T2 was Upgraded to T2 by Wardens'}),
+    asset(7,70,'Lost'), asset(8,60), loss(9,50), report(10,t-45), asset(11,44),
+    asset(12,40,'Lost'), loss(13,40), report(14,t-38), asset(15,38),
   ].reverse().join(''))
   expect(result.map).toHaveLength(6)
-  expect(result.storage).toEqual([[t-84,0,33,'WARDENS',t-90], [t-38,0,33,'WARDENS',t-38]])
+  expect(result.storage).toEqual([[t-84,0,code,'WARDENS',t-90], [t-38,0,code,'WARDENS',t-38]])
 })
 
 it('rejects off-clock, unplaced, conflicting and inconsistent map reports without losing chart rows', () => {

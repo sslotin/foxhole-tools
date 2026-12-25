@@ -47,10 +47,31 @@ class StorageTest(unittest.TestCase):
             war['sites'].append(war['sites'][1])
             self.assertEqual(list(storage.observations(source, war, {})), [])
 
+    def test_refinery_requires_operating_icon_and_named_town(self):
+        war = {'startAt': 100, 'endAt': 200, 'graph': [[100], [200]],
+               'regions': [{'id': 'A', 'name': 'Alpha'}],
+               'sites': [{'region': 0, 'name': 'Port', 'kind': 'town'},
+                         {'region': 0, 'name': 'Fort', 'kind': 'relic'}]}
+        def event(t, place='Port Refinery', verb='Taken', icon='ManufacturingWarden'):
+            return ('17', str(t), W, 'MapIcon' + icon,
+                    f'Alpha - {place} was {verb} by Wardens', W, '1', str(t))
+        events = [event(101, verb='Under Construction'), event(102, icon='RefineryWarden'),
+                  event(103, icon='ManufacturingColonial'), event(104, 'Port Oil Refinery'),
+                  event(105, 'Fort Refinery'), event(106), event(107, verb='Lost', icon='Manufacturing'),
+                  event(108)]
+        with patch.object(storage.replay, 'archive_page', return_value=''), \
+             patch.object(storage.replay, 'map_links', return_value={'alpha': 'A'}), \
+             patch.object(storage.replay, 'event_rows', return_value=events):
+            rows = list(storage.observations({'shard': 'able', 'war': 142}, war, {}))
+        self.assertEqual(rows, [(106, 106, 0, 17, W), (107, 107, 0, 17, None), (108, 108, 0, 17, W)])
+        self.assertEqual(storage.completions([[100, 0, W]], [(100, 100, 0, 0, W), *rows]),
+                         [[106, 0, 17, W, 100]])
+
     def test_baccae_ridge(self):
         war = json.loads((storage.PUBLIC / 'able-142.json').read_text())
         rows = json.loads((storage.PUBLIC / 'storage.json').read_text())['wars']['able-142']
         self.assertEqual(war['sites'][74]['name'], 'Baccae Ridge')
+        self.assertIn([1793535841, 74, 17, C, 1793412721], rows)
         self.assertIn([1793535961, 74, 52, C, 1793412721], rows)
 
 

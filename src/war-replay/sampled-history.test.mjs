@@ -172,6 +172,16 @@ it('requires a verified working storage transition during the hold and deduplica
   expect(sampledHistory(identity,samples).world.storage).toEqual([[at(10),0,33,C,at(8)]])
 })
 
+it('requires a working refinery transition at an exact named site, not a legacy or first reading', () => {
+  const town = [0.39400184,0.610582,57,W,0]
+  const refinery = (flags, x = 0.3733875) => [x,0.63994825,17,W,flags]
+  const markers = [[town],[town,refinery(0)],[town,refinery(4)],[town,refinery(0)]]
+  const project = frames => sampledHistory(identity,frames.map((m,i) => sample(i,m))).world.storage
+  expect(project(markers)).toEqual([])
+  expect(project([[town,refinery(4)],[town,refinery(0,0.3734)]])).toEqual([])
+  expect(project([[town],[town,refinery(4)],[town,refinery(0)]])).toEqual([[at(2),0,17,W,at(0)]])
+})
+
 it('links seaports and aircraft depots only to the matching base family and position', () => {
   const markers = team => [[0.39400184,0.610582,57,W,0],[0.4958791,0.5029101,45,W,0],
     [0.46368834,0.6426477,52,team,0],[0.5413626,0.50223005,88,team,0]]

@@ -40,7 +40,6 @@ test('recovers the Dec 17 outage from independent observations, not synthetic to
     }
   }
   assert.equal(world.map.length,1666)
-  assert.equal(world.storage.length,40)
   const data = readWar({ ...world, ...war, regions:world.regions, schemaVersion:1 },war)
   const events = siteEvents(data.sites,world.storage)
   const [start,end] = recovery.bounds
@@ -53,6 +52,24 @@ test('recovers the Dec 17 outage from independent observations, not synthetic to
   assert.equal(wash.owner,null)
   assert.equal(wash.lastOwner,'WARDENS')
   assert.equal(events.filter(e=>e.name==='Eastmarch' && e.t>start && e.t<end).length,2)
+})
+
+test('frozen completions include only named refineries with a dated uninterrupted town hold', () => {
+  assert.equal(world.storage.filter(row => row[2] !== 17).length, 40)
+  const refineries = []
+  for (const [t, id, icon, team, taken] of world.storage) {
+    const hold = world.map.filter(([time, site]) => site === id && time >= taken && time <= t)
+    assert.equal(hold[0]?.[0], taken)
+    assert(hold.every(row => row[2] === team))
+    if (icon !== 17) continue
+    const site = world.sites[id]
+    assert.equal(site.kind, 'town')
+    refineries.push([world.regions[site.region].id, site.name, team, taken, t])
+  }
+  assert.deepEqual(refineries, [
+    ['PipersEnclaveHex', "Pan's Villa", 'COLONIALS', 1796786942, 1796874721],
+    ['OlavisWakeHex', 'Koskinla', 'WARDENS', 1796976602, 1797114302],
+  ])
 })
 
 test('all regional controls sum to world; no per-hex casualties are inferred from world rates', () => {

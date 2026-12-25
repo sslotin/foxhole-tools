@@ -184,10 +184,24 @@ it('restarts comparison after a sampled gap and skips ambiguous or wrong-family 
   expect(cards(liveSites(polls([10,c]),[{ ...history, coordinates:{x:0,y:0} }]))).toEqual([])
 })
 
-it('keeps storage evidence bound to dated holds, never synthetic rows', () => {
+it('validates storage against the dated hold but times it from the actual capture card', () => {
   const sites = merged(polls([35,c],[45,c]),[[1,w],[40,c]])
   const events = siteEvents(sites,[[50,3,33,c,35],[50,3,52,c,40]])
-  expect(events.map(e=>[e.t,e.icon,e.taken])).toEqual([[35,56,undefined],[50,52,40]])
+  expect(events.map(e=>[e.t,e.icon,e.taken])).toEqual([[35,56,undefined],[50,52,35]])
+})
+
+it('times completions from the last takeover, not upgrades, restorations, or subsequent recaptures', () => {
+  const observations = [[1,c],[2,w],[5,null],[10,w],[12,w],[20,c],[25,w],[30,null],[35,w],[45,c],[50,w]]
+  const events = siteEvents([{...base, observations}], [[15,3,17,w,10],[40,3,33,w,35],[41,3,52,w,35]])
+  expect(events.filter(e=>'taken' in e).map(e=>[e.icon,e.taken])).toEqual([[17,2],[33,25],[52,25]])
+})
+
+it('does not date a capture from first sight or carry a capture across missing evidence', () => {
+  for (const observations of [[[10,w]], [[1,c],[2,w],[5,null,'gap'],[10,w,'baseline']]]) {
+    const [event] = siteEvents([{...base, observations}], [[20,3,17,w,10]]).filter(e=>e.icon===17)
+    expect(event).toMatchObject({t:20, taken:null})
+  }
+  expect(siteEvents([{...base,kind:'relic'}], [[55,3,17,c,40]]).some(e=>e.icon===17)).toBe(false)
 })
 
 const sample = (t,w) => ({at:t*1000,regions:{[id]:[w,1]}})

@@ -55,6 +55,26 @@ const currentHistory = { ...liveCharts, anchorMs:startAt * 1000 - 750,
   map:[[startAt + 30, 0, 'WARDENS'], [startAt + 7000, 0, null], [startAt + 7201, 0, 'COLONIALS']] }
 const currentFiles = { ...nativeFrame, [liveChartUrl(currentMap)]: currentHistory }
 
+it('times a refinery from the last capture even after the same faction restores the town', async () => {
+  const t = startAt
+  await load({war:able, offset:7300}, {
+    '/replay/able-20.json':{...capture(able), map:[[t+5,0,'WARDENS'],[t+30,0,'COLONIALS'],
+      [t+7100,0,null],[t+7200,0,'COLONIALS'],[t+7400,0,'WARDENS']]},
+    '/replay/storage.json':{schemaVersion:1, wars:{[able.id]:[
+      [t+20,0,33,'WARDENS',t+5],[t+7290,0,17,'COLONIALS',t+7200]]}},
+  })
+  const refinery = '.recent-events li[title*="built the refinery"]'
+  expect(wrapper.get(refinery).get('img').attributes('src')).toContain('MapIconManufacturing-colonial')
+  expect(wrapper.get(refinery).attributes('title')).toContain('Completed 2h 1m after the last base capture.')
+  expect(wrapper.get(refinery).get('small').text()).toBe('<1m')
+  expect(wrapper.get('.recent-events li[title*="built the storage depot"]').attributes('title')).not.toContain('after')
+  await timeline().setValue(String(t+7500))
+  expect(wrapper.get(refinery).attributes('title')).toContain('2h 1m after the last base capture')
+  expect(wrapper.get(refinery).get('small').text()).toBe('3m')
+  await timeline().setValue(String(t+7289))
+  expect(wrapper.find(refinery).exists()).toBe(false)
+})
+
 it('keeps the recent strip below the timeline and rewinds captures, construction and casualty signals', async () => {
   const sidecar = rows => ({ schemaVersion:1, wars:{ [able.id]:rows } })
   await load({war:able, offset:100}, {

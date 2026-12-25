@@ -34,28 +34,39 @@ export function pendingLosses(observations, ages) {
 export function siteEvents(sites, storage) {
   const events = [], byId = new Map()
   for (const site of sites) {
-    byId.set(site.id, site)
+    const captures = []
+    byId.set(site.id, { site, captures })
     let last
     for (const [t, team, source, lostBy] of site.observations) {
       if (faction(lostBy)) last = lostBy
-      if (source === 'gap' || source === 'baseline' || source === 'opening') last = team
-      else if (faction(team)) {
-        if (last && last !== team) events.push({ ...base(site, t, team), previous:last })
+      if (source === 'gap' || source === 'baseline' || source === 'opening') {
+        last = team
+        captures.push([t, null])
+      } else if (faction(team)) {
+        if (last && last !== team) {
+          events.push({ ...base(site, t, team), previous:last })
+          captures.push([t, team])
+        }
         last = team
       }
     }
   }
   for (const row of Array.isArray(storage) ? storage : []) {
     if (!Array.isArray(row)) continue
-    const [t, id, icon, team, taken] = row
-    const site = byId.get(id)
-    if (!site || !Number.isSafeInteger(t) || !Number.isSafeInteger(taken) || !faction(team) ||
-        !(site.kind === 'town' ? [33,52].includes(icon) : site.kind === 'relic' && icon === 88)) continue
+    const [t, id, icon, team, held] = row
+    const { site, captures } = byId.get(id) ?? {}
+    if (!site || !Number.isSafeInteger(t) || !Number.isSafeInteger(held) || !faction(team) ||
+        !(site.kind === 'town' ? [17,33,52].includes(icon) : site.kind === 'relic' && icon === 88)) continue
+    // A same-side rebuild starts a new operational hold but isn't a capture.
+    // Validate the hold against its source, then time from the last capture
+    // card at completion, including any earlier sighting by this tab.
     const dated = site.dated ?? site.observations
-    const i = upperBound(dated, taken) - 1
-    if (dated[i]?.[0] !== taken || taken > t || dated[i][1] !== team) continue
+    const i = upperBound(dated, held) - 1
+    if (dated[i]?.[0] !== held || held > t || dated[i][1] !== team) continue
     const end = upperBound(dated, t)
     if (dated.slice(i + 1, end).some(r => r[1] !== team)) continue
+    const last = captures[upperBound(captures, t) - 1]
+    const taken = last?.[1] === team ? last[0] : null
     events.push({ ...base(site, t, team), icon, taken })
   }
   return events

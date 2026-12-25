@@ -1,4 +1,4 @@
-"""Join first observed storage completions to published replay base captures."""
+"""Join first observed storage and refinery completions to published replay base captures."""
 import argparse
 from collections import defaultdict
 import json
@@ -10,8 +10,12 @@ from types import SimpleNamespace
 
 replay = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('replay-generate.py'))))
 PUBLIC = replay.ROOT / 'public/replay'
-STORAGE = {'33': ('Storage Facility', 'StorageFacility'), '52': ('Seaport', 'Seaport'),
-           '88': ('Aircraft Depot', 'AircraftDepot')}
+ASSETS = {
+    '17': ('Refinery', 'Manufacturing', 'town'),
+    '33': ('Storage Facility', 'StorageFacility', 'town'),
+    '52': ('Seaport', 'Seaport', 'town'),
+    '88': ('Aircraft Depot', 'AircraftDepot', 'relic'),
+}
 BASE = {**replay.HISTORICAL_BASES, **replay.BASES}
 
 
@@ -37,7 +41,7 @@ def observations(source, war, atlas):
             graph = replay.graph_rows(page, part)
             lo, hi = max(lo, graph[0][0]), min(hi, graph[-1][0] + 3600)
         for code, serial, team, icon, text, clock_team, day, stamp in replay.event_rows(page, source):
-            if code not in STORAGE and code not in BASE:
+            if code not in ASSETS and code not in BASE:
                 continue
             t, day = int(stamp), int(day or 0)
             if not lo <= t <= hi or not day or team != clock_team:
@@ -60,14 +64,13 @@ def observations(source, war, atlas):
             taken = verb == 'Taken'
             if taken and team not in replay.TEAM_ICONS:
                 continue
-            if code in STORAGE:
-                suffix, image = STORAGE[code]
+            if code in ASSETS:
+                suffix, image, kind = ASSETS[code]
                 variant = replay.TEAM_ICONS[team] if taken else ''
                 if (verb not in ('Taken', 'Lost', 'Nuked') or icon != 'MapIcon' + image + variant
                         or not place.endswith(' ' + suffix)):
                     continue
                 name = place[:-len(suffix) - 1]
-                kind = 'relic' if code == '88' else 'town'
                 asset = int(code)
             else:
                 # The published map verifies ownership but does not distinguish upgrades from Taken.
@@ -149,4 +152,4 @@ if __name__ == '__main__':
             parser.exit(1, 'Replay storage differs\n')
     else:
         output.write_bytes(data)
-    print(f"{len(result['wars'])} wars · {sum(map(len, result['wars'].values())):,} storage completions")
+    print(f"{len(result['wars'])} wars · {sum(map(len, result['wars'].values())):,} storage and refinery completions")

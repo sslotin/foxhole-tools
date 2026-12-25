@@ -1,8 +1,9 @@
 // Current Able markup only; see replay-generate.py map_rows for the archive
 // dialects. Resolve labels through this page's live links and native region IDs.
 const link = /<a class="mapLink" href="\.\/\?map=(\w{1,64})&days=999">([^<]{1,128})<\/a>/g
-const event = /<li data-iconType='(33|45|52|56|57|58|88)' class='[^']{0,80}' title='\[(\d{1,15})\]'><span class='(WARDENS|COLONIALS|SOMEONE)'><img src='images\/MapIcons\/cache\/MapIcon(\w{1,48})\.png' *\/>([^<]{1,320})<\/span><span class='\3'>\s*Game Day (\d{1,5}),\s*<span style='font-weight:normal;' class='time'>(\d{1,12})<\/span>\s*<\/span><\/li>/g
+const event = /<li data-iconType='(17|33|45|52|56|57|58|88)' class='[^']{0,80}' title='\[(\d{1,15})\]'><span class='(WARDENS|COLONIALS|SOMEONE)'><img src='images\/MapIcons\/cache\/MapIcon(\w{1,48})\.png' *\/>([^<]{1,320})<\/span><span class='\3'>\s*Game Day (\d{1,5}),\s*<span style='font-weight:normal;' class='time'>(\d{1,12})<\/span>\s*<\/span><\/li>/g
 const types = {
+  17: ['town', 'Refinery', 'Manufacturing', 17],
   33: ['town', 'Storage Facility', 'StorageFacility', 33],
   52: ['town', 'Seaport', 'Seaport', 52],
   88: ['relic', 'Aircraft Depot', 'AircraftDepot', 88],
