@@ -11,21 +11,21 @@ const both = Object.keys(source).length > 0 && Object.keys(target).length > 0
 const crates = computed(() => props.items.filter(name => matchesFaction(name, settings)))
 const count = stock => crates.value.reduce((sum, code) => sum + (stock[code]?.countTotal ?? 0), 0)
 const status = computed(() => {
-  const hidden = props.items.filter(code => settings.hiddenCrates.includes(code)).length
+  const hidden = crates.value.filter(code => settings.hiddenCrates.includes(code)).length
   if (!hidden) return true
-  return hidden === props.items.length ? false : 'mixed'
+  return hidden === crates.value.length ? false : 'mixed'
 })
 
 function toggle() {
   const hide = status.value === true
-  const hidden = settings.hiddenCrates.filter(code => !props.items.includes(code))
-  settings.hiddenCrates = hide ? hidden.concat(props.items) : hidden
-  if (hide) for (const code of props.items) shoppingList[code] = 0
+  const hidden = settings.hiddenCrates.filter(code => !crates.value.includes(code))
+  settings.hiddenCrates = hide ? hidden.concat(crates.value) : hidden
+  if (hide) for (const code of crates.value) shoppingList[code] = 0
 }
 </script>
 
 <template>
-  <button type="button" :aria-pressed="editing ? undefined : status" :disabled="!editing && !items.length" @click="!editing && toggle()">
+  <button type="button" :aria-pressed="editing ? undefined : status" :disabled="!editing && !crates.length" @click="!editing && toggle()">
     <span aria-hidden="true">{{ status === 'mixed' ? '~' : status ? '+' : '−' }}</span>
     {{ text }}
     <i v-if="both">{{ count(source) }}+{{ count(target) }}</i>

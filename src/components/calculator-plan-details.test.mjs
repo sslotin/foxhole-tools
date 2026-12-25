@@ -41,6 +41,26 @@ it('keeps ingredient names and power assumptions on the compact chain', async ()
   expect(serializeCalculatorState(state)).toEqual(before)
 })
 
+it('keeps recipe highlights in sync with totals and annotations across quantity edits', async () => {
+  mountPlan()
+  const inputs = () => view.findAll('.recipe-row [data-res="FacilityMaterials2"]')
+  const time = () => view.get('.group .recipe-row.active .io-time').text()
+  const before = time()
+  await inputs()[0].trigger('mouseover')
+  await view.get('.qty-input').setValue('10')
+  expect(time()).not.toBe(before)
+  for (const chip of inputs()) expect(chip.classes()).toContain('hl-input')
+  expect(view.get('.inter-row[data-res="FacilityMaterials2"] .fac-item').classes()).toContain('hl-input')
+  expect(view.get('.recipe-anno [data-res="FacilityMaterials2"] img').classes()).toContain('hl-input')
+
+  await view.get('.recipe-row [data-res="MaintenanceSupplies"]').trigger('mouseover')
+  expect(view.find('.inter-row .hl-input').exists()).toBe(false)
+  for (const chip of inputs()) expect(chip.classes()).not.toContain('hl-input')
+  expect(view.get('.recipe-row [data-res="MaintenanceSupplies"]').classes()).toContain('hl-input')
+  await view.get('.fac-calc').trigger('mouseleave')
+  expect(view.find('.hl-input').exists()).toBe(false)
+})
+
 it('keeps focus with moved resources and a surviving quantity after keyboard removal', async () => {
   mountPlan()
   for (const code of ['Energy', 'Metal']) {
@@ -56,6 +76,17 @@ it('keeps focus with moved resources and a surviving quantity after keyboard rem
   remove.element.focus()
   await remove.trigger('click')
   expect(document.activeElement).toBe(view.findAll('.qty-input')[1].element)
+})
+
+it('edits the current pin after replacing identical targets and removing a neighbor', async () => {
+  const state = mountPlan()
+  state.desired = state.desired.map(target => ({ ...target }))
+  await nextTick()
+  await view.findAll('.qty-input')[1].setValue('17')
+  expect(state.desired[1].qty).toBe(17)
+  await view.get('.rm').trigger('click')
+  await view.get('.rm').trigger('click')
+  expect(state.desired.map(d => d.codeName)).toEqual(['LargeShipBattleshipW'])
 })
 
 it('anchors the tapped recipe when the stacked totals grow above it', async () => {

@@ -371,6 +371,45 @@ it('ignores compatibility clicks after a two-finger gesture', async () => {
   expect(wrapper.emitted('seek')).toBeUndefined()
 })
 
+it('seeks the inspected subpixel time even when playback advances through the click', async () => {
+  const { wrapper, plots:[plot], read } = charts({paired:true})
+  const point = {clientX:35.5, clientY:10, pointerType:'mouse'}
+  await plot.trigger('pointerdown',point)
+  await wrapper.setProps({cursor:start+6100, count:4})
+  expect(read()).toContain(timestamp(start+2550))
+  await plot.trigger('pointerup',{...point, clientY:13})
+  await wrapper.setProps({cursor:start+6200})
+  await plot.trigger('click',{detail:1, clientX:35})
+  expect(wrapper.emitted('seek')).toEqual([[start+2550]])
+  await plot.trigger('pointermove',point)
+  expect(read()).toContain(timestamp(start+3100))
+  await wrapper.setProps({cursor:start+6300})
+  expect(wrapper.find('.readout').exists()).toBe(false)
+})
+
+it.each([{graph:[...graph]}, {from:start+10}, {cursor:start+5000}, {region:'Deadlands'}, {end:start+11000}])(
+  'cancels a stationary click on a graph change: %o', async change => {
+    const { wrapper, plots:[plot] } = charts()
+    await plot.trigger('pointerdown',{clientX:35})
+    await wrapper.setProps(change)
+    await plot.trigger('pointerup',{clientX:35})
+    await plot.trigger('click',{clientX:35,detail:1})
+    expect(wrapper.emitted('seek')).toBeUndefined()
+  })
+
+it('keeps vertical drags inspection-only, including returns and motion first seen on release', async () => {
+  const { wrapper, plots:[plot], read } = charts()
+  for (const returns of [true,false]) {
+    await plot.trigger('pointerdown',{clientX:35,clientY:10})
+    if (returns) await plot.trigger('pointermove',{clientX:35,clientY:40})
+    await wrapper.setProps({cursor:wrapper.props('cursor')+51})
+    await plot.trigger('pointerup',{clientX:35,clientY:returns ? 10 : 40})
+    expect(read()).toContain(timestamp(start+(returns ? 2525 : 2550)))
+    await plot.trigger('click',{clientX:35,detail:1})
+    expect(wrapper.emitted('seek')).toBeUndefined()
+  }
+})
+
 it('keeps graph drags inspection-only without a reset button or accidental seek', async () => {
   const { wrapper, plots:[plot], read } = charts()
   await plot.trigger('pointerdown',{clientX:15})

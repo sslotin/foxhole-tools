@@ -88,7 +88,7 @@ function interior([col,row]) {
   return y < 945-22 && 1-x/1092-y/1890 > 22*Math.hypot(1/1092,1/1890)
 }
 
-function readShard(raw, region, atlas, portals) {
+function readShard(raw, region, atlas) {
   // Exact portal distances assume undirected topology with identical eligibility on every edge.
   if ((raw?.region !== undefined && raw.region !== region) || raw?.access?.length !== 0 || raw.warNumbers !== undefined ||
       !Array.isArray(raw.nodes) || raw.nodes.length > 12_000 || !Array.isArray(raw.edges) || raw.edges.length > 12_000 ||
@@ -105,7 +105,6 @@ function readShard(raw, region, atlas, portals) {
   for (const [id,point] of graph.nodes) {
     if (id.startsWith(`${region}:surface:`) && interior(mask.isWet.project(point))) surface.add(id)
   }
-  for (const portal of portals) surface.delete(portal.id)
   for (const edge of graph.edges) {
     edge.vehicles = vessels
     if (edge.shape.length === 2 && surface.has(edge.from) && surface.has(edge.to)) edge.surface = region
@@ -208,6 +207,10 @@ function assemble(shards, index, approaches) {
     const usable = [...ids].filter(id => isWetNode(graph, id))
     if (usable.length) access.set(key, new Set(usable))
   }
+  // A recovered overlay can introduce portal approaches on already cached shards.
+  for (const [region, graph] of shards) for (const portal of index.regions.get(region).portals) {
+    for (const edge of graph.incident.get(portal.id) ?? []) if (edge.surface) delete edge.surface
+  }
   // Only final waypoint routes may use these masks, never local portal trees.
   const waterMasks = new Map(Array.from(shards, ([region,graph]) => [region,graph.isWet]))
   if (shards.size === 1) return { ...first, access, waterRegions: shards, waterMasks }
@@ -258,8 +261,8 @@ export function createWaterRouting(atlas, json, active) {
     }
     if (loading.has(region)) return loading.get(region)
     if (failed.has(region) && Date.now() - failed.get(region) < retryDelay) return null
-    const { file, portals } = index.regions.get(region)
-    const task = get(directory + file).then(raw => readShard(raw, region, atlas, portals)).catch(() => null).then(graph => {
+    const { file } = index.regions.get(region)
+    const task = get(directory + file).then(raw => readShard(raw, region, atlas)).catch(() => null).then(graph => {
       loading.delete(region)
       if (graph) {
         failed.delete(region)
@@ -288,11 +291,22 @@ export function createWaterRouting(atlas, json, active) {
     return cache.get(link)
   }
   const ocean = atlas.regions.some(r => r.id === 'OarbreakerHex')
-  const getIndex = () => remember(indexes, path, async () => {
-    const [raw, overlay] = await Promise.all([get(path), ocean && get('/map/ocean.json')
-      .then(data => oceanOverlay(data, atlas, active)).catch(() => null)])
-    return indexManifest(raw, atlas, withinAtlas, active, overlay)
-  })
+  let fallback, complete
+  async function getIndex() {
+    if (complete !== undefined) return complete
+    const [raw, overlay] = await Promise.all([
+      remember(indexes, path, () => get(path)),
+      ocean && remember(indexes, 'ocean', () => get('/map/ocean.json').then(data => oceanOverlay(data, atlas, active))),
+    ])
+    if (complete !== undefined) return complete
+    if (raw === undefined) return null
+    // Only a failed read (not a validated absence) leaves the overlay retryable.
+    if (overlay === undefined) return fallback ??= indexManifest(raw, atlas, withinAtlas, active)
+    complete = indexManifest(raw, atlas, withinAtlas, active, overlay)
+    indexes.delete(path); indexes.delete('ocean')
+    fallback = undefined
+    return complete
+  }
   const coversRegion = async region => (await getIndex())?.regions.has(region) ?? false
   const approachesFor = async index => await remember(indexes, 'approaches', () => get(`${directory}approaches.json`)
     .then(raw => readApproaches(raw, atlas, index))) ?? new Map()
@@ -366,7 +380,7 @@ export function createWaterRouting(atlas, json, active) {
     // Cache by selected shard set, not unbounded cursor coordinates. Local graphs retain
     // their own indexes so the final A* uses exactly the same regional snaps as the overlay.
     const ordered = [...shards].sort(([a],[b]) => a.localeCompare(b))
-    const key = JSON.stringify([!!approaches, ...ordered.map(([id]) => id)])
+    const key = JSON.stringify([index === complete, !!approaches, ...ordered.map(([id]) => id)])
     let candidate = networks.get(key)
     if (!candidate || !ordered.every(([id, graph]) => candidate.graph.waterRegions.get(id) === graph)) {
       candidate = { path, mode: 'water', graph: assemble(new Map(ordered), index, approaches) }
@@ -395,9 +409,10 @@ export function createWaterRouting(atlas, json, active) {
       .sort((a,b) => reachable.get(a.id) - reachable.get(b.id))
     for (const region of groups) for (const storage of region.sites) {
       if (stale()) return null
-      const key = sourceKey({ ...storage, region:region.id })
-      if (storage.iconType !== 52 || storage.flags & 20 || !teams.includes(storage.teamId) || !access.get(region.id).has(key) ||
+      if (storage.iconType !== 52 || storage.flags & 20 || !teams.includes(storage.teamId) ||
           reachable.get(region.id) >= (best?.seconds ?? Infinity)) continue
+      const key = sourceKey({ ...storage, region:region.id })
+      if (!access.get(region.id).has(key)) continue
       const cell = atlas.regions.find(r => r.id === region.id)
       const start = { region:region.id, point:atlasPoint(cell,storage,atlas.geometry.hexRadius), storage }
       const candidate = await forTrip([start,target], vesselId)

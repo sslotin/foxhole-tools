@@ -6,12 +6,15 @@ import { dirname, resolve } from 'node:path'
 // including empty arrays and arrays starting with a number.
 export function packCatalog(catalog) {
   const shapes = new Map()
+  function indexOf(dictionary, value) {
+    if (!dictionary.has(value)) dictionary.set(value, dictionary.size)
+    return dictionary.get(value)
+  }
   function encode(value) {
     if (!value || typeof value !== 'object') return value
     if (Array.isArray(value)) return [null, ...value.map(encode)]
-    const keys = Object.keys(value), shape = JSON.stringify(keys)
-    if (!shapes.has(shape)) shapes.set(shape, shapes.size)
-    return [shapes.get(shape), ...keys.map(key => encode(value[key]))]
+    const keys = Object.keys(value)
+    return [indexOf(shapes, JSON.stringify(keys)), ...keys.map(key => encode(value[key]))]
   }
 
   // Many otherwise different damage tables have identical ordered columns.
@@ -24,17 +27,13 @@ export function packCatalog(catalog) {
     const keys = Object.keys(rows[0])
     const shape = JSON.stringify(keys)
     if (!keys.length || keys.includes('__proto__') || rows.some(row => JSON.stringify(Object.keys(row)) !== shape)) continue
-    const indices = keys.map(key => {
-      const column = JSON.stringify(rows.map(row => encode(row[key])))
-      if (!columns.has(column)) columns.set(column, columns.size)
-      return [key, columns.get(column)]
-    })
-    tables.push([id, indices])
+    const indices = keys.map(key => indexOf(columns, JSON.stringify(rows.map(row => encode(row[key])))))
+    tables.push([id, indexOf(shapes, shape), indices])
     stripped[id] = { ...item, destruction:{ ...item.destruction, ammo:null } }
   }
   const records = encode(stripped)
-  const dictionary = map => Array.from(map.keys(), key => JSON.parse(key))
-  return JSON.stringify([dictionary(shapes), records, dictionary(columns), tables])
+  // Leave columns serialized so opening the catalog doesn't parse every damage cell.
+  return JSON.stringify([Array.from(shapes.keys(), key => JSON.parse(key)), records, [...columns.keys()], tables])
 }
 
 export function catalogMetadata() {

@@ -257,6 +257,51 @@ describe('bundled water routing', () => {
     expect(best.get('barge')).toMatchObject({ label: 'Across (waterside stop) · B', borders: 1, metres: 22, seconds: 15.5 })
   })
 
+  it('shares ocean retries and upgrades the same fallback corridor without reloading shards', async () => {
+    const { data } = fixture()
+    const cy = 20 + atlas.geometry.hexHeight / 4
+    const regions = [{ id:'A', name:'West', cx:84.5, cy }, { id:'B', name:'East', cx:-34.5, cy },
+      atlas.regions[2], { id:'OarbreakerHex' }]
+    const ocean = { ...version, links:[], portals:[{ id:'A:start', region:'A', x:10, y:20 },
+      { id:'B:landing', region:'B', x:40, y:20 }], groups:[{
+      west:[['A','NorthWest']], east:[['B','NorthEast']], lanes:[{
+        fromNode:'A:start', toNode:'B:landing', depart:[9.5,20], arrive:[40.5,20], metres:10.92,
+      }],
+    }] }
+    data['B.json'] = shard('B', [['upper',22,20],['landing',40,20]], [['upper','landing',10]])
+    const calls = []
+    let available = false
+    const { forTrip } = createWaterRouting({ ...atlas, regions }, path => {
+      calls.push(path)
+      if (path !== '/map/ocean.json') return data[path.slice(dir.length)]
+      if (!available) throw Error('offline')
+      return ocean
+    })
+    const points = [a, point('B',40,20)]
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(0)
+    try {
+      const fallback = await forTrip(points)
+      expect(voyages(fallback, points)).toMatchObject({ metres:32, borders:1 })
+      const first = [`${dir}manifest.json`, '/map/ocean.json', `${dir}A.json`, `${dir}B.json`]
+      clock.mockReturnValue(29_999)
+      expect(await forTrip(points)).toBe(fallback)
+      expect(calls).toEqual(first)
+      clock.mockReturnValue(30_000)
+      expect(await forTrip(points)).toBe(fallback)
+      available = true
+      clock.mockReturnValue(59_999)
+      expect(await forTrip(points)).toBe(fallback)
+      expect(calls).toEqual([...first, '/map/ocean.json'])
+      clock.mockReturnValue(60_000)
+      const [trip, concurrent] = await Promise.all([forTrip(points), forTrip(points)])
+      expect(concurrent).toBe(trip)
+      expect(voyages(trip, points)).toMatchObject({ metres:10.92, ocean:[{ names:['West','East'] }] })
+      clock.mockReturnValue(90_000)
+      expect(await forTrip(points)).toBe(trip)
+      expect(calls).toEqual([...first, '/map/ocean.json', '/map/ocean.json'])
+    } finally { clock.mockRestore() }
+  })
+
   it('retries unavailable water indexes independently without reloading valid regions', async () => {
     const { data, calls, forTrip, stopKeys } = fixture()
     const manifest = data['manifest.json']

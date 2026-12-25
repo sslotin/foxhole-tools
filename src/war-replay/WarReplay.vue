@@ -6,7 +6,7 @@ import RandomTip from '../tips/RandomTip.vue'
 import ReplayGraphs from './ReplayGraphs.vue'
 import MapTimeline from './MapTimeline.vue'
 import RecentEvents from './RecentEvents.vue'
-import { eventKey, liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { eventKey, eventTimeline, liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 import { liveSites } from './live-sites.mjs'
 import { replaySites } from './openings.mjs'
 import { geographyFile, geographyFor, locateSites, replayAtlas } from './geography.mjs'
@@ -186,21 +186,25 @@ const civil = computed(() => {
   if (cursor.value > selected.value?.anchorMs / 1000 + 264 * 3600) return []
   return liveCivil.value
 })
-const eventLog = computed(() => siteEvents(combinedSites.value, feed.value?.storage ?? storage.value?.[warId.value]))
 // Sampler incidents can predate the first seekable tab frame. They are
 // evidence of losses, not map positions, so never extend the timeline for them.
 const eventStart = computed(() => points.value.length && !selected.value?.file
   ? Math.ceil(points.value[0].map.anchorMs / 1000) : start.value)
+const eventLog = computed(() => eventTimeline(
+  siteEvents(combinedSites.value, feed.value?.storage ?? storage.value?.[warId.value]), eventStart.value))
+// Before the first poll, reuse the dated map projection across cursor ticks.
+const hasPollEvidence = computed(() => cursor.value >= (points.value.at(-1)?.evidence.start ?? Infinity))
 const losses = computed(() => {
-  // Between minute checkpoints the sparse poll log can already contain a
-  // loss or a rebuild that isn't in the last full frame. Never look ahead.
-  if (recorded.value && Date.parse(recorded.value.capturedAt) < cursor.value * 1000) {
+  // Between checkpoints and after they expire, resolve losses against the
+  // same sparse evidence as captures. Exact frames still require a marker.
+  if (hasPollEvidence.value && !atCapture.value &&
+      (!recorded.value || Date.parse(recorded.value.capturedAt) < cursor.value * 1000)) {
     return pendingLosses(mapAt(combinedSites.value, cursor.value))
   }
   return pendingLosses(observations.value, ages.value)
 })
 const recent = computed(() => recentEvents(eventLog.value, civil.value, towns.value,
-  (mapAtlas.value ?? atlas.value)?.regions ?? [], cursor.value, hex.value, eventStart.value, losses.value))
+  (mapAtlas.value ?? atlas.value)?.regions ?? [], cursor.value, hex.value, losses.value))
 const hoveredEvent = ref(null)
 const eventHighlight = computed(() => hoveredEvent.value && recent.value.find(e => eventKey(e) === hoveredEvent.value))
 watch([warId, hex], () => { hoveredEvent.value = null })

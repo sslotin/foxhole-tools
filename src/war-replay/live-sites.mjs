@@ -31,7 +31,7 @@ export function nativeEvidence(previous, regions, controls, t) {
     if (runs === previous?.runs) runs = new Map(runs)
     runs.set(site, [...earlier, [t,owner,source]])
   }
-  return { runs, clock:appendPoll(previous?.clock,t) }
+  return { runs, start:previous?.start ?? t, clock:appendPoll(previous?.clock,t) }
 }
 
 function merge(dated, runs, clock) {
@@ -41,7 +41,10 @@ function merge(dated, runs, clock) {
     const [start, owner, source] = run
     const end = runs[j+1]?.[0] ?? Infinity
     // Never order two contradictory readings of the same second as a flip.
-    if (dated[i]?.[0] !== start) rows.push(run)
+    // An agreeing baseline, however, confirms the direct sighting even
+    // when it lands on the very first second of the run.
+    const first = dated[i]
+    if (first?.[0] !== start || (owner && first[1] === owner && first[2] === 'baseline')) rows.push(run)
     while (dated[i]?.[0] < end) {
       const row = dated[i++]
       const [at, team, from] = row

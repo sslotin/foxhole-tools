@@ -68,6 +68,20 @@ it('converts whole pieces back to native crate recipes and preserves legacy shar
   expect(resolveCalculator(share).raw.Metal).toBeCloseTo(cost.Metal * 5)
 })
 
+it('cross-highlights shared products and recipe outputs in either direction', async () => {
+  const share = loadCalculatorPreview({ version: 1, desired: [{ codeName: 'RifleAmmo', qty: 1 }] })
+  wrapper = mount(FacilityCalc, { props: { readonly: true }, global: { provide: { [calculatorKey]: share } } })
+  const product = wrapper.get('.products .fac-item')
+  const output = wrapper.get('.io-outputs [data-res="RifleAmmo"]')
+  for (const chip of [product, output]) {
+    await chip.get('img').trigger('mouseover')
+    expect(product.classes()).toContain('hl-input')
+    expect(output.classes()).toContain('hl-input')
+    await wrapper.trigger('mouseleave')
+    expect(wrapper.find('.hl-input').exists()).toBe(false)
+  }
+})
+
 it('uses the same whole quantity in the editor, plan and shared state', async () => {
   const { w, state } = mountPlan({}, true)
   const input = w.get('input.qty-input')

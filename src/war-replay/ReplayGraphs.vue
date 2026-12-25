@@ -18,7 +18,7 @@ const activeRows = computed(()=>isRegional.value ? props.regionalRows : world.va
 const rateRows = computed(() => props.native ? activeRows.value : smoothRates(activeRows.value,props.recovery))
 const count = computed(()=>isRegional.value ? upperBound(activeRows.value,props.cursor) : props.count)
 const preview = shallowRef(null)
-const { cancelPress, inspect, press, release, seek } = useGraphPointer(preview, emit)
+const { cancelPress, cursorChanged, inspect, press, release, seek } = useGraphPointer(preview, emit)
 const share = (row,i) => row?.[1]!=null && row?.[2]!=null && row[1]+row[2]>0 ? 100*row[i]/(row[1]+row[2]) : null
 const from = computed(() => Math.max(props.start, Math.min(props.from ?? props.start, props.cursor)))
 const grid = computed(() => props.cursor > from.value ? dayGrid(props.start, props.end, props.warStart) : '')
@@ -76,7 +76,9 @@ function clear(title) {
   // Clicking another plot moves focus after its pointerdown preview.
   if (!title || preview.value?.title === title) preview.value = null
 }
-watch([activeRows, from, () => props.cursor, () => props.paired ? undefined : props.region], cancelPress)
+watch([activeRows, from, () => props.start, () => props.end, () => props.inspectOnly,
+  () => props.paired, () => props.region], cancelPress)
+watch(() => props.cursor, cursorChanged)
 const report = computed(() => {
   const time = preview.value?.time
   if (time == null || time > props.cursor) return

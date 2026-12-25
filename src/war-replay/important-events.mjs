@@ -166,49 +166,57 @@ export function liveSignals(tab, overview, region, chart, stored = [], anchorMs)
   return events
 }
 
-export const eventKey = e => `${e.t}:${e.region}:${e.site}:${e.icon}:${e.team}`
+const eventSeries = e => `${e.region}:${e.site}:${e.icon}:${e.team}`
+export const eventKey = e => `${e.t}:${eventSeries(e)}`
 
-export function recentEvents(events, signals, towns, regions, cursor, hex, start, losses = []) {
+// Capture ordinals depend on the whole log since war start, not the visible
+// day. A series already includes the region, so selecting a hex cannot change
+// the count. Stable time order keeps duplicates in their first slot.
+export function eventTimeline(events, start) {
+  const rows = [], latest = new Map()
+  for (const e of [...events].sort((a,b) => a.t - b.t)) {
+    if (e.t < start) continue
+    const id = eventSeries(e), previous = latest.get(id)
+    if (previous?.[0] === e.t) {
+      previous[1] = e // Same eventKey: last payload wins without counting twice.
+      continue
+    }
+    const row = [e.t,e,capture(e) ? (previous?.[2] ?? 0) + 1 : 0]
+    latest.set(id, row)
+    rows.push(row)
+  }
+  return { rows, start }
+}
+
+export function recentEvents({ rows, start }, signals, towns, regions, cursor, hex, losses = []) {
   const names = new Map(regions.map(r => [r.id, r.name]))
-  const all = [...events, ...losses]
+  const recent = []
+  function add(e, count) {
+    if (hex && e.region !== hex) return
+    const card = { ...e, area:names.get(e.region), vp:e.icon === 56 && towns.has(key(e.region,e.name)) }
+    if (count > 1) card.captureCount = count
+    recent.push(card)
+  }
+  const cutoff = cursor - 86_400, end = upperBound(rows, cursor)
+  for (let i = upperBound(rows, cutoff); i < end; i++) add(rows[i][1], rows[i][2])
+
+  // Unresolved losses and civil-war checkpoints are cursor-dependent, and
+  // neither kind shares an event key with a capture or completion.
+  const active = new Map()
+  const outside = t => t < start || t <= cutoff || t > cursor
+  for (const e of losses) if (!outside(e.t)) active.set(eventKey(e), e)
   for (const row of Array.isArray(signals) ? signals : []) {
     if (!Array.isArray(row)) continue
     const [t, region, team, checkpoints] = row
-    if (!Number.isSafeInteger(t) || !faction(team) || !names.has(region) || !Array.isArray(checkpoints)) continue
+    if (!Number.isSafeInteger(t) || outside(t) || !faction(team) || !names.has(region) || !Array.isArray(checkpoints)) continue
     const checkpoint = checkpoints.findLast(r => Array.isArray(r) && r[0] <= cursor)
     if (!checkpoint) continue
     const [, seconds, wardens, colonials] = checkpoint
     if (Number.isFinite(seconds) && seconds > 0 && [wardens, colonials].every(n => Number.isSafeInteger(n) && n >= 0)) {
-      all.push({ t, team, region, name:'civil war?', seconds, wardens, colonials })
+      const e = { t, team, region, name:'civil war?', seconds, wardens, colonials }
+      active.set(eventKey(e), e)
     }
   }
-  const visible = new Map(), earlier = new Set(), counts = new Map()
-  function countCapture(e) {
-    const id = `${e.region}:${e.site}:${e.icon}:${e.team}`
-    const count = (counts.get(id) ?? 0) + 1
-    counts.set(id, count)
-    return count
-  }
-  // The 24-hour limit applies to cards, not capture numbers. Seed the counts
-  // from older evidence so only the visible events need chronological sorting.
-  for (const e of all) {
-    if (e.t < start || e.t > cursor || (hex && e.region !== hex)) continue
-    if (cursor - e.t >= 86_400) {
-      if (!capture(e)) continue
-      const id = eventKey(e)
-      if (earlier.has(id)) continue
-      earlier.add(id)
-      countCapture(e)
-    } else {
-      visible.set(eventKey(e), { ...e, area:names.get(e.region), vp:e.icon === 56 && towns.has(key(e.region,e.name)) })
-    }
-  }
-  const recent = [...visible.values()].sort((a,b) => b.t - a.t)
-  for (let i = recent.length - 1; i >= 0; i--) {
-    const e = recent[i]
-    if (!capture(e)) continue
-    const count = countCapture(e)
-    if (count > 1) e.captureCount = count
-  }
-  return recent
+  for (const e of active.values()) add(e)
+  return recent.sort((a,b) => b.t - a.t)
 }

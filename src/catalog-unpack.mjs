@@ -19,7 +19,7 @@ export function unpackCatalog(packed) {
   }
 
   const catalog = decode(records)
-  for (const [id, indices] of tables) {
+  for (const [id, shape, indices] of tables) {
     // Only a detail page uses the damage rows. Replace the placeholder in
     // place on first read or assignment, preserving normal JSON key order.
     const target = catalog[id].destruction
@@ -27,8 +27,11 @@ export function unpackCatalog(packed) {
     Object.defineProperty(target, 'ammo', {
       set,
       get() {
-        const rows = []
-        for (const [key, index] of indices) {
+        const keys = shapes[shape], rows = []
+        for (let j = 0; j < indices.length; j++) {
+          const key = keys[j], index = indices[j]
+          // Share parsed column data, not the mutable cells returned below.
+          if (typeof columns[index] === 'string') columns[index] = JSON.parse(columns[index])
           const column = columns[index]
           for (let i = 0; i < column.length; i++) {
             rows[i] ??= {}

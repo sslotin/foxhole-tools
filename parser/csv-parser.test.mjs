@@ -54,11 +54,42 @@ describe('current public CSV layout', () => {
   it('does not silently read a shortened English seaport as a land depot', () => {
     expect(() => parseCSV(csv([444], 1).replace(' - type - ', ' - Seaport - '))).toThrow(/Export Empty/)
   })
+  it('checks English rows across stockpile layouts even with a translated header', () => {
+    const raw = readFileSync(new URL('./examples/u68_stockpile.csv', import.meta.url), 'utf8')
+    const rows = raw.replace('Seaport', 'Морской порт').replace('Dunne Caravaner 2f,0', 'Dunne Caravaner 2f,7').trim().split(/\r?\n/)
+    const start = rows.indexOf('') + 1
+    const vehicles = rows.splice(start, current.seaportVehicles.length)
+    const shortened = [...rows.slice(0, start), ...vehicles.slice(16), ...rows.slice(start)]
+    expect(() => parseCSV(shortened.join('\n'))).toThrow(/Unexpected item order at row 211/)
+    expect(() => parseCSV(shortened.filter(Boolean).join('\n'))).toThrow(/Unexpected item order/)
+
+    const land = vehicles.filter((_, i) => current.stockpile.includes(current.seaportVehicles[i]))
+    rows.splice(start, 0, ...land)
+    const depot = parseCSV(rows.join('\n'))
+    expect(depot.items.AmbulanceC.count).toBe(0)
+    expect(depot.items[current.seaportVehicles[16]].count).toBe(7)
+  })
+  it.each(['"“Dusk” ce.III",7,2', '"имя, ""A""" , "7", "2"'])('rejects extra fields after a quoted label: %s', row => {
+    const raw = readFileSync(new URL('./examples/u68_base.csv', import.meta.url), 'utf8')
+    expect(() => parseCSV(raw.replace('“Dusk” ce.III,0', row))).toThrow(/Invalid quantity at item row 1/)
+  })
+  it.each(['имя, 7,2', '"имя, ""A""","2"'])('keeps mixed translations and comma labels positional: %s', row => {
+    const raw = csv([231], 1).replace('предмет,7', row).replace('предмет,0', '“Dusk” ce.III,5')
+    const { items } = parseCSV(raw)
+    expect(items[current.inventory[0]].count).toBe(2)
+    expect(items[current.inventory[1]].count).toBe(5)
+  })
   it.each([221, 425, 230, 443, 445, 459, 461])('rejects unsupported full or compact exports with %i rows', rows => {
     expect(() => parseCSV(csv([rows], 1))).toThrow(/Export Empty Stockpile Entries/)
   })
   it.each(['', 'abc', '7abc', '-7', '1.2', '"-7"', '"7', '7"', '"1,2"', '999999999999999999999'])('rejects incomplete or invalid counts (%s) even with the right row count', bad => {
     expect(() => parseCSV(csv([231], 1).replace('предмет,7', `предмет,${bad}`))).toThrow(/Invalid quantity/)
+  })
+  it('ignores repeated whitespace separators without counting the header as a section', () => {
+    const raw = csv([210, 108, 80, 31, 15], 287)
+    const spaced = raw.replaceAll('\r\n\r\n', '\n \t\n\r\n\n')
+    expect(parseCSV(`\n${spaced}\n\n`)).toEqual(parseCSV(raw))
+    expect(() => parseCSV(spaced.replace('предмет,0', 'предмет,0\n  \n'))).toThrow(/sections/)
   })
   it('rejects different depot section lengths even if the total matches', () => {
     expect(() => parseCSV(csv([210, 109, 79, 31, 15], 1))).toThrow(/sections/)

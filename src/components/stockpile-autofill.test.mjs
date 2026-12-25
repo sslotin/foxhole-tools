@@ -84,7 +84,10 @@ it('matches the original proportional allocation on deterministic varied inputs'
     }))
     const request = i % 53 ? randomInt(160) - 5 + randomInt(2) / 2 : 12000
     const hasSources = Boolean(randomInt(2))
-    expect(planCrateAutofill(rows, request, hasSources), `case ${i}`).toEqual(originalAutofill(rows, request, hasSources))
+    const result = planCrateAutofill(rows, request, hasSources)
+    const expected = originalAutofill(rows, request, hasSources)
+    expect(result.count, `case ${i}`).toBe(expected.count)
+    expect([...result.plan], `first allocation order, case ${i}`).toEqual([...expected.plan])
   }
 })
 

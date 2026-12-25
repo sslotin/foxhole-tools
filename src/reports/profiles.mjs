@@ -100,14 +100,13 @@ function freezeProfile(value) {
     Object.values(value).forEach(freezeProfile)
     Object.freeze(value)
   }
-  return value
 }
 
 function normalizeProfiles(mode, data, legacy) {
   // Older saves stored faction on each entry, including an editable default.
   // Split once on read, without losing edits or copying them to the other side.
   const midline = mode === 'midline'
-  const old = profileList(mode, data, legacy)
+  const old = profileList(mode, data, legacy, savedDefault(data))
   const selected = old.entries.find(e => e.id === old.active)
   const faction = data?.faction ?? (selected.profile.warden ? 'warden' : 'colonial')
   const split = data?.warden || data?.colonial
@@ -118,7 +117,7 @@ function normalizeProfiles(mode, data, legacy) {
     const settings = { ...defaultSettings(), warden }
     const list = profileList(mode, saved, settings)
     const base = list.entries[0]
-    base.profile = freezeProfile(defaultProfile(mode, settings))
+    freezeProfile(base.profile)
     const savedView = savedDefault(saved)?.view
     if (midline) {
       base.view = midlineView(savedView)
@@ -167,16 +166,19 @@ function normalizeProfiles(mode, data, legacy) {
   return { faction:faction === 'colonial' ? 'colonial' : 'warden', warden:side('warden'), colonial:side('colonial') }
 }
 
-function profileList(mode, data, legacy) {
+// Only the old unsplit list had an editable default. Faction lists keep
+// the canonical layout from fallback() and restore view preferences separately.
+function profileList(mode, data, legacy, editedDefault) {
   const fallback = () => ({ active: 'default', next: 1, entries: [{ id: 'default', name: 'default', profile: defaultProfile(mode, legacy),
     ...(mode === 'frontline' && { autoShirts: (legacy?.targetShirts ?? 200) === 200 }) }] })
   try {
     if (!Array.isArray(data?.entries)) return fallback()
     const result = fallback()
-    const saved = savedDefault(data)
-    result.entries[0].profile = normalizeProfile(mode, saved?.profile, legacy)
-    // Existing numeric preferences (even 200) predate the automatic scan target.
-    if (mode === 'frontline' && saved?.profile) result.entries[0].autoShirts = saved.autoShirts === true
+    if (editedDefault?.profile) {
+      result.entries[0].profile = normalizeProfile(mode, editedDefault.profile, legacy)
+      // Existing numeric preferences (even 200) predate the automatic scan target.
+      if (mode === 'frontline') result.entries[0].autoShirts = editedDefault.autoShirts === true
+    }
     const seen = new Set()
     // A formerly editable default can add one entry to a full legacy list.
     for (const entry of data.entries.slice(0, 26)) {

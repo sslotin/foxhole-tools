@@ -32,6 +32,16 @@ it('packs the production catalog without changing record order, values or object
   }
 })
 
+it('shares packed columns without assuming the same column order across tables', () => {
+  const table = row => ({ destruction:{ ammo:[row] } })
+  const input = { a:table({ code:'a', damage:2 }), b:table({ damage:2, code:'a' }) }
+  const packed = packCatalog(input)
+  const columns = JSON.parse(packed)[2]
+  expect(columns).toHaveLength(2)
+  expect(columns.every(column => typeof column === 'string')).toBe(true)
+  expect(JSON.stringify(unpackCatalog(packed))).toBe(JSON.stringify(input))
+})
+
 it('keeps packed rows lazy, independently mutable and replaceable while preserving irregular JSON', () => {
   const cell = { nested:[null,[],{},[0,1,'x']], ['__proto__']:{ data:true } }
   const table = () => ({ destruction:{ health:30, ammo:[{cell}], other:true } })

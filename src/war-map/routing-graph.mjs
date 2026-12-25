@@ -43,9 +43,12 @@ export function readRoutingGraph(raw, atlas, { assumedRail = false } = {}) {
         !Number.isSafeInteger(borderCrossings) || borderCrossings < 0 || borderCrossings > 100 || (kind === 'rail' && !raw.warNumbers && !assumedRail) ||
         ((kind === 'rail' || kind === 'water' || vehicles !== undefined) && (!Array.isArray(vehicles) || !vehicles.length || vehicles.length > routeProfiles.length ||
           !vehicles.every(v => modes[profileById.get(v)?.mode]?.kinds.includes(kind))))) fail(`bad edge ${i}`)
-    const shape = [nodes.get(from), ...via, nodes.get(to)]
-    const lengths = [0]
-    for (let j = 1; j < shape.length; j++) lengths.push(lengths[j - 1] + Math.hypot(shape[j][0] - shape[j - 1][0], shape[j][1] - shape[j - 1][1]))
+    // Most edges have just two points. Avoid spare array capacity on every cached edge.
+    const first = nodes.get(from), last = nodes.get(to)
+    const shape = via.length ? [first, ...via, last] : [first, last]
+    const lengths = new Array(shape.length)
+    lengths[0] = 0
+    for (let j = 1; j < shape.length; j++) lengths[j] = lengths[j - 1] + Math.hypot(shape[j][0] - shape[j - 1][0], shape[j][1] - shape[j - 1][1])
     const length = lengths.at(-1)
     if (!Number.isFinite(length) || (!borderCrossings && !length) || (!metres && length)) fail(`bad shape ${i}`)
     const path = { from, to, kind, metres, oneWay, borderCrossings, vehicles, bridge, shape, lengths, length }
@@ -64,9 +67,9 @@ export function readRoutingGraph(raw, atlas, { assumedRail = false } = {}) {
       if (span > 36) { wide.push(segment); continue }
       if ((indexed += span) > 350_000) fail('oversized spatial index')
       for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) {
-        const key = `${x},${y}`
-        if (!cells.has(key)) cells.set(key, [])
-        cells.get(key).push(segment)
+        const key = `${x},${y}`, bucket = cells.get(key)
+        if (bucket) bucket.push(segment)
+        else cells.set(key, [segment])
       }
     }
   }

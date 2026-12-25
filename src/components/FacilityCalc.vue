@@ -49,6 +49,7 @@ watch(focused, async (code, previous) => {
 // data-res attributes on the relevant elements drive this via a single root
 // mouseover handler.
 const hoverResource = ref(null)
+const isHighlighted = code => hoverResource.value === code
 function onHover (e) {
   const el = e.target && e.target.closest ? e.target.closest('[data-res]') : null
   hoverResource.value = el ? el.dataset.res : null
@@ -57,24 +58,37 @@ function onLeave () {
   focused.value = null
   hoverResource.value = null
 }
+
+function onEscape (event) {
+  const code = focused.value
+  if (code && recipesPanel.value?.contains(event.target) && !calc.desired.some(item => item.codeName === code)) {
+    // Return before clearing the filter: focusing a totals button sets it again.
+    const row = totalsPanel.value?.querySelector(`button[data-res="${code}"]`)
+    const destination = row ?? recipesPanel.value
+    destination.focus()
+  }
+  onLeave()
+}
+
+// Options are fixed per resource and mode. Chips track hover themselves, so
+// only the assignment and its displayed time can change within a group.
+function recipeGroup (codeName, options) {
+  const assigned = plan.value.assigned
+  const active = assigned[codeName]
+  const def = active ? null : defaultProduction(codeName)
+  // The index distinguishes variants with the same facility and modification.
+  const recipes = options.map((r, index) => ({
+    r, index, active: isActiveFor(assigned, codeName, r), showDefault: r === def,
+  }))
+  return { codeName, recipes, active, time: active && planRecipeTime(active) }
+}
+
 // Shared links show every running step, never alternate recipes or dormant pins.
 const pickerGroups = computed(() => {
-  if (props.readonly) return plan.value.processes.map(({ item, recipe }) => ({
-    codeName: item, recipes: [{ r: recipe, active: true, index: 0 }],
-  }))
+  if (props.readonly) return plan.value.processes.map(({ item, recipe }) => recipeGroup(item, [recipe]))
   return focusItems(focused.value, calc.desired).flatMap(codeName => {
     const options = recipeOptions(codeName)
-    if (!options.length) return []
-    const def = defaultProduction(codeName)
-    const assigned = plan.value.assigned
-    // Options are in a fixed order per resource; the index distinguishes variants
-    // that share the same facility and modification.
-    const recipes = options.map((r, index) => ({
-      r, index,
-      active: isActiveFor(assigned, codeName, r),
-      showDefault: r === def && !assigned[codeName],
-    }))
-    return [{ codeName, recipes }]
+    return options.length ? [recipeGroup(codeName, options)] : []
   })
 })
 
@@ -231,7 +245,7 @@ function focusResource (code) {
 </script>
 
 <template>
-  <div class="fac-calc" :class="{ readonly }" @keydown.esc="onLeave" @mouseover="onHover" @mouseleave="onLeave">
+  <div class="fac-calc" :class="{ readonly }" @keydown.esc="onEscape" @mouseover="onHover" @mouseleave="onLeave">
     <div v-if="!calc.desired.length && readonly" class="text-page">no products selected.</div>
     <div v-else-if="!calc.desired.length" class="text-page">
       <h1>Facility calculator</h1>
@@ -246,7 +260,7 @@ function focusResource (code) {
         <section v-if="readonly" class="fc-block products">
           <h3>products</h3>
           <div v-for="item in calc.desired" :key="item.codeName">
-            <FacItem :code-name="item.codeName" :qty="item.qty" wrap
+            <FacItem :code-name="item.codeName" :qty="item.qty" wrap :data-res="item.codeName" :highlight="isHighlighted"
                      :channel="item.inCrates === undefined ? null : item.inCrates ? 'crate' : 'item'" />
           </div>
         </section>
@@ -258,14 +272,14 @@ function focusResource (code) {
               <component :is="canProduce && !readonly ? 'button' : 'div'" class="input-row" :class="{ clickable: canProduce && !readonly }"
                    :type="canProduce && !readonly ? 'button' : undefined" :data-res="c" :data-kind="canProduce ? undefined : 'self'"
                    @mouseenter="focusResource(c)" @focus="focusResource(c)" @click="canProduce && switchResource($event, c)">
-                <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+                <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :highlight="isHighlighted" />
                 <span v-if="shipping" class="ship"><span class="n">{{ shipping.num }}</span><span class="u">{{ shipping.unit }}</span></span>
               </component>
             </template>
             <component v-if="energyInImports" :is="readonly ? 'div' : 'button'" :class="{ clickable: !readonly }" class="input-row" :type="readonly ? undefined : 'button'" data-res="Energy"
                  @click="switchResource($event, 'Energy')" :title="readonly ? undefined : 'toggle energy: import / produce'"
                  @mouseenter="focusResource('Energy')" @focus="focusResource('Energy')">
-              <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyDeficitMWh)" label="MWh" :class="{ 'hl-input': hoverResource === 'Energy' }" />
+              <FacItem codeName="Energy" :qty="fmtEnergyMWh(energyDeficitMWh)" label="MWh" :highlight="isHighlighted" />
             </component>
           </div>
         </section>
@@ -279,11 +293,11 @@ function focusResource (code) {
                    :title="isEnergy && !readonly ? 'toggle energy: import / produce' : undefined"
                    @click="switchResource($event, c)" @focus="focusResource(c)" @mouseenter="focusResource(c)">
                 <FacItem :codeName="c" :qty="isEnergy ? fmtEnergyMWh(q) : fmt(q)" :label="isEnergy ? 'MWh' : null"
-                         :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+                         :title="displayName(c)" :highlight="isHighlighted" />
                 <span class="recipe-anno" v-if="inputs.length">
                   <span v-for="(inp, k) in inputs" :key="k" class="ingredient" :data-res="inp.codeName" data-kind="input">
                     <img :src="gameIconUrl(inp.codeName)" class="anno-icon" :alt="displayName(inp.codeName)"
-                         :class="{ 'hl-input': hoverResource === inp.codeName }"
+                         :class="{ 'hl-input': isHighlighted(inp.codeName) }"
                          @error="$event.target.style.visibility = 'hidden'" />
                   </span>
                 </span>
@@ -297,7 +311,7 @@ function focusResource (code) {
           <div class="io-list">
             <div v-for="{ codeName: c, quantity: q, shipping } in byDisplay" :key="c" class="by-row input-row"
                  :data-res="c" data-kind="self" @mouseenter="focusResource(c)">
-              <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :class="{ 'hl-input': hoverResource === c }" />
+              <FacItem :codeName="c" :qty="fmt(q)" :title="displayName(c)" :highlight="isHighlighted" />
               <span v-if="shipping" class="ship"><span class="n">{{ shipping.num }}</span><span class="u">{{ shipping.unit }}</span></span>
             </div>
           </div>
@@ -327,7 +341,7 @@ function focusResource (code) {
       </section>
 
       <section ref="recipesPanel" class="fc-right" aria-label="Recipes" tabindex="-1">
-        <div v-for="g in pickerGroups" :key="g.codeName" class="group">
+        <div v-for="g in pickerGroups" :key="g.codeName" v-memo="[readonly, g.active, g.time]" class="group">
           <h3 class="group-label">{{ displayName(g.codeName) }}</h3>
           <component :is="readonly ? 'div' : 'button'"
             v-for="entry in g.recipes"
@@ -349,20 +363,18 @@ function focusResource (code) {
             <span class="io-inputs">
               <FacItem v-for="(inp, k) in entry.r.inputs" :key="k" :codeName="inp.codeName" :qty="entry.r.order ? Number(inp.quantity.toFixed(2)) : inp.quantity" :channel="inp.channel" :title="displayName(inp.codeName)"
                        :data-res="inp.codeName"
-                       data-kind="input"
-                       :class="{ 'hl-input': hoverResource === inp.codeName }" />
+                       data-kind="input" :highlight="isHighlighted" />
               <PowerChip v-if="entry.r.powerDelta < 0" :recipe="entry.r" />
             </span>
             <span class="arrow-col">→</span>
             <span class="io-outputs">
               <FacItem v-for="(out, k) in entry.r.outputs.filter(o => o.codeName !== 'Energy')" :key="k" :codeName="out.codeName" :qty="out.quantity" :channel="out.channel" :title="displayName(out.codeName)"
                        :data-res="out.codeName"
-                       data-kind="output"
-                       :class="{ 'hl-input': hoverResource === out.codeName }" />
+                       data-kind="output" :highlight="isHighlighted" />
               <small v-if="entry.r.order?.crates">{{ entry.r.order.crates }} {{ entry.r.order.crates === 1 ? 'crate' : 'crates' }}</small>
               <PowerChip v-if="entry.r.powerDelta > 0" :recipe="entry.r" />
             </span>
-            <span class="io-time" :title="entry.active ? entry.r.order?.timing ?? recipeTimingHelp(entry.r) : undefined" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? planRecipeTime(entry.r) : (entry.showDefault ? '(default)' : '') }}</span>
+            <span class="io-time" :title="entry.active ? entry.r.order?.timing ?? recipeTimingHelp(entry.r) : undefined" :class="{ visible: entry.active || entry.showDefault, default: entry.showDefault }">{{ entry.active ? g.time : (entry.showDefault ? '(default)' : '') }}</span>
           </component>
         </div>
       </section>

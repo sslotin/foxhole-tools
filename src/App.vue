@@ -63,7 +63,10 @@ const allScans = computed(() => [...ephemeral.value.map(scan => ({ ...scan, temp
   .sort((a, b) => b.savedAt - a.savedAt))
 const scans = computed(() => allScans.value.filter(s => s.report.isStockpile === (activePage.value === 'midline')))
 const current = reactive({ frontline: null, midline: null })
-const replacedId = ref(null), repeatedScan = shallowRef(null)
+// Multiple pastes can precede the same Vue render, especially on first load.
+// Keep only IDs until the local workspace applies them, never another copy of a CSV.
+const pending = { frontline: [], midline: [] }
+const repeatedScan = shallowRef(null)
 const pasteRevision = reactive({ frontline: 0, midline: 0 })
 // In-memory only. A shared preview never replaces a local draft.
 const drafts = {}
@@ -151,7 +154,9 @@ async function makeShare() {
     if (mode === 'calc' && !data.desired.length) throw new Error('select a product to share first')
     // Observe just this snapshot's inputs while the request or link is visible.
     // Editing an order on the same URL also makes its old link stale.
-    stopWatchingShare = watch(readPlan, clearFeedback, { once:true })
+    // A cross-tab refresh rebuilds the scan objects, even for an unrelated
+    // inventory. Compare the actual payload after selection revalidation.
+    stopWatchingShare = watch(() => JSON.stringify(readPlan()), clearFeedback, { once:true, flush:'post' })
     const { id } = await createShare(mode, data)
     if (run !== shareRun) return
     const url = new URL(`${pagePath(mode)}/${id}`, location.origin).href
@@ -182,14 +187,16 @@ function removeScan(id) {
 }
 function localScanIds(mode) {
   // A shared workspace never replaces the local draft beneath it.
-  if (activePage.value === mode && !sharedReport.value) return report.value?.selectedIds ?? []
+  if (activePage.value === mode && !sharedReport.value && report.value?.selectedIds) return report.value.selectedIds
   const draft = drafts[mode]
   return draft ? [...draft.targetIds, ...draft.sourceIds] : []
 }
-function openScan(scan, message, repeated = false) {
+function openScan(scan, message, { repeated, replacedId, reset } = {}) {
   const mode = scan.report.isStockpile ? 'midline' : 'frontline'
   navigate(pagePath(mode))
   closeImport()
+  const earlier = reset || mode === 'frontline' ? [] : pending[mode]
+  pending[mode] = [...earlier, { id:scan.id, replacedId, reset }]
   current[mode] = scan.id
   pasteRevision[mode]++
   repeatedScan.value = repeated ? { id:scan.id, revision:pasteRevision[mode] } : null
@@ -207,17 +214,22 @@ function addCSV(text) {
   history.value = result
   const saved = duplicateScan(result.entries, candidate)
   // Another tab may already have saved the temporary CSV under a different ID.
-  replacedId.value = temporary && saved && saved.id !== temporary.id ? temporary.id : null
-  // At the history limit the old row may disappear before the planner sees
-  // its rescan. Translate that selected ID first, including in suspended drafts.
-  if (removed && candidate.report.isStockpile) {
-    const ids = localScanIds('midline')
-    replacedId.value = removed.find(old => ids.includes(old.id) && sameSite(old, candidate) && !scopeConflict(old, candidate))?.id ?? null
-  }
+  let replacedId = temporary && saved && saved.id !== temporary.id ? temporary.id : null
+  let evicted = removed
   if (saved && temporary) ephemeral.value = ephemeral.value.filter(row => row.id !== temporary.id)
-  if (!saved && !temporary) ephemeral.value = [scan, ...ephemeral.value].slice(0, 12)
+  if (!saved && !temporary) {
+    const rows = [scan, ...ephemeral.value]
+    evicted = rows.splice(12)
+    ephemeral.value = rows
+  }
+  // Both storage limits can evict a selected source before its rescan is
+  // applied. Translate the ID first, including in suspended drafts.
   const opened = saved ?? candidate
-  openScan(opened, history.value.issue.toLowerCase(), opened.id !== scan.id)
+  if (!replacedId && evicted?.length && opened.report.isStockpile) {
+    const ids = localScanIds('midline')
+    replacedId = evicted.find(old => ids.includes(old.id) && sameSite(old, opened) && !scopeConflict(old, opened))?.id
+  }
+  openScan(opened, history.value.issue.toLowerCase(), { repeated:opened.id !== scan.id, replacedId })
   track({ type: 'scan', raw: text })
 }
 function addBatch(plan, openFirst) {
@@ -232,8 +244,7 @@ function addBatch(plan, openFirst) {
   const mid = plan.added.filter(scan => scan.report.isStockpile).length
   const saved = `saved ${plan.added.length - mid} frontline · ${mid} midline.`
   if (openFirst) {
-    replacedId.value = null
-    openScan(plan.added[0], `${saved} opened the first selected scan.`)
+    openScan(plan.added[0], `${saved} opened the first selected scan.`, { reset:true })
   } else {
     batch.value = null
     clearFeedback()
@@ -379,7 +390,8 @@ onBeforeUnmount(() => {
   <MapWorkspace v-else-if="activePage === 'map'" managed :faction="faction" />
   <ReportWorkspace v-else-if="isReport" :key="activePage + ':' + route.id" ref="report"
     :mode="activePage" :scans="scans" :current-id="sharedReport ? null : current[activePage]" :paste-revision="pasteRevision[activePage]"
-    :draft="sharedReport ? null : drafts[activePage]" :replaced-id="sharedReport ? null : replacedId" :repeat="sharedReport ? null : repeatedScan"
+    :draft="sharedReport ? null : drafts[activePage]" :repeat="sharedReport ? null : repeatedScan"
+    :pastes="sharedReport ? null : pending[activePage]" @opened="pending[$event] = []"
     @suspend="drafts[$event.mode] = $event"
     :snapshot="share?.data" @delete="!sharedReport && removeScan($event)" />
   <Search v-else-if="activePage === 'data' || activePage === 'calc'" ref="calculator" :key="route.id || activePage"

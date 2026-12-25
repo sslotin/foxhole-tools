@@ -97,6 +97,26 @@ describe('recipe dependencies take precedence over conflicting produce-before hi
 })
 
 describe('by-product supply flows forward and reduces later demand', () => {
+  it('uses the Sandbags-before-Cmats hint when both select the same Recycler, in either order', () => {
+    const recycler = recipesFor('SandbagMaterials')[0]
+    const desired = recycler.outputs.map(({ codeName, quantity }) => ({ codeName, qty: quantity }))
+    const plan = resolvePlan(desired, { FacilityMaterials1: recycler, SandbagMaterials: recycler }, DEFAULT_IMPORTED)
+    expect(plan.processes.map(p => [p.item, p.runs])).toEqual([['SandbagMaterials', 1]])
+    expect(plan.byproducts).toEqual({})
+    expect(resolvePlan([...desired].reverse(), { SandbagMaterials: recycler, FacilityMaterials1: recycler }, DEFAULT_IMPORTED)).toEqual(plan)
+  })
+
+  it('imports the feedback input of a true Coal / Heavy Oil recipe cycle', () => {
+    const selected = {
+      FacilityOil1: recipesFor('FacilityOil1').find(r => r.mod === 'AdvCoalLiquefier'),
+      Coal: recipesFor('Coal').find(r => r.facilityKey === 'FacilityMineResource3' && r.mod === 'Excavator'),
+    }
+    const plan = resolvePlan([{ codeName: 'Coal', qty: 50 }], selected, DEFAULT_IMPORTED)
+    expect(plan.intermediate).toEqual({ FacilityOil1: 60, Water: 100 })
+    expect(plan.raw.Coal).toBe(300)
+    expect(plan.byproducts).toEqual({ Sulfur: 20, FacilityCoal1: 260 })
+  })
+
   it('Concrete (AdvCoalLiquefier) yields Oil+Sulfur; Oil demand drops to ~0', () => {
     const acl = recipesFor('Concrete').find(r => r.mod === 'AdvCoalLiquefier' && r.outputs.some(o => o.codeName === 'Oil'))
     const plan = resolvePlan([{ codeName: 'Concrete', qty: 1 }, { codeName: 'Oil', qty: 100 }], { Concrete: acl }, DEFAULT_IMPORTED)

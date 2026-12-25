@@ -124,7 +124,10 @@ export function deduplicateEntries(entries, metadata) {
     const cur = best.get(key)
     if (!cur || preference(e) > preference(cur)) best.set(key, e)
   }
-  return entries.filter(e => best.get(keyOf(e)) === e)
+  if (best.size === entries.length) return entries.slice()
+  // A later winner keeps its own search rank, not the first match's position.
+  const winners = new Set(best.values())
+  return entries.filter(e => winners.has(e))
 }
 
 export function catalogCategories(entries) {

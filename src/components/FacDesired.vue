@@ -27,7 +27,7 @@ async function removeItem (event, i) {
 
 <template>
   <div class="fac-pinned" v-if="calc.desired.length">
-    <div v-for="(d, i) in calc.desired" :key="d.codeName" class="pin-row">
+    <div v-for="(d, i) in calc.desired" :key="d.codeName" v-memo="[d, i, d.qty, d.inCrates]" class="pin-row">
       <FacItem :codeName="d.codeName" :title="displayName(d.codeName)" />
       <WholeQuantityInput v-model="d.qty" class="qty-input" :class="{ wide: d.qty >= 10000 }" :max="MAX_TARGET_QTY"
                           :aria-label="`${d.inCrates ? 'Crates' : 'Quantity'} of ${displayName(d.codeName)}`" />

@@ -66,19 +66,15 @@ const EPS = 1e-9
 // Returns { codeName -> recipe | null }.
 export function expandState (desired, selectedRecipes = {}, imported = new Set()) {
   const assigned = {}
-  // User overrides win (recipe object, or null to force import).
-  for (const [r, recipe] of Object.entries(selectedRecipes)) {
-    if (recipe === undefined) continue
-    assigned[r] = recipe // recipe may be a recipe object OR null
-  }
-
   // Set iteration visits appended inputs in order, just once even in a cycle.
-  // Follow overrides (including a generator's own fuel chain) like defaults.
+  // Only reachable pins affect ordering. The editor remembers other choices
+  // for removed targets, but they are not part of this plan or its share.
   const queue = new Set(desired.map(d => d.codeName))
-  if (assigned.Energy) queue.add('Energy')
+  if (selectedRecipes.Energy !== undefined) queue.add('Energy')
   for (const code of queue) {
-    if (!(code in assigned)) assigned[code] = imported.has(code) ? null : defaultRecipe(code)
-    const recipe = assigned[code]
+    const override = selectedRecipes[code]
+    const recipe = override !== undefined ? override : imported.has(code) ? null : defaultRecipe(code)
+    assigned[code] = recipe
     if (!recipe) continue
     for (const input of recipe.inputs) queue.add(input.codeName)
   }
@@ -88,8 +84,7 @@ export function expandState (desired, selectedRecipes = {}, imported = new Set()
 // Deterministic topological order over the resources present in `assigned`
 // plus the targets. Edges:
 //   * for each assigned recipe:  resource -> each INPUT   (consumer before input)
-//   * for each assigned recipe:  resource -> each BYPRODUCT (producer before byproduct)
-//   * PRODUCED_BEFORE hints, unless they would introduce a cycle.
+//   * then producer -> byproduct and PRODUCED_BEFORE hints, unless cyclic.
 // Priority: targets first, then non-basic, then basic; ties broken by name.
 export function topoOrder (assigned, desired) {
   const targetSet = new Set(desired.map(d => d.codeName))
@@ -100,10 +95,13 @@ export function topoOrder (assigned, desired) {
     if (!edges.has(a)) edges.set(a, new Set())
     edges.get(a).add(b)
   }
+  const byproductEdges = []
   for (const [R, rec] of Object.entries(assigned)) {
     if (!rec) continue
     for (const i of rec.inputs) link(R, i.codeName) // process R before its input
-    for (const o of rec.outputs) if (o.codeName !== R) link(R, o.codeName) // producer before byproduct
+    for (const o of rec.outputs) {
+      if (o.codeName !== R && nodes.has(o.codeName)) byproductEdges.push([R, o.codeName])
+    }
   }
 
   const hasPath = (from, to) => {
@@ -118,11 +116,18 @@ export function topoOrder (assigned, desired) {
     }
     return false
   }
-  // Recipe inputs must receive demand before evaluation. In a fixed order,
-  // honoring a conflicting by-product reuse hint can drop that demand.
-  for (const [a, b] of PRODUCED_BEFORE) {
-    if (nodes.has(a) && nodes.has(b) && !hasPath(b, a)) link(a, b)
+  // Even actual by-product reuse must yield to input dependencies. Prefer
+  // actual output edges over generic hints, using the hints to break ties
+  // between reciprocal producers, then code name rather than click order.
+  const prefer = (a, b) => {
+    if (nodes.has(a) && nodes.has(b) && !edges.get(a)?.has(b) && !hasPath(b, a)) link(a, b)
   }
+  for (const [a, b] of PRODUCED_BEFORE) {
+    if (assigned[a]?.outputs.some(o => o.codeName === b)) prefer(a, b)
+  }
+  byproductEdges.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  for (const [a, b] of byproductEdges) prefer(a, b)
+  for (const [a, b] of PRODUCED_BEFORE) prefer(a, b)
 
   const indeg = new Map()
   for (const n of nodes) indeg.set(n, 0)
@@ -181,6 +186,9 @@ function runPass (steps, targets, energyTarget) {
     const unmet = gross - take
     step.need = unmet > EPS ? unmet : 0
     step.runs = 0
+    // Clear only what this step supplies. A real input cycle (or a power
+    // consumer after Energy) can still add demand once this step has run.
+    if (gross) demand[item] = output ? 0 : step.need
     if (!output || !step.need) continue
 
     const runs = step.need / output.quantity
@@ -198,7 +206,7 @@ function runPass (steps, targets, energyTarget) {
       demand[i.codeName] = (demand[i.codeName] || 0) + runs * i.quantity
     }
   }
-  return { supply, consumed, generatorRuns }
+  return { demand, supply, consumed, generatorRuns }
 }
 
 function solve (assigned, desired, { energyTarget, sizeGenerator }) {
@@ -233,13 +241,17 @@ function solve (assigned, desired, { energyTarget, sizeGenerator }) {
   const involved = new Set()
   for (const { item, recipe, output, need, runs } of steps) {
     if (recipe) involved.add(item)
-    if (!need) continue
-    if (!output) {
-      raw[item] = need
-      continue
-    }
+    if (!output || !need) continue
     if (!Object.hasOwn(targets, item)) intermediate[item] = need
     processes.push({ recipe, runs, time: effectiveDuration(recipe) * runs, item })
+  }
+  // Unresolved demand is imported, including any feedback that cannot be
+  // manufactured in one pass. Use leftover supply before charging imports.
+  for (const [item, amount] of Object.entries(pass.demand)) {
+    if (amount <= EPS) continue
+    const have = pass.supply[item] || 0
+    if (amount - have > EPS) raw[item] = amount - have
+    if (have) pass.supply[item] = have - amount
   }
   for (const [k, v] of Object.entries(pass.supply)) {
     if (v > EPS) byproducts[k] = v

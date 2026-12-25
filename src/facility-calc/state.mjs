@@ -64,11 +64,13 @@ export function resolveCalculator(state) {
   }
   // The field and shared plan keep the entered count. Convert only for recipes
   // whose unit differs from the toggle. Legacy plans already use recipe units.
-  const targets = state.desired.map(target => {
-    const { codeName, qty, inCrates } = target
-    if (inCrates === undefined || inCrates === crateItems.has(codeName)) return target
-    const size = targetCrateSize(codeName)
-    return size ? { codeName, qty: inCrates ? qty * size : qty / size } : target
+  // Read each reactive field once, then give the planner plain targets.
+  const targets = state.desired.map(({ codeName, qty, inCrates }) => {
+    if (inCrates !== undefined && inCrates !== crateItems.has(codeName)) {
+      const size = targetCrateSize(codeName)
+      if (size) qty = inCrates ? qty * size : qty / size
+    }
+    return { codeName, qty }
   })
   return resolvePlan(targets, state.selectedRecipes, imports, { energyImported: state.energyImported })
 }
@@ -78,16 +80,18 @@ export function serializeState(state) {
   // only receive choices participating in the current production chain.
   const plan = resolveCalculator(state)
   const selectedRecipes = {}
-  const used = new Set(Object.keys(plan.raw))
-  for (const { item, recipe } of plan.processes) {
-    used.add(item)
-    if (state.selectedRecipes[item] === recipe) selectedRecipes[item] = recipeId(item, recipe)
+  // A reachable recipe can affect ordering even if another job covers its
+  // entire demand. Dropping that choice can change which jobs run on reopen.
+  const used = new Set(Object.keys(plan.assigned))
+  for (const item of used) {
+    const recipe = state.selectedRecipes[item]
+    if (recipe && recipe === plan.assigned[item]) selectedRecipes[item] = recipeId(item, recipe)
   }
   return sanitizeCalculatorState({
     version: 1, desired: state.desired, selectedRecipes,
     imported: state.imported?.filter(code => used.has(code)),
     skipAutoImport: state.skipAutoImport?.filter(code => used.has(code)),
-    energyImported: !plan.processes.some(p => p.item === 'Energy'),
+    energyImported: !plan.assigned.Energy,
   })
 }
 

@@ -16,6 +16,22 @@ it('keeps exact IDs addressable even when a different same-name entry wins norma
   expect(canonical.filter(e => search(e.displayName)[0]?.displayName !== e.displayName)).toEqual([])
 })
 
+it('keeps the winning variant at its own rank and breaks preference ties by first match', () => {
+  const rows = ['Long', 'Other', 'A', 'B'].map(codeName => ({ codeName, displayName: codeName === 'Other' ? 'Tool' : 'Truck' }))
+  const data = Object.fromEntries(rows.map(row => [row.codeName, {}]))
+  expect(deduplicateEntries(rows, data)).toEqual([rows[1], rows[2]])
+})
+
+it('checks joined words and identifiers even when a phrase repeats a term', () => {
+  const find = createCatalogSearch([
+    { codeName: 'First', displayName: 'MkmkII' },
+    { codeName: 'Second', displayName: 'Tool Mkmk' },
+    { codeName: 'ToolIvmk', displayName: 'Kit' },
+  ], [])
+  expect(find('mk mk').map(row => row.codeName)).toEqual(['Second', 'First'])
+  expect(find('iv mk').map(row => row.codeName)).toEqual(['ToolIvmk'])
+})
+
 it('puts the corresponding comparison cohort first for each actual category label', () => {
   for (const { label, entries } of categories) {
     expect(codes(label).slice(0, entries.length).sort(), label).toEqual(entries.map(e => e.codeName).sort())

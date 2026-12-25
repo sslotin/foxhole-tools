@@ -16,9 +16,13 @@ const props = defineProps({
   link: { type: Boolean, default: false },
   label: { type: String, default: null },
   wrap: { type: Boolean, default: false },
+  highlight: Function,
 })
 const emit = defineEmits(['select'])
 const canLink = () => props.link && Object.hasOwn(metadata, props.codeName)
+
+// Let memoized recipe rows update only the chips whose highlight changed.
+const highlighted = computed(() => props.highlight?.(props.codeName))
 
 const suffix = computed(() => {
   if (props.plain) return ''
@@ -31,7 +35,7 @@ const factionClass = computed(() => metadata[props.codeName]?.warden === true ? 
 </script>
 
 <template>
-  <component :is="canLink() ? 'a' : 'span'" class="fac-item" :class="{ link: canLink(), wrap }" :data-item-code="codeName"
+  <component :is="canLink() ? 'a' : 'span'" class="fac-item" :class="{ link: canLink(), wrap, 'hl-input': highlighted }" :data-item-code="codeName"
     :href="canLink() ? itemPath(codeName) : undefined" @click="canLink() && followCatalogLink($event, () => emit('select', codeName))">
     <img :src="gameIconUrl(codeName)" loading="lazy" alt=""
          @error="$event.target.style.visibility = 'hidden'" />

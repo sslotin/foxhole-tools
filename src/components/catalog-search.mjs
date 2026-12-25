@@ -21,13 +21,16 @@ function rank(entry, query) {
   const allWords = terms.length > 1 && terms.every(term => words.includes(term))
   if (entry.joined === joined || name === query.withUnit || (allWords && terms.length === words.length)) return 1
   if (entry.category === text || entry.type === text) return 2
-  if (entry.pair === joined || entry.padded.startsWith(whole)) return 3
-  if (entry.padded.includes(whole) || words.includes(joined) || entry.suffix === joined) return 4
+  // A single word is already covered by the whole-name boundary and tag
+  // prefix checks. Only phrases need to look for a separate joined token.
+  const position = entry.padded.indexOf(whole)
+  if (entry.pair === joined || position === 0) return 3
+  if (position > 0 || (query.phrase && words.includes(joined)) || entry.suffix === joined) return 4
   if (allWords || entry.chassis === text) return 5
   if (name.startsWith(text) || entry.joined.startsWith(joined)) return 6
   if (name.includes(prefix)) return 7
   if (terms.length > 1 && hasPrefixes(words, terms)) return 8
-  if (code.startsWith(joined) || tags.includes(joined) || hasPrefixes(tags, terms) || entry.category.startsWith(text)) return 9
+  if (code.startsWith(joined) || (query.phrase && tags.includes(joined)) || hasPrefixes(tags, terms) || entry.category.startsWith(text)) return 9
   if (terms.length > 1 && terms.every(term => words.includes(term) || tags.includes(term))) return 10
   // Avoid incidental matches inside unrelated words for short terms and numbers.
   if (joined.length < 3) return
@@ -74,7 +77,7 @@ export function createCatalogSearch(rows, categories) {
     if (!text) return []
     const terms = [...new Set(text.split(' '))]
     const key = {
-      text, terms, joined: compact(text), hasDigits: /\d/.test(text),
+      text, terms, phrase: text.includes(' '), joined: compact(text), hasDigits: /\d/.test(text),
       prefix: ` ${text}`, whole: ` ${text} `, withUnit: `${text}mm`,
     }
     const matches = []

@@ -438,6 +438,27 @@ it('shows a just-observed capture immediately, then times the loss and reversal 
   expect(warMap().props('ages').times.get(site.id)).toBe(startAt+7300)
 })
 
+it('rewinds unresolved losses from poll evidence even after the full tab frames expire', async () => {
+  const site = nativeSites(region.id).find(s => s.name === 'Abandoned Ward')
+  await load({}, { ...currentFiles, [liveChartUrl(currentMap)]:{ ...currentHistory,
+    map:[[startAt+6600,0,'WARDENS'],[startAt+6700,0,null],[startAt+7000,0,'COLONIALS']] } })
+  for (const [second, teamId] of [[6704,'NONE'],[6760,'COLONIALS'],[15000,'COLONIALS']]) {
+    const tab = directCapture(second)
+    tab.snapshot.regions[region.id].mapItems = [{ ...site.coordinates, iconType:56, teamId, flags:0 }]
+    await showCapture(tab)
+  }
+  const cards = async second => {
+    await timeline().setValue(String(startAt+second))
+    expect(warMap().props('recorded')).toBeUndefined()
+    return wrapper.findAll('.recent-events li').map(row => row.attributes('title'))
+  }
+  const loss = [expect.stringContaining('The Wardens lost control')]
+  expect(await cards(6759)).toEqual(loss)
+  expect(await cards(6820)).toEqual([expect.stringContaining(timestamp(startAt+6760))])
+  expect(await cards(7000)).toEqual(await cards(6760))
+  expect(await cards(6700)).toEqual(loss)
+})
+
 it('shows earlier sampler incidents even when only tab observations are seekable', async () => {
   await load({}, nativeFrame)
   const tab = directCapture(7300)

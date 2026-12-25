@@ -63,6 +63,28 @@ it('routes a pasted export by contents and allows pasting it again', async () =>
   expect(app.find('input[type=file]').exists()).toBe(false)
 })
 
+it('applies each stockpile paste in order even before the report mounts', async () => {
+  history.replaceState(null, '', '/about')
+  app = mount(App, { attachTo:document.body })
+  const other = stock.replace('Baccae Ridge', 'Second')
+  await Promise.all([paste(stock), paste(other), paste(stock.replace('09.44.27', '10.44.27'))])
+  const [rescan, second] = readHistory(localStorage).entries
+  expect(app.findAll('.time-box.target').map(el => el.attributes('data-scan-id')).sort()).toEqual([rescan.id, second.id].sort())
+})
+
+it('keeps the source role when a rescan evicts its previous temporary entry', async () => {
+  vi.stubGlobal('localStorage', new Proxy(localStorage, { get:(store, key) => key === 'setItem' ? () => { throw Error('full') } : store[key] }))
+  await start(stock)
+  await app.get('.time-box.target').trigger('click', {shiftKey:true})
+  const field = 'input[aria-label="Planned crates of Soldier Supplies"]'
+  await app.get(field).setValue('31')
+  await Promise.all(Array.from({ length:11 }, (_, i) => paste(stock.replace('Baccae Ridge', `Other ${i}`))))
+  await paste(stock.replace('09.44.27', '10.44.27'))
+  expect(app.findAll('.time-box.source')).toHaveLength(1)
+  expect(app.findAll('.time-box.target')).toHaveLength(11)
+  expect(app.get(field).element.value).toBe('31')
+})
+
 it('highlights a repeated frontline scan without replacing it or resetting its timestamp', async () => {
   await start(base)
   const [scan] = readHistory(localStorage).entries
@@ -152,6 +174,28 @@ it('shows clipboard success below the unchanged share icon and only falls back t
   expect(app.get('.site-notice a').attributes('href')).toBe(`${location.origin}/base/7kX3r`)
 })
 
+it('keeps a pending share and its manual link through unrelated history updates, but not a plan edit', async () => {
+  await start(stock)
+  const { promise, resolve } = Promise.withResolvers()
+  vi.stubGlobal('fetch', () => promise)
+  vi.stubGlobal('navigator', { clipboard:{writeText:async () => { throw Error('denied') }} })
+  const refresh = async text => {
+    saveScan(localStorage, snapshot(parseCSV(text), text))
+    window.dispatchEvent(new StorageEvent('storage', { key:HISTORY_KEY }))
+    await flushPromises()
+  }
+  await app.get('.share-icon').trigger('click')
+  await refresh(base)
+  expect(app.get('.share-icon').element.disabled).toBe(true)
+  resolve(Response.json({ id:'7kX3r' }))
+  await flushPromises()
+  expect(app.get('.site-notice a').attributes('href')).toBe(`${location.origin}/stock/7kX3r`)
+  await refresh(stock.replace('Baccae Ridge', 'Other'))
+  expect(app.get('.site-notice a').attributes('href')).toBe(`${location.origin}/stock/7kX3r`)
+  await app.get('input[aria-label="Planned crates of Soldier Supplies"]').setValue('17')
+  expect(app.find('.site-notice a').exists()).toBe(false)
+})
+
 it('reviews several original exports without writing or merging, then opens the first selected scan', async () => {
   await start()
   const second = stock.replace('Baccae Ridge', 'Other Seaport').replaceAll('\n', '\r\n')
@@ -186,6 +230,19 @@ it('defaults to saving without replacing a current stockpile plan', async () => 
   expect(location.pathname).toBe('/stock')
   expect(app.get(field).element.value).toBe('19')
   expect(app.findAll('.time-box.target')).toHaveLength(1)
+})
+
+it('replaces rather than extends a plan when explicitly opening the first batch scan', async () => {
+  await start(stock)
+  const field = 'input[aria-label="Planned crates of Soldier Supplies"]'
+  await app.get(field).setValue('19')
+  const dialog = await batch(stock.replace('Baccae Ridge', 'Other'), stock.replace('Baccae Ridge', 'Third'))
+  await dialog.get('.open-first').setValue(true)
+  await dialog.get('form').trigger('submit')
+  await flushPromises()
+  expect(app.findAll('.time-box.target')).toHaveLength(1)
+  expect(app.get('.time-box.target').attributes('data-scan-id')).toBe(readHistory(localStorage).entries[0].id)
+  expect(app.get(field).element.value).toBe('0')
 })
 
 it('never saves a canceled batch and does not apply an obsolete review after navigation', async () => {

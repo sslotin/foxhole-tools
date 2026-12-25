@@ -41,6 +41,23 @@ it('offers resource recipes without hovering or first changing an explicit impor
   expect(w.findAll('.group-label').map(label => label.text())).toEqual(['Maintenance Supplies', 'Steel Construction Materials'])
 })
 
+it('returns Escape to the ingredient button without reopening its recipes', async () => {
+  const { w } = mountPlan({ desired: [{ codeName: 'RifleAmmo', qty: 1 }] })
+  const material = w.get('button[data-res="Cloth"]')
+  material.element.focus()
+  await w.vm.$nextTick()
+  expect(w.get('.group-label').text()).toBe('Basic Materials')
+  const option = w.get('button.recipe-row')
+  option.element.focus()
+  await option.trigger('keydown', { key: 'Escape' })
+  expect(document.activeElement).toBe(material.element)
+  const target = w.get('button.recipe-row')
+  expect(target.find('.io-outputs [data-res="RifleAmmo"]').exists()).toBe(true)
+  target.element.focus()
+  await target.trigger('keydown', { key: 'Escape' })
+  expect(document.activeElement).toBe(target.element)
+})
+
 it('switches energy recipes on focus and clears the view after removing the last target', async () => {
   const { w, state } = mountPlan()
   await w.get('.input-row[data-res="Energy"]').trigger('focus')

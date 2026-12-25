@@ -13,8 +13,8 @@ import { catalog, loadProfiles, normalizeProfile, saveProfiles } from './profile
 import { knownScope, previousScan, stockpileReplacements } from './selection.mjs'
 import { DEFAULT_AUTOFILL, planQuantities } from './quantities.mjs'
 
-const props = defineProps({ mode: { type: String, required: true }, scans: { type: Array, default: () => [] }, currentId: String, replacedId: String, pasteRevision: Number, repeat: Object, draft: Object, snapshot: Object })
-const emit = defineEmits(['delete', 'suspend'])
+const props = defineProps({ mode: { type: String, required: true }, scans: { type: Array, default: () => [] }, currentId: String, pastes: Array, pasteRevision: Number, repeat: Object, draft: Object, snapshot: Object })
+const emit = defineEmits(['delete', 'suspend', 'opened'])
 const legacy = inject('settings', undefined)
 const shared = computed(() => !!props.snapshot)
 const unsaved = !shared.value && props.draft?.unsavedProfiles
@@ -250,7 +250,12 @@ function select(scan, asSource = false, auto = false) {
 
 // A retry can adopt an identical CSV saved by another tab. Translate the ID
 // before checking for evictions, both in the live plan and a suspended draft.
-const savedId = id => id === props.replacedId ? props.currentId : id
+function savedId(id) {
+  for (const paste of props.pastes ?? []) {
+    if (paste.replacedId === id && scansById.value.has(paste.id)) id = paste.id
+  }
+  return id
+}
 function restore(state) {
   clearSelection()
   let separated = false
@@ -304,19 +309,22 @@ function revalidateSelection(byId) {
 watch([scansById, () => props.currentId, () => props.pasteRevision], ([byId, id, revision], [previousScans, previousId, previousRevision]) => {
   // A single paste can evict a selected scan; revalidate before opening the new scan.
   if (previousScans && byId !== previousScans) {
-    if (props.replacedId && revision !== previousRevision && byId.has(id)) {
+    if (revision !== previousRevision && props.pastes?.some(paste => paste.replacedId)) {
       for (const ids of [targetIds, sourceIds]) ids.value = ids.value.map(savedId)
     }
     revalidateSelection(byId)
   }
   if (!previousScans && props.draft && props.draft.pasteRevision === revision) return
   if (shared.value || (previousScans && id === previousId && revision === previousRevision)) return
-  const scan = byId.get(id)
-  if (scan) {
+  for (const paste of props.pastes?.length ? props.pastes : [{ id }]) {
+    const scan = byId.get(paste.id)
+    if (!scan) continue
+    if (paste.reset) clearSelection()
     editing.value = false
     select(scan, false, true)
     if (revision && revision !== previousRevision) suggestFaction(scan.report)
   }
+  if (props.pastes?.length) emit('opened', props.mode)
 }, { immediate: true })
 
 function renderedProfile() {

@@ -4,7 +4,7 @@ import { liveSites } from './live-sites.mjs'
 import { nativeHistory } from './native-history.mjs'
 import { mapAt } from './model.mjs'
 import { nativeSites } from '../war-map/subregions.mjs'
-import { liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
+import { eventTimeline, liveSignals, pendingLosses, recentEvents, siteEvents, tabReports, victoryTowns } from './important-events.mjs'
 
 const w = 'WARDENS', c = 'COLONIALS', id = 'DeadLandsHex'
 const site = nativeSites(id).find(s => s.kind === 'town')
@@ -26,22 +26,22 @@ it('binds completion to the named site and the dated hold, not just its latest o
 })
 
 it('scopes to the selected hex and cursor, and distinguishes victory flags from ordinary towns', () => {
-  const events = siteEvents([base], [])
+  const events = eventTimeline(siteEvents([base], []), 1)
   const markers = [[50,'other',c,[[50,30,0,3]]],[65,id,c,[[65,30,0,4],[95,60,0,7]]]]
   const towns = victoryTowns(null, {regions:{[id]:{mapItems:[{...site.coordinates,iconType:56,flags:1}]}}})
-  const recent = (at,hex) => recentEvents(events, markers, towns, regions, at, hex, 1)
+  const recent = (at,hex) => recentEvents(events, markers, towns, regions, at, hex)
   expect(recent(69,id)).toMatchObject([{t:65, name:'civil war?',seconds:30,wardens:0,colonials:4},{t:40,vp:true,icon:56,team:c}])
   expect(recent(95,id).find(e=>e.t===65)).toMatchObject({seconds:60,wardens:0,colonials:7})
   expect(recent(70).map(e=>e.t)).toEqual([70,65,50,40])
   expect(recent(39)).toEqual([])
-  expect(recentEvents(events,[],new Set(),regions,40,id,1)[0].vp).toBe(false)
+  expect(recentEvents(events,[],new Set(),regions,40,id)[0].vp).toBe(false)
 })
 
 it('counts distinct captures per base and faction from war start, showing only the last 24 hours', () => {
   const events = siteEvents([{...base, observations:[...base.observations,[80,c],[90,w],[100,c]]}], [[55,3,33,c,40]])
   const first = events[0]
   events.push({...first}, {...first,site:4,t:45}, {...first,region:'other',t:46})
-  const recent = (at, start = 1) => recentEvents(events, [], new Set(), regions, at, null, start)
+  const recent = (at, start = 1) => recentEvents(eventTimeline(events, start), [], new Set(), regions, at, null)
     .map(e => [e.t, e.captureCount])
   expect(recent(79)).toEqual([[70,undefined],[55,undefined],[46,undefined],[45,undefined],[40,undefined]])
   expect(recent(100)).toEqual([[100,3],[90,2],[80,2],...recent(79)])
@@ -50,6 +50,17 @@ it('counts distinct captures per base and faction from war start, showing only t
   expect(recent(100+86400)).toEqual([])
   expect(recent(100,41).slice(0,3)).toEqual([[100,2],[90,2],[80,undefined]])
   expect(recent(80)).toEqual([[80,2],...recent(79)])
+})
+
+it('keeps the first tie position and last payload for duplicates across repeated seeks', () => {
+  const first = siteEvents([base])[0]
+  const timeline = eventTimeline([{...first,t:60}, first, {...first,site:4}, {...first,name:'Updated'}], 1)
+  const recent = at => recentEvents(timeline, [], new Set(), regions, at, id)
+    .map(e => [e.site,e.name,e.captureCount])
+  const tied = [[3,'Updated',undefined],[4,first.name,undefined]]
+  expect(recent(60)).toEqual([[3,first.name,2],...tied])
+  expect(recent(40)).toEqual(tied)
+  expect(recent(86440)).toEqual([[3,first.name,2]])
 })
 
 function polls(...entries) {
@@ -63,14 +74,14 @@ function polls(...entries) {
 }
 
 const merged = (points, observations) => liveSites(points, [{ ...base, observations }])
-const cards = (sites, at=100) => recentEvents(siteEvents(sites), [], new Set(), regions, at, id, 1)
+const cards = (sites, at=100) => recentEvents(eventTimeline(siteEvents(sites), 1), [], new Set(), regions, at, id)
   .map(e => [e.t,e.team,e.captureCount])
 
 it('shows only unresolved losses at the cursor without changing capture ordinals', () => {
   const sites = [{ ...base, observations:[[1,w],[2,c],[3,null],[4,'NONE'],[5,c],[6,null],[7,w],[8,c],[9,null,'loss',w]] }]
-  const history = siteEvents(sites)
+  const history = eventTimeline(siteEvents(sites), 1)
   const towns = victoryTowns({ towns:[[id,site.name]] })
-  const recent = (at,hex=id) => recentEvents(history, [], towns, regions, at, hex, 1, pendingLosses(mapAt(sites,at)))
+  const recent = (at,hex=id) => recentEvents(history, [], towns, regions, at, hex, pendingLosses(mapAt(sites,at)))
   const loss = { t:3, team:'NONE', lastOwner:c, icon:56, vp:true, site:3, name:site.name, region:id, area:'Deadlands' }
   expect(recent(4)[0]).toEqual(loss)
   expect(recent(4,'other')).toEqual([])
@@ -118,6 +129,23 @@ it('takes the first direct observation after an opposing hold or loss, retaining
     }
     expect(cards(merged(points,[...history,[32,c]]))).toEqual([[32,c,undefined]])
   }
+})
+
+it('keeps the direct takeover when a sampler baseline agrees in the same second', () => {
+  const points = polls([10,w],[20,c],[25,c])
+  for (const t of [20,21]) {
+    const sites = merged(points,[[t,c,'baseline']])
+    expect(cards(sites,19)).toEqual([])
+    expect(cards(sites,25)).toEqual([[20,c,undefined]])
+    expect(mapAt(sites,25).get(id).sites[0].takenAt).toBe(20)
+    expect(sites[0].dated).toEqual([[t,c,'baseline']])
+  }
+  for (const history of [[[15,null,'gap'],[20,c,'baseline']], [[20,null,'baseline']], [[20,w,'baseline']]]) {
+    const sites = merged(points,history)
+    expect(cards(sites,20)).toEqual([])
+    expect(mapAt(sites,20).get(id).sites[0].takenAt).toBeUndefined()
+  }
+  expect(cards(merged(polls([20,c]),[[20,c,'baseline']]))).toEqual([])
 })
 
 it('keeps rapid changes through minute compaction and counts repeat captures for one matched site', () => {
@@ -201,7 +229,8 @@ it('only counts the first build per type and capture, even when it has left the 
   const events = siteEvents([{...base, observations}], [
     [75,3,33,w,70],[25,3,33,w,2],[77,3,17,w,70],[95,3,33,c,90],[110,3,33,w,100],
   ])
-  const builds = at => recentEvents(events, [], new Set(), regions, at, null, 1)
+  const timeline = eventTimeline(events, 1)
+  const builds = at => recentEvents(timeline, [], new Set(), regions, at, null)
     .filter(e=>e.taken != null).map(e=>[e.t,e.icon,e.taken])
   expect(builds(76)).toEqual([[25,33,2]])
   expect(builds(110)).toEqual([[110,33,100],[95,33,90],[77,17,2],[25,33,2]])

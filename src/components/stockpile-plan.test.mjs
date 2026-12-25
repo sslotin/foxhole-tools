@@ -165,3 +165,30 @@ it('autofills only the active profile and retains paused plans in the shared wor
   expect(quantity(wrapper, 'BloodPlasma').element.value).toBe('0')
   expect(total(wrapper)).toBe(16)
 })
+
+it.each([false, true])('limits filters to the active faction (opposing crate hidden: %s)', async hidden => {
+  const hiddenCrates = hidden ? ['RifleW'] : []
+  const order = ['Bandages', 'RifleW']
+  const wrapper = mountPlan({ order }, {
+    order, warden: false, hiddenCrates, filters: [{ name: 'rifles', codes: ['RifleW'] }],
+  }, { Bandages: 3, RifleW: 8 })
+  await quantity(wrapper, 'RifleW').setValue('5')
+  await quantity(wrapper, 'Bandages').setValue('2')
+  await wrapper.get('.faction').trigger('click')
+  await wrapper.get('select[aria-label="report profile"]').setValue('custom-1')
+
+  const [everything, rifles] = wrapper.findAll('button.stockpile-filter')
+  expect(rifles.element.disabled).toBe(true)
+  expect(rifles.get('i').text()).toBe('0')
+  expect(everything.get('i').text()).toBe('3')
+  expect(everything.attributes('aria-pressed')).toBe('true')
+  await everything.trigger('click')
+  expect(everything.attributes('aria-pressed')).toBe('false')
+  expect(wrapper.vm.shareView().shoppingList).toEqual({ RifleW: 5 })
+  expect(wrapper.get('.paused-plan').text()).toContain('5 paused crates')
+  await everything.trigger('click')
+  expect(wrapper.vm.shareState().state.profile.hiddenCrates).toEqual(hiddenCrates)
+  await wrapper.get('.faction').trigger('click')
+  expect(quantity(wrapper, 'RifleW').element.value).toBe('5')
+  expect(total(wrapper)).toBe(5)
+})

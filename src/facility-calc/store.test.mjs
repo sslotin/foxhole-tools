@@ -3,6 +3,7 @@ import { nextTick } from 'vue'
 import { calc, chooseRecipe, toggleEnergy, toggleImported, addDesired, loadCalculatorPreview, sanitizeCalculatorState, serializeCalculatorState } from './store.mjs'
 import { recipesFor, defaultRecipe } from './recipes.mjs'
 import { resolvePlan } from './resolver.mjs'
+import { resolveCalculator } from './state.mjs'
 
 const TARGET = [{ codeName: 'LRArtilleryAmmo', qty: 10 }]
 
@@ -159,6 +160,36 @@ describe('plan state resets only when all targets are unpinned', () => {
   })
 })
 describe('Calculator shares', () => {
+  it('keeps the Coal input chain after unpinning Coal even though it produces Sulfur back', () => {
+    const source = loadCalculatorPreview()
+    addDesired('Coal', 5, source)
+    chooseRecipe('Coal', recipesFor('Coal').find(r => r.facilityKey === 'FacilityMineResource3' && r.mod === 'Excavator'), source)
+    addDesired('Sulfur', 15, source)
+    source.desired[1].inCrates = false
+    chooseRecipe('Sulfur', recipesFor('Sulfur').find(r => r.mod === 'CokeFurnace'), source)
+    source.desired.shift()
+
+    const plan = resolveCalculator(source)
+    expect(plan.processes.map(p => [p.item, p.runs])).toEqual([['Sulfur', 1], ['Coal', 40], ['FacilityOil1', 8]])
+    expect(plan.intermediate).toEqual({ Coal: 200, FacilityOil1: 240 })
+    expect(plan.raw).toEqual({ Oil: 400, Energy: expect.closeTo(0.0816666667, 9) })
+    expect(plan.byproducts).toEqual({ FacilityCoal1: 165, Sulfur: 80 })
+    const preview = loadCalculatorPreview(serializeCalculatorState(source))
+    expect(resolveCalculator(preview)).toEqual(plan)
+  })
+
+  it('keeps a covered Coke choice when its default would compete to produce Sulfur', () => {
+    const source = loadCalculatorPreview({ version: 1, desired: [
+      { codeName: 'FacilityCoal1', qty: 5 }, { codeName: 'Sulfur', qty: 15 },
+    ] })
+    chooseRecipe('FacilityCoal1', recipesFor('FacilityCoal1').find(r => r.mod === 'AdvCoalLiquefier'), source)
+    chooseRecipe('Sulfur', recipesFor('Sulfur').find(r => r.mod === 'CokeFurnace'), source)
+    const plan = resolveCalculator(source)
+    expect(plan.processes.map(p => p.item)).toEqual(['Sulfur'])
+    expect(plan.byproducts).toEqual({ FacilityCoal1: 160 })
+    expect(resolveCalculator(loadCalculatorPreview(serializeCalculatorState(source)))).toEqual(plan)
+  })
+
   it('exports recipe identity rather than trusted recipe data and safely restores an independent plan', () => {
     const source = loadCalculatorPreview({ version: 1, desired: [{ codeName: 'FacilityMaterials1', qty: 8 }] })
     const alternate = recipesFor('FacilityMaterials1').find(recipe => recipe.mod === 'Recycler')
