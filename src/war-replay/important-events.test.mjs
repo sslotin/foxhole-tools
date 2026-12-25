@@ -22,7 +22,7 @@ it('requires a prior claim or explicit neutral opening and ignores restoration, 
 it('binds completion to the named site and the dated hold, not just its latest owner', () => {
   const events = siteEvents([base], [[25,3,33,w,20], [28,3,52,c,20], [55,3,52,c,40], [75,3,33,w,20],
     [28,3,88,w,20], [25,0,33,w,20], null, [29,3,33,w,'20']])
-  expect(events.filter(e=>e.icon!==56).map(e=>[e.t,e.icon])).toEqual([[25,33],[55,52]])
+  expect(events.filter(e=>e.icon!==56).map(e=>[e.t,e.icon])).toEqual([[55,52]])
 })
 
 it('scopes to the selected hex and cursor, and distinguishes victory flags from ordinary towns', () => {
@@ -196,10 +196,21 @@ it('times completions from the last takeover, not upgrades, restorations, or sub
   expect(events.filter(e=>'taken' in e).map(e=>[e.icon,e.taken])).toEqual([[17,2],[33,25],[52,25]])
 })
 
-it('does not date a capture from first sight or carry a capture across missing evidence', () => {
+it('only counts the first build per type and capture, even when it has left the strip', () => {
+  const observations = [[1,c],[2,w],[60,null],[70,w],[90,c],[100,w]]
+  const events = siteEvents([{...base, observations}], [
+    [75,3,33,w,70],[25,3,33,w,2],[77,3,17,w,70],[95,3,33,c,90],[110,3,33,w,100],
+  ])
+  const builds = at => recentEvents(events, [], new Set(), regions, at, null, 1)
+    .filter(e=>e.taken != null).map(e=>[e.t,e.icon,e.taken])
+  expect(builds(76)).toEqual([[25,33,2]])
+  expect(builds(110)).toEqual([[110,33,100],[95,33,90],[77,17,2],[25,33,2]])
+  expect(builds(86400+25)).toEqual([[110,33,100],[95,33,90],[77,17,2]])
+})
+
+it('requires a confirmed capture, never first sight or a capture before missing evidence', () => {
   for (const observations of [[[10,w]], [[1,c],[2,w],[5,null,'gap'],[10,w,'baseline']]]) {
-    const [event] = siteEvents([{...base, observations}], [[20,3,17,w,10]]).filter(e=>e.icon===17)
-    expect(event).toMatchObject({t:20, taken:null})
+    expect(siteEvents([{...base, observations}], [[20,3,17,w,10]]).some(e=>e.icon===17)).toBe(false)
   }
   expect(siteEvents([{...base,kind:'relic'}], [[55,3,17,c,40]]).some(e=>e.icon===17)).toBe(false)
 })

@@ -67,7 +67,7 @@ it('times a refinery from the last capture even after the same faction restores 
   expect(wrapper.get(refinery).get('img').attributes('src')).toContain('MapIconManufacturing-colonial')
   expect(wrapper.get(refinery).attributes('title')).toContain('Completed 2h 1m after the last base capture.')
   expect(wrapper.get(refinery).get('small').text()).toBe('<1m')
-  expect(wrapper.get('.recent-events li[title*="built the storage depot"]').attributes('title')).not.toContain('after')
+  expect(wrapper.find('.recent-events li[title*="built the storage depot"]').exists()).toBe(false)
   await timeline().setValue(String(t+7500))
   expect(wrapper.get(refinery).attributes('title')).toContain('2h 1m after the last base capture')
   expect(wrapper.get(refinery).get('small').text()).toBe('3m')

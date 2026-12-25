@@ -34,7 +34,7 @@ it('retains the frozen prefix without overlapping observations, upgrades or cros
   expect(world.storage).toEqual([...prefix.storage,[at(6),0,33,C,at(5)]])
   const entry = { id:'able-143', war:143, shard:'able', startAt:start, endAt:at(6) }
   const data = readWar({ ...world, ...entry, schemaVersion:1 },entry)
-  expect(siteEvents(data.sites, world.storage).map(e => [e.t,e.icon])).toEqual([[at(5),56],[at(1),33],[at(6),33]])
+  expect(siteEvents(data.sites, world.storage).map(e => [e.t,e.icon])).toEqual([[at(5),56],[at(6),33]])
   for (const mismatch of [{ warId:'other' }, { warNumber:144 }, { anchorMs:identity.anchorMs+1 }, { shard:'Baker' }]) {
     expect(() => sampledHistory(identity,samples,{ ...prefix,...mismatch })).toThrow()
   }
@@ -170,6 +170,15 @@ it('requires a verified working storage transition during the hold and deduplica
     [base(C),depot('NONE')],[base(C),depot(C,4)],[base(C),depot(C)],
     [base(C),depot('NONE')],[base(C),depot(C)]].map((markers,i) => sample(i,markers))
   expect(sampledHistory(identity,samples).world.storage).toEqual([[at(10),0,33,C,at(8)]])
+})
+
+it('does not announce a second depot after a white base returns to the same faction', () => {
+  const frames = [[C,'NONE'],[W,'NONE'],[W,W],['NONE','NONE'],[W,'NONE'],[W,W]]
+  const { world } = sampledHistory(identity, frames.map(([owner,asset],i) => sample(i,[base(owner),depot(asset)])))
+  const entry = { id:'able-143', war:143, shard:'able', startAt:start, endAt:at(5) }
+  const data = readWar({ ...world, ...entry, schemaVersion:1 },entry)
+  const builds = siteEvents(data.sites,world.storage).filter(e=>e.icon===33)
+  expect(builds).toMatchObject([{t:at(2), taken:at(1)}])
 })
 
 it('requires a working refinery transition at an exact named site, not a legacy or first reading', () => {

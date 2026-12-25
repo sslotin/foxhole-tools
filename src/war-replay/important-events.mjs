@@ -51,6 +51,7 @@ export function siteEvents(sites, storage) {
       }
     }
   }
+  const builds = new Map()
   for (const row of Array.isArray(storage) ? storage : []) {
     if (!Array.isArray(row)) continue
     const [t, id, icon, team, held] = row
@@ -66,10 +67,13 @@ export function siteEvents(sites, storage) {
     const end = upperBound(dated, t)
     if (dated.slice(i + 1, end).some(r => r[1] !== team)) continue
     const last = captures[upperBound(captures, t) - 1]
-    const taken = last?.[1] === team ? last[0] : null
-    events.push({ ...base(site, t, team), icon, taken })
+    if (last?.[1] !== team) continue
+    // Deduplicate across the whole capture, before the 24h display cutoff.
+    // A rebuild must not replace an older completion that just left the strip.
+    const taken = last[0], key = `${id}:${taken}:${icon}`
+    if (!builds.has(key) || t < builds.get(key).t) builds.set(key, { ...base(site, t, team), icon, taken })
   }
-  return events
+  return events.concat([...builds.values()])
 }
 
 // Only designated towns in this war get a star. The native marker is useful

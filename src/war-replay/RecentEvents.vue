@@ -19,9 +19,8 @@ function description(e) {
   }
   // Some native names (Lachesis’ Tally) include trailing whitespace.
   const where = `${e.name.trimEnd()}, ${e.area}`
-  if ('taken' in e) {
-    const interval = e.taken == null ? '' : `Completed ${elapsedLabel(e.t-e.taken)} after the last base capture.\n`
-    return `The ${side}s built the ${labels[e.icon]} at ${where}.\n${interval}${when}`
+  if (e.taken != null) {
+    return `The ${side}s built the ${labels[e.icon]} at ${where}.\nCompleted ${elapsedLabel(e.t-e.taken)} after the last base capture.\n${when}`
   }
   const type = e.vp ? 'victory town' : labels[e.icon]
   if (e.lastOwner) return `The ${teams[e.lastOwner]}s lost control of the ${type} at ${where}.\n${when}`
